@@ -77,7 +77,7 @@ nonisolated enum EPUBWriter {
             includeTitleHeading: document.compilationSections.isEmpty && !startsWithMatchingHeading(document, title: bookTitle)
         ).utf8)
 
-        entries["OEBPS/style.css"] = Data(stylesheet.utf8)
+        entries["OEBPS/style.css"] = Data((stylesheet + "\n" + HTMLTemplate.noteLinkStyles).utf8)
 
         entries["OEBPS/content.xhtml"] = Data(contentDocument(
             title: bookTitle,
@@ -294,7 +294,7 @@ nonisolated enum EPUBWriter {
         imageResources: ImageResources,
         includesTableOfContents: Bool = false
     ) -> String {
-        var builder = ContentBuilder(imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents)
+        var builder = ContentBuilder(referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents)
         var body = ""
 
         if includeTitleHeading {
@@ -342,6 +342,7 @@ nonisolated enum EPUBWriter {
     /// something a browser silently repairs.
     private struct ContentBuilder {
         var headingCounter = 0
+        let referenceCounts: [Int: Int]
         let imageResources: ImageResources
         let localTargets: Set<String>
         var skipsEmptyHeadingIdentifiers = false
@@ -349,7 +350,8 @@ nonisolated enum EPUBWriter {
         mutating func render(_ blocks: [ExportBlock]) -> String {
             var output = ""
 
-            for block in blocks {
+            let content = referenceCounts.isEmpty ? blocks : FootnoteMark.listBlocks(blocks)
+            for block in content {
                 switch block {
                 case .heading(let level, let content):
                     let identifies = !skipsEmptyHeadingIdentifiers || !content.isEffectivelyEmpty
@@ -397,7 +399,7 @@ nonisolated enum EPUBWriter {
             var output = "<\(tag)\(startAttribute)>\n"
 
             for item in list.items {
-                output += "<li>"
+                output += "<li\(FootnoteMark.listItemAttributes(item))>"
                 // Task state is stated in words. A checkbox character would be
                 // read as a symbol name or skipped entirely, and this list is
                 // not interactive, so a real input would be misleading.
@@ -478,7 +480,7 @@ nonisolated enum EPUBWriter {
                     }
                 case .image(let image):
                     output += renderImage(image)
-                case .footnote(let mark): output += mark.html
+                case .footnote(let mark): output += mark.html(referenceCounts: referenceCounts)
                 case .lineBreak:
                     output += "<br/>"
                 }

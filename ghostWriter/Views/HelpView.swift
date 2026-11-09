@@ -109,33 +109,40 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Getting started with Markdown",
                     paragraphs: [
-                        "Leave a blank line between paragraphs. Begin a heading with a number sign and a space, such as # Chapter one. Add another number sign for each deeper level, up to six.",
-                        "Use **two asterisks** for bold or *one asterisk* for italic. Begin a list item with a hyphen and a space or a number followed by a period and a space.",
-                        "Open File Actions > Markdown Reference for examples you can copy."
+                        "Markdown lets you format a document as you write in plain text. You can type a heading or a list using a few punctuation marks, then choose Render to read the formatted result.",
+                        "Press Return twice to start a new paragraph. The blank line tells Markdown where one paragraph ends and the next begins.",
+                        "For a heading, type a number sign and a space before the words, as in # Meeting notes. Within that section, you could use ## Decisions and ## Next steps. Each additional number sign takes you one level deeper, up to Heading 6.",
+                        "Put two asterisks on each side of a word for bold, or one on each side for italic. To start a list, type a hyphen and a space for bullets or 1. and a space for numbered items.",
+                        "You can also choose formatting from Insert. For examples you can copy into your document, open File Actions > Markdown Reference."
                     ]
                 ),
                 HelpTopic(
                     title: "Creating and opening documents",
                     paragraphs: [
-                        "Choose New in the Library to create a document in the current folder. Select a document to open it.",
-                        "Choose New Folder, enter its name, and set New documents to Use app setting, Ask for a name, or Use today’s date. To change it later, open the folder’s actions and choose New document settings. Each folder has its own choice. Use app setting follows When Starting a New Document in Settings.",
-                        "Choose Import to copy files into the current folder. Word and PowerPoint files become Markdown documents. A numbered filename distinguishes copies with the same name."
+                        "Choose New in the Library to create a document in your current folder. To return to something you’ve written, select its name in the Library.",
+                        "Choose New Folder to create a folder in your current location. When you create a folder, you can choose how you’d like to name the documents you create there. Enter the folder name, then choose an option under “New documents.”",
+                        "“Use app setting” follows your choice under “When Starting a New Document” in Settings.",
+                        "“Ask for a name” lets you enter a name each time you create a document in this folder.",
+                        "“Use today’s date” names each new document in this folder with the current date.",
+                        "You can change this at any time. Open the folder’s actions and choose “New document settings.”",
+                        "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number."
                     ]
                 ),
                 HelpTopic(
                     title: "Writing and editing",
                     paragraphs: [
-                        "Open File Actions for saving, sharing, Find and Replace, Jump to Line, and Markdown Reference. File Actions dismisses the keyboard. Choose Cancel to close the sheet.",
-                        "Choose Insert to add formatting at the cursor or apply it to selected text. For Link, enter the link text and its destination. For Table, enter the column count and row count, including the header row.",
-                        "To move to a line, choose File Actions > Jump to Line, enter its number, and choose Jump."
+                        "You can use Insert as you write or select words you’ve already written and apply formatting to them. For example, to link the words “meeting agenda” to a website, select those words and choose Insert > Link. They’ll be filled in as the link text. Enter the web address as the destination.",
+                        "To organize information into a table, choose Table in Insert and enter the number of columns and rows. Count the header row as your first row. For a schedule with a header and three appointments, enter four rows.",
+                        "Open File Actions when you want to save, share, find and replace text, or look up Markdown syntax. Opening File Actions dismisses the keyboard. Choose Cancel to close the sheet.",
+                        "If someone gives you a line number to review, choose File Actions > Jump to Line. Enter the number and choose Jump to place the cursor on that line."
                     ]
                 ),
                 HelpTopic(
                     title: "Footnotes",
                     paragraphs: [
-                        "Place the cursor after the text you want to annotate. Choose Insert > Footnote, enter the note, and choose Insert. Continue writing after the reference or edit the definition at the end of the document.",
-                        "To type a note, write a reference such as [^source] in the text. On a separate line, write [^source]: followed by the note. Use the same label to refer to the note again. Indent continuation lines by four spaces or a tab.",
-                        "Render and HTML provide a link to each note and a return link for each reference. Word exports editable footnotes. Compilations match each reference to its definition in the same source document."
+                        "A footnote gives you a place for a source or a side comment while keeping the sentence easy to follow. Place the cursor where you want the reference, choose Insert > Footnote, enter the note, and choose Insert. The first note adds a Footnotes heading at the end of your document. You can rename that heading and edit the definitions beneath it. Your cursor stays just after the reference so you can keep writing.",
+                        "You can also type a footnote yourself. For example, add [^map] after a walking direction. On a separate line, type [^map]: Route checked against the city trail map. The label connects the direction to its source. For a longer note, indent each continuation line by four spaces or a tab.",
+                        "In Render, HTML, and EPUB, follow a reference to its entry in the numbered list of notes. If the first note is cited twice, its references are 1a and 1b. To resume at the second reference, choose the return arrow labeled 1b. Its link name is “Return to 1b.” PDF collects notes at the end of each source document. Word places editable footnotes on the page containing the first reference. When combining documents, each document’s labels refer to its own notes."
                     ]
                 ),
                 HelpTopic(
@@ -148,8 +155,8 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Outline and formatted preview",
                     paragraphs: [
-                        "Choose Outline, then a heading to move the cursor to that section.",
-                        "Choose Render to read the formatted document."
+                        "Outline lists the headings you’ve written, in document order, along with their levels. If you’re taking meeting notes and want to add a decision, choose Outline, then your Decisions heading. The cursor moves there so you can continue writing.",
+                        "Choose Render when you’d like to read the formatted document. You can navigate its headings, read a table, or follow a footnote and return to the sentence it came from."
                     ]
                 ),
                 HelpTopic(
@@ -175,7 +182,7 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Finding and organizing documents",
                     paragraphs: [
-                        "Search in the Library checks document names and contents.",
+                        "If you remember a phrase from a document, enter it in Library Search. Search checks both the filenames and the text inside your documents.",
                         "Use Sort to choose Sort By and Sort Order. The Library and each folder remember their own sorting choices. Last Opened sorts by when documents were most recently opened in the editor.",
                         "Choose Manual sorting to arrange items yourself. With Search cleared and at least two items available, choose Edit, move items with the reorder controls, then choose Done Editing. Folders and unpinned documents can be arranged together.",
                         "Pin keeps documents at the beginning of the document group. In Manual order, pinned documents can be reordered within their own group.",
@@ -192,7 +199,7 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Folder statistics",
                     paragraphs: [
-                        "Choose Total Word Count in a folder’s actions to count the included Markdown files in that folder and its subfolders. The result shows words, sentences, characters, and the number of documents counted.",
+                        "To check the length of several documents together, choose Total Word Count in their folder’s actions. The total includes Markdown files in nested folders and follows your saved compilation choices. The result shows words, sentences, characters, and the number of documents counted.",
                         "Choose Cancel to stop counting. Partial total lists any files the app could not read."
                     ]
                 ),
@@ -229,7 +236,7 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Settings",
                     paragraphs: [
-                        "When App Opens selects the Library, a new document, or your last document. When Starting a New Document sets the default naming choice.",
+                        "Choose where you’d like to begin under When App Opens. You can start in the Library, create a new document, or pick up where you left off in your last document. When Starting a New Document sets the default naming choice.",
                         "Under Editing, choose Indentation, Automatic Lists, and Keyboard Shortcuts. Under Appearance, choose Theme and Editor Font.",
                         "Enable Status Bar and choose Customize Status Bar to select the information below the editor. Turn on Sentences to show the sentence count. Enable Render Sound to play a sound when rendering.",
                         "Under Export, choose Use smart punctuation and Thematic separator. Choose Set eBraille Defaults for metadata to reuse in new exports."
@@ -277,7 +284,8 @@ struct HelpCategory: Identifiable {
                     title: "Importing Word documents",
                     paragraphs: [
                         "Choose Import in the Library and select a .docx file. Headings, lists, tables, quotations, code, links, and footnotes convert to Markdown. Bold, italic, strikethrough, and underline carry over. Underline uses the <u> tag.",
-                        "Attached images are saved alongside the Markdown file. Review the reported images that need descriptions. Tracked changes import as the text with edits accepted."
+                        "Your imported copy keeps footnote references in the text and collects their definitions at the end. Tracked changes read as they would with the edits accepted.",
+                        "Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one."
                     ]
                 ),
                 HelpTopic(
@@ -298,7 +306,7 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "PowerPoint import",
                     paragraphs: [
-                        "Choose Import, select one or more .pptx files, choose the content to include, and select Import as Markdown. Each presentation becomes a separate document in the current folder.",
+                        "To turn a slide deck into notes you can edit, choose Import and select the .pptx file. Choose the content you want, then Import as Markdown. You can select several presentations at once. Each becomes a separate document in the current folder.",
                         "Select slide text, tables, images, speaker notes, formatting, and links as needed. Additional choices include hidden slides, decorative images, slide numbers, dates, and headers and footers. For speaker notes with slide titles, select Speaker notes and turn off Slide text, Tables, and Images.",
                         "A title slide supplies Heading 1. Other slide titles become Heading 2. Untitled slides use their original slide number. Speaker notes follow three asterisks on their own line.",
                         "Lists keep their nesting. Merged tables become labeled rows. Images retain available descriptions. Review object order in slides with multiple columns.",

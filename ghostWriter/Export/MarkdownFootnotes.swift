@@ -24,20 +24,72 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         }
     }
 
-    var html: String {
+    static func referenceCounts(in document: ExportDocument) -> [Int: Int] {
+        var counts: [Int: Int] = [:]
+        for case .paragraph(let content) in document.blocks {
+            if case .footnote(let mark) = content.last, mark.kind == .returns {
+                counts[mark.number] = mark.occurrence
+            }
+        }
+        return counts
+    }
+
+    private func marker(for index: Int, count: Int) -> String {
+        var suffix = ""
+        var position = count > 1 ? index : 0
+        while position > 0 {
+            position -= 1
+            suffix = String(UnicodeScalar(97 + position % 26)!) + suffix
+            position /= 26
+        }
+        return "\(number)\(suffix)"
+    }
+
+    func html(referenceCounts: [Int: Int]) -> String {
         let target = "footnote-\(number)"
         switch kind {
         case .reference:
-            return "<sup><a id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\">Footnote \(number)</a></sup>"
+            let name = marker(for: occurrence, count: referenceCounts[number, default: 0])
+            return "<sup><a id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\"><span class=\"note-link-prefix\">Footnote </span>\(name)</a></sup>"
         case .definition:
-            return "<strong id=\"\(target)\" tabindex=\"-1\">Footnote \(number):</strong> "
+            return ""
         case .returns:
             guard occurrence > 0 else { return "" }
             return (1...occurrence).map { index in
-                let text = occurrence == 1 ? "Return to reference \(number)" : "Return to reference \(number), occurrence \(index)"
-                return " <a href=\"#\(target)-ref-\(index)\">\(text)</a>"
+                let name = marker(for: index, count: occurrence)
+                return " <a class=\"note-return\" href=\"#\(target)-ref-\(index)\"><span class=\"note-link-prefix\">Return to </span>\(name)</a>"
             }.joined()
         }
+    }
+
+    static func definition(in content: [ExportInline]) -> FootnoteMark? {
+        guard case .footnote(let mark) = content.first, mark.kind == .definition else { return nil }
+        return mark
+    }
+
+    /// Group definition paragraphs only for the HTML-family writers.
+    static func listBlocks(_ blocks: [ExportBlock]) -> [ExportBlock] {
+        var output: [ExportBlock] = []
+        var list = ExportList(isOrdered: true)
+        for block in blocks {
+            if case .paragraph(let content) = block, let mark = definition(in: content) {
+                if list.items.isEmpty { list.start = mark.number }
+                list.items.append(ExportListItem(content: content))
+            } else {
+                if !list.items.isEmpty {
+                    output.append(.list(list))
+                    list.items.removeAll()
+                }
+                output.append(block)
+            }
+        }
+        if !list.items.isEmpty { output.append(.list(list)) }
+        return output
+    }
+
+    static func listItemAttributes(_ item: ExportListItem) -> String {
+        guard let mark = definition(in: item.content) else { return "" }
+        return " id=\"footnote-\(mark.number)\" tabindex=\"-1\""
     }
 }
 
@@ -45,11 +97,15 @@ nonisolated struct MarkdownFootnotes {
     var definitions: [String: String] = [:]
     var labels: [String] = []
 
+    private(set) var trailingDefinitionLine: Int?
+    private(set) var headingLineInBody: Int?
+
     init(lines: inout [String]) {
         var kept: [String] = []
         var fence: (Character, Int)?
         var index = 0
         while index < lines.count {
+            let sourceIndex = index
             let line = lines[index]
             index += 1
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -59,14 +115,21 @@ nonisolated struct MarkdownFootnotes {
                     if let open = fence {
                         if open.0 == first, count >= open.1, trimmed.dropFirst(count).isEmpty { fence = nil }
                     } else { fence = (first, count) }
+                    trailingDefinitionLine = nil
                     kept.append(line); continue
                 }
             }
             guard fence == nil, let match = line.firstMatch(of: /^ {0,3}\[\^([^\s\[\]]+)\]:[ \t]*(.*)$/) else {
+                if !trimmed.isEmpty { trailingDefinitionLine = nil }
                 kept.append(line); continue
             }
             let label = String(match.1)
-            guard definitions[label] == nil else { kept.append(line); continue }
+            guard definitions[label] == nil else {
+                trailingDefinitionLine = nil
+                kept.append(line)
+                continue
+            }
+            if trailingDefinitionLine == nil { trailingDefinitionLine = sourceIndex }
             var body = [String(match.2)]
             while index < lines.count {
                 let next = lines[index]
@@ -80,6 +143,12 @@ nonisolated struct MarkdownFootnotes {
             labels.append(label)
             definitions[label] = body.joined(separator: "\n")
             kept.append("") // Retain the paragraph boundary.
+        }
+        if trailingDefinitionLine != nil,
+           let last = kept.lastIndex(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }),
+           !kept[last].contains("[^"),
+           kept[last].firstMatch(of: /^ {0,3}#{2,6}[ \t]+\S/) != nil {
+            headingLineInBody = last
         }
         lines = kept
     }
@@ -135,6 +204,9 @@ nonisolated struct MarkdownFootnotes {
             }
         }
         var body = blocks(input)
+        if headingLineInBody == nil {
+            body.append(.heading(level: 2, content: [.text("Footnotes")]))
+        }
         for label in labels { _ = number(label) }
         for label in order {
             let n = numbers[label]!, count = occurrences[label, default: 0]

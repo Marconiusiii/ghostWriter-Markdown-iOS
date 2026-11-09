@@ -26,7 +26,7 @@ nonisolated enum MarkdownRenderer {
             blocks.insert(.heading(level: 1, content: [.text(trimmedTitle)]), at: 0)
         }
 
-        var renderer = Renderer(sourceDirectory: sourceDirectory, embedLocalImages: embedLocalImages,
+        var renderer = Renderer(referenceCounts: FootnoteMark.referenceCounts(in: document), sourceDirectory: sourceDirectory, embedLocalImages: embedLocalImages,
                                 identifiesHeadings: includesTableOfContents)
         var output: String
         if includesTableOfContents {
@@ -97,13 +97,15 @@ nonisolated enum MarkdownRenderer {
     }
 
     private struct Renderer {
+        let referenceCounts: [Int: Int]
         var sourceDirectory: URL?
         var embedLocalImages: Bool
         var identifiesHeadings = false
         var headingCounter = 0
 
         mutating func render(_ blocks: [ExportBlock]) -> String {
-            blocks.map { render($0) }.joined()
+            let content = referenceCounts.isEmpty ? blocks : FootnoteMark.listBlocks(blocks)
+            return content.map { render($0) }.joined()
         }
 
         private mutating func render(_ block: ExportBlock) -> String {
@@ -149,7 +151,7 @@ nonisolated enum MarkdownRenderer {
                 } else {
                     taskPrefix = ""
                 }
-                return "<li\(itemClass)>\(taskPrefix)\(inline(item.content))"
+                return "<li\(itemClass)\(FootnoteMark.listItemAttributes(item))>\(taskPrefix)\(inline(item.content))"
                     + "\(render(item.children))</li>"
             }.joined()
 
@@ -223,7 +225,7 @@ nonisolated enum MarkdownRenderer {
                     return "<a href=\"\(MarkdownRenderer.escape(href))\">\(label)</a>"
                 case .image(let image):
                     return renderImage(image)
-                case .footnote(let mark): return mark.html
+                case .footnote(let mark): return mark.html(referenceCounts: referenceCounts)
                 case .lineBreak:
                     return "<br>"
                 }

@@ -1,40 +1,56 @@
 # ghostWriter Help Manual
 
-Open ghostWriter Help Manual from the Library or the ghostWriter Help Manual button in Help. After editing, choose Back, then Save to keep your edits, Don’t Save to discard them, or Cancel to continue editing. To save while reading, choose File Actions > Save Now.
+You can read this manual in the Library or open it from the ghostWriter Help Manual button in Help. Your Library copy is editable, so you can try a Markdown example right here or add a note of your own.
+
+When you choose Back after editing, choose Save to keep your changes, Don’t Save to discard them, or Cancel to keep reading and editing. You can also save as you go with File Actions > Save Now.
 
 ## Markdown and writing
 
 ### Getting started with Markdown
 
-Leave a blank line between paragraphs. Begin a heading with a number sign and a space, such as # Chapter one. Add another number sign for each deeper level, up to six.
+Markdown lets you format a document as you write in plain text. You can type a heading or a list using a few punctuation marks, then choose Render to read the formatted result.
 
-Use **two asterisks** for bold or *one asterisk* for italic. Begin a list item with a hyphen and a space or a number followed by a period and a space.
+Press Return twice to start a new paragraph. The blank line tells Markdown where one paragraph ends and the next begins.
 
-Open File Actions > Markdown Reference for examples you can copy.
+For a heading, type a number sign and a space before the words, as in # Meeting notes. Within that section, you could use ## Decisions and ## Next steps. Each additional number sign takes you one level deeper, up to Heading 6.
+
+Put two asterisks on each side of a word for bold, or one on each side for italic. To start a list, type a hyphen and a space for bullets or 1. and a space for numbered items.
+
+You can also choose formatting from Insert. For examples you can copy into your document, open File Actions > Markdown Reference.
 
 ### Creating and opening documents
 
-Choose New in the Library to create a document in the current folder. Select a document to open it.
+Choose New in the Library to create a document in your current folder. To return to something you’ve written, select its name in the Library.
 
-Choose New Folder, enter its name, and set New documents to Use app setting, Ask for a name, or Use today’s date. To change it later, open the folder’s actions and choose New document settings. Each folder has its own choice. Use app setting follows When Starting a New Document in Settings.
+Choose New Folder to create a folder in your current location. When you create a folder, you can choose how you’d like to name the documents you create there. Enter the folder name, then choose an option under “New documents.”
 
-Choose Import to copy files into the current folder. Word and PowerPoint files become Markdown documents. A numbered filename distinguishes copies with the same name.
+“Use app setting” follows your choice under “When Starting a New Document” in Settings.
+
+“Ask for a name” lets you enter a name each time you create a document in this folder.
+
+“Use today’s date” names each new document in this folder with the current date.
+
+You can change this at any time. Open the folder’s actions and choose “New document settings.”
+
+To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.
 
 ### Writing and editing
 
-Open File Actions for saving, sharing, Find and Replace, Jump to Line, and Markdown Reference. File Actions dismisses the keyboard. Choose Cancel to close the sheet.
+You can use Insert as you write or select words you’ve already written and apply formatting to them. For example, to link the words “meeting agenda” to a website, select those words and choose Insert > Link. They’ll be filled in as the link text. Enter the web address as the destination.
 
-Choose Insert to add formatting at the cursor or apply it to selected text. For Link, enter the link text and its destination. For Table, enter the column count and row count, including the header row.
+To organize information into a table, choose Table in Insert and enter the number of columns and rows. Count the header row as your first row. For a schedule with a header and three appointments, enter four rows.
 
-To move to a line, choose File Actions > Jump to Line, enter its number, and choose Jump.
+Open File Actions when you want to save, share, find and replace text, or look up Markdown syntax. Opening File Actions dismisses the keyboard. Choose Cancel to close the sheet.
+
+If someone gives you a line number to review, choose File Actions > Jump to Line. Enter the number and choose Jump to place the cursor on that line.
 
 ### Footnotes
 
-Place the cursor after the text you want to annotate. Choose Insert > Footnote, enter the note, and choose Insert. Continue writing after the reference or edit the definition at the end of the document.
+A footnote gives you a place for a source or a side comment while keeping the sentence easy to follow. Place the cursor where you want the reference, choose Insert > Footnote, enter the note, and choose Insert. The first note adds a Footnotes heading at the end of your document. You can rename that heading and edit the definitions beneath it. Your cursor stays just after the reference so you can keep writing.
 
-To type a note, write a reference such as [^source] in the text. On a separate line, write [^source]: followed by the note. Use the same label to refer to the note again. Indent continuation lines by four spaces or a tab.
+You can also type a footnote yourself. For example, add [^map] after a walking direction. On a separate line, type [^map]: Route checked against the city trail map. The label connects the direction to its source. For a longer note, indent each continuation line by four spaces or a tab.
 
-Render and HTML provide a link to each note and a return link for each reference. Word exports editable footnotes. Compilations match each reference to its definition in the same source document.
+In Render, HTML, and EPUB, follow a reference to its entry in the numbered list of notes. If the first note is cited twice, its references are 1a and 1b. To resume at the second reference, choose the return arrow labeled 1b. Its link name is “Return to 1b.” PDF collects notes at the end of each source document. Word places editable footnotes on the page containing the first reference. When combining documents, each document’s labels refer to its own notes.
 
 ### Lists and indentation
 
@@ -44,9 +60,9 @@ Use Indent and Outdent above the on-screen keyboard to change the nesting level 
 
 ### Outline and formatted preview
 
-Choose Outline, then a heading to move the cursor to that section.
+Outline lists the headings you’ve written, in document order, along with their levels. If you’re taking meeting notes and want to add a decision, choose Outline, then your Decisions heading. The cursor moves there so you can continue writing.
 
-Choose Render to read the formatted document.
+Choose Render when you’d like to read the formatted document. You can navigate its headings, read a table, or follow a footnote and return to the sentence it came from.
 
 ### Images and descriptions
 
@@ -66,7 +82,7 @@ Choose Settings > Files > Document Storage to select on-device or iCloud storage
 
 ### Finding and organizing documents
 
-Search in the Library checks document names and contents.
+If you remember a phrase from a document, enter it in Library Search. Search checks both the filenames and the text inside your documents.
 
 Use Sort to choose Sort By and Sort Order. The Library and each folder remember their own sorting choices. Last Opened sorts by when documents were most recently opened in the editor.
 
@@ -84,7 +100,7 @@ Choose Word Count in a file’s actions to count its words, sentences, and chara
 
 ### Folder statistics
 
-Choose Total Word Count in a folder’s actions to count the included Markdown files in that folder and its subfolders. The result shows words, sentences, characters, and the number of documents counted.
+To check the length of several documents together, choose Total Word Count in their folder’s actions. The total includes Markdown files in nested folders and follows your saved compilation choices. The result shows words, sentences, characters, and the number of documents counted.
 
 Choose Cancel to stop counting. Partial total lists any files the app could not read.
 
@@ -118,7 +134,7 @@ Press Escape to dismiss the editor keyboard.
 
 ### Settings
 
-When App Opens selects the Library, a new document, or your last document. When Starting a New Document sets the default naming choice.
+Choose where you’d like to begin under When App Opens. You can start in the Library, create a new document, or pick up where you left off in your last document. When Starting a New Document sets the default naming choice.
 
 Under Editing, choose Indentation, Automatic Lists, and Keyboard Shortcuts. Under Appearance, choose Theme and Editor Font.
 
@@ -138,15 +154,15 @@ To combine several documents into one output, use Export Compilation… on their
 
 ### Compilation Export
 
-To combine a folder’s documents, choose Export Compilation… from its context menu or VoiceOver Actions. Inside an open folder, use its heading actions. Enter Document name and choose Export format.
+A compilation brings several documents together in one file. For example, you can keep a separate file for each meeting and share the month’s notes as one PDF. Choose Export Compilation… in the folder’s context menu or VoiceOver Actions. Inside an open folder, you can use its heading actions. Enter a name for the exported file and choose a format.
 
-Use the switches in Files and folders to select what to include. Expand a folder to choose individual items inside it. Turning off a folder excludes all of its contents; turning it back on restores the individual selections.
+Use the switches in Files and folders to select what to include. Expand a folder to choose individual items inside it. Turn off a folder to leave out everything inside it for this export. If you turn it back on, your individual selections are restored.
 
 The initial order comes from saved Manual order, regardless of the Library’s current sort or pinned documents. Choose Edit to rearrange files and folders, then Done Editing to return to selection. Moving a folder moves its contents together. These changes apply only to this export.
 
 To save an inclusion preference for future exports, use Exclude from Compilations or Include in Compilations in a file or folder’s Library actions, an open folder’s heading actions, or the editor’s File Actions. These saved exclusions also apply to folder word, sentence, and character totals. Exporting a folder directly always uses that folder as the scope, even if it is excluded from compilations of its parent.
 
-Each document uses its opening Heading 1 as its title, or its filename if it has no opening Heading 1. Document name sets the output filename. Footnote labels belong to each source document, so separate chapters can reuse a label.
+Each document takes its title from its opening Heading 1 or, if it starts with other content, from its filename. Footnote labels belong to the document where you wrote them, so two files can both use [^source] for different notes.
 
 Word and PDF offer Start each document on a new page. Turn it off to let the documents flow together. In Word, an empty paragraph separates documents, as if you pressed Return twice between them.
 
@@ -188,13 +204,15 @@ EPUB produces a reflowable ebook with heading navigation and active links. For b
 
 Choose Import in the Library and select a .docx file. Headings, lists, tables, quotations, code, links, and footnotes convert to Markdown. Bold, italic, strikethrough, and underline carry over. Underline uses the <u> tag.
 
-Attached images are saved alongside the Markdown file. Review the reported images that need descriptions. Tracked changes import as the text with edits accepted.
+Your imported copy keeps footnote references in the text and collects their definitions at the end. Tracked changes read as they would with the edits accepted.
+
+Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one.
 
 ### Word Export
 
 To export your open document, choose File Actions > Share > Word Document. To combine documents, choose Export Compilation… on a folder and select Word Document. When the file is ready, share it or choose Save to Files.
 
-Headings become Word heading styles, lists become Word lists, and tables use their first row as column headings. Links and supported text formatting are retained. Quotes and code blocks receive paragraph styles.
+You can continue working with the structure you set up in Markdown. Use Word’s heading navigation to move between sections, edit list items, or add rows to a table. The first row contains your column headings. Links and text formatting carry over, and quotes and code blocks have their own paragraph styles.
 
 Task items begin with Completed or Not completed. Markdown footnotes become editable Word footnotes. Repeated references point to the same note.
 
@@ -204,9 +222,9 @@ Choose Word Stylesheet in the exporter to apply a named JSON stylesheet.
 
 ### Word Stylesheet
 
-Choose a stylesheet with the wheel picker when exporting a Word document or compilation. Standard Word output uses normal formatting. Your selection is remembered for the next Word export.
+A Word stylesheet lets you reuse formatting across documents. For example, you could give a set of handouts larger type and wider line spacing. When exporting a document or compilation, choose Large Print, Standard Word output, or your own stylesheet in the Word Stylesheet picker. Your choice carries over to the next Word export.
 
-In Files, add named JSON files to Word Stylesheets in your active ghostWriter storage location. The folder is created when you open Word export options. A Large Print stylesheet is supplied once. Existing word-theme.json files are supported.
+To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.
 
 The exporter checks the files and explains invalid or unavailable choices. Correct the reported problem or choose Standard Word output. A selected file is read again at export time so changes apply to the next export.
 
@@ -278,7 +296,7 @@ Default stylesheet example:
 
 ### PowerPoint import
 
-Choose Import, select one or more .pptx files, choose the content to include, and select Import as Markdown. Each presentation becomes a separate document in the current folder.
+To turn a slide deck into notes you can edit, choose Import and select the .pptx file. Choose the content you want, then Import as Markdown. You can select several presentations at once. Each becomes a separate document in the current folder.
 
 Select slide text, tables, images, speaker notes, formatting, and links as needed. Additional choices include hidden slides, decorative images, slide numbers, dates, and headers and footers. For speaker notes with slide titles, select Speaker notes and turn off Slide text, Tables, and Images.
 

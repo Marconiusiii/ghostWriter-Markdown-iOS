@@ -38,6 +38,7 @@ nonisolated enum HTMLTemplate {
         <title>\(MarkdownRenderer.escape(title))</title>
         <style>
         \(stylesheet(baseFontPointSize: baseFontPointSize))
+        \(noteLinkStyles)
         </style>
         </head>
         <body>
@@ -83,6 +84,20 @@ nonisolated enum HTMLTemplate {
         </html>
         """
     }
+
+    static let noteLinkStyles = """
+    .note-link-prefix {
+    \tposition: absolute;
+    \twidth: 1px;
+    \theight: 1px;
+    \toverflow: hidden;
+    \tclip-path: inset(50%);
+    \twhite-space: nowrap;
+    }
+    .note-return::before {
+    \tcontent: "↩ " / "";
+    }
+    """
 
     private static func stylesheet(baseFontPointSize: CGFloat) -> String {
         // The web view's own text scaling is left alone; instead the root font
@@ -266,7 +281,7 @@ nonisolated enum HTMLTemplate {
 
     /// Shared export CSS, independent of the in-app preview's text sizing.
     static func exportStylesheet(for style: HTMLExportStyle) -> String {
-        style == .ghostWriter ? ghostWriterExportStylesheet : exportStylesheet
+        (style == .ghostWriter ? ghostWriterExportStylesheet : exportStylesheet) + "\n" + noteLinkStyles
     }
 
     private static let ghostWriterExportStylesheet = """

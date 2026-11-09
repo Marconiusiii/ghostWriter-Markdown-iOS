@@ -1,28 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "HTML style": {
-      "comment": "HTML export style picker. Spanish wording awaits translator review.",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Estilo HTML"
-          }
-        }
-      }
-    },
-    "Standard": {
-      "comment": "HTML export style picker. Spanish wording awaits translator review.",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Estándar"
-          }
-        }
-      }
-    },
     "" : {
 
     },
@@ -588,6 +566,9 @@
           }
         }
       }
+    },
+    "Ask for a name" : {
+
     },
     "Ask for a Title" : {
       "comment" : "NewDocumentCreationMode.swift:19",
@@ -3098,6 +3079,15 @@
         }
       }
     },
+    "Footnote" : {
+
+    },
+    "Footnote inserted." : {
+
+    },
+    "Footnote text" : {
+
+    },
     "Footnotes are imported as markdown footnote references with their text collected at the end of the document. Tracked insertions are imported as ordinary text, and tracked deletions are discarded. Comments are not imported." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3543,6 +3533,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HTML conserva la estructura del documento, incrusta las imágenes adjuntas compatibles y conserva las descripciones de las imágenes. El tamaño del texto depende de la app utilizada para abrirlo."
+          }
+        }
+      }
+    },
+    "HTML style" : {
+      "comment" : "HTML export style picker. Spanish wording awaits translator review.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estilo HTML"
           }
         }
       }
@@ -4564,6 +4565,12 @@
           }
         }
       }
+    },
+    "New document settings" : {
+
+    },
+    "New documents" : {
+
     },
     "New Documents" : {
       "comment" : "SettingsView.swift:104",
@@ -6090,6 +6097,17 @@
         }
       }
     },
+    "Standard" : {
+      "comment" : "HTML export style picker. Spanish wording awaits translator review.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estándar"
+          }
+        }
+      }
+    },
     "Standard Word output" : {
 
     },
@@ -7268,6 +7286,9 @@
         }
       }
     },
+    "Use app setting" : {
+
+    },
     "Use Indent and Outdent above the on-screen keyboard to change the nesting level of the current line or selected lines. Choose tabs, two spaces, or four spaces in Settings > Editing." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -7325,6 +7346,9 @@
           }
         }
       }
+    },
+    "Use today’s date" : {
+
     },
     "Use Today’s Date" : {
       "comment" : "NewDocumentCreationMode.swift:21",

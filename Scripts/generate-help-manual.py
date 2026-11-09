@@ -13,7 +13,7 @@ for path in ['ghostWriter/Word/WordExportHelpContent.swift', 'ghostWriter/Export
     source += '\n' + (root / path).read_text()
 source += r'''
 var manual = "# ghostWriter Help Manual\n\n"
-manual += "Open ghostWriter Help Manual from the Library or the ghostWriter Help Manual button in Help. After editing, choose Back, then Save to keep your edits, Don’t Save to discard them, or Cancel to continue editing. To save while reading, choose File Actions > Save Now.\n\n"
+manual += "You can read this manual in the Library or open it from the ghostWriter Help Manual button in Help. Your Library copy is editable, so you can try a Markdown example right here or add a note of your own.\n\nWhen you choose Back after editing, choose Save to keep your changes, Don’t Save to discard them, or Cancel to keep reading and editing. You can also save as you go with File Actions > Save Now.\n\n"
 func appendTopic(_ topic: HelpTopic, level: Int) {
     manual += String(repeating: "#", count: level) + " " + topic.title + "\n\n"
     manual += topic.paragraphs.joined(separator: "\n\n") + "\n\n"

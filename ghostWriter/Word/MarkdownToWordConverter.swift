@@ -49,6 +49,7 @@ nonisolated enum MarkdownToWordConverter {
         try checkCancellation()
         var lines = markdown.components(separatedBy: "\n")
         let notes = MarkdownFootnotes(lines: &lines)
+        if let heading = notes.headingLineInBody { lines.removeSubrange(heading...) }
         let links = try extractLinkDefinitions(&lines, checkCancellation: checkCancellation)
         let definitions = notes.registering(in: links)
         var blocks: [WordBlock] = []

@@ -261,7 +261,7 @@ struct MarkdownInsertionTests {
 extension MarkdownInsertionTests {
     @Test func footnotePreservesSelectionAndSkipsUsedLabel() {
         let result = MarkdownInsertion.apply(.footnote("First\nNext"), in: "👻B after [^1]", selection: TextSelection(location: 1, length: 1))
-        #expect(result.text == "👻B[^2] after [^1]\n\n[^2]: First\n    Next")
+        #expect(result.text == "👻B[^2] after [^1]\n\n## Footnotes\n\n[^2]: First\n    Next")
         #expect(result.selection.location == 6)
     }
 
@@ -270,10 +270,51 @@ extension MarkdownInsertionTests {
         let html = MarkdownRenderer.html(from: source)
         #expect(html.contains("id=\"footnote-1-ref-2\""))
         #expect(html.contains("href=\"#footnote-1-ref-2\""))
-        #expect(html.contains("Footnote 2:</strong> Alpha"))
+        #expect(html.contains("<h2>Footnotes</h2><ol>"))
+        #expect(html.contains("<li id=\"footnote-2\" tabindex=\"-1\">Alpha"))
+        #expect(html.contains("Footnote </span>1a</a>"))
+        #expect(html.contains("Footnote </span>1b</a>"))
+        #expect(html.contains("Return to </span>1b</a>"))
+        #expect(html.contains("Footnote </span>2</a>"))
         #expect(html.contains("<code>[^b]</code>"))
         let normalized = CompilationMarkdownWriter.write(MarkdownDocumentParser.parse(source))
         #expect(normalized.contains("[^b]: Bravo\n    Continued"))
+    }
+
+    @Test func insertionReusesRenamedHeadingAndUpgradesOlderDefinitions() {
+        for heading in ["", "## Sources\n\n"] {
+            let source = "A[^old]. B.\n\n" + heading + "[^old]: Original."
+            let result = MarkdownInsertion.apply(.footnote("New."), in: source, selection: TextSelection(location: 10, length: 0))
+            let title = heading.isEmpty ? "Footnotes" : "Sources"
+            #expect(result.text == "A[^old]. B[^1].\n\n## " + title + "\n\n[^old]: Original.\n\n[^1]: New.")
+            let html = MarkdownRenderer.html(from: result.text)
+            #expect(html.contains("<h2>" + title + "</h2><ol>"))
+            #expect(html.components(separatedBy: "<h2>").count == 2)
+            let word = MarkdownToWordConverter.document(from: result.text)
+            #expect(word.footnotes.count == 2)
+            #expect(!word.blocks.contains { block in
+                if case .paragraph(let p) = block { return p.headingLevel == 2 }
+                return false
+            })
+        }
+    }
+
+    @Test func aHeadingThatCitesANoteIsPreservedAsBodyContent() {
+        let source = "# Guide\n\n## Directions[^map]\n\n[^map]: Trail map."
+        let word = MarkdownToWordConverter.document(from: source)
+        #expect(word.blocks.contains { block in
+            guard case .paragraph(let paragraph) = block else { return false }
+            return paragraph.headingLevel == 2 && paragraph.runs.contains { $0.footnoteLabel == "map" }
+        })
+        #expect(MarkdownRenderer.html(from: source).contains("<h2>Footnotes</h2><ol>"))
+    }
+
+    @Test func repeatedNoteLettersContinueAfterZ() {
+        let source = Array(repeating: "Text[^map]", count: 27).joined(separator: " ") + "\n\n[^map]: Map."
+        let html = MarkdownRenderer.html(from: source)
+        #expect(html.contains("Footnote </span>1z</a>"))
+        #expect(html.contains("href=\"#footnote-1-ref-27\"><span class=\"note-link-prefix\">Return to </span>1aa</a>"))
+        #expect(html.components(separatedBy: "<li id=").count == 2)
     }
 
     @Test func wordStoresRepeatedReferencesAsOneEditableNote() throws {
@@ -292,6 +333,12 @@ extension MarkdownInsertionTests {
         let markdown = CompilationMarkdownWriter.write(document)
         #expect(markdown.contains("[^doc1-n]: First"))
         #expect(markdown.contains("[^doc2-n]: Second"))
+        let html = EPUBWriter.compilationHTML(title: "Collection", document: document, sourceDirectory: FileManager.default.temporaryDirectory, language: "en")
+        #expect(html.contains("<ol start=\"2\">"))
+        for n in 1...2 {
+            #expect(html.contains("id=\"footnote-\(n)\" tabindex=\"-1\""))
+            #expect(html.contains("href=\"#footnote-\(n)-ref-1\""))
+        }
         let parsed = MarkdownDocumentParser.parse(markdown)
         #expect(parsed.footnoteCount == 2)
         let word = try WordCompilation.document(sources: sources, options: WordExportOptions())

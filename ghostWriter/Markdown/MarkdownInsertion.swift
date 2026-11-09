@@ -86,9 +86,26 @@ enum MarkdownInsertion {
             let marker = "[^\(number)]"
             let selected = selectedText(in: text, selection: selection)
             let insertion = replaceSelection(in: text, selection: selection, with: selected + marker)
-            let separator = insertion.text.hasSuffix("\n\n") ? "" : (insertion.text.hasSuffix("\n") ? "\n" : "\n\n")
+            var lines = insertion.text.components(separatedBy: "\n")
+            var parsedLines = lines
+            let notes = MarkdownFootnotes(lines: &parsedLines)
+            var caret = insertion.selection
+            let hasEmptyNotesHeading = lines.last { !$0.trimmingCharacters(in: .whitespaces).isEmpty }?
+                .trimmingCharacters(in: .whitespaces) == "## Footnotes"
+            if notes.headingLineInBody == nil && !hasEmptyNotesHeading {
+                if let first = notes.trailingDefinitionLine {
+                    let offset = lines[..<first].reduce(0) { $0 + $1.count + 1 }
+                    lines.insert(contentsOf: ["## Footnotes", ""], at: first)
+                    if caret.location >= offset { caret.location += "## Footnotes\n\n".count }
+                } else {
+                    if lines.last != "" { lines.append("") }
+                    lines.append("## Footnotes")
+                }
+            }
+            if lines.last != "" { lines.append("") }
             let body = note.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: "\n    ")
-            return MarkdownInsertionResult(text: insertion.text + separator + marker + ": " + body, selection: insertion.selection)
+            lines.append(marker + ": " + body)
+            return MarkdownInsertionResult(text: lines.joined(separator: "\n"), selection: caret)
         case .link(let label, let address):
             return link(
                 in: text,

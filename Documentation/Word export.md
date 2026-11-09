@@ -2,7 +2,7 @@
 
 To export your open document, choose File Actions > Share > Word Document. To combine documents, choose Export Compilation… on a folder and select Word Document. When the file is ready, share it or choose Save to Files.
 
-Headings become Word heading styles, lists become Word lists, and tables use their first row as column headings. Links and supported text formatting are retained. Quotes and code blocks receive paragraph styles.
+You can continue working with the structure you set up in Markdown. Use Word’s heading navigation to move between sections, edit list items, or add rows to a table. The first row contains your column headings. Links and text formatting carry over, and quotes and code blocks have their own paragraph styles.
 
 Task items begin with Completed or Not completed. Markdown footnotes become editable Word footnotes. Repeated references point to the same note.
 
@@ -12,9 +12,9 @@ Choose Word Stylesheet in the exporter to apply a named JSON stylesheet.
 
 ## Named stylesheets
 
-Choose a stylesheet with the wheel picker when exporting a Word document or compilation. Standard Word output uses normal formatting. Your selection is remembered for the next Word export.
+A Word stylesheet lets you reuse formatting across documents. For example, you could give a set of handouts larger type and wider line spacing. When exporting a document or compilation, choose Large Print, Standard Word output, or your own stylesheet in the Word Stylesheet picker. Your choice carries over to the next Word export.
 
-In Files, add named JSON files to Word Stylesheets in your active ghostWriter storage location. The folder is created when you open Word export options. A Large Print stylesheet is supplied once. Existing word-theme.json files are supported.
+To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.
 
 The exporter checks the files and explains invalid or unavailable choices. Correct the reported problem or choose Standard Word output. A selected file is read again at export time so changes apply to the next export.
 
