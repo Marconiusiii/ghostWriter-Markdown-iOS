@@ -164,6 +164,7 @@ nonisolated enum PDFTextLayout {
                     ))
                 }
 
+            case .footnote(let mark): result.append(NSAttributedString(string: mark.text, attributes: attributes(for: style)))
             case .lineBreak:
                 result.append(NSAttributedString(
                     string: "\u{2028}",

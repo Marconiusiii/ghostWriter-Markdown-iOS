@@ -13,7 +13,7 @@ for path in ['ghostWriter/Word/WordExportHelpContent.swift', 'ghostWriter/Export
     source += '\n' + (root / path).read_text()
 source += r'''
 var manual = "# ghostWriter Help Manual\n\n"
-manual += "Open ghostWriter Help Manual in the library or from the button at the top of Help. The manual is editable immediately, but changes are not saved automatically. When you go Back with changes, choose Save to keep them, Don’t Save to discard them and return to the Library, or Cancel to continue editing. File Actions > Save Now explicitly saves your changes. Previously saved changes remain when you reopen the manual.\n\n"
+manual += "Open ghostWriter Help Manual from the Library or the ghostWriter Help Manual button in Help. After editing, choose Back, then Save to keep your edits, Don’t Save to discard them, or Cancel to continue editing. To save while reading, choose File Actions > Save Now.\n\n"
 func appendTopic(_ topic: HelpTopic, level: Int) {
     manual += String(repeating: "#", count: level) + " " + topic.title + "\n\n"
     manual += topic.paragraphs.joined(separator: "\n\n") + "\n\n"

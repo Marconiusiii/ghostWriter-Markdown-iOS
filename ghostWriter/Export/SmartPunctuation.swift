@@ -91,6 +91,7 @@ nonisolated enum SmartPunctuation {
                 case .code(let text): chunks.append(Chunk(text: text, protected: true))
                 case .emphasis(let c), .strong(let c), .strikethrough(let c), .underline(let c), .link(_, let c): collect(c)
                 case .image: chunks.append(Chunk(text: "\u{FFFC}", protected: true))
+                case .footnote(let mark): chunks.append(Chunk(text: mark.markdown, protected: true))
                 case .lineBreak: chunks.append(Chunk(text: "\n", protected: true))
                 }
             }
@@ -103,7 +104,7 @@ nonisolated enum SmartPunctuation {
                 switch value {
                 case .text:
                     defer { index += 1 }; return .text(converted[index])
-                case .code, .image, .lineBreak: index += 1; return value
+                case .footnote, .code, .image, .lineBreak: index += 1; return value
                 case .emphasis(let c): return .emphasis(rebuild(c))
                 case .strong(let c): return .strong(rebuild(c))
                 case .strikethrough(let c): return .strikethrough(rebuild(c))

@@ -16,6 +16,7 @@ struct MarkdownInsertionResult: Equatable {
 
 enum MarkdownInsertionCommand: Equatable {
     case heading(level: Int)
+    case footnote(String)
     case link(label: String, address: String)
     case image(alternativeText: String, address: String)
     case tactileGraphic(description: String, address: String)
@@ -35,6 +36,7 @@ enum MarkdownInsertionCommand: Equatable {
         switch self {
         case .heading(let level):
             return String(localized: "Heading level \(min(max(1, level), 6)) applied.")
+        case .footnote: return String(localized: "Footnote inserted.")
         case .link:
             return String(localized: "Link created.")
         case .image:
@@ -78,6 +80,15 @@ enum MarkdownInsertion {
         switch command {
         case .heading(let level):
             return heading(level: level, in: text, selection: selection)
+        case .footnote(let note):
+            var number = 1
+            while text.contains("[^\(number)]") { number += 1 }
+            let marker = "[^\(number)]"
+            let selected = selectedText(in: text, selection: selection)
+            let insertion = replaceSelection(in: text, selection: selection, with: selected + marker)
+            let separator = insertion.text.hasSuffix("\n\n") ? "" : (insertion.text.hasSuffix("\n") ? "\n" : "\n\n")
+            let body = note.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: "\n    ")
+            return MarkdownInsertionResult(text: insertion.text + separator + marker + ": " + body, selection: insertion.selection)
         case .link(let label, let address):
             return link(
                 in: text,

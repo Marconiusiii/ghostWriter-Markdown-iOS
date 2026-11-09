@@ -30,6 +30,7 @@ nonisolated enum CompilationMarkdownWriter {
             case .image(let image):
                 let title = image.title.map { " \"" + $0.replacingOccurrences(of: "\"", with: "\\\"") + "\"" } ?? ""
                 return "![" + escape(image.alternativeText ?? "") + "](<" + image.source.replacingOccurrences(of: " ", with: "%20") + ">" + title + ")"
+            case .footnote(let mark): return mark.markdown
             case .lineBreak: return "  \n"
             }
         }.joined()
@@ -40,7 +41,11 @@ nonisolated enum CompilationMarkdownWriter {
             case .heading(let level, let c):
                 headingCounter += 1
                 return (includesHeadingAnchors ? "<a id=\"heading-\(headingCounter)\"></a>\n\n" : "") + String(repeating: "#", count: level) + " " + inline(c)
-            case .paragraph(let c): return inline(c)
+            case .paragraph(let c):
+                if case .footnote(let mark) = c.first, mark.kind == .definition {
+                    return inline(c).replacingOccurrences(of: "  \n", with: "\n    ")
+                }
+                return inline(c)
             case .blockQuote(let c): return blocks(c, headingCounter: &headingCounter, includesHeadingAnchors: includesHeadingAnchors).components(separatedBy: "\n").map { "> " + $0 }.joined(separator: "\n")
             case .codeBlock(let language, let code):
                 let count = max(3, (code.split(whereSeparator: { $0 != "`" }).map(\.count).max() ?? 0) + 1)

@@ -1,45 +1,19 @@
 # ghostWriter Markdown
 
-ghostWriter Markdown is a lightweight, accessibility-first Markdown editor for
-iPhone and iPad. It is designed as a blind-first writing environment while
-remaining straightforward and comfortable for every writer.
-
-The app keeps documents as ordinary Markdown files, uses native iOS controls,
-and provides structured HTML rendering without requiring an account, analytics,
-or a developer-operated online service.
+ghostWriter Markdown is an accessibility-first Markdown editor for iPhone and iPad. Write with the native text editor, navigate by heading with Outline, and read a formatted preview with Render.
 
 ## Accessibility
 
-Accessibility is a core part of ghostWriter's interface rather than an optional
-mode. The app is developed toward WCAG 2.2 Level AA and tested with VoiceOver as
-a primary interaction method.
+- Use VoiceOver Actions on Library files and folders.
+- Choose editing announcements and the information shown and spoken for each Library row.
+- Navigate headings, edit with a braille display or hardware keyboard, and use Find and Replace.
+- Adjust Dynamic Type, editor font, appearance, and the editor status bar.
 
-Accessibility features include:
+## Writing
 
-- A predictable, linear VoiceOver reading order
-- Native controls with their expected roles and interactions
-- Outline navigation that moves the insertion point and VoiceOver focus to a
-  selected heading
-- A configurable editor Status Bar for line, column, document, heading, and
-  selection information
-- Dynamic Type support, including accessibility text sizes
-- System, monospaced, rounded, and serif editor font choices
-- Light, dark, and system appearance options
-- Native text editing, selection, dictation, braille input, and Find and Replace
-- Voice Control, Switch Control, and hardware keyboard compatibility through
-  standard iOS components
-- Accessible rendered HTML with semantic headings, lists, tables, links, and
-  landmarks
-- Reduced-motion support and visible keyboard focus in rendered documents
-- Native menus, pickers, and sheet dismissal
+Choose a naming preference when creating a folder, or choose New document settings in its actions. Each folder can follow the app setting, prompt for a name, or use today’s date.
 
-The app interface is responsible for providing an accessible editing and file
-management experience. The author of a document remains responsible for the
-accessibility of the content they create, including heading structure, link
-wording, image alternative text, and table design.
-
-Accessibility testing is an ongoing process. Reports from VoiceOver and other
-assistive technology users are especially welcome.
+Choose Insert > Footnote or type a reference such as `[^source]` and a definition such as `[^source]: Publication details.` Render and HTML link references to notes. Word exports editable footnotes.
 
 ## Compilation export
 

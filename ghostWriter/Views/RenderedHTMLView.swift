@@ -126,6 +126,11 @@ struct HTMLWebView: UIViewRepresentable {
                 return
             }
 
+            if url.fragment != nil, let current = webView.url,
+               url.absoluteString.components(separatedBy: "#").first == current.absoluteString.components(separatedBy: "#").first {
+                decisionHandler(.allow)
+                return
+            }
             decisionHandler(.cancel)
             UIApplication.shared.open(url)
         }

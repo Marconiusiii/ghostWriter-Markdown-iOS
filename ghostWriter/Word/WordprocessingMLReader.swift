@@ -262,6 +262,10 @@ nonisolated enum WordprocessingMLReader {
                     }
                 }
                 flushText()
+            case "fldSimple" where node.attribute("instr")?.firstMatch(of: #/NOTEREF GWNote([0-9]+) /#) != nil:
+                if let match = node.attribute("instr")?.firstMatch(of: #/NOTEREF GWNote([0-9]+) /#) {
+                    result.append(WordRun(text: "[^\(match.1)]"))
+                }
             case "hyperlink":
                 let relationshipID = node.attribute("id")
                 let anchor = node.attribute("anchor")

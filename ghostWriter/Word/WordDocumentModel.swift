@@ -31,6 +31,7 @@ nonisolated struct WordRun: Equatable, Sendable {
     var italic = false
     var underline = false
     var strikethrough = false
+    var footnoteLabel: String?
     var inlineCode = false
     var hyperlink: String?
     var image: WordImage?

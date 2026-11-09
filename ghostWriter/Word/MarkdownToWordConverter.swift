@@ -12,7 +12,10 @@ nonisolated enum MarkdownToWordConverter {
     ) throws -> Data {
         var document = document(from: markdown, title: title, thematicSeparator: thematicSeparator, usesOpeningPair: theme?.title != nil && theme?.subtitle != nil)
         document = applyingTheme(theme, to: document)
-        if usesSmartPunctuation { document.blocks = try SmartPunctuation.wordBlocks(document.blocks) }
+        if usesSmartPunctuation {
+            document.blocks = try SmartPunctuation.wordBlocks(document.blocks)
+            document.footnotes = try document.footnotes.mapValues(SmartPunctuation.wordBlocks)
+        }
         return try WordprocessingMLWriter.write(
             title: title,
             document: document,
@@ -45,7 +48,9 @@ nonisolated enum MarkdownToWordConverter {
     static func document(from markdown: String, thematicSeparator: ThematicSeparator = .none, checkCancellation: () throws -> Void) rethrows -> WordDocumentModel {
         try checkCancellation()
         var lines = markdown.components(separatedBy: "\n")
-        let definitions = try extractLinkDefinitions(&lines, checkCancellation: checkCancellation)
+        let notes = MarkdownFootnotes(lines: &lines)
+        let links = try extractLinkDefinitions(&lines, checkCancellation: checkCancellation)
+        let definitions = notes.registering(in: links)
         var blocks: [WordBlock] = []
         var index = 0
         var nextListIdentifier = 1
@@ -243,7 +248,14 @@ nonisolated enum MarkdownToWordConverter {
                 }
             }
         }
-        return WordDocumentModel(blocks: blocks)
+        var model = WordDocumentModel(blocks: blocks)
+        for label in notes.labels {
+            let lines = notes.definitions[label]!.components(separatedBy: "\n")
+            model.footnotes[label] = lines.map {
+                .paragraph(WordParagraph(runs: inlineRuns($0, definitions: links)))
+            }
+        }
+        return model
     }
 
     static func applyingTheme(_ theme: WordExportTheme?, to document: WordDocumentModel) -> WordDocumentModel {
@@ -313,6 +325,11 @@ nonisolated enum MarkdownToWordConverter {
                     externalTarget: image.source
                 )
                 runs.append(run)
+            case .footnote(let mark):
+                var run = inherited
+                run.footnoteLabel = mark.label
+                run.text = mark.markdown
+                runs.append(run)
             case .lineBreak:
                 var run = inherited
                 run.text = "\n"
@@ -332,6 +349,7 @@ nonisolated enum MarkdownToWordConverter {
                previous.strikethrough == run.strikethrough,
                previous.inlineCode == run.inlineCode,
                previous.hyperlink == run.hyperlink,
+               previous.footnoteLabel == nil, run.footnoteLabel == nil,
                previous.image == nil,
                run.image == nil {
                 previous.text += run.text
@@ -413,7 +431,7 @@ nonisolated enum MarkdownToWordConverter {
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
                 insideCodeBlock.toggle()
                 remaining.append(line)
-            } else if !insideCodeBlock,
+            } else if !insideCodeBlock, !trimmed.hasPrefix("[^"),
                       let match = trimmed.firstMatch(
                         of: /^\[([^\]]+)\]:\s*(\S+)(?:\s+["'(].*["')])?$/
                       ) {

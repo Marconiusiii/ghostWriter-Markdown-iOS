@@ -30,6 +30,7 @@ struct LibraryView: View {
     @State private var iCloudMonitor = ICloudDocumentMonitor()
     @State private var searchText = ""
     @State private var libraryEditMode = EditMode.inactive
+    @State private var creationSettingsFolder: LibraryFolder?
     @State private var countFolder: LibraryFolder?
     @State private var countDocument: Document?
     @State private var wordCountReturnURL: URL?
@@ -161,6 +162,18 @@ struct LibraryView: View {
         .onChange(of: currentDirectory) { _, _ in libraryEditMode = .inactive }
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
         .focusedSceneValue(\.newLibraryDocument, canCreateUsingCommand ? { newDocument() } : nil)
+        .sheet(item: $creationSettingsFolder) { folder in
+            NavigationStack {
+                Form {
+                    FolderCreationPicker(selection: Binding(
+                        get: { libraryMetadata.creationMode(in: folder.url) },
+                        set: { libraryMetadata.setCreationMode($0, in: folder.url) }
+                    ))
+                }
+                .navigationTitle("New document settings")
+                .toolbar { Button("Done") { creationSettingsFolder = nil } }
+            }
+        }
         .sheet(item: $countFolder) { folder in FolderCountView(folder: folder) }
         .sheet(item: $countDocument, onDismiss: finishWordCountPresentation) { document in
             DocumentCountView(document: document)
@@ -257,8 +270,10 @@ struct LibraryView: View {
             }
         }
         .sheet(isPresented: $showingNewFolder) {
-            NewFolderView { name in
-                createFolder(named: name)
+            NewFolderView { name, mode in
+                if let folder = store.createFolder(named: name, in: currentDirectory) {
+                    libraryMetadata.setCreationMode(mode, in: folder.url)
+                }
             }
         }
         .sheet(item: $movingItem) { item in
@@ -551,6 +566,7 @@ struct LibraryView: View {
                 .accessibilityAddTraits(.isHeader)
                 .contextMenu {
                     if let currentFolderURL {
+                        Button("New document settings") { creationSettingsFolder = LibraryFolder(url: currentFolderURL) }
                         Button("Total Word Count") { countFolder = LibraryFolder(url: currentFolderURL) }
                         Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
@@ -560,6 +576,7 @@ struct LibraryView: View {
                 }
                 .accessibilityActions {
                     if let currentFolderURL {
+                        Button("New document settings") { creationSettingsFolder = LibraryFolder(url: currentFolderURL) }
                         Button("Total Word Count") { countFolder = LibraryFolder(url: currentFolderURL) }
                         Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
@@ -696,6 +713,7 @@ struct LibraryView: View {
         .buttonStyle(.plain)
 
         let accessibleRow = primaryRow
+            .accessibilityAction(named: "New document settings") { creationSettingsFolder = folder }
             .accessibilityAction(named: "Total Word Count") { countFolder = folder }
             .accessibilityAction(named: libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
             .accessibilityAction(named: "Export Compilation…") {
@@ -742,6 +760,7 @@ struct LibraryView: View {
             }
 
         return swipeRow.contextMenu {
+            Button("New document settings") { creationSettingsFolder = folder }
             Button("Total Word Count") { countFolder = folder }
             Button(libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
             Button("Export Compilation…") { compilationFolder = folder }
@@ -1154,13 +1173,13 @@ struct LibraryView: View {
             && !showingNewDocument && !showingNewFolder && !showingSettings
             && !showingRecentlyDeleted && !showingImporter && !showingPowerPointImportOptions
             && !showingWelcome && !preparingHelpManual && !showingShare && !isImporting
-            && countFolder == nil && wordCountReturnURL == nil && compilationFolder == nil && renderingSession == nil
+            && creationSettingsFolder == nil && countFolder == nil && wordCountReturnURL == nil && compilationFolder == nil && renderingSession == nil
             && renamingDocument == nil && renamingFolder == nil && movingItem == nil
             && pendingDeletion == nil && pendingFolderDeletion == nil
     }
 
     private func newDocument() {
-        switch settings.newDocumentCreationMode {
+        switch libraryMetadata.creationMode(in: currentDirectory) ?? settings.newDocumentCreationMode {
         case .askForTitle:
 
             showingNewDocument = true
@@ -1185,10 +1204,6 @@ struct LibraryView: View {
 
             beginEditing(DocumentSession(document: document, text: ""))
         }
-    }
-
-    private func createFolder(named name: String) {
-        _ = store.createFolder(named: name, in: currentDirectory)
     }
 
     private func open(_ folder: LibraryFolder) {

@@ -3,6 +3,7 @@
 //  ghostWriterTests
 //
 
+import Foundation
 import Testing
 @testable import ghostWriter
 
@@ -254,5 +255,52 @@ struct MarkdownInsertionTests {
         #expect(MarkdownInsertionCommand.link(label: "Home", address: "/").confirmation == "Link created.")
         #expect(MarkdownInsertionCommand.image(alternativeText: "", address: "/image").confirmation == "Image created.")
         #expect(MarkdownInsertionCommand.table(columns: 3, rows: 4).confirmation == "Table created, 3 columns and 4 rows.")
+    }
+}
+
+extension MarkdownInsertionTests {
+    @Test func footnotePreservesSelectionAndSkipsUsedLabel() {
+        let result = MarkdownInsertion.apply(.footnote("First\nNext"), in: "👻B after [^1]", selection: TextSelection(location: 1, length: 1))
+        #expect(result.text == "👻B[^2] after [^1]\n\n[^2]: First\n    Next")
+        #expect(result.selection.location == 6)
+    }
+
+    @Test func notesLinkEachOccurrenceAndKeepLiteralCode() {
+        let source = "First[^b], second[^a], again[^b]. ``[^b]``\n\n[^a]: Alpha\n[^b]: Bravo\n    Continued"
+        let html = MarkdownRenderer.html(from: source)
+        #expect(html.contains("id=\"footnote-1-ref-2\""))
+        #expect(html.contains("href=\"#footnote-1-ref-2\""))
+        #expect(html.contains("Footnote 2:</strong> Alpha"))
+        #expect(html.contains("<code>[^b]</code>"))
+        let normalized = CompilationMarkdownWriter.write(MarkdownDocumentParser.parse(source))
+        #expect(normalized.contains("[^b]: Bravo\n    Continued"))
+    }
+
+    @Test func wordStoresRepeatedReferencesAsOneEditableNote() throws {
+        let data = try MarkdownToWordConverter.convert(title: "Notes", markdown: "A[^n] and B[^n].\n\n[^n]: A **detail**.")
+        let imported = try WordToMarkdownConverter.convert(data: data)
+        #expect(imported.contains("A[^1] and B[^1]."))
+        #expect(imported.contains("[^1]:"))
+        #expect(imported.contains("**detail**"))
+    }
+
+    @Test func compilationsResolveRepeatedLabelsWithinTheirSourceDocument() throws {
+        let sources = ["First", "Second"].map { title in
+            WordCompilationSource(title: title, markdown: "Text[^n].\n\n[^n]: " + title, language: "en")
+        }
+        let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: true, assetDirectory: FileManager.default.temporaryDirectory)
+        let markdown = CompilationMarkdownWriter.write(document)
+        #expect(markdown.contains("[^doc1-n]: First"))
+        #expect(markdown.contains("[^doc2-n]: Second"))
+        let parsed = MarkdownDocumentParser.parse(markdown)
+        #expect(parsed.footnoteCount == 2)
+        let word = try WordCompilation.document(sources: sources, options: WordExportOptions())
+        #expect(word.footnotes.count == 2)
+        let labels = word.blocks.flatMap { block -> [String] in
+            guard case .paragraph(let paragraph) = block else { return [] }
+            return paragraph.runs.compactMap(\.footnoteLabel)
+        }
+        #expect(labels.count == 2)
+        #expect(Set(labels) == Set(word.footnotes.keys))
     }
 }

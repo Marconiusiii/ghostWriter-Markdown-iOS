@@ -18,7 +18,8 @@
 import SwiftUI
 
 struct NewFolderView: View {
-    let onCreate: (String) -> Void
+    let onCreate: (String, NewDocumentCreationMode?) -> Void
+    @State private var creationMode: NewDocumentCreationMode?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,41 +28,45 @@ struct NewFolderView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("New Folder")
-                    .font(.title.bold())
-                    .accessibilityAddTraits(.isHeader)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("New Folder")
+                        .font(.title.bold())
+                        .accessibilityAddTraits(.isHeader)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(fieldLabel)
-                        .font(.subheadline)
-                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(fieldLabel)
+                            .font(.subheadline)
+                            .accessibilityHidden(true)
 
-                    TextField("", text: $name)
-                        .textFieldStyle(.roundedBorder)
-                        .focused($nameFieldFocused)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                        .accessibilityLabel(fieldLabel)
-                }
-
-                // A row of buttons at an accessibility text size runs out of width
-                // and truncates, so the two stack instead.
-                buttonLayout {
-                    Button("Cancel") { dismiss() }
-                        .buttonStyle(.bordered)
-
-                    Button("Create") {
-                        onCreate(name)
-                        dismiss()
+                        TextField("", text: $name)
+                            .textFieldStyle(.roundedBorder)
+                            .focused($nameFieldFocused)
+                            .textInputAutocapitalization(.words)
+                            .autocorrectionDisabled()
+                            .accessibilityLabel(fieldLabel)
                     }
-                    .ghostProminentButtonStyle()
-                    .disabled(trimmedName.isEmpty)
-                }
 
-                Spacer(minLength: 0)
+                    FolderCreationPicker(selection: $creationMode)
+
+                    // A row of buttons at an accessibility text size runs out of width
+                    // and truncates, so the two stack instead.
+                    buttonLayout {
+                        Button("Cancel") { dismiss() }
+                            .buttonStyle(.bordered)
+
+                        Button("Create") {
+                            onCreate(name, creationMode)
+                            dismiss()
+                        }
+                        .ghostProminentButtonStyle()
+                        .disabled(trimmedName.isEmpty)
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .padding(20)
             }
-            .padding(20)
             .background(Color.pageBackground)
             .onAppear { nameFieldFocused = true }
             .toolbar {
@@ -94,6 +99,24 @@ struct NewFolderView: View {
 
         layout {
             content()
+        }
+    }
+}
+
+struct FolderCreationPicker: View {
+    @Binding var selection: NewDocumentCreationMode?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("New documents").accessibilityHidden(true)
+            Picker("New documents", selection: $selection) {
+                Text("Use app setting").tag(NewDocumentCreationMode?.none)
+                Text("Ask for a name").tag(Optional(NewDocumentCreationMode.askForTitle))
+                Text("Use today’s date").tag(Optional(NewDocumentCreationMode.useTodaysDate))
+            }
+            .pickerStyle(.wheel)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("New documents")
         }
     }
 }

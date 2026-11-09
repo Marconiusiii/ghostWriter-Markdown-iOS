@@ -22,6 +22,7 @@ import Foundation
 /// which may nest further.
 nonisolated struct ExportDocument: Equatable, Sendable {
     var blocks: [ExportBlock] = []
+    var footnoteCount = 0
     var compilationSections: [ExportCompilationSection] = []
     var compilationLinkedAssets: [String] = []
 
@@ -148,6 +149,7 @@ nonisolated enum ExportAlignment: Equatable, Sendable {
 /// A span of inline content. Formatting nests, so emphasis inside a link inside
 /// a heading survives to every output format.
 nonisolated indirect enum ExportInline: Equatable, Sendable {
+    case footnote(FootnoteMark)
     case text(String)
     case emphasis([ExportInline])
     case strong([ExportInline])
@@ -200,7 +202,7 @@ extension ExportDocument {
                      .strikethrough(let children), .underline(let children),
                      .link(_, let children):
                     collect(inline: children)
-                case .text, .code, .lineBreak:
+                case .footnote, .text, .code, .lineBreak:
                     break
                 }
             }
@@ -242,6 +244,7 @@ extension ExportInline {
     /// needed.
     nonisolated var plainText: String {
         switch self {
+        case .footnote(let mark): return mark.text
         case .text(let value):
             return value
         case .emphasis(let children),

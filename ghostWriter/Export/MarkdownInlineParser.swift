@@ -49,13 +49,26 @@ nonisolated enum MarkdownInlineParser {
             // Inline code binds tighter than everything else — markdown inside
             // backticks is never interpreted.
             if remainder.first == "`" {
-                let afterOpen = remainder.dropFirst()
-                if let close = afterOpen.firstIndex(of: "`") {
-                    flushLiteral()
-                    result.append(.code(String(afterOpen[..<close])))
-                    remainder = afterOpen[afterOpen.index(after: close)...]
-                    continue
+                let fence = remainder.prefix { $0 == "`" }
+                let content = remainder.dropFirst(fence.count)
+                var scan = content
+                var closed = false
+                while let tick = scan.firstIndex(of: "`") {
+                    let run = scan[tick...].prefix { $0 == "`" }
+                    scan = scan[run.endIndex...]
+                    if run.count == fence.count {
+                        flushLiteral()
+                        result.append(.code(String(content[..<tick])))
+                        remainder = scan
+                        closed = true
+                        break
+                    }
                 }
+                if !closed {
+                    literal += fence
+                    remainder = content
+                }
+                continue
             }
 
             if remainder.hasPrefix("!["),
@@ -66,6 +79,15 @@ nonisolated enum MarkdownInlineParser {
                 continue
             }
 
+            if remainder.hasPrefix("[^"), let end = remainder.firstIndex(of: "]") {
+                let label = String(remainder[remainder.index(remainder.startIndex, offsetBy: 2)..<end])
+                if definitions["^" + label] == "" {
+                    flushLiteral()
+                    result.append(.footnote(FootnoteMark(kind: .reference, label: label)))
+                    remainder = remainder[remainder.index(after: end)...]
+                    continue
+                }
+            }
             if remainder.first == "[",
                let parsed = parseLink(remainder, definitions: definitions) {
                 flushLiteral()
@@ -217,7 +239,7 @@ nonisolated enum MarkdownInlineParser {
             return (
                 .link(
                     destination: destination.value,
-                    content: parseSpans(remainder[label.inner], definitions: definitions)
+                    content: parseSpans(remainder[label.inner], definitions: definitions.filter { !$0.value.isEmpty })
                 ),
                 destination.remainder
             )
@@ -289,12 +311,12 @@ nonisolated enum MarkdownInlineParser {
             guard let reference = bracketedRange(text[index...], openingOffset: 1) else { return nil }
             let key = String(text[index...][reference.inner])
             let lookup = (key.isEmpty ? label : key).lowercased()
-            guard let resolved = definitions[lookup] else { return nil }
+            guard let resolved = definitions[lookup], !resolved.isEmpty else { return nil }
             return (resolved, nil, text[index...][reference.after...])
         }
 
         // A shortcut reference: [label] with a matching definition.
-        if let resolved = definitions[label.lowercased()] {
+        if let resolved = definitions[label.lowercased()], !resolved.isEmpty {
             return (resolved, nil, text[index...])
         }
 

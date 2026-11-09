@@ -223,6 +223,7 @@ nonisolated enum MarkdownRenderer {
                     return "<a href=\"\(MarkdownRenderer.escape(href))\">\(label)</a>"
                 case .image(let image):
                     return renderImage(image)
+                case .footnote(let mark): return mark.html
                 case .lineBreak:
                     return "<br>"
                 }

@@ -54,9 +54,11 @@ nonisolated enum CompilationDocument {
         var headingOffsets: [Int] = []
         var titleInsertions: [Int] = []
         var headingCount = 0
-        for source in sources {
+        var noteCount = 0
+        for (sourceIndex, source) in sources.enumerated() {
             try Task.checkCancellation()
-            var document = MarkdownDocumentParser.parse(source.markdown)
+            var document = MarkdownDocumentParser.parse(source.markdown, footnoteOffset: noteCount, footnotePrefix: "doc\(sourceIndex + 1)-")
+            noteCount += document.footnoteCount
             if case .heading(1, _)? = document.blocks.first { titleInsertions.append(0) }
             else {
                 titleInsertions.append(1)

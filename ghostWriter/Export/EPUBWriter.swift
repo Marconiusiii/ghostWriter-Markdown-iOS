@@ -478,6 +478,7 @@ nonisolated enum EPUBWriter {
                     }
                 case .image(let image):
                     output += renderImage(image)
+                case .footnote(let mark): output += mark.html
                 case .lineBreak:
                     output += "<br/>"
                 }
@@ -506,7 +507,7 @@ nonisolated enum EPUBWriter {
                      .underline(let children),
                      .link(_, let children):
                     return containsImage(children)
-                case .text, .code, .lineBreak:
+                case .text, .code, .footnote, .lineBreak:
                     return false
                 }
             }
@@ -636,7 +637,7 @@ nonisolated enum EPUBWriter {
                      .underline(let children),
                      .link(_, let children):
                     collect(children)
-                case .text, .code, .lineBreak:
+                case .text, .code, .footnote, .lineBreak:
                     continue
                 }
             }
@@ -681,7 +682,7 @@ nonisolated enum EPUBWriter {
                  .underline(let children),
                  .link(_, let children):
                 collectImageSources(inline: children, into: &sources)
-            case .text, .code, .lineBreak:
+            case .text, .code, .footnote, .lineBreak:
                 continue
             }
         }

@@ -30,6 +30,8 @@ nonisolated enum WordprocessingMLWriter {
         var followingParagraphIndent: Double?
         var bookmarksHeadings = false
         var headingNumber = 0
+        var noteNumbers: [String: Int] = [:]
+        var noteOrder: [String] = []
         var hyperlinks: [HyperlinkRelationship] = []
         var images: [ImagePart] = []
 
@@ -99,6 +101,25 @@ nonisolated enum WordprocessingMLWriter {
         }.joined()
         if hasContents { body += "<w:bookmarkEnd w:id=\"0\"/>" }
 
+        // Each primary reference owns a native note. Subsequent references use
+        // a Word cross-reference field to the same numbered bookmark.
+        var notesXML = ""
+        let noteOrder = context.noteOrder
+        for label in noteOrder {
+            guard let number = context.noteNumbers[label], let note = document.footnotes[label] else { continue }
+            var paragraphs = try note.map { try blockXML($0, numberingIDs: numberingIDs, context: &context) }.joined()
+            let marker = "<w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space=\"preserve\"> </w:t></w:r>"
+            if paragraphs.hasPrefix("<w:p>") {
+                let tag = paragraphs.hasPrefix("<w:p><w:pPr>") ? "</w:pPr>" : "<w:p>"
+                if let end = paragraphs.range(of: tag)?.upperBound { paragraphs.insert(contentsOf: marker, at: end) }
+            } else { paragraphs = "<w:p>" + marker + "</w:p>" + paragraphs }
+            notesXML += "<w:footnote w:id=\"\(number)\">\(paragraphs)</w:footnote>"
+        }
+        // Retain definitions still awaiting a reference in a draft.
+        for label in document.footnotes.keys.sorted() where context.noteNumbers[label] == nil {
+            body += "<w:p><w:r><w:t>[^\(xmlText(label))]:</w:t></w:r></w:p>"
+            body += try document.footnotes[label]!.map { try blockXML($0, numberingIDs: numberingIDs, context: &context) }.joined()
+        }
         let hyperlinkXML = context.hyperlinks.map { relationship in
             "<Relationship Id=\"\(relationship.id)\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Target=\"\(xmlAttribute(relationship.target))\" TargetMode=\"External\"/>"
         }.joined()
@@ -113,8 +134,9 @@ nonisolated enum WordprocessingMLWriter {
         let pageOverrides = pageParts.map { part in
             "<Override PartName=\"/word/\(part.name).xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.\(part.kind)+xml\"/>"
         }.joined()
+        let namespaces = #"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative""#
         let documentXML = xmlHeader + """
-        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative"><w:body>\(body)\(pageXML(theme?.page, parts: pageParts, differentFirstPage: theme?.differentFirstPage == true))</w:body></w:document>
+        <w:document \(namespaces)><w:body>\(body)\(pageXML(theme?.page, parts: pageParts, differentFirstPage: theme?.differentFirstPage == true))</w:body></w:document>
         """
         var documentRelationships = xmlHeader + """
         <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdNumbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>\(hyperlinkXML)\(imageXML)\(pageRelationships)</Relationships>
@@ -137,6 +159,17 @@ nonisolated enum WordprocessingMLWriter {
             entries["word/settings.xml"] = data(xmlHeader + "<w:settings xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:updateFields w:val=\"true\"/></w:settings>")
             let types = String(decoding: entries["[Content_Types].xml"]!, as: UTF8.self)
             entries["[Content_Types].xml"] = data(types.replacingOccurrences(of: "</Types>", with: "<Override PartName=\"/word/settings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml\"/></Types>"))
+        }
+        if !notesXML.isEmpty {
+            let rel = "<Relationship Id=\"rIdFootnotes\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Target=\"footnotes.xml\"/>"
+            entries["word/_rels/document.xml.rels"] = data(documentRelationships.replacingOccurrences(of: "</Relationships>", with: rel + "</Relationships>"))
+            let type = "<Override PartName=\"/word/footnotes.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml\"/>"
+            let types = String(decoding: entries["[Content_Types].xml"]!, as: UTF8.self)
+            entries["[Content_Types].xml"] = data(types.replacingOccurrences(of: "</Types>", with: type + "</Types>"))
+            entries["word/footnotes.xml"] = data(xmlHeader + "<w:footnotes " + namespaces + "><w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:type=\"continuationSeparator\" w:id=\"0\"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>" + notesXML + "</w:footnotes>")
+            if !hyperlinkXML.isEmpty || !imageXML.isEmpty {
+                entries["word/_rels/footnotes.xml.rels"] = data(xmlHeader + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + hyperlinkXML + imageXML + "</Relationships>")
+            }
         }
         for image in context.images {
             entries["word/media/\(image.fileName)"] = image.data
@@ -245,6 +278,17 @@ nonisolated enum WordprocessingMLWriter {
         _ run: WordRun,
         context: inout WritingContext
     ) -> String {
+        if let label = run.footnoteLabel {
+            let style = "<w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr>"
+            if let number = context.noteNumbers[label] {
+                return "<w:fldSimple w:instr=\" NOTEREF GWNote\(number) \\h \"><w:r>\(style)<w:t>\(number)</w:t></w:r></w:fldSimple>"
+            }
+            let number = context.noteOrder.count + 1
+            context.noteNumbers[label] = number
+            context.noteOrder.append(label)
+            let bookmark = 1000000000 + number
+            return "<w:bookmarkStart w:id=\"\(bookmark)\" w:name=\"GWNote\(number)\"/><w:r>\(style)<w:footnoteReference w:id=\"\(number)\"/></w:r><w:bookmarkEnd w:id=\"\(bookmark)\"/>"
+        }
         if let image = run.image {
             if let part = context.addImage(image) {
                 return imageRunXML(

@@ -109,29 +109,33 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Getting started with Markdown",
                     paragraphs: [
-                        "Markdown lets you write a formatted document using plain text. You type simple punctuation marks for headings, lists, and emphasis, then use Render to read the formatted result.",
-                        "Press Return twice to start a new paragraph. This leaves one empty line between paragraphs. Lines without an empty line separating them will get parsed as a single paragraph when rendered or exported.",
-                        "Begin a heading with a number sign and a space, such as # My title. Use ## for a subsection and ### for a section within it. Heading levels run from 1 to 6 and give your document a structure readers can navigate.",
-                        "Put **two asterisks** around bold text or *one asterisk* around italic text. Begin a bulleted item with a hyphen and a space, or a numbered item with 1. and a space. The Insert feature can add formatting for you when working in the Editor.",
-                        "Open File Actions > Markdown Reference in the editor for explanations and examples you can copy, including links, images, tables, and code."
+                        "Leave a blank line between paragraphs. Begin a heading with a number sign and a space, such as # Chapter one. Add another number sign for each deeper level, up to six.",
+                        "Use **two asterisks** for bold or *one asterisk* for italic. Begin a list item with a hyphen and a space or a number followed by a period and a space.",
+                        "Open File Actions > Markdown Reference for examples you can copy."
                     ]
                 ),
                 HelpTopic(
                     title: "Creating and opening documents",
                     paragraphs: [
-                        "Choose New in the Library to create a document. Depending on When Starting a New Document in Settings, you will be asked for a name or the document will use today’s date. Choose a document in the Library to open it.",
-                        "Choose New Folder to create a folder in your current location. Open a folder to work inside it, and use Back to return to its parent.",
-                        "Import copies Markdown, plain-text, Word, or PowerPoint files from Files into your current folder. Word and PowerPoint documents are converted to Markdown. If a name is already in use, the copy receives a numbered name. See the format-specific topics for conversion options and limitations."
+                        "Choose New in the Library to create a document in the current folder. Select a document to open it.",
+                        "Choose New Folder, enter its name, and set New documents to Use app setting, Ask for a name, or Use today’s date. To change it later, open the folder’s actions and choose New document settings. Each folder has its own choice. Use app setting follows When Starting a New Document in Settings.",
+                        "Choose Import to copy files into the current folder. Word and PowerPoint files become Markdown documents. A numbered filename distinguishes copies with the same name."
                     ]
                 ),
                 HelpTopic(
                     title: "Writing and editing",
                     paragraphs: [
-                        "Write and revise your Markdown in the editor. File Actions provides saving, sharing, Find and Replace, Jump to Line, and the Markdown Reference.",
-                        "Use Insert to add formatting at the cursor or apply supported formatting to selected text. For a link, selected text becomes the suggested link text. Enter a destination such as https://example.com or mailto:name@example.com.",
-                        "Headings organize sections; lists organize related items or steps. Use a block quote for quoted material, inline code for short literal text, and a code block for several preformatted lines. A horizontal rule marks a thematic break.",
-                        "Table asks for the number of columns and rows. The first row contains column headings and counts toward the number of rows. Give each row a clear first entry if it needs a label.",
-                        "Choose Jump to Line in File Actions, enter a line number starting at 1, and choose Jump to place the cursor at that line."
+                        "Open File Actions for saving, sharing, Find and Replace, Jump to Line, and Markdown Reference. File Actions dismisses the keyboard. Choose Cancel to close the sheet.",
+                        "Choose Insert to add formatting at the cursor or apply it to selected text. For Link, enter the link text and its destination. For Table, enter the column count and row count, including the header row.",
+                        "To move to a line, choose File Actions > Jump to Line, enter its number, and choose Jump."
+                    ]
+                ),
+                HelpTopic(
+                    title: "Footnotes",
+                    paragraphs: [
+                        "Place the cursor after the text you want to annotate. Choose Insert > Footnote, enter the note, and choose Insert. Continue writing after the reference or edit the definition at the end of the document.",
+                        "To type a note, write a reference such as [^source] in the text. On a separate line, write [^source]: followed by the note. Use the same label to refer to the note again. Indent continuation lines by four spaces or a tab.",
+                        "Render and HTML provide a link to each note and a return link for each reference. Word exports editable footnotes. Compilations match each reference to its definition in the same source document."
                     ]
                 ),
                 HelpTopic(
@@ -144,8 +148,8 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Outline and formatted preview",
                     paragraphs: [
-                        "Outline lists your headings in document order and identifies their levels. Choose a heading to move to that part of the document.",
-                        "Render opens a formatted HTML preview. Use it to read your work with its headings, paragraphs, lists, and other formatting applied. Choose Done to return to the editor."
+                        "Choose Outline, then a heading to move the cursor to that section.",
+                        "Choose Render to read the formatted document."
                     ]
                 ),
                 HelpTopic(
@@ -164,9 +168,8 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Saving and storage",
                     paragraphs: [
-                        "ghostWriter saves automatically after you pause typing and when the app moves into the background. Choose Save Now in File Actions to request an immediate save.",
-                        "Your documents are ordinary Markdown files in the ghostWriter folder, which you can also open in Files. Settings > Files > Document Storage chooses on-device or iCloud storage. Follow the prompts when changing locations.",
-                        "Files can be accessed through whatever storage apps you have available through the iOS Files app, so OneDrive, Google Drive, Dropbox, and more can be used. Files imported from there will be copied into the currently selected ghostWriter storage location, either iCloud or on-device."
+                        "ghostWriter saves your writing after you pause typing and when the app enters the background. Choose File Actions > Save Now for an immediate save. The Help Manual prompts you to save edits when you leave.",
+                        "Choose Settings > Files > Document Storage to select on-device or iCloud storage. Open the ghostWriter folder in Files to access your Markdown files. Use Import to copy documents from another Files provider."
                     ]
                 ),
                 HelpTopic(
@@ -175,24 +178,29 @@ struct HelpCategory: Identifiable {
                         "Search in the Library checks document names and contents.",
                         "Use Sort to choose Sort By and Sort Order. The Library and each folder remember their own sorting choices. Last Opened sorts by when documents were most recently opened in the editor.",
                         "Choose Manual sorting to arrange items yourself. With Search cleared and at least two items available, choose Edit, move items with the reorder controls, then choose Done Editing. Folders and unpinned documents can be arranged together.",
-                        "Pin keeps documents at the beginning of the document group. In Manual order, pinned documents can be reordered within their own group. Pinning does not affect compilation exports.",
+                        "Pin keeps documents at the beginning of the document group. In Manual order, pinned documents can be reordered within their own group.",
                         "Touch and hold a file or folder to open its actions, or use its VoiceOver Actions. These include renaming, moving, and deleting; files also offer actions such as duplication and sharing.",
                         "Delete moves an item to Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone."
                     ]
                 ),
                 HelpTopic(
+                    title: "File word count",
+                    paragraphs: [
+                        "Choose Word Count in a file’s actions to count its words, sentences, and characters. Characters include Markdown punctuation, spaces, and line breaks. You can count any individual file, including one excluded from compilations."
+                    ]
+                ),
+                HelpTopic(
                     title: "Folder statistics",
                     paragraphs: [
-                        "Use Total Word Count to check the length of a folder’s Markdown documents, including nested folders. Totals include words, sentences, characters, and the number of documents counted. Saved compilation exclusions also exclude files and folders from all these totals. Find it in the folder’s context menu or accessibility actions, or in its heading actions when the folder is open.",
-                        "The result reports words, sentences, characters, and documents counted out of all Markdown documents in the folder and nested folders. Words use the same count as the editor; characters include Markdown marks, spaces, and line breaks. Sentences use automatic language analysis of the source; headings and list fragments can count as sentences.",
-                        "Progress appears while documents are read or downloaded. If a file cannot be read, the result is marked Partial total and identifies the omitted files. Cancel stops the count."
+                        "Choose Total Word Count in a folder’s actions to count the included Markdown files in that folder and its subfolders. The result shows words, sentences, characters, and the number of documents counted.",
+                        "Choose Cancel to stop counting. Partial total lists any files the app could not read."
                     ]
                 ),
                 HelpTopic(
                     title: "Touch gestures",
                     paragraphs: [
-                        "Without VoiceOver, swipe on Library items to reveal common actions. Swipe left on a document for Share and Delete, or right for Pin or Unpin. A failed download also offers Retry Download.",
-                        "For folders, swipe left for Move and Delete, or right for Rename. Touch and hold either kind of item for its full actions menu."
+                        "Swipe left on a document for Share and Delete or right for Pin or Unpin. Retry Download appears after a failed download.",
+                        "Swipe left on a folder for Move and Delete or right for Rename. Touch and hold an item for its full actions menu."
                     ]
                 )
             ]
@@ -203,9 +211,10 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "VoiceOver",
                     paragraphs: [
-                        "Settings > VoiceOver Settings contains Verbosity and Heading Swipe Navigation. VoiceOver Verbosity controls Markdown editing announcements. Off makes no Markdown editing announcements. Light announces list changes, indentation levels, and Insert actions. Full also announces completed Markdown structures as you type.",
-                        "Heading Swipe Navigation moves between headings in the editor. Swipe right with three fingers for the next heading, or left with three fingers for the previous heading. These gestures are not available while using Braille Screen Input or when assigned to other VoiceOver commands.",
-                        "Use VoiceOver Actions on Library files and folders to reach their available commands. An open folder’s heading also offers folder actions."
+                        "In Settings > VoiceOver Settings, choose Editor Verbosity. Light announces list changes, indentation, and Insert actions. Full also announces completed Markdown structures. Choose Off to silence these editing announcements.",
+                        "Use File List Verbosity to choose Creation Dates, Modified Dates, and Compilation Status for Library rows. Compilation Status shows a circled checkmark or minus and reports Included in Compilations or Excluded from Compilations.",
+                        "Turn on Heading Swipe Navigation to move between headings in the editor. With the three-finger gestures available, swipe right for the next heading or left for the previous heading. Braille Screen Input uses its own gestures.",
+                        "Open VoiceOver Actions on a file, folder, or open folder’s heading for its commands."
                     ]
                 ),
                 HelpTopic(
@@ -220,10 +229,10 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Settings",
                     paragraphs: [
-                        "When App Opens chooses whether to begin in the Library, a new document, or your last document. When Starting a New Document chooses whether to ask for a name or use today’s date.",
-                        "Editing contains Indentation, Automatic Lists, and Keyboard Shortcuts. VoiceOver Settings controls editing feedback and heading navigation; see VoiceOver for details.",
-                        "Appearance contains Theme and Editor Font. Status Bar displays document information below the editor; Customize Status Bar chooses what it shows. Render Sound plays when rendering and follows the device’s silent switch.",
-                        "Export contains Use smart punctuation and Thematic separator. Choose a Word stylesheet in the Word export flow. Their Help topics explain what they change. Set eBraille Defaults under eBraille metadata supplies information for new exports."
+                        "When App Opens selects the Library, a new document, or your last document. When Starting a New Document sets the default naming choice.",
+                        "Under Editing, choose Indentation, Automatic Lists, and Keyboard Shortcuts. Under Appearance, choose Theme and Editor Font.",
+                        "Enable Status Bar and choose Customize Status Bar to select the information below the editor. Turn on Sentences to show the sentence count. Enable Render Sound to play a sound when rendering.",
+                        "Under Export, choose Use smart punctuation and Thematic separator. Choose Set eBraille Defaults for metadata to reuse in new exports."
                     ]
                 )
             ]
@@ -236,7 +245,7 @@ struct HelpCategory: Identifiable {
                     paragraphs: [
                         "In the editor, choose File Actions > Share, then an export format. When the output is ready, choose an app or Save to Files from the Share Sheet. Library file actions also offer sharing.",
                         "Choose Markdown to continue editing the source, Plain Text for text without Markdown marks, HTML for a web document, Word Document for a Word file, or PDF for fixed pages. EPUB is a reflowable ebook, PowerPoint is a presentation, and eBraille and Braille Ready Format provide braille output.",
-                        "To combine several documents into one output, use Export Compilation… on their folder. The following topics explain compilation choices and the details of each format."
+                        "To combine several documents into one output, use Export Compilation… on their folder."
                     ]
                 ),
                 HelpTopic(
@@ -262,16 +271,13 @@ struct HelpCategory: Identifiable {
             ]
         ),
         HelpCategory(
-            title: "Word and Powerpoint",
+            title: "Word and PowerPoint",
             topics: [
                 HelpTopic(
                     title: "Importing Word documents",
                     paragraphs: [
-                        "Choose Import in the Library and select a .docx file. ghostWriter converts it into a Markdown copy. Review the converted document before continuing: Markdown preserves structure but cannot reproduce every Word feature.",
-                        "Importing a Word document brings across headings, paragraphs, bulleted and numbered lists including nested levels and custom starting numbers, tables, block quotes, code blocks, and links. Bold, italic, underline, strikethrough, and inline code are preserved. Underline becomes a <u> tag, because markdown has no underline syntax of its own.",
-                        "Images in an imported Word document are saved alongside the markdown file and referenced by name. Alternative text is carried across, and images marked decorative in Word import with empty alternative text. An image without alternative text is reported after import so you can add a description.",
-                        "Footnotes are imported as markdown footnote references with their text collected at the end of the document. Tracked insertions are imported as ordinary text, and tracked deletions are discarded. Comments are not imported.",
-                        "Fonts, colors, text size, alignment, columns, headers and footers, page breaks, merged table cells, and embedded objects such as charts are not retained."
+                        "Choose Import in the Library and select a .docx file. Headings, lists, tables, quotations, code, links, and footnotes convert to Markdown. Bold, italic, strikethrough, and underline carry over. Underline uses the <u> tag.",
+                        "Attached images are saved alongside the Markdown file. Review the reported images that need descriptions. Tracked changes import as the text with edits accepted."
                     ]
                 ),
                 HelpTopic(
@@ -292,25 +298,21 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "PowerPoint import",
                     paragraphs: [
-                        "Choose Import and select one or more .pptx presentations from Files. Choose the content to include, then activate Import as Markdown. Each presentation becomes a separate document in the current folder. The original files are unchanged.",
-                        "Slide text, tables, images, speaker notes, text formatting, and links are included by default. Hidden slides are excluded. Additional options include decorative images, slide numbers, dates, and headers and footers. Your choices are remembered and apply to every presentation in the selected batch.",
-                        "Turning off Slide text omits body paragraphs and lists but keeps slide headings. Turning off Text formatting keeps the words without emphasis. Turning off Links keeps the link text without its destination. Turning off Images omits pictures and their references. For notes-only import, turn off Slide text, Tables, and Images while leaving Speaker notes on.",
-                        "Slide titles become level 2 headings. A first slide identified as a title slide becomes a level 1 heading instead. Untitled slides use Slide followed by their original slide number. Repeated titles remain separate sections. Speaker notes follow three asterisks on a line by themselves.",
-                        "Bulleted and numbered lists retain their structure and nesting. Ordinary tables become markdown tables; tables with merged cells become labeled text rows. Text formatting includes bold, italic, underline, and strikethrough. Supported web and email links remain active. Internal slide links become plain text.",
-                        "Embedded PNG, JPEG, and safe SVG pictures are saved with the markdown document using relative references. Existing alternative text is retained. Missing descriptions are reported after import. Unsupported or unavailable images keep their descriptions when available. Linked external images are not downloaded.",
-                        "Slides follow presentation order. Objects follow their stored order, with grouped objects kept together. Visually arranged columns may need editing afterward. Fonts, colors, exact layout, animations, and transitions are not retained. Charts, SmartArt, equations, audio, video, and embedded objects are not converted into editable equivalents. Available descriptions are retained for unsupported objects.",
-                        "Presentations up to 512 MiB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice.",
-                        "Legacy .ppt files and password-protected presentations are not supported. Other limits include 500 slides and 4,096 internal files and folders. When a size or complexity limit is reached, the message identifies that limit. Invalid presentations do not create a markdown document; other valid files in the batch can still import."
+                        "Choose Import, select one or more .pptx files, choose the content to include, and select Import as Markdown. Each presentation becomes a separate document in the current folder.",
+                        "Select slide text, tables, images, speaker notes, formatting, and links as needed. Additional choices include hidden slides, decorative images, slide numbers, dates, and headers and footers. For speaker notes with slide titles, select Speaker notes and turn off Slide text, Tables, and Images.",
+                        "A title slide supplies Heading 1. Other slide titles become Heading 2. Untitled slides use their original slide number. Speaker notes follow three asterisks on their own line.",
+                        "Lists keep their nesting. Merged tables become labeled rows. Images retain available descriptions. Review object order in slides with multiple columns.",
+                        "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries."
                     ]
                 ),
                 HelpTopic(
                     title: "PowerPoint export",
                     paragraphs: [
                         "PowerPoint creates a widescreen .pptx presentation. A level 1 heading before the first slide titles the presentation. Content before the first level 2 heading appears on the title slide. Each level 2 heading begins and titles a new slide. Deeper headings and paragraphs become slide text. Put three asterisks on a line by themselves to begin speaker notes, which continue until the next level 2 heading.",
-                        "PowerPoint keeps bulleted and numbered lists, including nested levels. Task lists become list items beginning with Completed or Not completed, not interactive checkboxes. Links remain clickable, including links inside table cells. Quotes become paragraphs introduced by Quote, and code blocks become monospaced text without syntax highlighting.",
+                        "PowerPoint keeps bulleted and numbered lists, including nested levels. Task lists become list items beginning with Completed or Not completed. Links remain clickable, including links inside table cells. Quotes become paragraphs introduced by Quote, and code blocks become monospaced text without syntax highlighting.",
                         "PowerPoint tables become editable tables with a header row. Column alignment, supported text formatting, and links are retained. Tables use the selected theme, and text wraps inside cells. Tables and surrounding text stay in Markdown order. Images referenced inside cells appear as separate slide pictures. Tables in speaker notes remain labeled text rows.",
                         "PowerPoint includes attached images from Files or the Photo Library and PNG, JPEG, or SVG images linked with HTTPS addresses. Images retain their alternative text. SVG images become high-resolution PNG pictures, preserving their colors and transparency. Unavailable, invalid, or oversized images are skipped while the rest of the presentation exports.",
-                        "PowerPoint allows up to four included images per slide. If a slide contains too much text, too many images, or a table that is too wide or tall, divide the content with another level 2 heading. Tables keep readable text sizes. The exporter does not automatically split crowded slides.",
+                        "PowerPoint allows up to four included images per slide. If a slide contains too much text, too many images, or a table that is too wide or tall, divide the content with another level 2 heading.",
                         "Choose Presentation theme and Font family to set the presentation’s appearance. These choices are remembered for future exports. Themes affect slide backgrounds, text, and links; image colors are unchanged."
                     ]
                 )

@@ -21,6 +21,7 @@ struct InsertActionsView: View {
         NavigationStack {
             List {
                 categoryButton("Headings…", category: .headings)
+                categoryButton("Footnote…", category: .footnote)
                 categoryButton("Link…", category: .link)
                 categoryButton("Image from Files…", category: .fileImage)
                 categoryButton("Image from Photo Library…", category: .photoImage)
@@ -71,6 +72,8 @@ struct InsertActionsView: View {
                 },
                 onChoose: choose
             )
+        case .footnote:
+            FootnoteInsertionSheet(onInsert: { choose(.footnote($0)) })
         case .link:
             MarkdownInsertionView(kind: .link, initialText: initialLinkText) {
                 choose(.link(label: $0, address: $1))
@@ -158,6 +161,7 @@ struct InsertActionsView: View {
 
 private enum InsertCategory: String, Identifiable, Hashable {
     case headings
+    case footnote
     case link
     case fileImage
     case photoImage
@@ -199,6 +203,32 @@ private struct InsertChoiceView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+private struct FootnoteInsertionSheet: View {
+    let onInsert: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                VStack(alignment: .leading) {
+                    Text("Footnote text").accessibilityHidden(true)
+                    TextField("Footnote text", text: $text, axis: .vertical)
+                        .lineLimit(2...10)
+                }
+            }
+            .navigationTitle("Footnote")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Insert") { onInsert(text); dismiss() }
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }

@@ -337,6 +337,7 @@ nonisolated enum EBrailleWriter {
                     case .code(let value): append(value, using: typeform.union(.noContract))
                     case .link(_, let nested): visit(nested, using: typeform)
                     case .image(let image): append(image.alternativeText ?? "", using: typeform)
+                    case .footnote(let mark): append(mark.text, using: typeform)
                     case .lineBreak: append("\n", using: typeform)
                     }
                 }

@@ -81,17 +81,22 @@ struct ReferenceSection: Identifiable {
     static let all: [ReferenceSection] = [
         ReferenceSection(
             title: "Paragraphs",
-            explanation: "Press Return twice to start a new paragraph, leaving one empty line between paragraphs. Pressing Return once usually continues the same paragraph when Markdown is rendered or exported. You do not need two empty lines.",
+            explanation: "Press Return twice to start a new paragraph, leaving one empty line between paragraphs. Pressing Return once usually continues the same paragraph when Markdown is rendered or exported.",
             syntax: ["This is the first paragraph.\n\nThis is the second paragraph."]
         ),
         ReferenceSection(
             title: "Headings",
-            explanation: "One to six number signs followed by a space. Headings are what make a document navigable, so use them generously.",
+            explanation: "One to six number signs followed by a space.",
             syntax: [
                 "# Heading 1",
                 "## Heading 2",
                 "### Heading 3"
             ]
+        ),
+        ReferenceSection(
+            title: "Footnotes",
+            explanation: "Use the same label in the reference and its definition. Indent additional lines of the note by four spaces or a tab.",
+            syntax: ["A sentence with a note.[^source]\n\n[^source]: Publication details."]
         ),
         ReferenceSection(
             title: "Lists",

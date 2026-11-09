@@ -40,6 +40,11 @@ nonisolated enum WordCompilation {
                     try Task.checkCancellation()
                     switch block {
                     case .paragraph(var paragraph):
+                        for i in paragraph.runs.indices {
+                            if let label = paragraph.runs[i].footnoteLabel {
+                                paragraph.runs[i].footnoteLabel = "doc\(index)-" + label
+                            }
+                        }
                         // Only the first source can supply the compilation's opening pair.
                         // Heading shifting disables the pair because its H2 becomes H3.
                         if index > 0 || !options.preservesHeadingStructure { paragraph.openingStyle = nil }
@@ -66,7 +71,13 @@ nonisolated enum WordCompilation {
                     }
                 }
             }
-            if options.usesSmartPunctuation { document.blocks = try SmartPunctuation.wordBlocks(document.blocks) }
+            if options.usesSmartPunctuation {
+                document.blocks = try SmartPunctuation.wordBlocks(document.blocks)
+                document.footnotes = try document.footnotes.mapValues(SmartPunctuation.wordBlocks)
+            }
+            for (label, note) in document.footnotes {
+                result.footnotes["doc\(index)-" + label] = try transform(note, topLevel: false)
+            }
             result.blocks += try transform(document.blocks, topLevel: true)
         }
         return result

@@ -13,12 +13,12 @@ import Foundation
 
 nonisolated enum MarkdownDocumentParser {
 
-    static func parse(_ markdown: String) -> ExportDocument {
+    static func parse(_ markdown: String, footnoteOffset: Int = 0, footnotePrefix: String = "") -> ExportDocument {
         var lines = markdown.components(separatedBy: "\n")
-        let definitions = extractLinkDefinitions(&lines)
-        return ExportDocument(
-            blocks: parseBlocks(lines, baseIndent: 0, definitions: definitions)
-        )
+        let notes = MarkdownFootnotes(lines: &lines)
+        let links = extractLinkDefinitions(&lines)
+        let blocks = parseBlocks(lines, baseIndent: 0, definitions: notes.registering(in: links))
+        return notes.document(blocks, links: links, offset: footnoteOffset, prefix: footnotePrefix)
     }
 
     // MARK: - Reference link definitions
@@ -40,7 +40,7 @@ nonisolated enum MarkdownDocumentParser {
                 continue
             }
 
-            if !insideCodeBlock,
+            if !insideCodeBlock, !trimmed.hasPrefix("[^"),
                let match = trimmed.firstMatch(of: /^\[([^\]]+)\]:\s*(\S+)(?:\s+["'(].*["')])?$/) {
                 definitions[String(match.1).lowercased()] = String(match.2)
                 continue
@@ -447,7 +447,7 @@ nonisolated enum MarkdownDocumentParser {
                     destination: destination,
                     content: restoringHardBreaks(in: content)
                 )]
-            case .code, .image, .lineBreak:
+            case .footnote, .code, .image, .lineBreak:
                 return [span]
             }
         }

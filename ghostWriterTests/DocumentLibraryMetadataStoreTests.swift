@@ -281,3 +281,22 @@ struct DocumentLibraryMetadataStoreTests {
         testDefaults.defaults.removePersistentDomain(forName: testDefaults.suiteName)
     }
 }
+
+extension DocumentLibraryMetadataStoreTests {
+    @Test func folderNamingPreferenceFollowsFolderAndCanReturnToAppSetting() {
+        let suite = makeDefaults()
+        defer { cleanUp(suite) }
+        let store = makeStore(suite.defaults)
+        let root = URL(fileURLWithPath: "/library", isDirectory: true)
+        store.useLibraryRoot(root)
+        let old = root.appendingPathComponent("Notes")
+        let new = root.appendingPathComponent("Drafts")
+        store.setCreationMode(.useTodaysDate, in: old)
+        #expect(store.creationMode(in: old.appendingPathComponent("Child")) == nil)
+        store.migrateManualOrder(from: old, to: new)
+        #expect(store.creationMode(in: old) == nil)
+        #expect(store.creationMode(in: new) == .useTodaysDate)
+        store.setCreationMode(nil, in: new)
+        #expect(store.creationMode(in: new) == nil)
+    }
+}

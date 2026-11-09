@@ -231,6 +231,7 @@ nonisolated enum PlainTextWriter {
                 }
                 // A decorative image contributes nothing to the reading, which
                 // is exactly what empty alt text asks for.
+            case .footnote(let mark): result += mark.text
             case .lineBreak:
                 result += "\n"
             }

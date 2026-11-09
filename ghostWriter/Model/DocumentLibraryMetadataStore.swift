@@ -82,6 +82,18 @@ final class DocumentLibraryMetadataStore {
         }
     }
 
+    private var creationModes: [String: String] {
+        didSet { defaults.set(creationModes, forKey: "libraryFolderCreationModes") }
+    }
+
+    func creationMode(in directory: URL) -> NewDocumentCreationMode? {
+        creationModes[manualKey(for: directory)].flatMap(NewDocumentCreationMode.init(rawValue:))
+    }
+
+    func setCreationMode(_ mode: NewDocumentCreationMode?, in directory: URL) {
+        creationModes[manualKey(for: directory)] = mode?.rawValue
+    }
+
     func sort(in directory: URL, fallback: DocumentSort) -> DocumentSort {
         guard let saved = folderSortPreferences[manualKey(for: directory)],
               let rawField = saved["field"], let field = DocumentSortField(rawValue: rawField),
@@ -146,6 +158,7 @@ final class DocumentLibraryMetadataStore {
             migratedSorts[replacingRoot(directory)] = sort
         }
         folderSortPreferences = migratedSorts
+        creationModes = Dictionary(creationModes.map { (replacingRoot($0.key), $0.value) }, uniquingKeysWith: { _, last in last })
     }
 
     func removeFolderPreferences(at directory: URL) {
@@ -154,6 +167,7 @@ final class DocumentLibraryMetadataStore {
             key == root || key.hasPrefix(root + "/")
         }
         excludedCompilationKeys = excludedCompilationKeys.filter { !belongsToFolder($0) }
+        creationModes = creationModes.filter { !belongsToFolder($0.key) }
         folderSortPreferences = folderSortPreferences.filter { !belongsToFolder($0.key) }
         manualOrders = manualOrders.filter { !belongsToFolder($0.key) }.mapValues {
             $0.filter { !belongsToFolder($0) }
@@ -177,6 +191,7 @@ final class DocumentLibraryMetadataStore {
         languageStorageKey: String = "documentLanguageTags"
     ) {
         self.excludedCompilationKeys = Set(defaults.stringArray(forKey: "excludedCompilationItems") ?? [])
+        self.creationModes = defaults.dictionary(forKey: "libraryFolderCreationModes") as? [String: String] ?? [:]
         self.folderSortPreferences = defaults.dictionary(forKey: "libraryFolderSortPreferences") as? [String: [String: String]] ?? [:]
         self.manualOrders = defaults.dictionary(forKey: "libraryManualOrders") as? [String: [String]] ?? [:]
         self.defaults = defaults

@@ -620,6 +620,8 @@ nonisolated enum PowerPointWriter {
                 appendTextRuns(children, bold: bold, italic: italic, underline: true, strikethrough: strikethrough, hyperlink: destination, to: &result)
             case .image:
                 continue
+            case .footnote(let mark):
+                result.append(TextRun(text: mark.text, bold: bold, italic: italic, underline: underline, strikethrough: strikethrough, hyperlink: hyperlink))
             case .lineBreak:
                 result.append(TextRun(text: "\n", bold: bold, italic: italic, underline: underline, strikethrough: strikethrough, hyperlink: hyperlink))
             }
@@ -635,7 +637,7 @@ nonisolated enum PowerPointWriter {
                 case .emphasis(let children), .strong(let children),
                      .strikethrough(let children), .underline(let children),
                      .link(_, let children): collect(children)
-                case .text, .code, .lineBreak: break
+                case .text, .code, .footnote, .lineBreak: break
                 }
             }
         }
