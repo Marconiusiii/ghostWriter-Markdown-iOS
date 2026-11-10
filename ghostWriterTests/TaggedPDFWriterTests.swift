@@ -84,6 +84,11 @@ struct TaggedPDFWriterTests {
                 var role: UnsafePointer<CChar>?
                 #expect(CGPDFDictionaryGetName(link, "S", &role))
                 #expect(role.map { String(cString: $0) } == "Link")
+                var parent: CGPDFDictionaryRef?
+                #expect(CGPDFDictionaryGetDictionary(link, "P", &parent))
+                var roleOfParent: UnsafePointer<CChar>?
+                #expect(CGPDFDictionaryGetName(try #require(parent), "S", &roleOfParent))
+                #expect(roleOfParent.map { String(cString: $0) } != "Span")
                 var childrenRef: CGPDFArrayRef?
                 #expect(CGPDFDictionaryGetArray(link, "K", &childrenRef))
                 let children = try #require(childrenRef)
@@ -135,6 +140,24 @@ struct TaggedPDFWriterTests {
         #expect(destinations(east) == [note])
         #expect(destinations(west) == [note])
         #expect(destinations(note) == [east, west])
+    }
+
+    @Test func samePageLinksReturnToEachOccurrence() throws {
+        let data = try makePDF(title: "Filename", markdown: "# Meeting\n\nEast entrance[^a].\n\nWest exit[^a].\n\n[^a]: Access.")
+        let document = try #require(PDFDocument(data: data))
+        let page = try #require(document.page(at: 0))
+        #expect(page.string?.contains("Filename") == false)
+        func link(_ name: String) throws -> PDFAnnotation {
+            try #require(page.annotations.first { $0.contents == name })
+        }
+        for marker in ["1a", "1b"] {
+            let ref = try link("Footnote " + marker)
+            let backlink = try link("Return to " + marker)
+            let destination = try #require((backlink.action as? PDFActionGoTo)?.destination ?? backlink.destination)
+            #expect(destination.page == page)
+            #expect(abs(destination.point.y - ref.bounds.maxY) < 1)
+            #expect(abs(destination.point.x - ref.bounds.minX) < 1)
+        }
     }
 
     @Test func wrappedAndAdjacentLinksHaveAnnotationParents() throws {
@@ -377,8 +400,7 @@ struct TaggedPDFWriterTests {
         let provider = try #require(CGDataProvider(data: data as CFData))
         let document = try #require(CGPDFDocument(provider))
         #expect(document.numberOfPages == 1)
-        // The title heading keeps an otherwise empty export navigable.
-        #expect(rawText(data).contains("/H1"))
+        #expect(!rawText(data).contains("/H1"))
     }
 
     @Test func theTitleIsNotRepeatedWhenTheBodyOpensWithIt() throws {
@@ -391,9 +413,9 @@ struct TaggedPDFWriterTests {
         #expect(headingCount <= 1)
     }
 
-    @Test func matchingLevelTwoHeadingStillGetsARealTitleHeading() throws {
+    @Test func levelTwoHeadingRetainsItsAuthoredLevel() throws {
         let text = rawText(try makePDF(title: "Report", markdown: "## Report\n\nBody."))
-        #expect(text.contains("/H1"))
+        #expect(!text.contains("/H1"))
         #expect(text.contains("/H2"))
     }
 

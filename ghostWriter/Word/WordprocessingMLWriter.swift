@@ -32,6 +32,16 @@ nonisolated enum WordprocessingMLWriter {
         var headingNumber = 0
         var noteNumbers: [String: Int] = [:]
         var noteOrder: [String] = []
+        var noteTotals: [String: Int] = [:]
+        var noteReferences: [String: [String]] = [:]
+        var nextNoteBookmark = 1000000000
+
+        mutating func bookmarked(_ xml: String, name: String) -> String {
+            nextNoteBookmark += 1
+            return "<w:bookmarkStart w:id=\"\(nextNoteBookmark)\" w:name=\"\(name)\"/>" + xml
+                + "<w:bookmarkEnd w:id=\"\(nextNoteBookmark)\"/>"
+        }
+
         var hyperlinks: [HyperlinkRelationship] = []
         var images: [ImagePart] = []
 
@@ -39,6 +49,11 @@ nonisolated enum WordprocessingMLWriter {
             let id = "rIdHyperlink\(hyperlinks.count + 1)"
             hyperlinks.append(HyperlinkRelationship(id: id, target: target))
             return id
+        }
+
+        mutating func noteLink(anchor: String, name: String, runs: String) -> String {
+            let id = hyperlinkID(for: "#" + anchor)
+            return "<w:hyperlink r:id=\"\(id)\" w:tooltip=\"\(name)\">\(runs)</w:hyperlink>"
         }
 
         mutating func addImage(_ image: WordImage) -> ImagePart? {
@@ -74,6 +89,19 @@ nonisolated enum WordprocessingMLWriter {
             uniqueKeysWithValues: numberingKeys.enumerated().map { ($0.element, $0.offset + 1) }
         )
         var context = WritingContext(sourceDirectory: sourceDirectory, theme: theme)
+        func countReferences(_ blocks: [WordBlock]) {
+            for block in blocks {
+                switch block {
+                case .paragraph(let paragraph):
+                    for run in paragraph.runs {
+                        if let label = run.footnoteLabel { context.noteTotals[label, default: 0] += 1 }
+                    }
+                case .table(let table):
+                    for row in table.rows { for cell in row.cells { countReferences(cell) } }
+                }
+            }
+        }
+        countReferences(document.blocks)
         let contents = theme?.tableOfContents.map { WordContents(document: document, options: $0, recognizesSubtitle: theme?.title != nil && theme?.subtitle != nil) }
         let hasContents = contents?.entries.isEmpty == false
         context.bookmarksHeadings = hasContents
@@ -101,18 +129,26 @@ nonisolated enum WordprocessingMLWriter {
         }.joined()
         if hasContents { body += "<w:bookmarkEnd w:id=\"0\"/>" }
 
-        // Each primary reference owns a native note. Subsequent references use
-        // a Word cross-reference field to the same numbered bookmark.
         var notesXML = ""
         let noteOrder = context.noteOrder
         for label in noteOrder {
             guard let number = context.noteNumbers[label], let note = document.footnotes[label] else { continue }
             var paragraphs = try note.map { try blockXML($0, numberingIDs: numberingIDs, context: &context) }.joined()
-            let marker = "<w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space=\"preserve\"> </w:t></w:r>"
+            let nativeMarker = "<w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space=\"preserve\"> </w:t></w:r>"
+            let marker = context.bookmarked(nativeMarker, name: "GWNoteBody\(number)")
             if paragraphs.hasPrefix("<w:p>") {
                 let tag = paragraphs.hasPrefix("<w:p><w:pPr>") ? "</w:pPr>" : "<w:p>"
                 if let end = paragraphs.range(of: tag)?.upperBound { paragraphs.insert(contentsOf: marker, at: end) }
             } else { paragraphs = "<w:p>" + marker + "</w:p>" + paragraphs }
+            let returns = (context.noteReferences[label] ?? []).enumerated().map { index, name in
+                let run = "<w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:t xml:space=\"preserve\"> ↩\(name)</w:t></w:r>"
+                return context.noteLink(anchor: "GWNoteRef\(number)_\(index + 1)", name: "Return to \(name)", runs: run)
+            }.joined()
+            if paragraphs.hasSuffix("</w:p>") {
+                paragraphs.insert(contentsOf: returns, at: paragraphs.index(paragraphs.endIndex, offsetBy: -6))
+            } else {
+                paragraphs += "<w:p>" + returns + "</w:p>"
+            }
             notesXML += "<w:footnote w:id=\"\(number)\">\(paragraphs)</w:footnote>"
         }
         // Retain definitions still awaiting a reference in a draft.
@@ -280,14 +316,23 @@ nonisolated enum WordprocessingMLWriter {
     ) -> String {
         if let label = run.footnoteLabel {
             let style = "<w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr>"
-            if let number = context.noteNumbers[label] {
-                return "<w:fldSimple w:instr=\" NOTEREF GWNote\(number) \\h \"><w:r>\(style)<w:t>\(number)</w:t></w:r></w:fldSimple>"
+            let number = context.noteNumbers[label] ?? (context.noteOrder.count + 1)
+            let first = context.noteNumbers[label] == nil
+            if first {
+                context.noteNumbers[label] = number
+                context.noteOrder.append(label)
             }
-            let number = context.noteOrder.count + 1
-            context.noteNumbers[label] = number
-            context.noteOrder.append(label)
-            let bookmark = 1000000000 + number
-            return "<w:bookmarkStart w:id=\"\(bookmark)\" w:name=\"GWNote\(number)\"/><w:r>\(style)<w:footnoteReference w:id=\"\(number)\"/></w:r><w:bookmarkEnd w:id=\"\(bookmark)\"/>"
+            let index = (context.noteReferences[label]?.count ?? 0) + 1
+            let mark = FootnoteMark(kind: .reference, label: label, number: number, occurrence: index,
+                                    totalReferences: context.noteTotals[label, default: 1])
+            let name = mark.referenceName
+            context.noteReferences[label, default: []].append(name)
+            let suffix = first ? String(name.dropFirst(String(number).count)) : name
+            let reference = first ? "<w:r>\(style)<w:footnoteReference w:id=\"\(number)\"/></w:r>" : ""
+            let text = suffix.isEmpty ? "" : "<w:r>\(style)<w:t>\(suffix)</w:t></w:r>"
+            let link = context.noteLink(anchor: "GWNoteBody\(number)", name: "Footnote \(name)", runs: reference + text)
+            return context.bookmarked(link, name: "GWNoteRef\(number)_\(index)")
+
         }
         if let image = run.image {
             if let part = context.addImage(image) {

@@ -178,18 +178,11 @@ struct WordConversionTests {
             .dropFirst()
             .map { $0.components(separatedBy: "</w:p>")[0] }
 
-        // The document title is a real level-one heading, followed by the
-        // first paragraph, one genuinely empty paragraph, and the second.
-        // The trailing newline must not add another empty paragraph.
-        #expect(paragraphs.count == 4)
-        #expect(paragraphs[0].contains("Blank lines"))
-        #expect(paragraphs[1].contains("First paragraph."))
-        #expect(!paragraphs[2].contains("<w:t"))
-        #expect(paragraphs[3].contains("Second paragraph."))
-
-        // And the blank line comes back on import rather than doubling up.
-        let roundTrip = try WordToMarkdownConverter.convert(data: data)
-        #expect(roundTrip == "# Blank lines\n\nFirst paragraph.\n\nSecond paragraph.")
+        try #require(paragraphs.count == 3)
+        #expect(paragraphs[0].contains("First paragraph."))
+        #expect(!paragraphs[1].contains("<w:t"))
+        #expect(paragraphs[2].contains("Second paragraph."))
+        #expect(try WordToMarkdownConverter.convert(data: data) == "First paragraph.\n\nSecond paragraph.")
     }
 
     @Test func inlineParserPreservesEscapesAndCombinedEmphasis() {
@@ -220,6 +213,36 @@ struct WordConversionTests {
         #expect(runs.last?.image?.alternativeText == "Diagram")
     }
 
+    @Test func repeatedNotesLinkToOneNativeNoteWithDistinctReturnTargets() throws {
+        let data = try MarkdownToWordConverter.convert(title: "Filename", markdown: "# Meeting\n\nEast[^n] and west[^n].\n\n[^n]: Access.")
+        let parts = try WordPackage.entries(from: data, paths: [
+            "word/document.xml", "word/footnotes.xml", "word/_rels/document.xml.rels", "word/_rels/footnotes.xml.rels"
+        ])
+        func linkTargets(in part: String, relationships: String) throws -> [String: String] {
+            let tree = try WordXMLTreeParser.parse(try #require(parts[part]), partName: part)
+            let rels = try WordXMLTreeParser.parse(try #require(parts[relationships]), partName: relationships)
+            var result: [String: String] = [:]
+            for link in tree.descendants(named: "hyperlink") {
+                let id = try #require(link.attribute("id"))
+                let relationship = try #require(rels.children.first { $0.attribute("Id") == id })
+                result[try #require(link.attribute("tooltip"))] = relationship.attribute("Target")
+            }
+            return result
+        }
+        let forward = try linkTargets(in: "word/document.xml", relationships: "word/_rels/document.xml.rels")
+        let back = try linkTargets(in: "word/footnotes.xml", relationships: "word/_rels/footnotes.xml.rels")
+        let body = String(decoding: try #require(parts["word/document.xml"]), as: UTF8.self)
+        let notes = String(decoding: try #require(parts["word/footnotes.xml"]), as: UTF8.self)
+        #expect(!body.contains("Filename"))
+        #expect(body.components(separatedBy: "<w:footnoteReference ").count == 2)
+        for (index, name) in ["1a", "1b"].enumerated() {
+            #expect(forward["Footnote \(name)"] == "#GWNoteBody1")
+            #expect(body.contains("w:name=\"GWNoteRef1_\(index + 1)\""))
+            #expect(back["Return to \(name)"] == "#GWNoteRef1_\(index + 1)")
+        }
+        #expect(notes.contains("w:name=\"GWNoteBody1\""))
+    }
+
     @Test func exportedTitleLanguageAndNumberingAreSemantic() throws {
         let data = try MarkdownToWordConverter.convert(
             title: "Numbered guide",
@@ -239,8 +262,8 @@ struct WordConversionTests {
         )
 
         #expect(documentXML.hasPrefix("<?xml"))
-        #expect(documentXML.contains("w:val=\"Heading1\""))
-        #expect(documentXML.contains("Numbered guide"))
+        #expect(!documentXML.contains("w:val=\"Heading1\""))
+        #expect(!documentXML.contains("Numbered guide"))
         #expect(documentXML.components(separatedBy: "<w:numId w:val=\"1\"/>").count - 1 == 2)
         #expect(documentXML.components(separatedBy: "<w:numId w:val=\"2\"/>").count - 1 == 1)
         #expect(numberingXML.components(separatedBy: "<w:num w:numId=").count - 1 == 2)
@@ -401,7 +424,7 @@ struct WordConversionTests {
         #expect(xml.contains("<w:u w:val=\"single\"/>"))
         #expect(
             try WordToMarkdownConverter.convert(data: data)
-                == "# Underline\n\n\(markdown)"
+                == markdown
         )
     }
 

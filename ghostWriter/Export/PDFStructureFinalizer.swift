@@ -15,12 +15,14 @@ nonisolated enum PDFStructureFinalizer {
         _ data: Data,
         figureAlternativeTexts: [String],
         actualTexts: [String],
+        linkNames: [Int: [String]] = [:],
         sectionLanguages: [String] = []
     ) -> Data {
         incrementalUpdate(
             data,
             figureAlternativeTexts: figureAlternativeTexts,
             actualTexts: actualTexts,
+            linkNames: linkNames,
             sectionLanguages: sectionLanguages
         ) ?? data
     }
@@ -41,6 +43,7 @@ nonisolated enum PDFStructureFinalizer {
         _ data: Data,
         figureAlternativeTexts: [String],
         actualTexts: [String],
+        linkNames: [Int: [String]] = [:],
         sectionLanguages: [String]
     ) -> Data? {
         let objects = dictionaryObjects(in: data)
@@ -92,6 +95,7 @@ nonisolated enum PDFStructureFinalizer {
                 number: page.number,
                 generation: page.generation,
                 body: replacingInteger("/StructParents", with: index, in: page.body)
+                    + (page.body.contains("/Tabs") ? "" : " /Tabs /S")
             ))
         }
 
@@ -101,7 +105,7 @@ nonisolated enum PDFStructureFinalizer {
         // Never guess a pairing if the page has a different number of each.
         let objectsByNumber = Dictionary(uniqueKeysWithValues: objects.map { ($0.number, $0) })
         var annotationParents: [String] = []
-        for page in pages {
+        for (index, page) in pages.enumerated() {
             let pageReference = "\(page.number) \(page.generation) R"
             let links = objects.filter {
                 hasName("StructElem", for: "Type", in: $0.body)
@@ -113,7 +117,9 @@ nonisolated enum PDFStructureFinalizer {
                 objectsByNumber[number]
             }.filter { hasName("Link", for: "Subtype", in: $0.body) }
             guard links.count == annotations.count else { continue }
-            for (link, annotation) in zip(links, annotations) {
+            let names = linkNames[index + 1] ?? []
+            for (offset, pair) in zip(links, annotations).enumerated() {
+                let (link, annotation) = pair
                 guard let mcid = integerValue("/K", in: link.body) else { continue }
                 let key = pages.count + annotationParents.count
                 let reference = "\(annotation.number) \(annotation.generation) R"
@@ -121,10 +127,16 @@ nonisolated enum PDFStructureFinalizer {
                 let body = link.body.replacingOccurrences(
                     of: #"/K\s+\d+"#, with: children, options: .regularExpression
                 )
-                replacements.append(Replacement(number: link.number, generation: link.generation, body: body))
+                var annotationBody = replacingInteger("/StructParent", with: key, in: annotation.body)
+                var linkBody = body
+                if names.count == links.count, !names[offset].isEmpty {
+                    annotationBody = replacingPDFString("/Contents", with: names[offset], in: annotationBody)
+                    linkBody = replacingPDFString("/Alt", with: names[offset], in: linkBody)
+                }
+                replacements.append(Replacement(number: link.number, generation: link.generation, body: linkBody))
                 replacements.append(Replacement(
                     number: annotation.number, generation: annotation.generation,
-                    body: replacingInteger("/StructParent", with: key, in: annotation.body)
+                    body: annotationBody
                 ))
                 annotationParents.append("\(key) \(link.number) \(link.generation) R")
             }

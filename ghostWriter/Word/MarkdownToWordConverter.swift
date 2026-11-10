@@ -10,7 +10,7 @@ nonisolated enum MarkdownToWordConverter {
         usesSmartPunctuation: Bool = false,
         thematicSeparator: ThematicSeparator = .none
     ) throws -> Data {
-        var document = document(from: markdown, title: title, thematicSeparator: thematicSeparator, usesOpeningPair: theme?.title != nil && theme?.subtitle != nil)
+        var document = document(from: markdown, thematicSeparator: thematicSeparator)
         document = applyingTheme(theme, to: document)
         if usesSmartPunctuation {
             document.blocks = try SmartPunctuation.wordBlocks(document.blocks)
@@ -23,22 +23,6 @@ nonisolated enum MarkdownToWordConverter {
             documentLanguage: documentLanguage,
             theme: theme
         )
-    }
-
-    static func document(from markdown: String, title: String, thematicSeparator: ThematicSeparator = .none, usesOpeningPair: Bool = false) -> WordDocumentModel {
-        var document = document(from: markdown, thematicSeparator: thematicSeparator)
-        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hasOpeningPair = document.blocks.contains {
-            if case .paragraph(let paragraph) = $0 { return paragraph.openingStyle == "title" }
-            return false
-        }
-        if !cleanTitle.isEmpty, !startsWithMatchingTitle(document, title: cleanTitle), !(usesOpeningPair && hasOpeningPair) {
-            document.blocks.insert(.paragraph(WordParagraph(
-                runs: [WordRun(text: cleanTitle)],
-                headingLevel: 1
-            )), at: 0)
-        }
-        return document
     }
 
     static func document(from markdown: String, thematicSeparator: ThematicSeparator = .none) -> WordDocumentModel {
@@ -418,17 +402,6 @@ nonisolated enum MarkdownToWordConverter {
             text.replacingOccurrences(of: "<br>", with: "\n"),
             definitions: definitions
         )))]
-    }
-
-    private static func startsWithMatchingTitle(
-        _ document: WordDocumentModel,
-        title: String
-    ) -> Bool {
-        guard case .paragraph(let first)? = document.blocks.first,
-              first.headingLevel == 1 else { return false }
-        return first.runs.map(\.text).joined()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare(title) == .orderedSame
     }
 
     private static func extractLinkDefinitions(_ lines: inout [String], checkCancellation: () throws -> Void) rethrows -> [String: String] {

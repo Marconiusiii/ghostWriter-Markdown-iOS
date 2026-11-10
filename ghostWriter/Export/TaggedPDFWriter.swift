@@ -109,9 +109,8 @@ nonisolated enum TaggedPDFWriter {
         // The language is not set here. CGPDFContext accepts a languageText
         // property and then discards it, so it is written into the catalog
         // after the file is closed — see PDFLanguageTag.
-        let generatedTitle = document.compilationSections.isEmpty && !trimmedTitle.isEmpty && !startsWithMatchingHeading(document, title: trimmedTitle)
-        let opening = !generatedTitle && ExportTableOfContents.hasOpeningTitle(document.blocks) ? 1 : 0
-        let headings = Array(document.headings(startingAt: generatedTitle ? 2 : 1).dropFirst(opening))
+        let opening = ExportTableOfContents.hasOpeningTitle(document.blocks) ? 1 : 0
+        let headings = Array(document.headings(startingAt: 1).dropFirst(opening))
         func contents(_ state: inout RenderState) {
             guard let contentsPages, !headings.isEmpty else { return }
             drawHeading(level: 2, content: [.text("Table of Contents")], state: &state, registersDestination: false)
@@ -119,17 +118,6 @@ nonisolated enum TaggedPDFWriter {
             newPage(&state)
         }
         tagged(.document, state: &state) { state in
-            // A leading title heading gives the document an H1 even when the
-            // body does not open with one, which is what a screen reader's
-            // heading navigation lands on first.
-            if document.compilationSections.isEmpty, !trimmedTitle.isEmpty, !startsWithMatchingHeading(document, title: trimmedTitle) {
-                drawHeading(
-                    level: 1,
-                    content: [.text(trimmedTitle)],
-                    state: &state
-                )
-            }
-
             if document.compilationSections.isEmpty {
                 draw(Array(document.blocks.prefix(opening)), state: &state)
                 contents(&state)
@@ -169,21 +157,13 @@ nonisolated enum TaggedPDFWriter {
             data as Data,
             figureAlternativeTexts: state.figureAlternativeTexts,
             actualTexts: state.actualTexts,
+            linkNames: state.linkNames,
             sectionLanguages: state.sectionLanguages
         )
 
         // CGPDFContext writes no language attribute, and a tagged PDF without
         // one fails an accessibility audit, so it is added to the finished file.
         return (PDFLanguageTag.adding(language: documentLanguage, to: completedStructure), state.headingPages)
-    }
-
-    private static func startsWithMatchingHeading(
-        _ document: ExportDocument,
-        title: String
-    ) -> Bool {
-        guard case .heading(1, let content)? = document.blocks.first else { return false }
-        return content.plainText.trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare(title) == .orderedSame
     }
 
     private static func pageAttributes() -> CFDictionary {
@@ -214,6 +194,7 @@ nonisolated enum TaggedPDFWriter {
         var activeTags: [ActiveTag] = []
         var figureAlternativeTexts: [String] = []
         var actualTexts: [String] = []
+        var linkNames: [Int: [String]] = [:]
         var sectionLanguages: [String] = []
         var headingCounter = 0
         var pageNumber = 1
@@ -599,21 +580,7 @@ nonisolated enum TaggedPDFWriter {
                 alignment: alignment
             )
 
-            let spokenText = attributed.attributedSubstring(from: line.range).string
-            state.actualTexts.append(spokenText)
-            tagged(
-                .span,
-                properties: [.actualText: spokenText],
-                state: &state
-            ) { state in
-                drawLineContent(
-                    line,
-                    attributed: attributed,
-                    originX: x,
-                    baseline: state.cursor,
-                    state: &state
-                )
-            }
+            drawLineContent(line, attributed: attributed, originX: x, baseline: state.cursor, state: &state)
 
             addLinkAnnotations(
                 for: line,
@@ -647,45 +614,40 @@ nonisolated enum TaggedPDFWriter {
         }
 
         guard !linkRanges.isEmpty else {
-            state.context.textPosition = CGPoint(x: originX, y: baseline)
-            CTLineDraw(line.ctLine, state.context)
+            let text = attributed.attributedSubstring(from: line.range).string
+            state.actualTexts.append(text)
+            tagged(.span, properties: [.actualText: text], state: &state) { state in
+                state.context.textPosition = CGPoint(x: originX, y: baseline)
+                CTLineDraw(line.ctLine, state.context)
+            }
             return
         }
 
-        var cursor = line.range.location
-        for linkRange in linkRanges {
-            if cursor < linkRange.location {
-                drawLineFragment(
-                    NSRange(location: cursor, length: linkRange.location - cursor),
-                    line: line,
-                    attributed: attributed,
-                    originX: originX,
-                    baseline: baseline,
-                    context: state.context
-                )
+        func drawFragment(_ range: NSRange, isLink: Bool, state: inout RenderState) {
+            let text = attributed.attributedSubstring(from: range).string
+            if isLink {
+                let name = attributed.attribute(PDFTextLayout.linkName, at: range.location, effectiveRange: nil) as? String
+                    ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
+                state.linkNames[state.pageNumber, default: []].append(name)
+            } else {
+                state.actualTexts.append(text)
             }
-            tagged(.link, state: &state) { state in
-                drawLineFragment(
-                    linkRange,
-                    line: line,
-                    attributed: attributed,
-                    originX: originX,
-                    baseline: baseline,
-                    context: state.context
-                )
+            tagged(isLink ? .link : .span, properties: isLink ? [:] : [.actualText: text], state: &state) { state in
+                drawLineFragment(range, line: line, attributed: attributed,
+                                 originX: originX, baseline: baseline, context: state.context)
             }
-            cursor = linkRange.upperBound
         }
 
+        var cursor = line.range.location
+        for range in linkRanges {
+            if cursor < range.location {
+                drawFragment(NSRange(location: cursor, length: range.location - cursor), isLink: false, state: &state)
+            }
+            drawFragment(range, isLink: true, state: &state)
+            cursor = range.upperBound
+        }
         if cursor < line.range.upperBound {
-            drawLineFragment(
-                NSRange(location: cursor, length: line.range.upperBound - cursor),
-                line: line,
-                attributed: attributed,
-                originX: originX,
-                baseline: baseline,
-                context: state.context
-            )
+            drawFragment(NSRange(location: cursor, length: line.range.upperBound - cursor), isLink: false, state: &state)
         }
     }
 

@@ -17,6 +17,7 @@ import Foundation
 import UIKit
 
 nonisolated enum PDFTextLayout {
+    static let linkName = NSAttributedString.Key("ghostWriterPDFLinkName")
     static let anchor = NSAttributedString.Key("ghostWriterPDFAnchor")
 
     // MARK: - Fonts
@@ -166,10 +167,14 @@ nonisolated enum PDFTextLayout {
                 }
 
             case .footnote(let mark):
-                for piece in mark.navigationText() {
+                let returns = mark.kind == .returns ? mark.returnLinks : []
+                for (index, piece) in mark.navigationText().enumerated() {
                     let start = result.length
                     if let href = piece.href {
-                        append([.link(destination: href, content: [.text(piece.text)])], to: result, style: style)
+                        let visible = mark.kind == .returns ? " ↩" + returns[index].name : piece.text
+                        let name = mark.kind == .reference ? "Footnote " + mark.referenceName : piece.text.trimmingCharacters(in: .whitespaces)
+                        append([.link(destination: href, content: [.text(visible)])], to: result, style: style)
+                        result.addAttribute(linkName, value: name, range: NSRange(location: start, length: result.length - start))
                     } else {
                         append([.text(piece.text)], to: result, style: style)
                     }
