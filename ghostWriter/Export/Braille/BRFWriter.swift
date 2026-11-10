@@ -354,6 +354,8 @@ nonisolated enum BRFWriter {
         var result = ""
         for unit in EBrailleWriter.TranslationTable.inlineUnits(spans) {
             switch unit {
+            case .note(let piece):
+                result += try asciiBraille(try await translator.translate(piece.text, grade: grade))
             case .text(let input):
                 result += try asciiBraille(try await translator.translate(input, grade: grade))
             case .link(let destination, let input):

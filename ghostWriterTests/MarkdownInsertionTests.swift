@@ -278,7 +278,7 @@ extension MarkdownInsertionTests {
         #expect(html.contains("Footnote </span>2</a>"))
         #expect(html.contains("<code>[^b]</code>"))
         let normalized = CompilationMarkdownWriter.write(MarkdownDocumentParser.parse(source))
-        #expect(normalized.contains("[^b]: Bravo\n    Continued"))
+        #expect(normalized.contains("[^b]: Bravo Continued"))
     }
 
     @Test func insertionReusesRenamedHeadingAndUpgradesOlderDefinitions() {
@@ -292,10 +292,11 @@ extension MarkdownInsertionTests {
             #expect(html.components(separatedBy: "<h2>").count == 2)
             let word = MarkdownToWordConverter.document(from: result.text)
             #expect(word.footnotes.count == 2)
-            #expect(!word.blocks.contains { block in
+            let hasHeading = word.blocks.contains { block in
                 if case .paragraph(let p) = block { return p.headingLevel == 2 }
                 return false
-            })
+            }
+            #expect(hasHeading == !heading.isEmpty)
         }
     }
 
@@ -307,6 +308,34 @@ extension MarkdownInsertionTests {
             return paragraph.headingLevel == 2 && paragraph.runs.contains { $0.footnoteLabel == "map" }
         })
         #expect(MarkdownRenderer.html(from: source).contains("<h2>Footnotes</h2><ol>"))
+    }
+
+    @Test func richNotesSurviveMarkdownAndWordRoundTrips() throws {
+        let source = """
+        See the notice[^meeting].
+
+        ## Footnotes
+
+        [^meeting]: Opening paragraph.
+
+            See the [agenda](https://example.org/agenda).
+
+            - First item
+            - Second item
+
+            > Quoted text.
+        """
+        let normalized = CompilationMarkdownWriter.write(MarkdownDocumentParser.parse(source))
+        let word = try MarkdownToWordConverter.convert(title: "Notice", markdown: source)
+        let imported = try WordToMarkdownConverter.convert(data: word)
+        for markdown in [source, normalized, imported] {
+            let html = MarkdownRenderer.html(from: markdown)
+            let note = try #require(html.components(separatedBy: "id=\"footnote-1\"").last)
+            #expect(note.contains("<ul>"))
+            #expect(note.contains("<blockquote>"))
+            #expect(note.contains("href=\"https://example.org/agenda\""))
+            #expect(note.contains("href=\"#footnote-1-ref-1\""))
+        }
     }
 
     @Test func repeatedNoteLettersContinueAfterZ() {

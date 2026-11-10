@@ -321,7 +321,7 @@ nonisolated enum TaggedPDFWriter {
                     }
                     continue
                 }
-                guard !content.isEffectivelyEmpty else { continue }
+                guard !content.isEffectivelyEmpty || FootnoteMark.hasReturnLink(content) else { continue }
                 drawParagraph(content, tag: .paragraph, state: &state)
 
             case .list(let list):
@@ -716,6 +716,11 @@ nonisolated enum TaggedPDFWriter {
     ) {
         guard line.range.length > 0, line.range.upperBound <= attributed.length else { return }
 
+        attributed.enumerateAttribute(PDFTextLayout.anchor, in: line.range) { value, range, _ in
+            guard let id = value as? String else { return }
+            let x = originX + CTLineGetOffsetForStringIndex(line.ctLine, range.location, nil)
+            context.addDestination(id as CFString, at: CGPoint(x: x, y: baseline + line.ascent))
+        }
         attributed.enumerateAttribute(
             .link,
             in: line.range,
@@ -1059,7 +1064,7 @@ nonisolated enum TaggedPDFWriter {
             var x = state.originX
 
             for column in 0..<columnCount {
-                let (_, lines) = laidOut[column]
+                let (attributed, lines) = laidOut[column]
                 let alignment = table.alignment(forColumn: column)
 
                 // A header cell is tagged TableHeaderCell rather than
@@ -1082,11 +1087,9 @@ nonisolated enum TaggedPDFWriter {
                             in: widths[column] - padding * 2,
                             alignment: alignment
                         )
-                        context.textPosition = CGPoint(
-                            x: x + padding + offset,
-                            y: cellCursor
-                        )
-                        CTLineDraw(line.ctLine, context)
+                        let origin = x + padding + offset
+                        drawLineContent(line, attributed: attributed, originX: origin, baseline: cellCursor, state: &state)
+                        addLinkAnnotations(for: line, attributed: attributed, originX: origin, baseline: cellCursor, context: context)
                         cellCursor -= line.descent + line.leading
                     }
                 }

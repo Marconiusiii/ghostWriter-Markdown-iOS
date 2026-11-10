@@ -17,6 +17,7 @@ import Foundation
 import UIKit
 
 nonisolated enum PDFTextLayout {
+    static let anchor = NSAttributedString.Key("ghostWriterPDFAnchor")
 
     // MARK: - Fonts
 
@@ -164,7 +165,18 @@ nonisolated enum PDFTextLayout {
                     ))
                 }
 
-            case .footnote(let mark): result.append(NSAttributedString(string: mark.text, attributes: attributes(for: style)))
+            case .footnote(let mark):
+                for piece in mark.navigationText() {
+                    let start = result.length
+                    if let href = piece.href {
+                        append([.link(destination: href, content: [.text(piece.text)])], to: result, style: style)
+                    } else {
+                        append([.text(piece.text)], to: result, style: style)
+                    }
+                    if let id = piece.id {
+                        result.addAttribute(anchor, value: id, range: NSRange(location: start, length: 1))
+                    }
+                }
             case .lineBreak:
                 result.append(NSAttributedString(
                     string: "\u{2028}",

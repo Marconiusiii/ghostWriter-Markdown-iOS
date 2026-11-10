@@ -36,15 +36,12 @@ nonisolated enum CompilationMarkdownWriter {
         }.joined()
     }
     static func blocks(_ values: [ExportBlock], headingCounter: inout Int, includesHeadingAnchors: Bool = true) -> String {
-        values.map { value in
+        FootnoteMark.listBlocks(values).map { value in
             switch value {
             case .heading(let level, let c):
                 headingCounter += 1
                 return (includesHeadingAnchors ? "<a id=\"heading-\(headingCounter)\"></a>\n\n" : "") + String(repeating: "#", count: level) + " " + inline(c)
             case .paragraph(let c):
-                if case .footnote(let mark) = c.first, mark.kind == .definition {
-                    return inline(c).replacingOccurrences(of: "  \n", with: "\n    ")
-                }
                 return inline(c)
             case .blockQuote(let c): return blocks(c, headingCounter: &headingCounter, includesHeadingAnchors: includesHeadingAnchors).components(separatedBy: "\n").map { "> " + $0 }.joined(separator: "\n")
             case .codeBlock(let language, let code):
@@ -53,6 +50,16 @@ nonisolated enum CompilationMarkdownWriter {
                 return fence + (language ?? "") + "\n" + code + "\n" + fence
             case .thematicBreak: return "---"
             case .list(let list):
+                if let first = list.items.first, FootnoteMark.definition(in: first.content) != nil {
+                    return list.items.map { item in
+                        let mark = FootnoteMark.definition(in: item.content)!
+                        let opening = inline(Array(item.content.dropFirst()))
+                        let children = blocks(item.children, headingCounter: &headingCounter, includesHeadingAnchors: false)
+                            .trimmingCharacters(in: .newlines)
+                        let body = [opening, children].filter { !$0.isEmpty }.joined(separator: "\n\n")
+                        return mark.markdown + body.replacingOccurrences(of: "\n", with: "\n    ")
+                    }.joined(separator: "\n\n")
+                }
                 return list.items.enumerated().map { index, item in
                     let marker = list.isOrdered ? "\(list.start + index). " : "- "
                     let task = item.taskState.map { $0 == .completed ? "[x] " : "[ ] " } ?? ""

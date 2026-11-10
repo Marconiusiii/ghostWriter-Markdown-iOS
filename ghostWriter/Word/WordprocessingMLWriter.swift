@@ -69,7 +69,7 @@ nonisolated enum WordprocessingMLWriter {
         theme: WordExportTheme? = nil,
         exportDate: Date = Date()
     ) throws -> Data {
-        let numberingKeys = try collectNumberingKeys(document.blocks)
+        let numberingKeys = try collectNumberingKeys(document.blocks + document.footnotes.keys.sorted().flatMap { document.footnotes[$0] ?? [] })
         let numberingIDs = Dictionary(
             uniqueKeysWithValues: numberingKeys.enumerated().map { ($0.element, $0.offset + 1) }
         )

@@ -304,7 +304,9 @@ nonisolated enum MarkdownInlineParser {
                         || (first == "'" && last == "'") else { return nil }
                 return unescape(String(remainder.dropFirst().dropLast()))
             }
-            return (value, title, text[text.index(after: close)...])
+            let destination = value.hasPrefix("<") && value.hasSuffix(">")
+                ? String(value.dropFirst().dropLast()) : value
+            return (destination, title, text[text.index(after: close)...])
         }
 
         if text[index] == "[" {

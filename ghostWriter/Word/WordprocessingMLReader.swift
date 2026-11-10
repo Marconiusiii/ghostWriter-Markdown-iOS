@@ -41,6 +41,8 @@ nonisolated enum WordprocessingMLReader {
             "word/styles.xml",
             "word/numbering.xml",
             "word/_rels/document.xml.rels",
+            "word/_rels/footnotes.xml.rels",
+            "word/_rels/endnotes.xml.rels",
             "word/footnotes.xml",
             "word/endnotes.xml"
         ]
@@ -76,13 +78,13 @@ nonisolated enum WordprocessingMLReader {
             entries["word/footnotes.xml"],
             styles: styles,
             numbering: numbering,
-            relationships: relationships
+            relationships: try parseRelationships(entries["word/_rels/footnotes.xml.rels"], packageEntries: mediaEntries)
         )
         let endnotes = try parseNotes(
             entries["word/endnotes.xml"],
             styles: styles,
             numbering: numbering,
-            relationships: relationships
+            relationships: try parseRelationships(entries["word/_rels/endnotes.xml.rels"], packageEntries: mediaEntries)
         )
         for (key, value) in endnotes {
             model.footnotes["endnote-\(key)"] = value
@@ -597,7 +599,8 @@ nonisolated enum WordprocessingMLReader {
         let root = try WordXMLTreeParser.parse(data, partName: "notes")
         var notes: [String: [WordBlock]] = [:]
         for node in root.children where node.name == "footnote" || node.name == "endnote" {
-            guard let id = node.attribute("id"), Int(id).map({ $0 >= 0 }) == true else { continue }
+            guard node.attribute("type") == nil || node.attribute("type") == "normal",
+                  let id = node.attribute("id"), Int(id).map({ $0 >= 0 }) == true else { continue }
             notes[id] = parseBlocks(
                 node.children,
                 styles: styles,

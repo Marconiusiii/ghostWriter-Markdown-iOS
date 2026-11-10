@@ -135,6 +135,16 @@ struct EBrailleWriterTests {
         #expect(!content.contains("Some prose here"))
     }
 
+    @Test func repeatedNotesHaveTranslatedLinksInBothDirections() async throws {
+        let entries = try await makePackage(markdown: "East[^n] and west[^n].\n\n[^n]: Directions.\n\n    > Walk here.")
+        let content = try #require(entries["content.xhtml"])
+        #expect(content.contains("<span id=\"footnote-1\">⠁"))
+        for index in 1...2 {
+            #expect(content.contains("id=\"footnote-1-ref-\(index)\" href=\"#footnote-1\">⠁"))
+            #expect(content.contains("href=\"#footnote-1-ref-\(index)\">⠁"))
+        }
+    }
+
     @Test func stylesheetSetsNoFontOrColourProperties() async throws {
         let entries = try await makePackage(markdown: "Text.")
         let css = try #require(entries["style.css"])

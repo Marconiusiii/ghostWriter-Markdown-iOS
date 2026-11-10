@@ -18,7 +18,7 @@ nonisolated enum EPUBWriter {
 
     static func compilationHTML(title: String, document: ExportDocument, sourceDirectory: URL, language: String, includesTableOfContents: Bool = false, htmlStyle: HTMLExportStyle = .standard) -> String {
         let resources = collectImageResources(document, sourceDirectory: sourceDirectory)
-        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents)
+        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents, epub: false)
         for image in resources.images {
             output = output.replacingOccurrences(of: "src=\"\(image.href)\"", with: "src=\"data:\(image.mediaType);base64,\(image.data.base64EncodedString())\"")
         }
@@ -292,9 +292,9 @@ nonisolated enum EPUBWriter {
         document: ExportDocument,
         includeTitleHeading: Bool,
         imageResources: ImageResources,
-        includesTableOfContents: Bool = false
+        includesTableOfContents: Bool = false, epub: Bool = true
     ) -> String {
-        var builder = ContentBuilder(referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents)
+        var builder = ContentBuilder(epub: epub, referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents)
         var body = ""
 
         if includeTitleHeading {
@@ -342,6 +342,7 @@ nonisolated enum EPUBWriter {
     /// something a browser silently repairs.
     private struct ContentBuilder {
         var headingCounter = 0
+        let epub: Bool
         let referenceCounts: [Int: Int]
         let imageResources: ImageResources
         let localTargets: Set<String>
@@ -351,7 +352,14 @@ nonisolated enum EPUBWriter {
             var output = ""
 
             let content = referenceCounts.isEmpty ? blocks : FootnoteMark.listBlocks(blocks)
-            for block in content {
+            var inEndnotes = false
+            for (index, block) in content.enumerated() {
+                if epub, case .heading = block, index + 1 < content.count,
+                   case .list(let list) = content[index + 1], let item = list.items.first,
+                   FootnoteMark.definition(in: item.content) != nil {
+                    output += "<section epub:type=\"endnotes\">\n"
+                    inEndnotes = true
+                }
                 switch block {
                 case .heading(let level, let content):
                     let identifies = !skipsEmptyHeadingIdentifiers || !content.isEffectivelyEmpty
@@ -362,11 +370,12 @@ nonisolated enum EPUBWriter {
                         + inline(content) + "</h\(clamped)>\n"
 
                 case .paragraph(let content):
-                    guard !content.isEffectivelyEmpty || containsImage(content) else { continue }
+                    guard !content.isEffectivelyEmpty || FootnoteMark.hasReturnLink(content) || containsImage(content) else { continue }
                     output += "<p>" + inline(content) + "</p>\n"
 
                 case .list(let list):
                     output += renderList(list)
+                    if inEndnotes { output += "</section>\n"; inEndnotes = false }
 
                 case .table(let table):
                     output += renderTable(table)
@@ -406,7 +415,7 @@ nonisolated enum EPUBWriter {
                 if let state = item.taskState {
                     output += "<span class=\"task-state\">\(escape(state.spokenPrefix))</span> "
                 }
-                output += inline(item.content)
+                output += FootnoteMark.listItemContent(inline(item.content), item: item)
                 if !item.children.isEmpty {
                     output += "\n" + render(item.children)
                 }
@@ -480,7 +489,7 @@ nonisolated enum EPUBWriter {
                     }
                 case .image(let image):
                     output += renderImage(image)
-                case .footnote(let mark): output += mark.html(referenceCounts: referenceCounts)
+                case .footnote(let mark): output += mark.html(referenceCounts: referenceCounts, epub: epub)
                 case .lineBreak:
                     output += "<br/>"
                 }

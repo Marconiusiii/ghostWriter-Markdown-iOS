@@ -179,6 +179,7 @@ nonisolated enum EBrailleWriter {
             case link(destination: String, input: BrailleTranslationInput)
             case image(ExportImage)
             case lineBreak
+            case note(FootnoteMark.NavigationText)
         }
 
         mutating func gather(
@@ -226,9 +227,9 @@ nonisolated enum EBrailleWriter {
                 switch block {
                 case .heading(_, let content):
                     inputs.insert(BrailleTranslationInput(text: content.plainText))
-                    collect(inline: content, into: &inputs)
+                    collect(inline: content, language: language, into: &inputs)
                 case .paragraph(let content):
-                    collect(inline: content, into: &inputs)
+                    collect(inline: content, language: language, into: &inputs)
                 case .list(let list):
                     for (offset, item) in list.items.enumerated() {
                         if list.isOrdered {
@@ -237,13 +238,13 @@ nonisolated enum EBrailleWriter {
                         if let state = item.taskState {
                             inputs.insert(BrailleTranslationInput(text: state.spokenPrefix(for: language)))
                         }
-                        collect(inline: item.content, into: &inputs)
+                        collect(inline: item.content, language: language, into: &inputs)
                         collect(item.children, language: language, into: &inputs)
                     }
                 case .table(let table):
-                    for cell in table.headers { collect(inline: cell, into: &inputs) }
+                    for cell in table.headers { collect(inline: cell, language: language, into: &inputs) }
                     for row in table.rows {
-                        for cell in row { collect(inline: cell, into: &inputs) }
+                        for cell in row { collect(inline: cell, language: language, into: &inputs) }
                     }
                 case .blockQuote(let children):
                     collect(children, language: language, into: &inputs)
@@ -256,13 +257,14 @@ nonisolated enum EBrailleWriter {
         }
 
         private static func collect(
-            inline spans: [ExportInline],
+            inline spans: [ExportInline], language: String,
             into inputs: inout Set<BrailleTranslationInput>
         ) {
-            for unit in inlineUnits(spans) {
+            for unit in inlineUnits(spans, noteLanguage: language) {
                 switch unit {
                 case .text(let input), .link(_, let input):
                     inputs.insert(input)
+                case .note(let piece): inputs.insert(BrailleTranslationInput(text: piece.text))
                 case .image(let image):
                     if let alternative = image.alternativeText {
                         inputs.insert(BrailleTranslationInput(text: alternative))
@@ -273,7 +275,7 @@ nonisolated enum EBrailleWriter {
             }
         }
 
-        static func inlineUnits(_ spans: [ExportInline]) -> [InlineUnit] {
+        static func inlineUnits(_ spans: [ExportInline], noteLanguage: String? = nil) -> [InlineUnit] {
             var units: [InlineUnit] = []
             var text = ""
             var typeforms: [BrailleTypeform] = []
@@ -290,24 +292,35 @@ nonisolated enum EBrailleWriter {
                 typeforms = []
             }
 
-            for span in spans {
-                switch span {
-                case .link(let destination, let children):
-                    flush()
-                    units.append(.link(
-                        destination: destination,
-                        input: flattened(children)
-                    ))
-                case .image(let image):
-                    flush()
-                    units.append(.image(image))
-                case .lineBreak:
-                    flush()
-                    units.append(.lineBreak)
-                default:
-                    append(flattened([span]))
+            func visit(_ spans: [ExportInline], form: BrailleTypeform) {
+                for span in spans {
+                    switch span {
+                    case .emphasis(let children): visit(children, form: form.union(.italic))
+                    case .strong(let children): visit(children, form: form.union(.bold))
+                    case .underline(let children): visit(children, form: form.union(.underline))
+                    case .strikethrough(let children): visit(children, form: form)
+                    case .footnote(let mark):
+                        if let noteLanguage {
+                            flush()
+                            units += mark.navigationText(language: noteLanguage).map(InlineUnit.note)
+                        } else {
+                            append(flattened([span], form: form))
+                        }
+                    case .link(let destination, let children):
+                        flush()
+                        units.append(.link(destination: destination, input: flattened(children, form: form)))
+                    case .image(let image):
+                        flush()
+                        units.append(.image(image))
+                    case .lineBreak:
+                        flush()
+                        units.append(.lineBreak)
+                    default:
+                        append(flattened([span], form: form))
+                    }
                 }
             }
+            visit(spans, form: [])
             flush()
             return units
         }
@@ -668,7 +681,7 @@ nonisolated enum EBrailleWriter {
                         + inline(content) + "</h\(clamped)>\n"
 
                 case .paragraph(let content):
-                    guard !content.isEffectivelyEmpty else { continue }
+                    guard !content.isEffectivelyEmpty || FootnoteMark.hasReturnLink(content) else { continue }
                     output += "<p>" + inline(content) + "</p>\n"
 
                 case .list(let list):
@@ -797,7 +810,7 @@ nonisolated enum EBrailleWriter {
         func inline(_ spans: [ExportInline]) -> String {
             var output = ""
 
-            for unit in TranslationTable.inlineUnits(spans) {
+            for unit in TranslationTable.inlineUnits(spans, noteLanguage: language) {
                 switch unit {
                 case .text(let input):
                     output += escape(translations(input))
@@ -809,6 +822,14 @@ nonisolated enum EBrailleWriter {
                         output += "<a href=\"\(escape(href))\">" + label + "</a>"
                     } else {
                         output += label
+                    }
+                case .note(let piece):
+                    let label = escape(translations(piece.text))
+                    let id = piece.id.map { " id=\"\($0)\"" } ?? ""
+                    if let href = piece.href {
+                        output += "<a\(id) href=\"\(href)\">\(label)</a>"
+                    } else {
+                        output += "<span\(id)>\(label)</span>"
                     }
                 case .image(let image):
                     output += renderImage(image)

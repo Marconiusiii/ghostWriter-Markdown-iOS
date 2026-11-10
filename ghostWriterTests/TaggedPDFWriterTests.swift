@@ -14,6 +14,7 @@
 
 import CoreGraphics
 import Foundation
+import PDFKit
 import Testing
 @testable import ghostWriter
 
@@ -113,6 +114,27 @@ struct TaggedPDFWriterTests {
             }
         }
         return count
+    }
+
+    @Test func repeatedNoteLinksResolveAcrossPages() throws {
+        let filler = String(repeating: "Meeting details.\n\n", count: 75)
+        let markdown = "East entrance[^access].\n\n" + filler
+            + "| Exit |\n| --- |\n| West exit[^access] |\n\n" + filler
+            + "## Footnotes\n\n[^access]: Step-free routes."
+        let data = try makePDF(markdown: markdown)
+        #expect(try Self.checkLinkAssociations(data) == 4)
+        let pdf = try #require(PDFDocument(data: data))
+        let pages = (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }
+        let east = try #require(pages.first { $0.string?.contains("East entrance") == true })
+        let west = try #require(pages.first { $0.string?.contains("West exit") == true })
+        let note = try #require(pages.first { $0.string?.contains("Step-free routes") == true })
+        #expect(east != west && west != note)
+        func destinations(_ page: PDFPage) -> [PDFPage] {
+            page.annotations.compactMap { ($0.action as? PDFActionGoTo)?.destination.page ?? $0.destination?.page }
+        }
+        #expect(destinations(east) == [note])
+        #expect(destinations(west) == [note])
+        #expect(destinations(note) == [east, west])
     }
 
     @Test func wrappedAndAdjacentLinksHaveAnnotationParents() throws {

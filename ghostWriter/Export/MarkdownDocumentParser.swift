@@ -55,7 +55,7 @@ nonisolated enum MarkdownDocumentParser {
 
     // MARK: - Block parsing
 
-    private static func parseBlocks(
+    static func parseBlocks(
         _ lines: [String],
         baseIndent: Int,
         definitions: [String: String]

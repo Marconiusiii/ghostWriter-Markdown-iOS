@@ -274,7 +274,7 @@ struct WordConversionTests {
         #expect(markdown.contains("\\[Image: Diagram\\]"))
         #expect(markdown.contains("[^1]"))
         #expect(!markdown.contains("\\[^1\\]"))
-        #expect(markdown.contains("[^1]: Footnote text"))
+        #expect(markdown.contains("[^1]: Footnote text[citation](https://example.org/citation)"))
     }
 
     @Test func importsListsFromParagraphStylesAndNumberingStyles() throws {
@@ -568,13 +568,14 @@ struct WordConversionTests {
         <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com" TargetMode="External"/></Relationships>
         """
         let footnotes = """
-        <w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:footnote w:id="1"><w:p><w:r><w:t>Footnote text</w:t></w:r></w:p></w:footnote></w:footnotes>
+        <w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:footnote w:id="1"><w:p><w:r><w:t>Footnote text</w:t></w:r><w:hyperlink r:id="rId9"><w:r><w:t>citation</w:t></w:r></w:hyperlink></w:p></w:footnote></w:footnotes>
         """
         return try WordPackage.create(entries: [
             "word/document.xml": Data(document.utf8),
             "word/styles.xml": Data(styles.utf8),
             "word/numbering.xml": Data(numbering.utf8),
             "word/_rels/document.xml.rels": Data(relationships.utf8),
+            "word/_rels/footnotes.xml.rels": Data(relationships.replacingOccurrences(of: "https://example.com", with: "https://example.org/citation").utf8),
             "word/footnotes.xml": Data(footnotes.utf8)
         ])
     }

@@ -7,6 +7,41 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
     var label: String
     var number = 0
     var occurrence = 0
+    var totalReferences = 0
+
+    var targetID: String { "footnote-\(number)" }
+    func referenceID(_ index: Int) -> String { "\(targetID)-ref-\(index)" }
+    var referenceName: String { marker(for: occurrence, count: totalReferences) }
+
+    var returnLinks: [(name: String, target: String)] {
+        (0..<occurrence).map { (marker(for: $0 + 1, count: occurrence), referenceID($0 + 1)) }
+    }
+
+    struct NavigationText {
+        let text: String
+        var id: String? = nil
+        var href: String? = nil
+    }
+
+    func navigationText(language: String = "en") -> [NavigationText] {
+        let spanish = DocumentLanguage.baseLanguage(of: language) == "es"
+        switch kind {
+        case .reference:
+            return [.init(text: "[\(referenceName)]", id: referenceID(occurrence), href: "#" + targetID)]
+        case .definition:
+            let label = spanish ? "Nota" : "Footnote"
+            return [.init(text: "\(label) \(number): ", id: targetID)]
+        case .returns:
+            return returnLinks.map {
+                .init(text: (spanish ? " Volver a " : " Return to ") + $0.name, href: "#" + $0.target)
+            }
+        }
+    }
+
+    static func hasReturnLink(_ spans: [ExportInline]) -> Bool {
+        guard case .footnote(let mark) = spans.last else { return false }
+        return mark.kind == .returns && mark.occurrence > 0
+    }
 
     var text: String {
         switch kind {
@@ -45,12 +80,13 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         return "\(number)\(suffix)"
     }
 
-    func html(referenceCounts: [Int: Int]) -> String {
+    func html(referenceCounts: [Int: Int], epub: Bool = false) -> String {
         let target = "footnote-\(number)"
         switch kind {
         case .reference:
             let name = marker(for: occurrence, count: referenceCounts[number, default: 0])
-            return "<sup><a id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\"><span class=\"note-link-prefix\">Footnote </span>\(name)</a></sup>"
+            let semantics = epub ? " epub:type=\"noteref\"" : ""
+            return "<sup><a\(semantics) id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\"><span class=\"note-link-prefix\">Footnote </span>\(name)</a></sup>"
         case .definition:
             return ""
         case .returns:
@@ -67,14 +103,23 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         return mark
     }
 
-    /// Group definition paragraphs only for the HTML-family writers.
+    /// Keep every block of a definition inside the same ordered-list item.
     static func listBlocks(_ blocks: [ExportBlock]) -> [ExportBlock] {
         var output: [ExportBlock] = []
         var list = ExportList(isOrdered: true)
+        var insideNote = false
         for block in blocks {
+            let endsNote: Bool
+            if case .paragraph(let spans) = block, case .footnote(let mark) = spans.last {
+                endsNote = mark.kind == .returns
+            } else { endsNote = false }
             if case .paragraph(let content) = block, let mark = definition(in: content) {
                 if list.items.isEmpty { list.start = mark.number }
                 list.items.append(ExportListItem(content: content))
+                insideNote = !endsNote
+            } else if insideNote {
+                list.items[list.items.count - 1].children.append(block)
+                insideNote = !endsNote
             } else {
                 if !list.items.isEmpty {
                     output.append(.list(list))
@@ -85,6 +130,11 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         }
         if !list.items.isEmpty { output.append(.list(list)) }
         return output
+    }
+
+    static func listItemContent(_ text: String, item: ExportListItem) -> String {
+        guard !text.isEmpty, !item.children.isEmpty, definition(in: item.content) != nil else { return text }
+        return "<p>" + text + "</p>"
     }
 
     static func listItemAttributes(_ item: ExportListItem) -> String {
@@ -166,11 +216,13 @@ nonisolated struct MarkdownFootnotes {
             order.append(label); numbers[label] = n
             return n
         }
+        var totals: [String: Int] = [:]
         func spans(_ input: [ExportInline]) -> [ExportInline] {
             input.map {
                 switch $0 {
                 case .footnote(var mark):
                     mark.number = number(mark.label)
+                    mark.totalReferences = totals[mark.label, default: 0]
                     occurrences[mark.label, default: 0] += 1
                     mark.occurrence = occurrences[mark.label]!
                     mark.label = prefix + mark.label
@@ -203,6 +255,9 @@ nonisolated struct MarkdownFootnotes {
                 }
             }
         }
+        _ = blocks(input)
+        totals = occurrences
+        occurrences.removeAll(keepingCapacity: true)
         var body = blocks(input)
         if headingLineInBody == nil {
             body.append(.heading(level: 2, content: [.text("Footnotes")]))
@@ -212,10 +267,19 @@ nonisolated struct MarkdownFootnotes {
             let n = numbers[label]!, count = occurrences[label, default: 0]
             let start = FootnoteMark(kind: .definition, label: prefix + label, number: n)
             let end = FootnoteMark(kind: .returns, label: prefix + label, number: n, occurrence: count)
-            let content = definitions[label]!.components(separatedBy: "\n").enumerated().flatMap { index, line in
-                (index == 0 ? [] : [ExportInline.lineBreak]) + MarkdownInlineParser.parse(line, definitions: links)
+            var note = MarkdownDocumentParser.parseBlocks(definitions[label]!.components(separatedBy: "\n"),
+                                                           baseIndent: 0, definitions: links)
+            if case .paragraph(let first) = note.first {
+                note[0] = .paragraph([.footnote(start)] + first)
+            } else {
+                note.insert(.paragraph([.footnote(start)]), at: 0)
             }
-            body.append(.paragraph([.footnote(start)] + content + [.footnote(end)]))
+            if case .paragraph(let last) = note.last {
+                note[note.count - 1] = .paragraph(last + [.footnote(end)])
+            } else {
+                note.append(.paragraph([.footnote(end)]))
+            }
+            body += note
         }
         return ExportDocument(blocks: body, footnoteCount: labels.count)
     }

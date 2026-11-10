@@ -49,12 +49,68 @@ nonisolated enum MarkdownToWordConverter {
         try checkCancellation()
         var lines = markdown.components(separatedBy: "\n")
         let notes = MarkdownFootnotes(lines: &lines)
-        if let heading = notes.headingLineInBody { lines.removeSubrange(heading...) }
+        if let heading = notes.headingLineInBody,
+           lines[heading].trimmingCharacters(in: .whitespaces) == "## Footnotes" {
+            lines.removeSubrange(heading...)
+        }
         let links = try extractLinkDefinitions(&lines, checkCancellation: checkCancellation)
         let definitions = notes.registering(in: links)
+        var nextListIdentifier = 1
+        var blocks = try parseBlocks(lines, definitions: definitions, thematicSeparator: thematicSeparator,
+                                     nextListIdentifier: &nextListIdentifier, checkCancellation: checkCancellation)
+        // A file ending in a newline yields one final empty line that the
+        // writer did not type, so drop exactly one trailing empty paragraph.
+        // Any blank lines beyond that were deliberate and are preserved.
+        if markdown.hasSuffix("\n"),
+           case .paragraph(let last) = blocks.last,
+           last.runs.isEmpty,
+           last.list == nil,
+           last.headingLevel == nil {
+            blocks.removeLast()
+        }
+
+        let content = markdown.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        func heading(at index: Int) -> (level: Int, next: Int)? {
+            guard index < content.count else { return nil }
+            let line = content[index].trimmingCharacters(in: .whitespaces)
+            if let level = LineAnalyzer.headingLevel(line) { return (level, index + 1) }
+            if index + 1 < content.count {
+                let underline = content[index + 1].trimmingCharacters(in: .whitespaces)
+                if !underline.isEmpty, underline.allSatisfy({ $0 == "=" }) { return (1, index + 2) }
+                if !underline.isEmpty, underline.allSatisfy({ $0 == "-" }) { return (2, index + 2) }
+            }
+            return nil
+        }
+        if let first = heading(at: 0), first.level == 1,
+           let second = heading(at: first.next), second.level == 2 {
+            let indices = blocks.indices.filter {
+                if case .paragraph(let p) = blocks[$0] {
+                    return p.headingLevel != nil || p.isThematicSeparator || p.isCodeBlock || p.isBlockQuote || p.list != nil || !p.runs.isEmpty
+                }
+                return true
+            }
+            if indices.count >= 2,
+               case .paragraph(let firstBlock) = blocks[indices[0]], firstBlock.headingLevel == 1,
+               case .paragraph(let secondBlock) = blocks[indices[1]], secondBlock.headingLevel == 2 {
+                for (index, name) in zip(indices.prefix(2), ["title", "subtitle"]) {
+                    if case .paragraph(var p) = blocks[index] { p.openingStyle = name; blocks[index] = .paragraph(p) }
+                }
+            }
+        }
+        var model = WordDocumentModel(blocks: blocks)
+        for label in notes.labels {
+            let lines = notes.definitions[label]!.components(separatedBy: "\n")
+            model.footnotes[label] = try parseBlocks(lines, definitions: links, thematicSeparator: thematicSeparator,
+                                                      nextListIdentifier: &nextListIdentifier, checkCancellation: checkCancellation)
+        }
+        return model
+    }
+
+    private static func parseBlocks(_ lines: [String], definitions: [String: String],
+                                    thematicSeparator: ThematicSeparator, nextListIdentifier: inout Int,
+                                    checkCancellation: () throws -> Void) rethrows -> [WordBlock] {
         var blocks: [WordBlock] = []
         var index = 0
-        var nextListIdentifier = 1
         var activeLists: [ListSequenceKey: WordListReference] = [:]
 
         while index < lines.count {
@@ -210,53 +266,7 @@ nonisolated enum MarkdownToWordConverter {
             )))
         }
 
-        // A file ending in a newline yields one final empty line that the
-        // writer did not type, so drop exactly one trailing empty paragraph.
-        // Any blank lines beyond that were deliberate and are preserved.
-        if markdown.hasSuffix("\n"),
-           case .paragraph(let last) = blocks.last,
-           last.runs.isEmpty,
-           last.list == nil,
-           last.headingLevel == nil {
-            blocks.removeLast()
-        }
-
-        let content = markdown.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        func heading(at index: Int) -> (level: Int, next: Int)? {
-            guard index < content.count else { return nil }
-            let line = content[index].trimmingCharacters(in: .whitespaces)
-            if let level = LineAnalyzer.headingLevel(line) { return (level, index + 1) }
-            if index + 1 < content.count {
-                let underline = content[index + 1].trimmingCharacters(in: .whitespaces)
-                if !underline.isEmpty, underline.allSatisfy({ $0 == "=" }) { return (1, index + 2) }
-                if !underline.isEmpty, underline.allSatisfy({ $0 == "-" }) { return (2, index + 2) }
-            }
-            return nil
-        }
-        if let first = heading(at: 0), first.level == 1,
-           let second = heading(at: first.next), second.level == 2 {
-            let indices = blocks.indices.filter {
-                if case .paragraph(let p) = blocks[$0] {
-                    return p.headingLevel != nil || p.isThematicSeparator || p.isCodeBlock || p.isBlockQuote || p.list != nil || !p.runs.isEmpty
-                }
-                return true
-            }
-            if indices.count >= 2,
-               case .paragraph(let firstBlock) = blocks[indices[0]], firstBlock.headingLevel == 1,
-               case .paragraph(let secondBlock) = blocks[indices[1]], secondBlock.headingLevel == 2 {
-                for (index, name) in zip(indices.prefix(2), ["title", "subtitle"]) {
-                    if case .paragraph(var p) = blocks[index] { p.openingStyle = name; blocks[index] = .paragraph(p) }
-                }
-            }
-        }
-        var model = WordDocumentModel(blocks: blocks)
-        for label in notes.labels {
-            let lines = notes.definitions[label]!.components(separatedBy: "\n")
-            model.footnotes[label] = lines.map {
-                .paragraph(WordParagraph(runs: inlineRuns($0, definitions: links)))
-            }
-        }
-        return model
+        return blocks
     }
 
     static func applyingTheme(_ theme: WordExportTheme?, to document: WordDocumentModel) -> WordDocumentModel {

@@ -27,6 +27,8 @@ struct EPUBWriterTests {
     @Test func footnotesKeepTheirHeadingAndDistinctReferenceTargets() throws {
         let package = try entries(title: "Walk", markdown: "East[^map], west[^map].\n\n## Sources\n\n[^map]: Map.")
         let content = try #require(package["OEBPS/content.xhtml"])
+        #expect(content.contains("<section epub:type=\"endnotes\">"))
+        #expect(content.components(separatedBy: "epub:type=\"noteref\"").count == 3)
         #expect(content.contains(">Sources</h2>\n<ol>\n<li id=\"footnote-1\" tabindex=\"-1\">Map."))
         #expect(content.contains("id=\"footnote-1-ref-2\" href=\"#footnote-1\"><span class=\"note-link-prefix\">Footnote </span>1b"))
         #expect(content.contains("href=\"#footnote-1-ref-2\"><span class=\"note-link-prefix\">Return to </span>1b"))

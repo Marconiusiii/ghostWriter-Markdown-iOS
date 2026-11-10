@@ -151,7 +151,7 @@ nonisolated enum MarkdownRenderer {
                 } else {
                     taskPrefix = ""
                 }
-                return "<li\(itemClass)\(FootnoteMark.listItemAttributes(item))>\(taskPrefix)\(inline(item.content))"
+                return "<li\(itemClass)\(FootnoteMark.listItemAttributes(item))>\(taskPrefix)\(FootnoteMark.listItemContent(inline(item.content), item: item))"
                     + "\(render(item.children))</li>"
             }.joined()
 
