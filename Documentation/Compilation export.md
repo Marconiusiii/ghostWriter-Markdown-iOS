@@ -8,7 +8,7 @@
 
 ## Order and inclusion
 
-The initial order follows saved Manual order. New items follow alphabetically within each folder. Each document uses its opening Heading 1 as its title or takes its title from its filename.
+The initial order follows saved Manual order. New items follow alphabetically within each folder. Each document uses its first top-level Heading 1 as its title. Any introductory text stays before that heading. A document without a top-level Heading 1 uses its filename as its title.
 
 To set the default for future compilations, choose Include in Compilations or Exclude from Compilations in Library actions or File Actions. Exporting a folder directly uses that folder as the starting point.
 

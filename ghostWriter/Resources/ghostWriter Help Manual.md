@@ -162,7 +162,7 @@ The initial order comes from saved Manual order, regardless of the Library’s c
 
 To save an inclusion preference for future exports, use Exclude from Compilations or Include in Compilations in a file or folder’s Library actions, an open folder’s heading actions, or the editor’s File Actions. These saved exclusions also apply to folder word, sentence, and character totals. Exporting a folder directly always uses that folder as the scope, even if it is excluded from compilations of its parent.
 
-Each document takes its title from its opening Heading 1 or, if it starts with other content, from its filename. Footnote labels belong to the document where you wrote them, so two files can both use [^source] for different notes.
+Each document uses its first top-level Heading 1 as its title. Any introductory text stays before that heading. A document without a top-level Heading 1 uses its filename as its title. Footnote labels belong to the document where you wrote them, so two files can both use [^source] for different notes.
 
 Word and PDF offer Start each document on a new page. Turn it off to let the documents flow together. In Word, an empty paragraph separates documents, as if you pressed Return twice between them.
 

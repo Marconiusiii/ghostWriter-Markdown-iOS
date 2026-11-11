@@ -43,9 +43,11 @@ folder name followed by Folder; disclosures use the folder name. Edit hides thos
 change file and folder order; Done Editing restores them with their choices intact.
 Edit is named Edit Document Order for accessibility.
 
-Compilation uses each document’s opening Heading 1 as its title, falling back to
-the filename only when that heading is absent. Leading blank paragraphs are
-preserved without triggering an extra filename heading. Continuous output ensures
+Each document uses its first top-level Heading 1 as its title. Any introductory
+text stays before that heading. A document without a top-level Heading 1 uses
+its filename as its title.
+
+Continuous output ensures
 an actual empty paragraph at each document boundary, reusing existing blank
 paragraphs and preserving additional source blanks. Export progress identifies the
 document being prepared and shows the completed-document count, then displays

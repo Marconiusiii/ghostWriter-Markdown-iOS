@@ -2357,14 +2357,14 @@
     "Each document starts a new slide. Heading 2 starts additional slides within that document, following the standard PowerPoint export rules." : {
 
     },
-    "Each document uses its opening Heading 1 as its title, or its filename if it has no opening Heading 1. Document name names the output file; it does not create a title page." : {
+    "Each document uses its first top-level Heading 1 as its title. Any introductory text stays before that heading. A document without a top-level Heading 1 uses its filename as its title. Footnote labels belong to the document where you wrote them, so two files can both use [^source] for different notes." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada documento utiliza su encabezado de nivel 1 inicial como título o, si no lo tiene, su nombre de archivo. Nombre del documento asigna el nombre del archivo resultante; no crea una portada."
+            "state" : "needs_review",
+            "value" : "Cada documento usa como título su primer encabezado de nivel 1 en el cuerpo principal. El texto introductorio permanece antes de ese encabezado. Si el documento no tiene un encabezado de nivel 1 en el cuerpo principal, se usa el nombre del archivo como título. Las etiquetas de las notas al pie pertenecen al documento en el que las escribiste, por lo que dos archivos pueden usar [^source] para notas distintas."
           }
         }
       }
