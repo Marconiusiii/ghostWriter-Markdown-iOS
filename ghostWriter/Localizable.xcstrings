@@ -7506,6 +7506,18 @@
         }
       }
     },
+    "When using VoiceOver on macOS with a one-page PDF, activating a footnote link or its return link may leave the reading cursor on the source link or move it near the target. Navigation to the exact note or reference is unreliable." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al usar VoiceOver en macOS con un PDF de una sola página, al activar el enlace de una nota al pie o su enlace de retorno, el cursor de lectura puede quedarse en el enlace de origen o situarse cerca del destino. El cursor no siempre llega a la nota o a la referencia exacta."
+          }
+        }
+      }
+    },
     "When App Opens" : {
       "comment" : "SettingsView.swift:71",
       "localizations" : {

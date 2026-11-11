@@ -16,6 +16,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 import Testing
+import UIKit
 @testable import ghostWriter
 
 struct TaggedPDFWriterTests {
@@ -215,6 +216,59 @@ struct TaggedPDFWriterTests {
         [^letter]: The gardener described the new entrance in June 1925.
         """
         #expect(try Self.checkLinkAssociations(makePDF(markdown: markdown)) == 6)
+    }
+
+    @Test func gardenGuideExportsWithAndWithoutNotesAndSections() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("GardenGuide-" + UUID().uuidString)
+        let assets = root.appendingPathComponent(".ghostwriter-assets-guide")
+        try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 12)).pngData { renderer in
+            UIColor.blue.setFill()
+            renderer.fill(CGRect(x: 0, y: 0, width: 12, height: 12))
+        }
+        try image.write(to: assets.appendingPathComponent("water.png"))
+        for compilation in [false, true] {
+            for notes in [false, true] {
+                let guide = """
+                # Garden guide
+
+                Follow the blue sign to the water tap\(notes ? "[^tap]" : "").
+
+                ![Blue water station marker](.ghostwriter-assets-guide/water.png)
+
+                ## Supplies
+
+                - Gloves
+                - Water bottle
+
+                ## Route
+
+                1. Enter at the east gate.
+                2. Turn left at the shed.
+
+                | Gate | Hours |
+                | --- | --- |
+                | East | Dawn to dusk |
+                """ + (notes ? "\n\n[^tap]: The tap is beside the shed." : "")
+                let sources = [WordCompilationSource(title: "Garden guide", markdown: guide, sourceDirectory: root, language: "en"),
+                               WordCompilationSource(title: "Horarios", markdown: "# Horarios\n\nLa entrada abre al amanecer.", language: "es")]
+                let directory = compilation ? root.appendingPathComponent(UUID().uuidString) : root
+                let document = compilation ? try CompilationDocument.prepare(sources: sources, preservesHeadings: true, assetDirectory: directory) : nil
+                let data = try TaggedPDFWriter.write(title: "Garden guide", markdown: guide, sourceDirectory: directory,
+                    documentLanguage: "en", preparedDocument: document, startsDocumentsOnNewPages: true, includesTableOfContents: true)
+                let linkCount = try Self.checkLinkAssociations(data)
+                let syntax = rawText(data)
+                #expect(data.starts(with: Data("%PDF-2.0".utf8)))
+                #expect(syntax.contains("/NS (http://iso.org/pdf2/ssn)"))
+                #expect(syntax.contains("/ListNumbering /Decimal"))
+                #expect(syntax.contains("/ListNumbering /Disc"))
+                #expect(syntax.contains("/S /Figure"))
+                #expect(syntax.contains("/Scope /Column"))
+                #expect(linkCount > 0)
+                #expect(syntax.components(separatedBy: "/SD [").count - 1 == linkCount)
+            }
+        }
     }
 
     @Test func repeatedNoteLinksResolveAcrossPages() throws {

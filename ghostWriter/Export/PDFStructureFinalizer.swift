@@ -25,6 +25,8 @@ nonisolated enum PDFStructureFinalizer {
         figureAlternativeTexts: [String],
         actualTexts: [String],
         pageLinks: [Int: [LinkAnnotation]] = [:],
+        headingDestinations: [[String]],
+        orderedLists: [Bool],
         noteIDs: [String],
         continuedDepths: [Int],
         sectionLanguages: [String] = []
@@ -34,6 +36,8 @@ nonisolated enum PDFStructureFinalizer {
             figureAlternativeTexts: figureAlternativeTexts,
             actualTexts: actualTexts,
             pageLinks: pageLinks,
+            headingDestinations: headingDestinations,
+            orderedLists: orderedLists,
             noteIDs: noteIDs,
             continuedDepths: continuedDepths,
             sectionLanguages: sectionLanguages
@@ -59,6 +63,8 @@ nonisolated enum PDFStructureFinalizer {
         figureAlternativeTexts: [String],
         actualTexts: [String],
         pageLinks: [Int: [LinkAnnotation]] = [:],
+        headingDestinations: [[String]],
+        orderedLists: [Bool],
         noteIDs: [String],
         continuedDepths: [Int],
         sectionLanguages: [String]
@@ -123,6 +129,34 @@ nonisolated enum PDFStructureFinalizer {
         var replacements = [Replacement(number: catalog.number, generation: catalog.generation,
                                         body: catalogBody + " /Lang (\(languageTag)) /ViewerPreferences << /DisplayDocTitle true >>")]
         var targets: [String: Int] = [:]
+        guard let documentRef = indirectReference("/K", in: structureRoot.body),
+              let documentID = Int(documentRef.prefix { $0.isNumber }),
+              let document = byID[documentID], hasName("Document", for: "S", in: document.body) else { return nil }
+
+        // Match logical elements in reading order, including nested lists. Quartz
+        // object numbers describe serialization order and can differ from this order.
+        var pending = [documentID]
+        var visited = Set<Int>()
+        var headings: [PDFObject] = []
+        var lists: [PDFObject] = []
+        while let id = pending.popLast() {
+            guard visited.insert(id).inserted, let element = byID[id] else { return nil }
+            if let children = childIDs(element) { pending.append(contentsOf: children.reversed()) }
+            guard owner(id) == id else { continue }
+            if hasName("L", for: "S", in: element.body) { lists.append(element) }
+            if element.body.range(of: #"/S\s*/H[1-6]\b"#, options: .regularExpression) != nil {
+                headings.append(element)
+            }
+        }
+        guard headings.count == headingDestinations.count, lists.count == orderedLists.count else { return nil }
+        for (heading, identifiers) in zip(headings, headingDestinations) {
+            for id in identifiers { targets[id] = heading.number }
+        }
+        for (list, ordered) in zip(lists, orderedLists) {
+            let numbering = ordered ? "Decimal" : "Disc"
+            replacements.append(Replacement(number: list.number, generation: list.generation,
+                body: list.body + " /A << /O /List /ListNumbering /\(numbering) >>"))
+        }
         let notes = objects.filter { hasName("Note", for: "S", in: $0.body) }
         guard notes.count == noteIDs.count else { return nil }
         for (note, id) in zip(notes, noteIDs) { targets[id] = owner(note.number) }
@@ -174,7 +208,7 @@ nonisolated enum PDFStructureFinalizer {
         // Keep the same viewport for readers using the structural destination
         // and readers following its page destination.
         var destinationViews: [String: String] = [:]
-        if !notes.isEmpty {
+        if !targets.isEmpty {
             let source = text as NSString
             let pattern = #"(?m)^(\d+)\s+(\d+)\s+obj\s*\[\s*\d+\s+\d+\s+R\s+(/XYZ\s+[-.\d]+\s+[-.\d]+\s+[-.\d]+)\s*\]"#
             guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
@@ -269,15 +303,12 @@ nonisolated enum PDFStructureFinalizer {
             in: rootBody
         )
         rootBody = removingReference("/IDTree", from: rootBody)
+        replacements.append(Replacement(number: namespace, generation: 0,
+            body: "/Type /Namespace /NS (http://iso.org/pdf2/ssn)"))
+        replacements.append(Replacement(number: documentID, generation: document.generation,
+            body: document.body + " /NS \(namespace) 0 R"))
+        rootBody += " /Namespaces [ \(namespace) 0 R ]"
         if !notes.isEmpty {
-            guard let documentRef = indirectReference("/K", in: structureRoot.body),
-                  let documentID = Int(documentRef.prefix { $0.isNumber }),
-                  let document = byID[documentID], hasName("Document", for: "S", in: document.body) else { return nil }
-            replacements.append(Replacement(number: namespace, generation: 0,
-                body: "/Type /Namespace /NS (http://iso.org/pdf2/ssn)"))
-            replacements.append(Replacement(number: documentID, generation: document.generation,
-                body: document.body + " /NS \(namespace) 0 R"))
-            rootBody += " /Namespaces [ \(namespace) 0 R ]"
             let idTree = oldSize + 1
             var names: [String] = []
             for id in Set(noteIDs).sorted() {
@@ -414,7 +445,7 @@ nonisolated enum PDFStructureFinalizer {
         guard let first = originalEntries.first else { return nil }
         var output = Data(data[..<first.offset])
         guard output.starts(with: Data("%PDF-1.".utf8)) else { return nil }
-        output.replaceSubrange(5..<8, with: (notes.isEmpty ? "1.7" : "2.0").utf8)
+        output.replaceSubrange(5..<8, with: "2.0".utf8)
         let rewritten = Set(replacements.map(\.number)).union(streams.keys)
         var offsets: [(number: Int, generation: Int, offset: Int)] = []
         for (index, entry) in originalEntries.enumerated() where !rewritten.contains(entry.number) {

@@ -196,6 +196,8 @@ HTML preserves document structure, embeds supported attached images, and retains
 
 PDF produces tagged, fixed pages with headings, lists, tables, and image descriptions. Pages use US Letter with one-inch margins. Headings stay with the following text, and table rows stay together.
 
+When using VoiceOver on macOS with a one-page PDF, activating a footnote link or its return link may leave the reading cursor on the source link or move it near the target. Navigation to the exact note or reference is unreliable.
+
 EPUB produces a reflowable ebook with heading navigation and active links. For braille publications, see Braille exports.
 
 ## Word and PowerPoint

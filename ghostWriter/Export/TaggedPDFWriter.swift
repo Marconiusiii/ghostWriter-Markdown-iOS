@@ -180,6 +180,8 @@ nonisolated enum TaggedPDFWriter {
             figureAlternativeTexts: state.figureAlternativeTexts,
             actualTexts: state.actualTexts,
             pageLinks: state.pageLinks,
+            headingDestinations: state.headingDestinations,
+            orderedLists: state.orderedLists,
             noteIDs: state.noteIDs,
             continuedDepths: state.continuedDepths,
             sectionLanguages: state.sectionLanguages
@@ -221,6 +223,8 @@ nonisolated enum TaggedPDFWriter {
         var pageLinks: [Int: [PDFStructureFinalizer.LinkAnnotation]] = [:]
         var noteIDs: [String] = []
         var sectionLanguages: [String] = []
+        var headingDestinations: [[String]] = []
+        var orderedLists: [Bool] = []
         var headingCounter = 0
         var pageNumber = 1
         var headingPages: [String: Int] = [:]
@@ -545,16 +549,20 @@ nonisolated enum TaggedPDFWriter {
         let needed = PDFTextLayout.height(of: lines) + metrics.body * 2
         ensureSpace(needed, state: &state)
 
+        var destinations: [String] = []
         if registersDestination {
             state.headingCounter += 1
             let identifier = "heading-\(state.headingCounter)"
+            destinations.append(identifier)
             state.headingPages[identifier] = state.pageNumber
             state.context.addDestination(identifier as CFString, at: CGPoint(x: state.originX, y: state.cursor))
             if let destination = state.pendingDocumentDestination {
+                destinations.append(destination)
                 state.context.addDestination(destination as CFString, at: CGPoint(x: state.originX, y: state.cursor))
                 state.pendingDocumentDestination = nil
             }
         }
+        state.headingDestinations.append(destinations)
         tagged(headingTag(level: level), state: &state) { state in
             drawLines(lines, attributed: attributed, state: &state)
         }
@@ -728,6 +736,7 @@ nonisolated enum TaggedPDFWriter {
         let markerWidth = CGFloat(22)
         var number = list.start
 
+        state.orderedLists.append(list.isOrdered)
         tagged(.list, state: &state) { state in
             for item in list.items {
                 let marker = list.isOrdered ? "\(number)." : "•"
