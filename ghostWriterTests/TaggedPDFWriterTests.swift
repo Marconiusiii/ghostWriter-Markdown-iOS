@@ -96,7 +96,33 @@ struct TaggedPDFWriterTests {
                     #expect(CGPDFDictionaryGetString(link, "Alt", &alt))
                     let markerString = try #require(alt)
                     let marker = try #require(CGPDFStringCopyTextString(markerString)) as String
-                    markers[marker] = try #require(parent)
+                    let citation = try #require(parent)
+                    markers[marker] = citation
+                    var references: CGPDFArrayRef?
+                    #expect(CGPDFDictionaryGetArray(citation, "Ref", &references))
+                    let citedNotes = try #require(references)
+                    #expect(CGPDFArrayGetCount(citedNotes) == 1)
+                    var noteRef: CGPDFDictionaryRef?
+                    #expect(CGPDFArrayGetDictionary(citedNotes, 0, &noteRef))
+                    let note = try #require(noteRef)
+                    var action: CGPDFDictionaryRef?
+                    var destination: CGPDFArrayRef?
+                    var linkedNote: CGPDFDictionaryRef?
+                    #expect(CGPDFDictionaryGetDictionary(annotation, "A", &action))
+                    #expect(CGPDFDictionaryGetArray(try #require(action), "SD", &destination))
+                    #expect(CGPDFArrayGetDictionary(try #require(destination), 0, &linkedNote))
+                    #expect(linkedNote == note)
+                    var type: UnsafePointer<CChar>?
+                    #expect(CGPDFDictionaryGetName(note, "S", &type))
+                    #expect(type.map { String(cString: $0) } == "FENote")
+                    var reverseRef: CGPDFArrayRef?
+                    #expect(CGPDFDictionaryGetArray(note, "Ref", &reverseRef))
+                    let citations = try #require(reverseRef)
+                    let matches = (0..<CGPDFArrayGetCount(citations)).filter { index in
+                        var member: CGPDFDictionaryRef?
+                        return CGPDFArrayGetDictionary(citations, index, &member) && member == citation
+                    }
+                    #expect(matches.count == 1)
                 }
                 var contents: CGPDFStringRef?
                 if CGPDFDictionaryGetString(annotation, "Contents", &contents), let contents,
@@ -178,6 +204,17 @@ struct TaggedPDFWriterTests {
         }
         return try TaggedPDFWriter.write(title: title, markdown: markdown, preparedDocument: document,
                                          startsDocumentsOnNewPages: true)
+    }
+
+    @Test func separateNotesRetainTheirOwnCitations() throws {
+        let markdown = """
+        The archive holds the original map[^map] and a letter[^letter].
+        The survey date is written on the back of the map[^map].
+
+        [^map]: Survey of the west garden, May 1924.
+        [^letter]: The gardener described the new entrance in June 1925.
+        """
+        #expect(try Self.checkLinkAssociations(makePDF(markdown: markdown)) == 6)
     }
 
     @Test func repeatedNoteLinksResolveAcrossPages() throws {
@@ -398,6 +435,25 @@ struct TaggedPDFWriterTests {
             as: UTF8.self
         )
         #expect(value.contains("My Report"))
+    }
+
+    @Test func catalogRequestsDocumentTitleAndIncludesItsXMP() throws {
+        let data = try makePDF(title: "Routes & maps <west>", markdown: "Body.")
+        let provider = try #require(CGDataProvider(data: data as CFData))
+        let document = try #require(CGPDFDocument(provider))
+        let catalog = try #require(document.catalog)
+        var preferencesRef: CGPDFDictionaryRef?
+        #expect(CGPDFDictionaryGetDictionary(catalog, "ViewerPreferences", &preferencesRef))
+        let preferences = try #require(preferencesRef)
+        var display: CGPDFBoolean = 0
+        #expect(CGPDFDictionaryGetBoolean(preferences, "DisplayDocTitle", &display))
+        #expect(display != 0)
+        var stream: CGPDFStreamRef?
+        #expect(CGPDFDictionaryGetStream(catalog, "Metadata", &stream))
+        let metadata = try #require(stream)
+        var format = CGPDFDataFormat.raw
+        let xml = try #require(CGPDFStreamCopyData(metadata, &format)) as Data
+        #expect(String(decoding: xml, as: UTF8.self).contains("Routes &amp; maps &lt;west&gt;"))
     }
 
     // MARK: - Structure element types

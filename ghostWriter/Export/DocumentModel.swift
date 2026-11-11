@@ -26,6 +26,13 @@ nonisolated struct ExportDocument: Equatable, Sendable {
     var compilationSections: [ExportCompilationSection] = []
     var compilationLinkedAssets: [String] = []
 
+    var firstTitleHeadingIndex: Int? {
+        blocks.firstIndex { block in
+            if case .heading(1, _) = block { return true }
+            return false
+        }
+    }
+
     /// Every heading in render order, including headings nested in quotes or
     /// list items. The identifier is shared by the content and navigation
     /// writers so their links cannot drift when a title heading is inserted.

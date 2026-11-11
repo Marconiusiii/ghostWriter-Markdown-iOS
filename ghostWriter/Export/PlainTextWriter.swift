@@ -29,7 +29,7 @@ nonisolated enum PlainTextWriter {
         // as a first heading. Without it a shared plain-text file arrives with
         // no indication of what it is.
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if document.compilationSections.isEmpty, !trimmedTitle.isEmpty, !startsWithTopLevelHeading(document, matching: trimmedTitle) {
+        if document.compilationSections.isEmpty, !trimmedTitle.isEmpty, document.firstTitleHeadingIndex == nil {
             output.append(trimmedTitle)
             output.append(String(repeating: "=", count: min(trimmedTitle.count, ruleWidth)))
             output.append("")
@@ -41,18 +41,6 @@ nonisolated enum PlainTextWriter {
             .joined(separator: "\n")
             .replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
             .trimmingCharacters(in: .newlines) + "\n"
-    }
-
-    /// Avoids repeating the title when the body already opens with it, which is
-    /// the common case for documents named from their first heading.
-    private static func startsWithTopLevelHeading(
-        _ document: ExportDocument,
-        matching title: String
-    ) -> Bool {
-        guard case .heading(let level, let content)? = document.blocks.first,
-              level == 1 else { return false }
-        return content.plainText.trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare(title) == .orderedSame
     }
 
     // MARK: - Blocks

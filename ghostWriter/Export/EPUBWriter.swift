@@ -70,11 +70,12 @@ nonisolated enum EPUBWriter {
             images: imageResources.images
         ).utf8)
 
+        let includeTitle = document.compilationSections.isEmpty && document.firstTitleHeadingIndex == nil
         entries["OEBPS/nav.xhtml"] = Data(navigationDocument(
             title: bookTitle,
             language: language,
             document: document,
-            includeTitleHeading: document.compilationSections.isEmpty && !startsWithMatchingHeading(document, title: bookTitle)
+            includeTitleHeading: includeTitle
         ).utf8)
 
         entries["OEBPS/style.css"] = Data((stylesheet + "\n" + HTMLTemplate.noteLinkStyles).utf8)
@@ -83,7 +84,7 @@ nonisolated enum EPUBWriter {
             title: bookTitle,
             language: language,
             document: document,
-            includeTitleHeading: document.compilationSections.isEmpty && !startsWithMatchingHeading(document, title: bookTitle),
+            includeTitleHeading: includeTitle,
             imageResources: imageResources
         ).utf8)
 
@@ -103,15 +104,6 @@ nonisolated enum EPUBWriter {
             }
         }
         return try EPUBPackage.create(entries: entries)
-    }
-
-    private static func startsWithMatchingHeading(
-        _ document: ExportDocument,
-        title: String
-    ) -> Bool {
-        guard case .heading(1, let content)? = document.blocks.first else { return false }
-        return content.plainText.trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare(title) == .orderedSame
     }
 
     // MARK: - Package parts

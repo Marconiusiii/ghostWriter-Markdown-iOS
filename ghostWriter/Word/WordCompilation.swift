@@ -25,9 +25,17 @@ nonisolated enum WordCompilation {
             try Task.checkCancellation()
             var document = try MarkdownToWordConverter.document(from: source.markdown, thematicSeparator: options.thematicSeparator, checkCancellation: { try Task.checkCancellation() })
             document = MarkdownToWordConverter.applyingTheme(options.theme, to: document)
-            // Leading blank paragraphs are content, but do not obscure the title.
-            let titleIndex = document.blocks.firstIndex { !isEmptyParagraph($0) } ?? document.blocks.count
-            if titleIndex == document.blocks.count || !isTitle(document.blocks[titleIndex]) {
+            // Word places pageBreakBefore on a paragraph. A section beginning
+            // with a table needs a paragraph before it to carry that break.
+            if index > 0, options.startsDocumentsOnNewPages,
+               case .table? = document.blocks.first, document.blocks.contains(where: isTitle) {
+                document.blocks.insert(.paragraph(WordParagraph()), at: 0)
+            }
+            let titleIndex: Int
+            if let authored = document.blocks.firstIndex(where: isTitle) {
+                titleIndex = authored
+            } else {
+                titleIndex = document.blocks.firstIndex { !isEmptyParagraph($0) } ?? document.blocks.count
                 document.blocks.insert(.paragraph(WordParagraph(runs: [WordRun(text: source.title)], headingLevel: 1)), at: titleIndex)
             }
             if index > 0, !options.startsDocumentsOnNewPages,

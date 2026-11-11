@@ -68,7 +68,15 @@ nonisolated enum TaggedPDFWriter {
     private static func render(title: String, document: ExportDocument, sourceDirectory: URL?,
                                documentLanguage: String, startsDocumentsOnNewPages: Bool,
                                contentsPages: [String: Int]?) throws -> (data: Data, pages: [String: Int]) {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Only XML 1.0 characters can be shared by the Info and XMP titles.
+        let titleScalars = title.unicodeScalars.filter { scalar in
+            switch scalar.value {
+            case 9, 10, 13, 0x20...0xD7FF, 0xE000...0xFFFD, 0x10000...0x10FFFF: true
+            default: false
+            }
+        }
+        let trimmedTitle = String(titleScalars).trimmingCharacters(in: .whitespacesAndNewlines)
+        let documentTitle = trimmedTitle.isEmpty ? "Document" : trimmedTitle
 
         let data = NSMutableData()
         guard let consumer = CGDataConsumer(data: data) else {
@@ -81,7 +89,7 @@ nonisolated enum TaggedPDFWriter {
         // supplies its own heading.
         var mediaBox = CGRect(origin: .zero, size: pageSize)
         let auxiliary: [CFString: Any] = [
-            kCGPDFContextTitle: trimmedTitle.isEmpty ? "Document" : trimmedTitle,
+            kCGPDFContextTitle: documentTitle,
             kCGPDFContextCreator: "ghostWriter"
         ]
 
@@ -92,6 +100,20 @@ nonisolated enum TaggedPDFWriter {
         ) else {
             throw PDFExportError.couldNotCreateDocument
         }
+
+        let xmlTitle = documentTitle.replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+        let metadata = """
+        <x:xmpmeta xmlns:x="adobe:ns:meta/">
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+            <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
+              <dc:title><rdf:Alt><rdf:li xml:lang="x-default">\(xmlTitle)</rdf:li></rdf:Alt></dc:title>
+            </rdf:Description>
+          </rdf:RDF>
+        </x:xmpmeta>
+        """
+        context.addDocumentMetadata(Data(metadata.utf8) as CFData)
 
         var state = RenderState(
             context: context,

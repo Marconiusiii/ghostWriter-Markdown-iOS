@@ -60,14 +60,30 @@ struct WordCompilationTests {
         }
     }
 
-    @Test func missingOpeningTitleUsesFilenameWithoutReplacingLaterHeadings() throws {
+    @Test func introductoryParagraphPrecedesAuthoredTitle() throws {
         let sources = [source("Introduction", "Body before a heading\n# Later heading")]
         let data = try WordCompilation.write(title: "Book", sources: sources, options: WordExportOptions())
         let entries = try WordPackage.entries(from: data, paths: ["word/document.xml"])
         let xml = String(decoding: try #require(entries["word/document.xml"]), as: UTF8.self)
-        #expect(xml.contains(">Introduction</w:t>"))
-        #expect(xml.contains(">Later heading</w:t>"))
+        #expect(!xml.contains(">Introduction</w:t>"))
+        let intro = try #require(xml.range(of: ">Body before a heading</w:t>"))
+        let heading = try #require(xml.range(of: ">Later heading</w:t>"))
+        #expect(intro.upperBound <= heading.lowerBound)
         #expect(!xml.contains("pageBreakBefore"))
+    }
+
+    @Test func tableBeforeAuthoredTitleKeepsSourcePageBreak() throws {
+        let sources = [source("First", "# Seed inventory"),
+                       source("Draft 4", "| Bed | Crop |\n| --- | --- |\n| East | Peas |\n\n# The Winter Garden")]
+        let data = try WordCompilation.write(title: "Garden", sources: sources, options: WordExportOptions())
+        let parts = try WordPackage.entries(from: data, paths: ["word/document.xml"])
+        let xml = String(decoding: try #require(parts["word/document.xml"]), as: UTF8.self)
+        let pageBreak = try #require(xml.range(of: "<w:pageBreakBefore/>"))
+        let table = try #require(xml.range(of: "<w:tbl>"))
+        let heading = try #require(xml.range(of: ">The Winter Garden</w:t>"))
+        #expect(pageBreak.upperBound <= table.lowerBound)
+        #expect(table.upperBound <= heading.lowerBound)
+        #expect(!xml.contains(">Draft 4</w:t>"))
     }
 
     @Test func continuousOutputKeepsBlocksAndIndependentLists() throws {

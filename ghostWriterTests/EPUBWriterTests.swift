@@ -38,7 +38,7 @@ struct EPUBWriterTests {
     @Test func navigationTargetsRemainCorrectWhenTitleHeadingIsInserted() throws {
         let package = try entries(
             title: "Book title",
-            markdown: "# Chapter one\n\nText.\n\n#### Detail"
+            markdown: "## Chapter one\n\nText.\n\n#### Detail"
         )
         let content = try #require(package["OEBPS/content.xhtml"])
         let navigation = try #require(package["OEBPS/nav.xhtml"])
@@ -49,6 +49,17 @@ struct EPUBWriterTests {
         #expect(navigation.contains("content.xhtml#heading-2"))
         #expect(navigation.contains("content.xhtml#heading-3"))
         #expect(navigation.contains("<ol>\n<li><a href=\"content.xhtml#heading-3\""))
+    }
+
+    @Test func introductoryTextPrecedesAuthoredTitle() throws {
+        let package = try entries(title: "Draft 4", markdown: "Field notes.\n\n# The Winter Garden")
+        let content = try #require(package["OEBPS/content.xhtml"])
+        let navigation = try #require(package["OEBPS/nav.xhtml"])
+        let intro = try #require(content.range(of: "Field notes."))
+        let title = try #require(content.range(of: "<h1 id=\"heading-1\">The Winter Garden</h1>"))
+        #expect(intro.upperBound <= title.lowerBound)
+        #expect(!content.contains(">Draft 4</h1>"))
+        #expect(navigation.contains("content.xhtml#heading-1"))
     }
 
     @Test func matchingDocumentTitleDoesNotCreateDuplicateHeading() throws {

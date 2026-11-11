@@ -15,6 +15,15 @@ import UniformTypeIdentifiers
 
 struct ShareItemBuilderTests {
 
+    @Test func plainTextUsesFilenameOnlyWithoutAnAuthoredTitle() {
+        for intro in ["", "Field notes.\n\n"] {
+            let text = PlainTextWriter.write(title: "Draft 4", markdown: intro + "# The Winter Garden")
+            #expect(text.hasPrefix(intro + "The Winter Garden"))
+            #expect(!text.contains("Draft 4"))
+        }
+        #expect(PlainTextWriter.write(title: "Draft 4", markdown: "Field notes.").hasPrefix("Draft 4"))
+    }
+
     @Test func editorTextExportsHonorGlobalPunctuationValue() async throws {
         let source = "# Chapter\n\nDon't stop.\n\n`\"literal\"`"
         for format: EditorView.EditorShareFormat in [.markdown, .plainText, .html] {

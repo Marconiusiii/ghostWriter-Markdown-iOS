@@ -56,7 +56,8 @@ nonisolated enum BRFWriter {
         var renderedBlocks: [RenderedBlock] = []
 
         // The title is set apart as a centered heading.
-        if document.compilationSections.isEmpty, !trimmedTitle.isEmpty {
+        let includeTitle = document.compilationSections.isEmpty && !trimmedTitle.isEmpty && document.firstTitleHeadingIndex == nil
+        if includeTitle {
             let braille = try await translator.translate(trimmedTitle, grade: grade)
             var titleLines = centered(
                 try asciiBraille(braille),
@@ -67,8 +68,7 @@ nonisolated enum BRFWriter {
         }
 
         for (index, block) in document.blocks.enumerated() {
-            if document.compilationSections.isEmpty, index == 0,
-               !trimmedTitle.isEmpty,
+            if includeTitle, index == 0,
                case .heading(_, let content) = block,
                content.plainText.trimmingCharacters(in: .whitespacesAndNewlines)
                 .caseInsensitiveCompare(trimmedTitle) == .orderedSame {

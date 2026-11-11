@@ -23,6 +23,18 @@ struct CompilationFormatTests {
         return String(decoding: try #require(entries[name]), as: UTF8.self)
     }
 
+    @Test func lateTitlePreservesHeadingLevelsAndLinkNumbers() throws {
+        let source = WordCompilationSource(title: "Draft 4", markdown: "Field notes.\n\n# The Winter Garden\n\n## Beds\n\n[Title](#heading-1)", language: "en")
+        for preserve in [true, false] {
+            let document = try CompilationDocument.prepare(sources: [source], preservesHeadings: preserve,
+                                                           assetDirectory: FileManager.default.temporaryDirectory)
+            #expect(document.compilationSections.first?.title == "The Winter Garden")
+            #expect(document.firstTitleHeadingIndex == 1)
+            #expect(document.headings().map(\.level) == [1, preserve ? 2 : 3])
+            #expect(CompilationMarkdownWriter.write(document).contains("[Title](<#heading-1>)"))
+        }
+    }
+
     @Test func formatChoicesRemainIndependent() {
         var settings = CompilationExportSettings()
         settings.preservesHeadings = false

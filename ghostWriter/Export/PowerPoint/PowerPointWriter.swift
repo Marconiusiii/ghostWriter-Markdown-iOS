@@ -212,7 +212,7 @@ nonisolated enum PowerPointWriter {
     ) throws -> Data {
         let parsed = preparedDocument ?? MarkdownDocumentParser.parse(markdown)
         let deck = compilationDeck(
-            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+            title: title,
             document: parsed
         )
         return try write(deck: deck, theme: theme, font: font,
@@ -337,6 +337,7 @@ nonisolated enum PowerPointWriter {
     // MARK: - Markdown to slides
 
     private static func compilationDeck(title: String, document: ExportDocument) -> Deck {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !document.compilationSections.isEmpty else { return makeDeck(title: title, document: document) }
         var result: Deck?
         var links: [String: Int] = [:]

@@ -111,6 +111,7 @@ nonisolated enum EBrailleWriter {
         entries["package.opf"] = Data(packageDocument(
             title: bookTitle,
             identifier: identifier,
+            printLanguage: documentLanguage,
             language: language,
             metadata: metadata,
             images: imageResources.images,
@@ -118,12 +119,14 @@ nonisolated enum EBrailleWriter {
             translations: translations
         ).utf8)
 
+        let includeTitle = document.compilationSections.isEmpty && document.firstTitleHeadingIndex == nil
+            && !startsWithMatchingHeading(document, title: bookTitle)
         entries["index.html"] = Data(navigationDocument(
             title: bookTitle,
             language: language,
             document: document,
             translations: translations,
-            includeTitleHeading: document.compilationSections.isEmpty && !startsWithMatchingHeading(document, title: bookTitle)
+            includeTitleHeading: includeTitle
         ).utf8)
 
         entries["style.css"] = Data(stylesheet.utf8)
@@ -133,7 +136,7 @@ nonisolated enum EBrailleWriter {
             language: language,
             document: document,
             translations: translations,
-            includeTitleHeading: document.compilationSections.isEmpty && !startsWithMatchingHeading(document, title: bookTitle),
+            includeTitleHeading: includeTitle,
             imageResources: imageResources
         ).utf8)
 
@@ -424,6 +427,7 @@ nonisolated enum EBrailleWriter {
     private static func packageDocument(
         title: String,
         identifier: String,
+        printLanguage: String,
         language: String,
         metadata: EBrailleMetadata,
         images: [EPUBWriter.EmbeddedImage],
@@ -495,10 +499,10 @@ nonisolated enum EBrailleWriter {
 
         return """
         <?xml version="1.0" encoding="UTF-8"?>
-        <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="\(escape(language))" prefix="a11y: http://www.idpf.org/epub/vocab/package/a11y/# dcterms: http://purl.org/dc/terms/">
+        <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="\(escape(printLanguage))" prefix="a11y: http://www.idpf.org/epub/vocab/package/a11y/# dcterms: http://purl.org/dc/terms/">
         <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
         <dc:identifier id="pub-id">\(escape(identifier))</dc:identifier>
-        <dc:title xml:lang="\(escape(language))">\(escape(title))</dc:title>
+        <dc:title xml:lang="\(escape(printLanguage))">\(escape(title))</dc:title>
         <dc:creator>\(escape(metadata.effectiveCreator))</dc:creator>
         <dc:language>\(escape(language))</dc:language>
         <dc:format>\(EBrailleMetadata.formatIdentifier)</dc:format>

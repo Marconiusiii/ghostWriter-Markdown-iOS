@@ -102,6 +102,14 @@ struct BRFWriterTests {
         #expect(lines.allSatisfy { $0.count <= 40 })
     }
 
+    @Test func authoredHeadingFollowsIntroductoryText() async throws {
+        let translator = RecordingTranslator()
+        _ = try await BRFWriter.write(markdown: "Field notes.\n\n# The Winter Garden", title: "Draft 4",
+                                      grade: .grade2, translator: translator)
+        let inputs = await translator.inputs.map(\.text)
+        #expect(inputs == ["Field notes.", "The Winter Garden"])
+    }
+
     @Test func matchingTitleHeadingIsTranslatedOnlyOnce() async throws {
         let translator = RecordingTranslator()
         _ = try await BRFWriter.write(

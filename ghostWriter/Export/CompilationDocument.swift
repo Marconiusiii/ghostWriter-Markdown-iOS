@@ -59,7 +59,7 @@ nonisolated enum CompilationDocument {
             try Task.checkCancellation()
             var document = MarkdownDocumentParser.parse(source.markdown, footnoteOffset: noteCount, footnotePrefix: "doc\(sourceIndex + 1)-")
             noteCount += document.footnoteCount
-            if case .heading(1, _)? = document.blocks.first { titleInsertions.append(0) }
+            if document.firstTitleHeadingIndex != nil { titleInsertions.append(0) }
             else {
                 titleInsertions.append(1)
                 document.blocks.insert(.heading(level: 1, content: [.text(source.title)]), at: 0)
@@ -73,7 +73,8 @@ nonisolated enum CompilationDocument {
             try Task.checkCancellation()
             let document = documents[index]
             let title: String
-            if case .heading(_, let content) = document.blocks[0] { title = content.plainText }
+            let titleIndex = document.firstTitleHeadingIndex
+            if let titleIndex, case .heading(_, let content) = document.blocks[titleIndex] { title = content.plainText }
             else { title = source.title }
             var assets: [String: String] = [:]
             func destination(_ value: String, isImage: Bool) throws -> String {
@@ -134,7 +135,7 @@ nonisolated enum CompilationDocument {
                     try Task.checkCancellation()
                     switch value {
                     case .heading(let level, let content):
-                        let keep = preservesHeadings || (index == 0 && topLevel && offset == 0)
+                        let keep = preservesHeadings || (index == 0 && topLevel && offset == titleIndex)
                         return .heading(level: keep ? level : min(6, level + 1), content: try spans(content))
                     case .paragraph(let content): return .paragraph(try spans(content))
                     case .blockQuote(let c): return .blockQuote(try blocks(c, topLevel: false))

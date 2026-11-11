@@ -35,6 +35,7 @@ struct EBrailleWriterTests {
         title: String = "Test Document",
         markdown: String,
         sourceDirectory: URL? = nil,
+        documentLanguage: String = "en",
         metadata: EBrailleMetadata = EBrailleMetadata(
             creator: "A Writer",
             transcriber: "Test Transcriber",
@@ -47,7 +48,8 @@ struct EBrailleWriterTests {
             markdown: markdown,
             metadata: metadata,
             translator: StubTranslator(),
-            sourceDirectory: sourceDirectory
+            sourceDirectory: sourceDirectory,
+            documentLanguage: documentLanguage
         )
 
         let archive = try Archive(data: data, accessMode: .read)
@@ -119,10 +121,11 @@ struct EBrailleWriterTests {
     }
 
     @Test func languageCarriesTheBrailleScriptSubtag() async throws {
-        let entries = try await makePackage(markdown: "Text.")
+        let entries = try await makePackage(markdown: "Text.", documentLanguage: "en-GB")
         let package = try #require(entries["package.opf"])
 
-        #expect(package.contains("<dc:language>en-Brai</dc:language>"))
+        #expect(package.contains("<dc:language>en-Brai-GB</dc:language>"))
+        #expect(package.contains("<dc:title xml:lang=\"en-GB\">Test Document</dc:title>"))
     }
 
     @Test func contentContainsBrailleRatherThanPrint() async throws {
@@ -284,10 +287,19 @@ struct EBrailleWriterTests {
         #expect(nav.contains("content.xhtml#heading-"))
     }
 
+    @Test func lateAuthoredHeadingIsFirstNavigationTarget() async throws {
+        let entries = try await makePackage(title: "Draft 4", markdown: "Field notes.\n\n# The Winter Garden")
+        let content = try #require(entries["content.xhtml"])
+        let navigation = try #require(entries["index.html"])
+        #expect(content.components(separatedBy: "<h1 ").count == 2)
+        #expect(content.contains("<h1 id=\"heading-1\">"))
+        #expect(navigation.contains("content.xhtml#heading-1"))
+    }
+
     @Test func navigationIncludesDeepHeadingsAndAccountsForInsertedTitle() async throws {
         let entries = try await makePackage(
             title: "Book title",
-            markdown: "# Chapter\n\n#### Detail"
+            markdown: "## Chapter\n\n#### Detail"
         )
         let nav = try #require(entries["index.html"])
         let content = try #require(entries["content.xhtml"])

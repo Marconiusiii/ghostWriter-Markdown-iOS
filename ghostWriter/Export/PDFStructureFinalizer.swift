@@ -116,12 +116,18 @@ nonisolated enum PDFStructureFinalizer {
 
         guard let catalog = objects.first(where: { hasName("Catalog", for: "Type", in: $0.body) }) else { return nil }
         let languageTag = language.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        // The file header declares the final version. Quartz may leave its
+        // earlier version in the catalog even after PDF 2.0 tags are added.
+        let catalogBody = catalog.body.replacingOccurrences(of: #"/Version\s*/\d+\.\d+\b"#,
+                                                            with: "", options: .regularExpression)
         var replacements = [Replacement(number: catalog.number, generation: catalog.generation,
-                                        body: catalog.body + " /Lang (\(languageTag))")]
+                                        body: catalogBody + " /Lang (\(languageTag)) /ViewerPreferences << /DisplayDocTitle true >>")]
         var targets: [String: Int] = [:]
         let notes = objects.filter { hasName("Note", for: "S", in: $0.body) }
         guard notes.count == noteIDs.count else { return nil }
         for (note, id) in zip(notes, noteIDs) { targets[id] = owner(note.number) }
+        let namespace = oldSize + 2
+        var citationsByNote: [Int: [Int]] = [:]
         let pageLeaves = Dictionary(grouping: objects.filter { hasName("Link", for: "S", in: $0.body) && integerValue("/K", in: $0.body) != nil },
                                     by: { indirectReference("/Pg", in: $0.body) ?? "" })
         for (index, page) in pages.enumerated() {
@@ -132,7 +138,15 @@ nonisolated enum PDFStructureFinalizer {
                       let number = Int(parent.prefix { $0.isNumber }),
                       let reference = byID[number],
                       hasName("Reference", for: "S", in: reference.body) else { return nil }
-                targets[id] = owner(reference.number)
+                guard let noteID = entry.targetID, let note = targets[noteID] else { return nil }
+                let citation = owner(reference.number)
+                if targets[id] == nil {
+                    citationsByNote[note, default: []].append(citation)
+                    guard let canonical = byID[citation] else { return nil }
+                    replacements.append(Replacement(number: citation, generation: canonical.generation,
+                        body: canonical.body + " /Ref [ \(note) 0 R ]"))
+                }
+                targets[id] = citation
             }
         }
         for header in objects where hasName("TH", for: "S", in: header.body) {
@@ -256,12 +270,23 @@ nonisolated enum PDFStructureFinalizer {
         )
         rootBody = removingReference("/IDTree", from: rootBody)
         if !notes.isEmpty {
+            guard let documentRef = indirectReference("/K", in: structureRoot.body),
+                  let documentID = Int(documentRef.prefix { $0.isNumber }),
+                  let document = byID[documentID], hasName("Document", for: "S", in: document.body) else { return nil }
+            replacements.append(Replacement(number: namespace, generation: 0,
+                body: "/Type /Namespace /NS (http://iso.org/pdf2/ssn)"))
+            replacements.append(Replacement(number: documentID, generation: document.generation,
+                body: document.body + " /NS \(namespace) 0 R"))
+            rootBody += " /Namespaces [ \(namespace) 0 R ]"
             let idTree = oldSize + 1
             var names: [String] = []
             for id in Set(noteIDs).sorted() {
                 guard let number = targets[id], let note = byID[number] else { return nil }
                 names.append("(\(id)) \(number) 0 R")
-                replacements.append(Replacement(number: number, generation: 0, body: note.body + " /ID (\(id))"))
+                let citations = (citationsByNote[number] ?? []).map { "\($0) 0 R" }.joined(separator: " ")
+                let body = note.body.replacingOccurrences(of: #"/S\s*/Note\b"#, with: "/S /FENote", options: .regularExpression)
+                replacements.append(Replacement(number: number, generation: note.generation,
+                    body: body + " /NS \(namespace) 0 R /ID (\(id)) /Ref [ \(citations) ]"))
             }
             replacements.append(Replacement(number: idTree, generation: 0, body: "/Names [ " + names.joined(separator: " ") + " ]"))
             rootBody += " /IDTree \(idTree) 0 R"
