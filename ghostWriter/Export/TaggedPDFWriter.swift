@@ -108,7 +108,7 @@ nonisolated enum TaggedPDFWriter {
         //
         // The language is not set here. CGPDFContext accepts a languageText
         // property and then discards it, so it is written into the catalog
-        // after the file is closed — see PDFLanguageTag.
+        // when the structure tree is finalized.
         let opening = ExportTableOfContents.hasOpeningTitle(document.blocks) ? 1 : 0
         let headings = Array(document.headings(startingAt: 1).dropFirst(opening))
         func contents(_ state: inout RenderState) {
@@ -153,17 +153,17 @@ nonisolated enum TaggedPDFWriter {
             throw PDFExportError.couldNotCreateDocument
         }
 
-        let completedStructure = PDFStructureFinalizer.finalizing(
-            data as Data,
+        let completedStructure = try PDFStructureFinalizer.finalizing(
+            data as Data, language: documentLanguage,
             figureAlternativeTexts: state.figureAlternativeTexts,
             actualTexts: state.actualTexts,
-            linkNames: state.linkNames,
+            pageLinks: state.pageLinks,
+            noteIDs: state.noteIDs,
+            continuedDepths: state.continuedDepths,
             sectionLanguages: state.sectionLanguages
         )
 
-        // CGPDFContext writes no language attribute, and a tagged PDF without
-        // one fails an accessibility audit, so it is added to the finished file.
-        return (PDFLanguageTag.adding(language: documentLanguage, to: completedStructure), state.headingPages)
+        return (completedStructure, state.headingPages)
     }
 
     private static func pageAttributes() -> CFDictionary {
@@ -183,6 +183,7 @@ nonisolated enum TaggedPDFWriter {
         struct ActiveTag {
             let type: CGPDFTagType
             let properties: [CGPDFTagProperty: String]
+            let noteID: String?
         }
 
         let context: CGContext
@@ -192,9 +193,11 @@ nonisolated enum TaggedPDFWriter {
         /// Left edge of the current text column. Lists and quotes shift it.
         var leftInset: CGFloat = 0
         var activeTags: [ActiveTag] = []
+        var continuedDepths: [Int] = []
         var figureAlternativeTexts: [String] = []
         var actualTexts: [String] = []
-        var linkNames: [Int: [String]] = [:]
+        var pageLinks: [Int: [PDFStructureFinalizer.LinkAnnotation]] = [:]
+        var noteIDs: [String] = []
         var sectionLanguages: [String] = []
         var headingCounter = 0
         var pageNumber = 1
@@ -219,7 +222,8 @@ nonisolated enum TaggedPDFWriter {
     /// PDF structure elements cannot remain open while a page is ended. Close
     /// the active hierarchy before the break and reopen the same hierarchy on
     /// the new page so every page has a valid marked-content relationship.
-    private static func newPage(_ state: inout RenderState) {
+    private static func newPage(_ state: inout RenderState, continuesInline: Bool = false) {
+        state.continuedDepths.append(state.activeTags.count + (continuesInline ? 1 : 0))
         state.pageNumber += 1
         if state.pageIsOpen {
             for _ in state.activeTags.reversed() {
@@ -229,6 +233,7 @@ nonisolated enum TaggedPDFWriter {
         }
         state.context.beginPDFPage(pageAttributes())
         for tag in state.activeTags {
+            if let id = tag.noteID { state.noteIDs.append(id) }
             if tag.type == .section, let language = tag.properties[.languageText] {
                 state.sectionLanguages.append(language)
             }
@@ -258,35 +263,31 @@ nonisolated enum TaggedPDFWriter {
     private static func tagged(
         _ tag: CGPDFTagType,
         properties: [CGPDFTagProperty: String] = [:],
+        noteID: String? = nil,
         state: inout RenderState,
         body: (inout RenderState) -> Void
     ) {
         // The C function takes a nullable dictionary, but Swift imports the
         // parameter as non-optional, so an empty dictionary stands in for "no
         // properties" — it produces the same tag with no extra attributes.
+        if let id = noteID { state.noteIDs.append(id) }
         if tag == .section, let language = properties[.languageText] {
             state.sectionLanguages.append(language)
         }
         CGPDFContextBeginTag(state.context, tag, properties as CFDictionary)
-        state.activeTags.append(RenderState.ActiveTag(type: tag, properties: properties))
+        state.activeTags.append(RenderState.ActiveTag(type: tag, properties: properties, noteID: noteID))
         body(&state)
         state.activeTags.removeLast()
         CGPDFContextEndTag(state.context)
     }
 
-    /// The tag used for purely visual marks — rules, table borders, the bar
-    /// beside a quotation.
-    ///
-    /// PDF's own term for this is an artifact, but CGPDFTagType exposes no
-    /// artifact case. NonStructure is the closest available: it declares an
-    /// element that carries no meaning and should be skipped when the document
-    /// is read as structure, which is exactly the intent.
+    /// The finalizer converts these marks into PDF artifacts.
     private static let decorationTag = CGPDFTagType.nonStructure
 
     // MARK: - Block dispatch
 
     private static func draw(_ blocks: [ExportBlock], state: inout RenderState) {
-        for block in blocks {
+        for block in FootnoteMark.listBlocks(blocks) {
             switch block {
             case .heading(let level, let content):
                 drawHeading(level: level, content: content, state: &state)
@@ -306,7 +307,17 @@ nonisolated enum TaggedPDFWriter {
                 drawParagraph(content, tag: .paragraph, state: &state)
 
             case .list(let list):
-                drawList(list, state: &state)
+                if let first = list.items.first, FootnoteMark.definition(in: first.content) != nil {
+                    for item in list.items {
+                        guard let note = FootnoteMark.definition(in: item.content) else { continue }
+                        tagged(.note, noteID: note.targetID, state: &state) { state in
+                            drawParagraph(item.content, tag: .paragraph, state: &state)
+                            draw(item.children, state: &state)
+                        }
+                    }
+                } else {
+                    drawList(list, state: &state)
+                }
 
             case .table(let table):
                 drawTable(table, state: &state)
@@ -324,6 +335,17 @@ nonisolated enum TaggedPDFWriter {
     }
 
     // MARK: - Figures
+
+    private static func inlineText(_ content: [ExportInline], style: PDFTextLayout.InlineStyle,
+                                   width: CGFloat, directory: URL?) -> NSAttributedString {
+        var style = style
+        style.resolveImage = { image in
+            guard let loaded = loadImage(image, sourceDirectory: directory) else { return nil }
+            return PDFTextLayout.InlineFigure(image: loaded, width: width, height: contentTop - contentBottom - 16,
+                                              alt: image.isDecorative ? nil : image.alternativeText)
+        }
+        return PDFTextLayout.attributedString(for: content, style: style)
+    }
 
     /// Returns the images in a paragraph that consists only of images and
     /// whitespace. A paragraph mixing images with prose is left alone, because
@@ -490,7 +512,7 @@ nonisolated enum TaggedPDFWriter {
             size: metrics.headingSize(level: level),
             bold: true
         )
-        let attributed = PDFTextLayout.attributedString(for: content, style: style)
+        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory)
         let lines = PDFTextLayout.lines(for: attributed, width: state.availableWidth)
 
         state.cursor -= metrics.headingSpacingBefore(level: level)
@@ -543,7 +565,7 @@ nonisolated enum TaggedPDFWriter {
     ) {
         let metrics = PDFTextLayout.metrics
         let style = overrideStyle ?? PDFTextLayout.InlineStyle(size: metrics.body)
-        let attributed = PDFTextLayout.attributedString(for: content, style: style)
+        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory)
         let lines = PDFTextLayout.lines(for: attributed, width: state.availableWidth)
         guard !lines.isEmpty else { return }
 
@@ -554,100 +576,102 @@ nonisolated enum TaggedPDFWriter {
         state.cursor -= spacingAfter ?? metrics.paragraphSpacing
     }
 
-    /// Draws laid-out lines, breaking pages as needed.
-    ///
-    /// Link annotations are added per line rather than per paragraph, because a
-    /// link that wraps produces two separate rectangles and a single annotation
-    /// spanning both would cover unrelated text.
+    private struct PositionedLine {
+        let line: PDFTextLayout.Line
+        let x: CGFloat
+        let baseline: CGFloat
+    }
+
     private static func drawLines(
         _ lines: [PDFTextLayout.Line],
         attributed: NSAttributedString,
         state: inout RenderState,
-        alignment: ExportAlignment = .natural
+        alignment: ExportAlignment = .natural,
+        width: CGFloat? = nil
     ) {
-        let context = state.context
-
+        var page: [PositionedLine] = []
         for line in lines {
             if state.remainingHeight < line.height {
-                newPage(&state)
+                drawPageText(page, attributed: attributed, state: &state)
+                let index = line.range.location
+                let continues = !page.isEmpty && index > 0 &&
+                    attributed.attribute(PDFTextLayout.linkStart, at: index - 1, effectiveRange: nil) as? Int ==
+                    attributed.attribute(PDFTextLayout.linkStart, at: index, effectiveRange: nil) as? Int
+                page.removeAll(keepingCapacity: true)
+                newPage(&state, continuesInline: continues)
             }
-
             state.cursor -= line.ascent
-
-            let x = state.originX + PDFTextLayout.offset(
-                for: line,
-                in: state.availableWidth,
-                alignment: alignment
-            )
-
-            drawLineContent(line, attributed: attributed, originX: x, baseline: state.cursor, state: &state)
-
-            addLinkAnnotations(
-                for: line,
-                attributed: attributed,
-                originX: x,
-                baseline: state.cursor,
-                context: context
-            )
-
+            let x = state.originX + PDFTextLayout.offset(for: line, in: width ?? state.availableWidth, alignment: alignment)
+            page.append(PositionedLine(line: line, x: x, baseline: state.cursor))
             state.cursor -= line.descent + line.leading
         }
+        drawPageText(page, attributed: attributed, state: &state)
     }
 
-    /// Draws link text inside Link structure elements while leaving ordinary
-    /// text in its surrounding paragraph, heading, list body, or table cell.
-    /// The link annotation is added separately below; both pieces are needed
-    /// for a link to be discoverable and actionable in a tagged PDF.
-    private static func drawLineContent(
-        _ line: PDFTextLayout.Line,
-        attributed: NSAttributedString,
-        originX: CGFloat,
-        baseline: CGFloat,
-        state: inout RenderState
-    ) {
-        guard line.range.length > 0,
-              line.range.upperBound <= attributed.length else { return }
-
-        var linkRanges: [NSRange] = []
-        attributed.enumerateAttribute(.link, in: line.range) { value, range, _ in
-            if linkURL(from: value) != nil { linkRanges.append(range) }
-        }
-
-        guard !linkRanges.isEmpty else {
-            let text = attributed.attributedSubstring(from: line.range).string
-            state.actualTexts.append(text)
-            tagged(.span, properties: [.actualText: text], state: &state) { state in
-                state.context.textPosition = CGPoint(x: originX, y: baseline)
-                CTLineDraw(line.ctLine, state.context)
-            }
-            return
-        }
-
-        func drawFragment(_ range: NSRange, isLink: Bool, state: inout RenderState) {
+    /// A line is a unit of drawing. A text passage or a Markdown link is a unit of reading.
+    private static func drawPageText(_ lines: [PositionedLine], attributed: NSAttributedString, state: inout RenderState) {
+        guard let first = lines.first, let last = lines.last else { return }
+        let pageRange = NSUnionRange(first.line.range, last.line.range)
+        var lineIndex = 0
+        attributed.enumerateAttribute(PDFTextLayout.linkStart, in: pageRange) { _, range, _ in
+            let destination = linkURL(from: attributed.attribute(.link, at: range.location, effectiveRange: nil))
             let text = attributed.attributedSubstring(from: range).string
-            if isLink {
-                let name = attributed.attribute(PDFTextLayout.linkName, at: range.location, effectiveRange: nil) as? String
-                    ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
-                state.linkNames[state.pageNumber, default: []].append(name)
+            let image = attributed.attribute(PDFTextLayout.figure, at: range.location, effectiveRange: nil) as? PDFTextLayout.InlineFigure
+            let label = attributed.attribute(PDFTextLayout.definitionLabel, at: range.location, effectiveRange: nil) != nil
+            let sourceID = attributed.attribute(PDFTextLayout.anchor, at: range.location, effectiveRange: nil) as? String
+            let reference = destination != nil && sourceID != nil
+            let tag: CGPDFTagType
+            if destination != nil { tag = .link }
+            else if let image {
+                tag = image.alt == nil ? decorationTag : .figure
+                if let alt = image.alt { state.figureAlternativeTexts.append(alt) }
+            } else if label { tag = .label }
+            else { tag = .span; state.actualTexts.append(text) }
+            var rectangles: [CGRect] = []
+            func paint(_ state: inout RenderState) {
+                tagged(tag, state: &state) { state in
+                    while lineIndex < lines.count {
+                        let placed = lines[lineIndex]
+                        let line = placed.line
+                        let part = NSIntersectionRange(range, line.range)
+                        guard part.length > 0 else { break }
+                        if let image {
+                            let x = CTLineGetOffsetForStringIndex(line.ctLine, part.location, nil)
+                            state.context.draw(image.image, in: CGRect(origin: CGPoint(x: placed.x + x, y: placed.baseline), size: image.size))
+                        } else if part == line.range {
+                            state.context.textPosition = CGPoint(x: placed.x, y: placed.baseline)
+                            CTLineDraw(line.ctLine, state.context)
+                        } else {
+                            drawLineFragment(part, line: line, attributed: attributed, originX: placed.x,
+                                             baseline: placed.baseline, context: state.context)
+                        }
+                        attributed.enumerateAttribute(PDFTextLayout.anchor, in: part) { value, anchorRange, _ in
+                            guard let id = value as? String else { return }
+                            let offset = CTLineGetOffsetForStringIndex(line.ctLine, anchorRange.location, nil)
+                            state.context.addDestination(id as CFString, at: CGPoint(x: placed.x + offset, y: placed.baseline + line.ascent))
+                        }
+                        if destination != nil {
+                            let start = CTLineGetOffsetForStringIndex(line.ctLine, part.location, nil)
+                            let end = CTLineGetOffsetForStringIndex(line.ctLine, part.upperBound, nil)
+                            rectangles.append(CGRect(x: placed.x + min(start, end), y: placed.baseline - line.descent,
+                                                     width: abs(end - start), height: line.ascent + line.descent))
+                        }
+                        if part.upperBound < line.range.upperBound { break }
+                        lineIndex += 1
+                    }
+                }
+            }
+            if reference { tagged(.reference, state: &state, body: paint) }
+            else { paint(&state) }
+            guard let destination, let firstRect = rectangles.first else { return }
+            let bounds = rectangles.dropFirst().reduce(firstRect) { $0.union($1) }
+            let name = attributed.attribute(PDFTextLayout.linkName, at: range.location, effectiveRange: nil) as? String ?? image?.alt ?? text
+            state.pageLinks[state.pageNumber, default: []].append(.init(name: name, rectangles: rectangles, sourceID: sourceID, targetID: destination.fragment))
+            if destination.relativeString.hasPrefix("#") {
+                state.context.setDestination(String(destination.relativeString.dropFirst()) as CFString, for: bounds)
             } else {
-                state.actualTexts.append(text)
+                state.context.setURL(destination as CFURL, for: bounds)
             }
-            tagged(isLink ? .link : .span, properties: isLink ? [:] : [.actualText: text], state: &state) { state in
-                drawLineFragment(range, line: line, attributed: attributed,
-                                 originX: originX, baseline: baseline, context: state.context)
-            }
-        }
-
-        var cursor = line.range.location
-        for range in linkRanges {
-            if cursor < range.location {
-                drawFragment(NSRange(location: cursor, length: range.location - cursor), isLink: false, state: &state)
-            }
-            drawFragment(range, isLink: true, state: &state)
-            cursor = range.upperBound
-        }
-        if cursor < line.range.upperBound {
-            drawFragment(NSRange(location: cursor, length: line.range.upperBound - cursor), isLink: false, state: &state)
         }
     }
 
@@ -665,52 +689,6 @@ nonisolated enum TaggedPDFWriter {
         let offset = CTLineGetOffsetForStringIndex(line.ctLine, range.location, nil)
         context.textPosition = CGPoint(x: originX + offset, y: baseline)
         CTLineDraw(fragmentLine, context)
-    }
-
-    /// Emits a real PDF link annotation for any link attribute on this line, so
-    /// the URL is followable rather than merely visible.
-    private static func addLinkAnnotations(
-        for line: PDFTextLayout.Line,
-        attributed: NSAttributedString,
-        originX: CGFloat,
-        baseline: CGFloat,
-        context: CGContext
-    ) {
-        guard line.range.length > 0, line.range.upperBound <= attributed.length else { return }
-
-        attributed.enumerateAttribute(PDFTextLayout.anchor, in: line.range) { value, range, _ in
-            guard let id = value as? String else { return }
-            let x = originX + CTLineGetOffsetForStringIndex(line.ctLine, range.location, nil)
-            context.addDestination(id as CFString, at: CGPoint(x: x, y: baseline + line.ascent))
-        }
-        attributed.enumerateAttribute(
-            .link,
-            in: line.range,
-            options: []
-        ) { value, range, _ in
-            guard let destination = linkURL(from: value) else { return }
-
-            let startOffset = CTLineGetOffsetForStringIndex(line.ctLine, range.location, nil)
-            let endOffset = CTLineGetOffsetForStringIndex(
-                line.ctLine,
-                range.location + range.length,
-                nil
-            )
-
-            let rect = CGRect(
-                x: originX + min(startOffset, endOffset),
-                y: baseline - line.descent,
-                width: abs(endOffset - startOffset),
-                height: line.ascent + line.descent
-            )
-            guard rect.width > 0 else { return }
-
-            if destination.relativeString.hasPrefix("#") {
-                context.setDestination(String(destination.relativeString.dropFirst()) as CFString, for: rect)
-            } else {
-                context.setURL(destination as CFURL, for: rect)
-            }
-        }
     }
 
     private static func linkURL(from value: Any?) -> URL? {
@@ -765,7 +743,7 @@ nonisolated enum TaggedPDFWriter {
             content.insert(.text(task.spokenPrefix + " "), at: 0)
         }
 
-        let attributed = PDFTextLayout.attributedString(for: content, style: style)
+        let attributed = inlineText(content, style: style, width: state.availableWidth - markerWidth, directory: state.sourceDirectory)
         let textInset = state.leftInset + markerWidth
         let lines = PDFTextLayout.lines(
             for: attributed,
@@ -798,19 +776,10 @@ nonisolated enum TaggedPDFWriter {
         let outerInset = state.leftInset
         state.leftInset = textInset
 
-        if !lines.isEmpty {
-            tagged(.listBody, state: &state) { state in
-                drawLines(lines, attributed: attributed, state: &state)
-            }
-        }
-
-        // Nested content sits inside the same list item element, so its
-        // containment in the structure tree matches its visual indentation.
-        if !item.children.isEmpty {
+        tagged(.listBody, state: &state) { state in
+            drawLines(lines, attributed: attributed, state: &state)
             state.cursor -= metrics.lineSpacing
             draw(item.children, state: &state)
-        } else {
-            state.cursor -= metrics.lineSpacing
         }
 
         state.leftInset = outerInset
@@ -999,14 +968,10 @@ nonisolated enum TaggedPDFWriter {
         var style = PDFTextLayout.InlineStyle(size: metrics.body)
         style.bold = isHeader
 
-        // Every cell is laid out before anything is drawn, because the row's
-        // height is the tallest cell and a row must not be split across pages —
-        // half a row on each side of a break destroys the correspondence
-        // between a cell and its column header.
         var laidOut: [(attributed: NSAttributedString, lines: [PDFTextLayout.Line])] = []
         for column in 0..<columnCount {
             let content = column < cells.count ? cells[column] : []
-            let attributed = PDFTextLayout.attributedString(for: content, style: style)
+            let attributed = inlineText(content, style: style, width: max(widths[column] - 2 * padding, 1), directory: state.sourceDirectory)
             let lines = PDFTextLayout.lines(
                 for: attributed,
                 width: max(widths[column] - padding * 2, 20)
@@ -1017,6 +982,35 @@ nonisolated enum TaggedPDFWriter {
         let rowHeight = laidOut.map { PDFTextLayout.height(of: $0.lines) }.max() ?? metrics.body
         let totalHeight = rowHeight + padding * 2
 
+        if totalHeight > contentTop - contentBottom {
+            // Each column keeps its own line width. When a cell crosses a page,
+            // the open row and cell tags continue with it in reading order.
+            let inset = state.leftInset
+            var bottom = state.cursor
+            var start = state.cursor
+            tagged(.tableRow, state: &state) { state in
+                var offset: CGFloat = 0
+                for (column, cell) in laidOut.enumerated() {
+                    state.leftInset = inset + offset + padding
+                    state.cursor = start - padding
+                    let page = state.pageNumber
+                    tagged(isHeader ? .tableHeaderCell : .tableDataCell, state: &state) { state in
+                        drawLines(cell.lines, attributed: cell.attributed, state: &state,
+                                  alignment: table.alignment(forColumn: column), width: widths[column] - 2 * padding)
+                    }
+                    if state.pageNumber != page {
+                        start = contentTop
+                        bottom = state.cursor
+                    } else {
+                        bottom = min(bottom, state.cursor)
+                    }
+                    offset += widths[column]
+                }
+            }
+            state.leftInset = inset
+            state.cursor = bottom - padding
+            return
+        }
         ensureSpace(totalHeight, state: &state)
 
         let rowTop = state.cursor
@@ -1029,19 +1023,14 @@ nonisolated enum TaggedPDFWriter {
                 let (attributed, lines) = laidOut[column]
                 let alignment = table.alignment(forColumn: column)
 
-                // A header cell is tagged TableHeaderCell rather than
-                // TableDataCell, which is what lets a reader associate a value
-                // with the column it belongs to. PDF's Scope attribute would
-                // state the association explicitly, but CGPDFTagProperty
-                // exposes only ActualText, AlternativeText, Title, and
-                // Language — so the cell tag plus the TableHeader grouping
-                // below carry it instead.
+                // The finalizer supplies column scope for each header cell.
                 tagged(
                     isHeader ? .tableHeaderCell : .tableDataCell,
                     state: &state
                 ) { state in
                     var cellCursor = rowTop - padding
 
+                    var placed: [PositionedLine] = []
                     for line in lines {
                         cellCursor -= line.ascent
                         let offset = PDFTextLayout.offset(
@@ -1050,10 +1039,10 @@ nonisolated enum TaggedPDFWriter {
                             alignment: alignment
                         )
                         let origin = x + padding + offset
-                        drawLineContent(line, attributed: attributed, originX: origin, baseline: cellCursor, state: &state)
-                        addLinkAnnotations(for: line, attributed: attributed, originX: origin, baseline: cellCursor, context: context)
+                        placed.append(PositionedLine(line: line, x: origin, baseline: cellCursor))
                         cellCursor -= line.descent + line.leading
                     }
+                    drawPageText(placed, attributed: attributed, state: &state)
                 }
 
                 x += widths[column]

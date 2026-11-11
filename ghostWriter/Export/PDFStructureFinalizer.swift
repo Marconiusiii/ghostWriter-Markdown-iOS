@@ -4,27 +4,41 @@
 //
 //  Completes structure information that Core Graphics references but does not
 //  serialize: the parent tree, page and link annotation parent keys, Link
-//  object references, and Figure alt text. The update uses PDF's incremental
-//  update mechanism, leaving original page content and byte offsets untouched.
+//  object references, and Figure alt text. Writes a single cross-reference table
+//  for the finished document.
 //
 
+import CoreGraphics
 import Foundation
 
 nonisolated enum PDFStructureFinalizer {
+    struct LinkAnnotation {
+        let name: String
+        let rectangles: [CGRect]
+        let sourceID: String?
+        let targetID: String?
+    }
+
     static func finalizing(
         _ data: Data,
+        language: String,
         figureAlternativeTexts: [String],
         actualTexts: [String],
-        linkNames: [Int: [String]] = [:],
+        pageLinks: [Int: [LinkAnnotation]] = [:],
+        noteIDs: [String],
+        continuedDepths: [Int],
         sectionLanguages: [String] = []
-    ) -> Data {
-        incrementalUpdate(
-            data,
+    ) throws -> Data {
+        guard let result = completeStructure(
+            data, language: language,
             figureAlternativeTexts: figureAlternativeTexts,
             actualTexts: actualTexts,
-            linkNames: linkNames,
+            pageLinks: pageLinks,
+            noteIDs: noteIDs,
+            continuedDepths: continuedDepths,
             sectionLanguages: sectionLanguages
-        ) ?? data
+        ) else { throw PDFExportError.couldNotCreateDocument }
+        return result
     }
 
     private struct PDFObject {
@@ -39,11 +53,14 @@ nonisolated enum PDFStructureFinalizer {
         let body: String
     }
 
-    private static func incrementalUpdate(
+    private static func completeStructure(
         _ data: Data,
+        language: String,
         figureAlternativeTexts: [String],
         actualTexts: [String],
-        linkNames: [Int: [String]] = [:],
+        pageLinks: [Int: [LinkAnnotation]] = [:],
+        noteIDs: [String],
+        continuedDepths: [Int],
         sectionLanguages: [String]
     ) -> Data? {
         let objects = dictionaryObjects(in: data)
@@ -69,9 +86,21 @@ nonisolated enum PDFStructureFinalizer {
             in: structureRoot.body
         ).flatMap { Int($0.split(separator: " ").first ?? "") } ?? oldSize
 
+        let byID = Dictionary(uniqueKeysWithValues: objects.map { ($0.number, $0) })
+        guard let joins = continuations(root: structureRoot, objects: byID, depths: continuedDepths) else { return nil }
+        func owner(_ id: Int) -> Int { joins[id] ?? id }
+
         let pageIndexByObject = Dictionary(
             uniqueKeysWithValues: pages.enumerated().map { ($0.element.number, $0.offset) }
         )
+        let artifacts = objects.filter { hasName("NonStruct", for: "S", in: $0.body) }
+        let artifactObjects = Set(artifacts.map(\.number))
+        var artifactMCIDs: [Int: Set<Int>] = [:]
+        for artifact in artifacts {
+            guard let page = indirectReference("/Pg", in: artifact.body)?.split(separator: " ").first.flatMap({ Int($0) }),
+                  let index = pageIndexByObject[page], let mcid = integerValue("/K", in: artifact.body) else { return nil }
+            artifactMCIDs[index, default: []].insert(mcid)
+        }
         var parentEntries = [[Int: String]](repeating: [:], count: pages.count)
 
         for object in objects where hasName("StructElem", for: "Type", in: object.body) {
@@ -80,11 +109,31 @@ nonisolated enum PDFStructureFinalizer {
                   let pageIndex = pageIndexByObject[pageNumber],
                   let markedContentID = integerValue("/K", in: object.body)
             else { continue }
+            if artifactObjects.contains(object.number) { continue }
             parentEntries[pageIndex][markedContentID] =
-                "\(object.number) \(object.generation) R"
+                "\(owner(object.number)) \(object.generation) R"
         }
 
-        var replacements: [Replacement] = []
+        guard let catalog = objects.first(where: { hasName("Catalog", for: "Type", in: $0.body) }) else { return nil }
+        let languageTag = language.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        var replacements = [Replacement(number: catalog.number, generation: catalog.generation,
+                                        body: catalog.body + " /Lang (\(languageTag))")]
+        var targets: [String: Int] = [:]
+        let notes = objects.filter { hasName("Note", for: "S", in: $0.body) }
+        guard notes.count == noteIDs.count else { return nil }
+        for (note, id) in zip(notes, noteIDs) { targets[id] = owner(note.number) }
+        let pageLeaves = Dictionary(grouping: objects.filter { hasName("Link", for: "S", in: $0.body) && integerValue("/K", in: $0.body) != nil },
+                                    by: { indirectReference("/Pg", in: $0.body) ?? "" })
+        for (index, page) in pages.enumerated() {
+            let links = (pageLeaves["\(page.number) \(page.generation) R"] ?? []).sorted { integerValue("/K", in: $0.body)! < integerValue("/K", in: $1.body)! }
+            for (entry, link) in zip(pageLinks[index + 1] ?? [], links) {
+                if let id = entry.sourceID { targets[id] = owner(link.number) }
+            }
+        }
+        for header in objects where hasName("TH", for: "S", in: header.body) {
+            replacements.append(Replacement(number: header.number, generation: header.generation,
+                                            body: header.body + " /A << /O /Table /Scope /Column >>"))
+        }
         let sections = objects.filter { hasName("StructElem", for: "Type", in: $0.body) && hasName("Sect", for: "S", in: $0.body) }
         for (section, language) in zip(sections, sectionLanguages) {
             let safeLanguage = language.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
@@ -103,7 +152,20 @@ nonisolated enum PDFStructureFinalizer {
         // appends its annotation in drawing order. Match within each page,
         // using MCID order for the leaves and Annots order for the annotations.
         // Never guess a pairing if the page has a different number of each.
-        let objectsByNumber = Dictionary(uniqueKeysWithValues: objects.map { ($0.number, $0) })
+        // Keep the same viewport for readers using the structural destination
+        // and readers following its page destination.
+        var destinationViews: [String: String] = [:]
+        if !notes.isEmpty {
+            let source = text as NSString
+            let pattern = #"(?m)^(\d+)\s+(\d+)\s+obj\s*\[\s*\d+\s+\d+\s+R\s+(/XYZ\s+[-.\d]+\s+[-.\d]+\s+[-.\d]+)\s*\]"#
+            guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
+            for match in expression.matches(in: text, range: NSRange(location: 0, length: source.length)) {
+                let number = source.substring(with: match.range(at: 1))
+                let generation = source.substring(with: match.range(at: 2))
+                destinationViews["\(number) \(generation) R"] = source.substring(with: match.range(at: 3))
+            }
+        }
+        var objectReferences: [Int: String] = [:]
         var annotationParents: [String] = []
         for (index, page) in pages.enumerated() {
             let pageReference = "\(page.number) \(page.generation) R"
@@ -114,31 +176,51 @@ nonisolated enum PDFStructureFinalizer {
                     && integerValue("/K", in: $0.body) != nil
             }.sorted { integerValue("/K", in: $0.body)! < integerValue("/K", in: $1.body)! }
             let annotations = annotationReferences(in: page.body, documentText: text).compactMap { number in
-                objectsByNumber[number]
+                byID[number]
             }.filter { hasName("Link", for: "Subtype", in: $0.body) }
-            guard links.count == annotations.count else { continue }
-            let names = linkNames[index + 1] ?? []
+            guard links.count == annotations.count else { return nil }
+            let metadata = pageLinks[index + 1] ?? []
+            guard metadata.count == links.count else { return nil }
             for (offset, pair) in zip(links, annotations).enumerated() {
                 let (link, annotation) = pair
                 guard let mcid = integerValue("/K", in: link.body) else { continue }
                 let key = pages.count + annotationParents.count
                 let reference = "\(annotation.number) \(annotation.generation) R"
-                let children = "/K [ \(mcid) << /Type /OBJR /Obj \(reference) /Pg \(pageReference) >> ]"
-                let body = link.body.replacingOccurrences(
+                let objectReference = "<< /Type /OBJR /Obj \(reference) /Pg \(pageReference) >>"
+                objectReferences[link.number] = objectReference
+                let children = "/K [ \(mcid) \(objectReference) ]"
+                var body = link.body.replacingOccurrences(
                     of: #"/K\s+\d+"#, with: children, options: .regularExpression
                 )
                 var annotationBody = replacingInteger("/StructParent", with: key, in: annotation.body)
-                var linkBody = body
-                if names.count == links.count, !names[offset].isEmpty {
-                    annotationBody = replacingPDFString("/Contents", with: names[offset], in: annotationBody)
-                    linkBody = replacingPDFString("/Alt", with: names[offset], in: linkBody)
+                let entry = metadata[offset]
+                if entry.sourceID != nil {
+                    body = replacingPDFString("/Alt", with: entry.name, in: body)
+                } else {
+                    annotationBody = replacingPDFString("/Contents", with: entry.name, in: annotationBody)
                 }
-                replacements.append(Replacement(number: link.number, generation: link.generation, body: linkBody))
+                if entry.rectangles.count > 1 {
+                    let points = entry.rectangles.flatMap { rect in
+                        [rect.minX, rect.minY, rect.maxX, rect.minY,
+                         rect.maxX, rect.maxY, rect.minX, rect.maxY]
+                    }.map { String(format: "%.4f", Double($0)) }.joined(separator: " ")
+                    annotationBody += " /QuadPoints [ \(points) ]"
+                }
+                if let target = indirectReference("/Dest", in: annotationBody) {
+                    var structure = ""
+                    if let id = entry.targetID, let element = targets[id] {
+                        guard let view = destinationViews[target] else { return nil }
+                        structure = " /SD [ \(element) 0 R \(view) ]"
+                    }
+                    annotationBody = removingReference("/Dest", from: annotationBody)
+                        + " /A << /S /GoTo /D \(target)\(structure) >>"
+                }
+                replacements.append(Replacement(number: link.number, generation: link.generation, body: body))
                 replacements.append(Replacement(
                     number: annotation.number, generation: annotation.generation,
                     body: annotationBody
                 ))
-                annotationParents.append("\(key) \(link.number) \(link.generation) R")
+                annotationParents.append("\(key) \(owner(link.number)) \(link.generation) R")
             }
         }
 
@@ -168,6 +250,17 @@ nonisolated enum PDFStructureFinalizer {
             in: rootBody
         )
         rootBody = removingReference("/IDTree", from: rootBody)
+        if !notes.isEmpty {
+            let idTree = oldSize + 1
+            var names: [String] = []
+            for id in Set(noteIDs).sorted() {
+                guard let number = targets[id], let note = byID[number] else { return nil }
+                names.append("(\(id)) \(number) 0 R")
+                replacements.append(Replacement(number: number, generation: 0, body: note.body + " /ID (\(id))"))
+            }
+            replacements.append(Replacement(number: idTree, generation: 0, body: "/Names [ " + names.joined(separator: " ") + " ]"))
+            rootBody += " /IDTree \(idTree) 0 R"
+        }
         replacements.append(Replacement(
             number: structureRoot.number,
             generation: structureRoot.generation,
@@ -210,41 +303,223 @@ nonisolated enum PDFStructureFinalizer {
             ))
         }
 
-        var output = data
-        if output.last != 0x0A { output.append(0x0A) }
+        if !joins.isEmpty || !artifacts.isEmpty {
+            // Quartz closes page-local tags. Rejoin only the tags that were open
+            // across that exact break, preserving each physical page's MCIDs and annotations.
+            var updates = Dictionary(uniqueKeysWithValues: replacements.map { ($0.number, $0) })
+            let spanText = Dictionary(uniqueKeysWithValues: zip(spans.map(\.number), actualTexts))
+            let elements = objects.filter { hasName("StructElem", for: "Type", in: $0.body) }
+            let groups = Dictionary(grouping: elements, by: { owner($0.number) })
+            for (id, members) in groups {
+                guard let original = byID[id] else { return nil }
+                var body = updates[id]?.body ?? original.body
+                if let parent = indirectReference("/P", in: body)?.split(separator: " ").first.flatMap({ Int($0) }),
+                   owner(parent) != parent {
+                    body = replacingReference("/P", with: "\(owner(parent)) 0 R", in: body)
+                }
+                var children: [String] = []
+                var seen = Set<Int>()
+                var rewrite = members.count > 1
+                for member in members {
+                    if let ids = childIDs(member) {
+                        for child in ids {
+                            if artifactObjects.contains(child) { rewrite = true; continue }
+                            let canonical = owner(child)
+                            if seen.insert(canonical).inserted { children.append("\(canonical) 0 R") }
+                            if canonical != child { rewrite = true }
+                        }
+                    } else if members.count > 1 {
+                        guard let mcid = integerValue("/K", in: member.body),
+                              let page = indirectReference("/Pg", in: member.body) else { return nil }
+                        children.append("<< /Type /MCR /Pg \(page) /MCID \(mcid) >>")
+                        if let ref = objectReferences[member.number] { children.append(ref) }
+                    }
+                }
+                if rewrite {
+                    let kids = "/K [ " + children.joined(separator: " ") + " ]"
+                    body = body.replacingOccurrences(of: #"/K\s+(?:\[[^\]]*\]|\d+)"#, with: kids, options: .regularExpression)
+                    if members.count > 1, spanText[id] != nil {
+                        body = replacingPDFString("/ActualText", with: members.compactMap { spanText[$0.number] }.joined(), in: body)
+                    }
+                }
+                if body != original.body { updates[id] = Replacement(number: id, generation: original.generation, body: body) }
+            }
+            replacements = Array(updates.values)
+        }
+
+        guard let provider = CGDataProvider(data: data as CFData), let original = CGPDFDocument(provider) else { return nil }
+        var streams: [Int: Data] = [:]
+        for (index, page) in pages.enumerated() {
+            guard let pageDict = original.page(at: index + 1)?.dictionary,
+                  let streamID = indirectReference("/Contents", in: page.body)?.split(separator: " ").first.flatMap({ Int($0) }) else { return nil }
+            var stream: CGPDFStreamRef?
+            guard CGPDFDictionaryGetStream(pageDict, "Contents", &stream), let stream else { return nil }
+            var format = CGPDFDataFormat.raw
+            guard let decoded = CGPDFStreamCopyData(stream, &format), format == .raw,
+                  let cleaned = cleanContent(decoded as Data, parents: parentEntries[index],
+                                             artifacts: artifactMCIDs[index] ?? []) else { return nil }
+            streams[streamID] = cleaned
+        }
+        // Quartz reserves object numbers for structure dictionaries that it
+        // never writes. Rebuild the table from real offsets so readers never
+        // try to parse the PDF header at offset zero as an indirect object.
+        guard data.indices.contains(previousOffset) else { return nil }
+        let originalTable = String(decoding: data[previousOffset...], as: UTF8.self)
+        var rows = originalTable.split(whereSeparator: \.isNewline).makeIterator()
+        guard rows.next() == "xref" else { return nil }
+        var originalEntries: [(number: Int, generation: Int, offset: Int)] = []
+        while let row = rows.next(), row != "trailer" {
+            let fields = row.split(whereSeparator: \.isWhitespace)
+            guard fields.count == 2, let first = Int(fields[0]), let count = Int(fields[1]), count >= 0 else { return nil }
+            for i in 0..<count {
+                guard let line = rows.next() else { return nil }
+                let entry = line.split(whereSeparator: \.isWhitespace)
+                guard entry.count == 3, let offset = Int(entry[0]), let generation = Int(entry[1]) else { return nil }
+                if entry[2] == "n", offset > 0, offset < previousOffset {
+                    originalEntries.append((first + i, generation, offset))
+                }
+            }
+        }
+        originalEntries.sort { $0.offset < $1.offset }
+        guard let first = originalEntries.first else { return nil }
+        var output = Data(data[..<first.offset])
+        guard output.starts(with: Data("%PDF-1.".utf8)) else { return nil }
+        output.replaceSubrange(5..<8, with: (notes.isEmpty ? "1.7" : "2.0").utf8)
+        let rewritten = Set(replacements.map(\.number)).union(streams.keys)
         var offsets: [(number: Int, generation: Int, offset: Int)] = []
-        for replacement in replacements.sorted(by: { $0.number < $1.number }) {
+        for (index, entry) in originalEntries.enumerated() where !rewritten.contains(entry.number) {
+            let end = index + 1 < originalEntries.count ? originalEntries[index + 1].offset : previousOffset
+            offsets.append((entry.number, entry.generation, output.count))
+            output.append(data[entry.offset..<end])
+        }
+        for (number, stream) in streams {
+            offsets.append((number, 0, output.count))
+            output.append(Data("\(number) 0 obj\n<< /Length \(stream.count) >>\nstream\n".utf8))
+            output.append(stream)
+            output.append(Data("\nendstream\nendobj\n".utf8))
+        }
+        for replacement in replacements {
             offsets.append((replacement.number, replacement.generation, output.count))
             output.append(Data(
                 "\(replacement.number) \(replacement.generation) obj\n<< \(replacement.body) >>\nendobj\n".utf8
             ))
         }
-
         let xrefOffset = output.count
-        var xref = "xref\n"
-        for group in contiguousGroups(offsets) {
-            xref += "\(group[0].number) \(group.count)\n"
-            for entry in group {
-                xref += String(
-                    format: "%010d %05d n \n",
-                    entry.offset,
-                    entry.generation
-                )
+        let newSize = max(oldSize, (offsets.map(\.number).max() ?? 0) + 1)
+        let live = Dictionary(uniqueKeysWithValues: offsets.map { ($0.number, $0) })
+        var nextFree = 0
+        var rowsByNumber = Array(repeating: "", count: newSize)
+        for id in (0..<newSize).reversed() {
+            if let entry = live[id] {
+                rowsByNumber[id] = String(format: "%010d %05d n \n", entry.offset, entry.generation)
+            } else {
+                rowsByNumber[id] = String(format: "%010d %05d f \n", nextFree, id == 0 ? 65535 : 0)
+                nextFree = id
             }
         }
-
-        let newSize = max(
-            oldSize,
-            (replacements.map(\.number).max() ?? 0) + 1
-        )
+        var xref = "xref\n0 \(newSize)\n" + rowsByNumber.joined()
         let identifier = dictionaryValue("/ID", in: trailer).map { " /ID \($0)" } ?? ""
         let info = indirectReference("/Info", in: trailer).map { " /Info \($0)" } ?? ""
         xref += "trailer\n"
         xref += "<< /Size \(newSize) /Root \(rootReference)\(info)\(identifier)"
-        xref += " /Prev \(previousOffset) >>\n"
+        xref += " >>\n"
         xref += "startxref\n\(xrefOffset)\n%%EOF\n"
         output.append(Data(xref.utf8))
         return output
+    }
+
+    /// Quartz emits structural wrappers around the tagged leaves. Drop the
+    /// wrappers that have no structural parent and mark decorative paint as
+    /// artifacts. Copy text literals and graphics operands byte for byte.
+    private static func cleanContent(_ data: Data, parents: [Int: String], artifacts: Set<Int>) -> Data? {
+        let bytes = [UInt8](data)
+        var output = Data()
+        var copied = 0
+        var index = 0
+        var stack: [Bool] = []
+        var recent: [Range<Int>] = []
+        func replace(_ range: Range<Int>, with text: String) {
+            output.append(contentsOf: bytes[copied..<range.lowerBound])
+            output.append(contentsOf: text.utf8)
+            copied = range.upperBound
+        }
+        func delimiter(_ c: UInt8) -> Bool { isPDFWhitespace(c) || [37,40,41,47,60,62,91,93].contains(c) }
+        while index < bytes.count {
+            let start = index
+            let c = bytes[index]
+            index += 1
+            if isPDFWhitespace(c) { continue }
+            if c == 37 {
+                while index < bytes.count, ![10,13].contains(bytes[index]) { index += 1 }
+                continue
+            }
+            if c == 40 {
+                var depth = 1
+                while index < bytes.count, depth > 0 {
+                    let byte = bytes[index]; index += 1
+                    if byte == 92 { index = min(index + 1, bytes.count) }
+                    else if byte == 40 { depth += 1 }
+                    else if byte == 41 { depth -= 1 }
+                }
+            } else if c == 60, index < bytes.count, bytes[index] != 60 {
+                while index < bytes.count, bytes[index] != 62 { index += 1 }
+                index = min(index + 1, bytes.count)
+            } else if (c == 60 || c == 62), index < bytes.count, bytes[index] == c {
+                index += 1
+            } else if c == 47 || !delimiter(c) {
+                while index < bytes.count, !delimiter(bytes[index]) { index += 1 }
+            }
+            let range = start..<index
+            let token = bytes[range]
+            if token.elementsEqual("BDC".utf8) {
+                var removed = false
+                if recent.count == 5, bytes[recent[1]].elementsEqual("<<".utf8),
+                   bytes[recent[2]].elementsEqual("/MCID".utf8), bytes[recent[4]].elementsEqual(">>".utf8),
+                   let id = Int(String(decoding: bytes[recent[3]], as: UTF8.self)) {
+                    if artifacts.contains(id) { replace(recent[0].lowerBound..<index, with: "/Artifact BMC") }
+                    else if parents[id] == nil { replace(recent[0].lowerBound..<index, with: " "); removed = true }
+                }
+                stack.append(removed)
+            } else if token.elementsEqual("BMC".utf8) { stack.append(false) }
+            else if token.elementsEqual("EMC".utf8) {
+                guard let removed = stack.popLast() else { return nil }
+                if removed { replace(range, with: " ") }
+            } else if token.elementsEqual("BI".utf8) {
+                // The writer embeds images as XObjects. Never tokenize inline image data.
+                return nil
+            }
+            if recent.count == 5 { recent.removeFirst() }
+            recent.append(range)
+        }
+        guard stack.isEmpty else { return nil }
+        output.append(contentsOf: bytes[copied...])
+        return output
+    }
+
+    private static func childIDs(_ object: PDFObject) -> [Int]? {
+        guard let array = captureGroups(#"/K\s*\[([^\]]*)\]"#, in: object.body)?.first else { return nil }
+        return array.matches(of: /([0-9]+)\s+0\s+R/).compactMap { Int($0.1) }
+    }
+
+    private static func continuations(root: PDFObject, objects: [Int: PDFObject], depths: [Int]) -> [Int: Int]? {
+        guard !depths.isEmpty else { return [:] }
+        guard let rootID = indirectReference("/K", in: root.body)?.split(separator: " ").first.flatMap({ Int($0) }),
+              let document = objects[rootID], let pageRoots = childIDs(document),
+              pageRoots.count == depths.count + 1 else { return nil }
+        var joins: [Int: Int] = [:]
+        for (index, depth) in depths.enumerated() {
+            var previous: Int? = pageRoots[index]
+            var next: Int? = pageRoots[index + 1]
+            for _ in 0..<depth {
+                guard let left = previous.flatMap({ objects[$0] }), let right = next.flatMap({ objects[$0] }),
+                      let type = captureGroups(#"/S\s*/(\w+)"#, in: left.body)?.first,
+                      hasName(type, for: "S", in: right.body) else { return nil }
+                joins[right.number] = joins[left.number] ?? left.number
+                previous = childIDs(left)?.last
+                next = childIDs(right)?.first
+            }
+        }
+        return joins
     }
 
     private static func dictionaryObjects(in data: Data) -> [PDFObject] {
@@ -360,7 +635,7 @@ nonisolated enum PDFStructureFinalizer {
     }
 
     private static func integerValue(_ key: String, in value: String) -> Int? {
-        let pattern = "\(NSRegularExpression.escapedPattern(for: key))\\s+(\\d+)(?!\\s+\\d+\\s+R)"
+        let pattern = "\(NSRegularExpression.escapedPattern(for: key))\\s+(\\d+)(?!\\d|\\s+\\d+\\s+R)"
         return captureGroups(pattern, in: value)?.first.flatMap(Int.init)
     }
 
@@ -433,20 +708,6 @@ nonisolated enum PDFStructureFinalizer {
             )
         }
         return body + " \(key) \(encoded)"
-    }
-
-    private static func contiguousGroups(
-        _ entries: [(number: Int, generation: Int, offset: Int)]
-    ) -> [[(number: Int, generation: Int, offset: Int)]] {
-        var groups: [[(number: Int, generation: Int, offset: Int)]] = []
-        for entry in entries {
-            if let last = groups.last?.last, entry.number == last.number + 1 {
-                groups[groups.count - 1].append(entry)
-            } else {
-                groups.append([entry])
-            }
-        }
-        return groups
     }
 
     private static func lastTrailer(in text: String) -> String? {

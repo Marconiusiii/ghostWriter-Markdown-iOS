@@ -147,11 +147,18 @@ struct TaggedPDFWriterTests {
         let document = try #require(PDFDocument(data: data))
         let page = try #require(document.page(at: 0))
         #expect(page.string?.contains("Filename") == false)
+        #expect(page.string?.contains("1. Access.") == true)
+        let syntax = rawText(data)
+        #expect(syntax.components(separatedBy: "/SD [").count - 1 == 4)
+        #expect(!syntax.contains("/Prev "))
+        #expect(!syntax.contains("0000000000 00000 n"))
         func link(_ name: String) throws -> PDFAnnotation {
             try #require(page.annotations.first { $0.contents == name })
         }
         for marker in ["1a", "1b"] {
-            let ref = try link("Footnote " + marker)
+            let ref = try #require(page.annotations.first { annotation in
+                annotation.contents == nil && page.selection(for: annotation.bounds)?.string?.contains(marker) == true
+            })
             let backlink = try link("Return to " + marker)
             let destination = try #require((backlink.action as? PDFActionGoTo)?.destination ?? backlink.destination)
             #expect(destination.page == page)
@@ -160,11 +167,59 @@ struct TaggedPDFWriterTests {
         }
     }
 
+    @Test func wrappingPreservesThePassageAfterAnInlineFootnote() throws {
+        let sentence = " The welcome table is just inside the door."
+        let data = try makePDF(markdown: "The meeting starts at 6 p.m. at the east entrance.[^access]" + sentence + "\n\n[^access]: Entrance details.")
+        let text = rawText(data)
+        let encoded = sentence.utf16.map { String(format: "%04X", $0) }.joined()
+        #expect(text.contains("/ActualText <FEFF" + encoded + ">"))
+        #expect(text.contains("/Alt <FEFF0031>"))
+        #expect(try Self.checkLinkAssociations(data) == 2)
+    }
+
     @Test func wrappedAndAdjacentLinksHaveAnnotationParents() throws {
         let longLabel = String(repeating: "Long linked text with accents áéíóú. ", count: 70)
         let markdown = "[First](https://example.com/first) and [Second](https://example.com/second)\n\n[\(longLabel)](https://example.com/long)"
         let data = try makePDF(markdown: markdown)
-        #expect(try Self.checkLinkAssociations(data) > 10)
+        #expect(try Self.checkLinkAssociations(data) == 3)
+        let pdf = try #require(PDFDocument(data: data))
+        let page = try #require(pdf.page(at: 0))
+        let wrapped = try #require(page.annotations.first { $0.contents == longLabel })
+        #expect((wrapped.quadrilateralPoints?.count ?? 0) > 4)
+    }
+
+    @Test func pageBreaksKeepOneLogicalLinkAndParagraph() throws {
+        let label = String(repeating: "Read this chapter. ", count: 1500)
+        let data = try makePDF(markdown: "Before [\(label)](https://example.com/book) after.")
+        let provider = try #require(CGDataProvider(data: data as CFData))
+        let pdf = try #require(CGPDFDocument(provider))
+        #expect(pdf.numberOfPages > 1)
+        var structRoot: CGPDFDictionaryRef?
+        #expect(CGPDFDictionaryGetDictionary(try #require(pdf.catalog), "StructTreeRoot", &structRoot))
+        var parentTree: CGPDFDictionaryRef?
+        #expect(CGPDFDictionaryGetDictionary(try #require(structRoot), "ParentTree", &parentTree))
+        var nums: CGPDFArrayRef?
+        #expect(CGPDFDictionaryGetArray(try #require(parentTree), "Nums", &nums))
+        let entries = try #require(nums)
+        var logicalLink: CGPDFDictionaryRef?
+        for number in 1...pdf.numberOfPages {
+            let page = try #require(pdf.page(at: number)?.dictionary)
+            var annotations: CGPDFArrayRef?
+            #expect(CGPDFDictionaryGetArray(page, "Annots", &annotations))
+            let links = try #require(annotations)
+            #expect(CGPDFArrayGetCount(links) == 1)
+            var annotation: CGPDFDictionaryRef?
+            #expect(CGPDFArrayGetDictionary(links, 0, &annotation))
+            var key: CGPDFInteger = 0
+            #expect(CGPDFDictionaryGetInteger(try #require(annotation), "StructParent", &key))
+            var owner: CGPDFDictionaryRef?
+            #expect(CGPDFArrayGetDictionary(entries, key * 2 + 1, &owner))
+            if number == 1 { logicalLink = try #require(owner) }
+            #expect(owner == logicalLink)
+        }
+        var children: CGPDFArrayRef?
+        #expect(CGPDFDictionaryGetArray(try #require(logicalLink), "K", &children))
+        #expect(CGPDFArrayGetCount(try #require(children)) == 2 * pdf.numberOfPages)
     }
 
     // MARK: - Document validity
@@ -235,7 +290,7 @@ struct TaggedPDFWriterTests {
         // Without a language the document is read in the reader's default
         // voice, which mispronounces it end to end when that differs — and a
         // PDF/UA checker reports it as a failure. CGPDFContext cannot write it,
-        // so this also guards the incremental update that adds it afterwards.
+        // so this also guards the final catalog update.
         let data = try makePDF(markdown: "# Heading\n\nBody text.")
 
         let provider = try #require(CGDataProvider(data: data as CFData))
@@ -255,7 +310,7 @@ struct TaggedPDFWriterTests {
     }
 
     @Test func addingTheLanguageKeepsTheStructureTreeReachable() throws {
-        // The language is added by appending to the finished file. If that ever
+        // The finalizer adds the language to the catalog. If that ever
         // truncated the catalog, the structure tree would be silently lost and
         // the export would look fine while being untagged.
         let data = try makePDF(markdown: "# Heading\n\n- Item\n\nBody.")
@@ -337,6 +392,7 @@ struct TaggedPDFWriterTests {
         #expect(text.contains("/TH"))
         #expect(text.contains("/TD"))
         #expect(text.contains("/THead"))
+        #expect(text.contains("/Scope /Column"))
     }
 
     @Test func blockQuotesProduceQuoteElements() throws {
@@ -394,6 +450,17 @@ struct TaggedPDFWriterTests {
         #expect(rawText(data).contains("/Table"))
     }
 
+    @Test func oversizedTableCellsKeepTheirLastLineOnThePage() throws {
+        let words = String(repeating: "wide column ", count: 600)
+        let pdf = try #require(PDFDocument(data: makePDF(markdown: "| First | Second |\n| --- | --- |\n| \(words) CellEnd | OtherEnd |")))
+        #expect(pdf.pageCount > 1)
+        for marker in ["CellEnd", "OtherEnd"] {
+            let match = try #require(pdf.findString(marker).first)
+            let page = try #require(match.pages.first)
+            #expect(page.bounds(for: .mediaBox).contains(match.bounds(for: page)))
+        }
+    }
+
     @Test func emptyDocumentsStillProduceAValidFile() throws {
         let data = try makePDF(title: "Empty", markdown: "")
 
@@ -449,37 +516,40 @@ struct TaggedPDFWriterTests {
         ) ?? Data()
         try image.write(to: assets.appendingPathComponent("figure.png"))
 
-        let data = try makePDF(
-            markdown: "![A blue square](.ghostwriter-assets-test/figure.png)",
-            sourceDirectory: root
-        )
-        let text = rawText(data)
+        for markdown in ["![A blue square](.ghostwriter-assets-test/figure.png)",
+                         "Before ![A blue square](.ghostwriter-assets-test/figure.png) after."] {
+            let data = try makePDF(
+                markdown: markdown,
+                sourceDirectory: root
+            )
+            let text = rawText(data)
 
-        #expect(text.contains("/Figure"))
-        #expect(text.contains("/Alt"))
-        // PDF text strings are written as UTF-16BE hex so every language is
-        // preserved without relying on PDFDocEncoding.
-        #expect(text.contains(
-            "/Alt <FEFF004100200062006C007500650020007300710075006100720065>"
-        ))
+            #expect(text.contains("/Figure"))
+            #expect(text.contains("/Alt"))
+            // PDF text strings are written as UTF-16BE hex so every language is
+            // preserved without relying on PDFDocEncoding.
+            #expect(text.contains(
+                "/Alt <FEFF004100200062006C007500650020007300710075006100720065>"
+            ))
 
-        let provider = try #require(CGDataProvider(data: data as CFData))
-        let document = try #require(CGPDFDocument(provider))
-        let page = try #require(document.page(at: 1))
-        let pageDictionary = try #require(page.dictionary)
-        var resources: CGPDFDictionaryRef?
-        #expect(CGPDFDictionaryGetDictionary(pageDictionary, "Resources", &resources))
-        var xObjects: CGPDFDictionaryRef?
-        #expect(CGPDFDictionaryGetDictionary(
-            try #require(resources), "XObject", &xObjects
-        ))
-        var imageStream: CGPDFStreamRef?
-        #expect(CGPDFDictionaryGetStream(try #require(xObjects), "Im1", &imageStream))
-        let requiredImageStream = try #require(imageStream)
-        let imageDictionary = try #require(CGPDFStreamGetDictionary(requiredImageStream))
-        var colorSpace: CGPDFObjectRef?
-        #expect(CGPDFDictionaryGetObject(imageDictionary, "ColorSpace", &colorSpace))
-        #expect(CGPDFObjectGetType(try #require(colorSpace)) == .array)
+            let provider = try #require(CGDataProvider(data: data as CFData))
+            let document = try #require(CGPDFDocument(provider))
+            let page = try #require(document.page(at: 1))
+            let pageDictionary = try #require(page.dictionary)
+            var resources: CGPDFDictionaryRef?
+            #expect(CGPDFDictionaryGetDictionary(pageDictionary, "Resources", &resources))
+            var xObjects: CGPDFDictionaryRef?
+            #expect(CGPDFDictionaryGetDictionary(
+                try #require(resources), "XObject", &xObjects
+            ))
+            var imageStream: CGPDFStreamRef?
+            #expect(CGPDFDictionaryGetStream(try #require(xObjects), "Im1", &imageStream))
+            let requiredImageStream = try #require(imageStream)
+            let imageDictionary = try #require(CGPDFStreamGetDictionary(requiredImageStream))
+            var colorSpace: CGPDFObjectRef?
+            #expect(CGPDFDictionaryGetObject(imageDictionary, "ColorSpace", &colorSpace))
+            #expect(CGPDFObjectGetType(try #require(colorSpace)) == .array)
+        }
     }
 
     @Test func imagesOutsideManagedAssetsAreNotRead() throws {

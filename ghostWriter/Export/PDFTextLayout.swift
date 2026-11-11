@@ -17,7 +17,38 @@ import Foundation
 import UIKit
 
 nonisolated enum PDFTextLayout {
+    static let linkStart = NSAttributedString.Key("ghostWriterPDFLinkStart")
     static let linkName = NSAttributedString.Key("ghostWriterPDFLinkName")
+    static let definitionLabel = NSAttributedString.Key("ghostWriterPDFDefinitionLabel")
+    static let figure = NSAttributedString.Key("ghostWriterPDFInlineFigure")
+
+    final class InlineFigure: NSObject {
+        let image: CGImage
+        let size: CGSize
+        let alt: String?
+        init(image: CGImage, width: CGFloat, height: CGFloat, alt: String?) {
+            self.image = image
+            self.alt = alt
+            let scale = min(1, width / CGFloat(image.width), height / CGFloat(image.height))
+            size = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
+        }
+
+        func attachment() -> NSAttributedString {
+            var callbacks = CTRunDelegateCallbacks(version: kCTRunDelegateCurrentVersion,
+                dealloc: { Unmanaged<InlineFigure>.fromOpaque($0).release() },
+                getAscent: { Unmanaged<InlineFigure>.fromOpaque($0).takeUnretainedValue().size.height },
+                getDescent: { _ in 0 },
+                getWidth: { Unmanaged<InlineFigure>.fromOpaque($0).takeUnretainedValue().size.width })
+            let reference = Unmanaged.passRetained(self)
+            guard let delegate = CTRunDelegateCreate(&callbacks, reference.toOpaque()) else {
+                reference.release()
+                return NSAttributedString(string: alt ?? "")
+            }
+            return NSAttributedString(string: "\u{fffc}", attributes: [
+                PDFTextLayout.figure: self, NSAttributedString.Key(kCTRunDelegateAttributeName as String): delegate
+            ])
+        }
+    }
     static let anchor = NSAttributedString.Key("ghostWriterPDFAnchor")
 
     // MARK: - Fonts
@@ -68,7 +99,7 @@ nonisolated enum PDFTextLayout {
 
     // MARK: - Attributed string construction
 
-    nonisolated struct InlineStyle: Sendable {
+    nonisolated struct InlineStyle {
         var size: CGFloat
         var bold = false
         var italic = false
@@ -76,6 +107,7 @@ nonisolated enum PDFTextLayout {
         var strikethrough = false
         var monospaced = false
         var color: UIColor = .black
+        var resolveImage: ((ExportImage) -> InlineFigure?)?
         var alignment: NSTextAlignment = .natural
     }
 
@@ -90,6 +122,9 @@ nonisolated enum PDFTextLayout {
     ) -> NSAttributedString {
         let result = NSMutableAttributedString()
         append(spans, to: result, style: style)
+        result.enumerateAttribute(figure, in: NSRange(location: 0, length: result.length)) { value, range, _ in
+            if value != nil { result.addAttribute(linkStart, value: -(range.location + 1), range: range) }
+        }
 
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = metrics.lineSpacing
@@ -147,6 +182,7 @@ nonisolated enum PDFTextLayout {
                 // The URL is attached so the tagged writer can emit a real link
                 // annotation, not merely coloured text.
                 if result.length > start {
+                    result.addAttribute(linkStart, value: start, range: NSRange(location: start, length: result.length - start))
                     result.addAttribute(
                         .link,
                         value: destination,
@@ -155,8 +191,10 @@ nonisolated enum PDFTextLayout {
                 }
 
             case .image(let image):
-                // Images are placed as their own block-level figures, so an
-                // inline occurrence contributes only its alternative text here.
+                if let figure = style.resolveImage?(image) {
+                    result.append(figure.attachment())
+                    continue
+                }
                 if let alt = image.alternativeText, !alt.isEmpty {
                     var nested = style
                     nested.italic = true
@@ -171,12 +209,15 @@ nonisolated enum PDFTextLayout {
                 for (index, piece) in mark.navigationText().enumerated() {
                     let start = result.length
                     if let href = piece.href {
-                        let visible = mark.kind == .returns ? " ↩" + returns[index].name : piece.text
-                        let name = mark.kind == .reference ? "Footnote " + mark.referenceName : piece.text.trimmingCharacters(in: .whitespaces)
+                        let visible = mark.kind == .returns ? " ↩" + returns[index].name : mark.referenceName
+                        let name = mark.kind == .reference ? mark.referenceName : piece.text.trimmingCharacters(in: .whitespaces)
                         append([.link(destination: href, content: [.text(visible)])], to: result, style: style)
                         result.addAttribute(linkName, value: name, range: NSRange(location: start, length: result.length - start))
                     } else {
-                        append([.text(piece.text)], to: result, style: style)
+                        append([.text("\(mark.number). ")], to: result, style: style)
+                        let range = NSRange(location: start, length: result.length - start)
+                        result.addAttribute(linkStart, value: start, range: range)
+                        result.addAttribute(definitionLabel, value: true, range: range)
                     }
                     if let id = piece.id {
                         result.addAttribute(anchor, value: id, range: NSRange(location: start, length: 1))
