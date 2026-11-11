@@ -54,6 +54,8 @@ struct TaggedPDFWriterTests {
         var numsRef: CGPDFArrayRef?
         #expect(CGPDFDictionaryGetArray(try #require(tree), "Nums", &numsRef))
         let nums = try #require(numsRef)
+        var markers: [String: CGPDFDictionaryRef] = [:]
+        var returns: [String: CGPDFDictionaryRef] = [:]
         var seenKeys = Set<Int>()
         var count = 0
         for pageNumber in 1...document.numberOfPages {
@@ -89,6 +91,24 @@ struct TaggedPDFWriterTests {
                 var roleOfParent: UnsafePointer<CChar>?
                 #expect(CGPDFDictionaryGetName(try #require(parent), "S", &roleOfParent))
                 #expect(roleOfParent.map { String(cString: $0) } != "Span")
+                if roleOfParent.map({ String(cString: $0) }) == "Reference" {
+                    var alt: CGPDFStringRef?
+                    #expect(CGPDFDictionaryGetString(link, "Alt", &alt))
+                    let markerString = try #require(alt)
+                    let marker = try #require(CGPDFStringCopyTextString(markerString)) as String
+                    markers[marker] = try #require(parent)
+                }
+                var contents: CGPDFStringRef?
+                if CGPDFDictionaryGetString(annotation, "Contents", &contents), let contents,
+                   let name = CGPDFStringCopyTextString(contents) as String?, name.hasPrefix("Return to ") {
+                    var action: CGPDFDictionaryRef?
+                    var destination: CGPDFArrayRef?
+                    var target: CGPDFDictionaryRef?
+                    #expect(CGPDFDictionaryGetDictionary(annotation, "A", &action))
+                    #expect(CGPDFDictionaryGetArray(try #require(action), "SD", &destination))
+                    #expect(CGPDFArrayGetDictionary(try #require(destination), 0, &target))
+                    returns[String(name.dropFirst("Return to ".count))] = try #require(target)
+                }
                 var childrenRef: CGPDFArrayRef?
                 #expect(CGPDFDictionaryGetArray(link, "K", &childrenRef))
                 let children = try #require(childrenRef)
@@ -118,17 +138,53 @@ struct TaggedPDFWriterTests {
                 #expect(contentParent == link)
             }
         }
+        #expect(returns == markers)
         return count
     }
 
+    private func visitorGuide(pageStarts: [String]) throws -> Data {
+        let title = "Visiting the community garden"
+        let markdown = """
+        # Visiting the community garden
+
+        ## East entrance
+
+        Enter through the east gate[^route]. The herb garden is on your left.
+
+        ## West exit
+
+        | Destination | Route |
+        | --- | --- |
+        | Bus stop | Leave through the west gate[^route] and turn right. |
+
+        ## Footnotes
+
+        [^route]: Step-free routes connect both gates to the herb garden.
+        """
+        var document = MarkdownDocumentParser.parse(markdown)
+        var boundaries = [0]
+        for heading in pageStarts {
+            let index = try #require(document.blocks.firstIndex { block in
+                if case .heading(_, let content) = block { return content.plainText == heading }
+                return false
+            })
+            boundaries.append(index)
+        }
+        boundaries.append(document.blocks.count)
+        if !pageStarts.isEmpty {
+            document.compilationSections = zip(boundaries, boundaries.dropFirst()).map { start, end in
+                ExportCompilationSection(start: start, end: end, title: title, language: "en")
+            }
+        }
+        return try TaggedPDFWriter.write(title: title, markdown: markdown, preparedDocument: document,
+                                         startsDocumentsOnNewPages: true)
+    }
+
     @Test func repeatedNoteLinksResolveAcrossPages() throws {
-        let filler = String(repeating: "Meeting details.\n\n", count: 75)
-        let markdown = "East entrance[^access].\n\n" + filler
-            + "| Exit |\n| --- |\n| West exit[^access] |\n\n" + filler
-            + "## Footnotes\n\n[^access]: Step-free routes."
-        let data = try makePDF(markdown: markdown)
+        let data = try visitorGuide(pageStarts: ["West exit", "Footnotes"])
         #expect(try Self.checkLinkAssociations(data) == 4)
         let pdf = try #require(PDFDocument(data: data))
+        #expect(pdf.pageCount == 3)
         let pages = (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }
         let east = try #require(pages.first { $0.string?.contains("East entrance") == true })
         let west = try #require(pages.first { $0.string?.contains("West exit") == true })
@@ -148,6 +204,7 @@ struct TaggedPDFWriterTests {
         let page = try #require(document.page(at: 0))
         #expect(page.string?.contains("Filename") == false)
         #expect(page.string?.contains("1. Access.") == true)
+        #expect(try Self.checkLinkAssociations(data) == 4)
         let syntax = rawText(data)
         #expect(syntax.components(separatedBy: "/SD [").count - 1 == 4)
         #expect(!syntax.contains("/Prev "))

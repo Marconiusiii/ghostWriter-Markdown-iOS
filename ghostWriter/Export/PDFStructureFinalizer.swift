@@ -127,7 +127,12 @@ nonisolated enum PDFStructureFinalizer {
         for (index, page) in pages.enumerated() {
             let links = (pageLeaves["\(page.number) \(page.generation) R"] ?? []).sorted { integerValue("/K", in: $0.body)! < integerValue("/K", in: $1.body)! }
             for (entry, link) in zip(pageLinks[index + 1] ?? [], links) {
-                if let id = entry.sourceID { targets[id] = owner(link.number) }
+                guard let id = entry.sourceID else { continue }
+                guard let parent = indirectReference("/P", in: link.body),
+                      let number = Int(parent.prefix { $0.isNumber }),
+                      let reference = byID[number],
+                      hasName("Reference", for: "S", in: reference.body) else { return nil }
+                targets[id] = owner(reference.number)
             }
         }
         for header in objects where hasName("TH", for: "S", in: header.body) {
