@@ -21,7 +21,7 @@ struct AcknowledgementsView: View {
                 }
 
                 Section("liblouis") {
-                    Text("Braille translation for eBraille and Braille Ready Format export. Version 3.38.0, built from the upstream release source for iOS.")
+                    Text("Braille translation for eBraille and Braille Ready Format export. Version 3.39.0, built from the upstream release source for iOS.")
                     Link(
                         "Project website",
                         destination: URL(string: "https://github.com/liblouis/liblouis")!

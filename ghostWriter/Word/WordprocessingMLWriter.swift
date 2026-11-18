@@ -44,6 +44,7 @@ nonisolated enum WordprocessingMLWriter {
 
         var hyperlinks: [HyperlinkRelationship] = []
         var images: [ImagePart] = []
+        let imageBudget = ExportImageResource.Budget()
 
         mutating func hyperlinkID(for target: String) -> String {
             let id = "rIdHyperlink\(hyperlinks.count + 1)"
@@ -57,10 +58,10 @@ nonisolated enum WordprocessingMLWriter {
         }
 
         mutating func addImage(_ image: WordImage) -> ImagePart? {
-            guard let data = image.data ?? localImageData(
+            guard imageBudget.canLoad, let data = image.data ?? localImageData(
                 target: image.externalTarget ?? image.fileName,
                 sourceDirectory: sourceDirectory
-            ), data.count <= Int(WordPackage.maximumEntrySize) else { return nil }
+            ), data.count <= ExportImageResource.maximumBytes, imageBudget.include(data) else { return nil }
             let sourceName = URL(fileURLWithPath: image.fileName).lastPathComponent
             guard let ext = normalizedImageExtension(sourceName),
                   isDecodableImage(data, matching: ext) else { return nil }
@@ -368,7 +369,7 @@ nonisolated enum WordprocessingMLWriter {
             return "\(breakXML)<w:t xml:space=\"preserve\">\(xmlText(piece))</w:t>"
         }.joined()
         let runXML = "<w:r>\(rPr)\(content)</w:r>"
-        guard let target = run.hyperlink, !target.isEmpty else { return runXML }
+        guard let rawTarget = run.hyperlink, let target = MarkdownRenderer.safeLinkDestination(rawTarget) else { return runXML }
         let id = context.hyperlinkID(for: target)
         return "<w:hyperlink r:id=\"\(id)\" w:history=\"1\">\(runXML)</w:hyperlink>"
     }
@@ -440,11 +441,11 @@ nonisolated enum WordprocessingMLWriter {
             .resolvingSymlinksInPath()
         let rootPrefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
         guard url.path.hasPrefix(rootPrefix) else { return nil }
-        return try? Data(contentsOf: url)
+        return try? BoundedFile.read(url, maximumBytes: ExportImageResource.maximumBytes)
     }
 
     private static func isDecodableImage(_ data: Data, matching ext: String) -> Bool {
-        guard !data.isEmpty,
+        guard ExportImageResource.isValidDocumentImage(data, extension: ext),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0,
               let typeIdentifier = CGImageSourceGetType(source) as String?,

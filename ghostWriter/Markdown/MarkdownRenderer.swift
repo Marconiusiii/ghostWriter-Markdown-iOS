@@ -97,6 +97,7 @@ nonisolated enum MarkdownRenderer {
     }
 
     private struct Renderer {
+        let imageBudget = ExportImageResource.Budget()
         let referenceCounts: [Int: Int]
         var sourceDirectory: URL?
         var embedLocalImages: Bool
@@ -236,7 +237,7 @@ nonisolated enum MarkdownRenderer {
             let source: String?
             if let resource = ExportImageResource.resolveManagedAsset(
                 source: image.source,
-                sourceDirectory: sourceDirectory
+                sourceDirectory: sourceDirectory, budget: imageBudget
             ) {
                 source = embedLocalImages
                     ? "data:\(resource.mediaType);base64,\(resource.data.base64EncodedString())"

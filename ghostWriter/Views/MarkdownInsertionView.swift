@@ -172,7 +172,7 @@ struct ImageAttachmentInsertionView: View {
                 if accessed { selectedFile.stopAccessingSecurityScopedResource() }
             }
             return try await Task.detached(priority: .userInitiated) {
-                let data = try Data(contentsOf: selectedFile)
+                let data = try BoundedFile.read(selectedFile, maximumBytes: ExportImageResource.maximumBytes)
                 return try DocumentAssets.importAsset(
                     data: data,
                     originalFileName: selectedFile.lastPathComponent,

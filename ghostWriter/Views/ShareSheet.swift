@@ -58,10 +58,12 @@ struct ShareSheet: UIViewControllerRepresentable {
             guard let url = item as? URL, url.isFileURL else { return item }
             return ShareFileActivityItemSource(fileURL: url)
         }
-        return UIActivityViewController(
-            activityItems: activityItems,
-            applicationActivities: nil
-        )
+        let controller = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        let files = items.compactMap { $0 as? URL }
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            TemporaryExportFiles.finish(files)
+        }
+        return controller
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
@@ -505,7 +507,7 @@ enum ShareItemBuilder {
         )
 
         let safeName = DocumentStore.sanitize(title)
-        let url = FileManager.default.temporaryDirectory
+        let url = try TemporaryExportFiles.directory()
             .appendingPathComponent(safeName)
             .appendingPathExtension(format.fileExtension)
 
@@ -647,8 +649,8 @@ nonisolated private func writeShareFile(
     fileExtension: String,
     contents: String
 ) throws -> URL {
-    let url = FileManager.default.temporaryDirectory
-        .appendingPathComponent(fileName)
+    let url = try TemporaryExportFiles.directory()
+        .appendingPathComponent(DocumentStore.sanitize(fileName))
         .appendingPathExtension(fileExtension)
     try contents.write(to: url, atomically: true, encoding: .utf8)
     return url

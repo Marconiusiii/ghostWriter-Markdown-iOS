@@ -212,6 +212,7 @@ nonisolated enum TaggedPDFWriter {
 
         let context: CGContext
         let sourceDirectory: URL?
+        let imageBudget = ExportImageResource.Budget()
         var cursor: CGFloat = 0
         var pageIsOpen = false
         /// Left edge of the current text column. Lists and quotes shift it.
@@ -363,10 +364,10 @@ nonisolated enum TaggedPDFWriter {
     // MARK: - Figures
 
     private static func inlineText(_ content: [ExportInline], style: PDFTextLayout.InlineStyle,
-                                   width: CGFloat, directory: URL?) -> NSAttributedString {
+                                   width: CGFloat, directory: URL?, budget: ExportImageResource.Budget) -> NSAttributedString {
         var style = style
         style.resolveImage = { image in
-            guard let loaded = loadImage(image, sourceDirectory: directory) else { return nil }
+            guard let loaded = loadImage(image, sourceDirectory: directory, budget: budget) else { return nil }
             return PDFTextLayout.InlineFigure(image: loaded, width: width, height: contentTop - contentBottom - 16,
                                               alt: image.isDecorative ? nil : image.alternativeText)
         }
@@ -407,7 +408,7 @@ nonisolated enum TaggedPDFWriter {
     private static func drawFigure(_ image: ExportImage, state: inout RenderState) {
         let metrics = PDFTextLayout.metrics
 
-        guard let loaded = loadImage(image, sourceDirectory: state.sourceDirectory) else {
+        guard let loaded = loadImage(image, sourceDirectory: state.sourceDirectory, budget: state.imageBudget) else {
             // An image that cannot be found still has to be accounted for —
             // silently dropping it would leave the reader unaware that the
             // document referred to a picture at all.
@@ -475,9 +476,9 @@ nonisolated enum TaggedPDFWriter {
     /// document is worse than one that says the image was unavailable.
     private static func loadImage(
         _ image: ExportImage,
-        sourceDirectory: URL?
+        sourceDirectory: URL?, budget: ExportImageResource.Budget
     ) -> CGImage? {
-        guard let sourceDirectory else { return nil }
+        guard let sourceDirectory, budget.canLoad else { return nil }
         let decoded = image.source.removingPercentEncoding ?? image.source
         guard !decoded.hasPrefix("/"), URL(string: decoded)?.scheme == nil else { return nil }
         let relativeComponents = decoded.split(separator: "/", omittingEmptySubsequences: true)
@@ -489,7 +490,9 @@ nonisolated enum TaggedPDFWriter {
         let rootPrefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
         guard url.path.hasPrefix(rootPrefix) else { return nil }
 
-        guard let data = try? Data(contentsOf: url),
+        guard let data = try? BoundedFile.read(url, maximumBytes: ExportImageResource.maximumBytes),
+              budget.include(data),
+              ExportImageResource.isValidDocumentImage(data, extension: url.pathExtension),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0 else { return nil }
 
@@ -538,7 +541,7 @@ nonisolated enum TaggedPDFWriter {
             size: metrics.headingSize(level: level),
             bold: true
         )
-        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory)
+        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory, budget: state.imageBudget)
         let lines = PDFTextLayout.lines(for: attributed, width: state.availableWidth)
 
         state.cursor -= metrics.headingSpacingBefore(level: level)
@@ -595,7 +598,7 @@ nonisolated enum TaggedPDFWriter {
     ) {
         let metrics = PDFTextLayout.metrics
         let style = overrideStyle ?? PDFTextLayout.InlineStyle(size: metrics.body)
-        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory)
+        let attributed = inlineText(content, style: style, width: state.availableWidth, directory: state.sourceDirectory, budget: state.imageBudget)
         let lines = PDFTextLayout.lines(for: attributed, width: state.availableWidth)
         guard !lines.isEmpty else { return }
 
@@ -774,7 +777,7 @@ nonisolated enum TaggedPDFWriter {
             content.insert(.text(task.spokenPrefix + " "), at: 0)
         }
 
-        let attributed = inlineText(content, style: style, width: state.availableWidth - markerWidth, directory: state.sourceDirectory)
+        let attributed = inlineText(content, style: style, width: state.availableWidth - markerWidth, directory: state.sourceDirectory, budget: state.imageBudget)
         let textInset = state.leftInset + markerWidth
         let lines = PDFTextLayout.lines(
             for: attributed,
@@ -1002,7 +1005,7 @@ nonisolated enum TaggedPDFWriter {
         var laidOut: [(attributed: NSAttributedString, lines: [PDFTextLayout.Line])] = []
         for column in 0..<columnCount {
             let content = column < cells.count ? cells[column] : []
-            let attributed = inlineText(content, style: style, width: max(widths[column] - 2 * padding, 1), directory: state.sourceDirectory)
+            let attributed = inlineText(content, style: style, width: max(widths[column] - 2 * padding, 1), directory: state.sourceDirectory, budget: state.imageBudget)
             let lines = PDFTextLayout.lines(
                 for: attributed,
                 width: max(widths[column] - padding * 2, 20)

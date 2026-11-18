@@ -24,7 +24,7 @@ nonisolated enum DocumentAssets {
         beside documentURL: URL,
         fileAccess: CoordinatedFileAccess = CoordinatedFileAccess()
     ) throws -> String {
-        guard !data.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+        guard !data.isEmpty, data.count <= ExportImageResource.maximumBytes else { throw CocoaError(.fileReadTooLarge) }
 
         let directoryName = newDirectoryName()
         let assetDirectory = directory(named: directoryName, beside: documentURL)
@@ -46,11 +46,15 @@ nonisolated enum DocumentAssets {
     /// export. The native picker can return HEIC and other decodable formats,
     /// so those are converted to JPEG before they enter the document bundle.
     static func preparePhotoAsset(data: Data) throws -> PreparedPhoto {
-        guard !data.isEmpty,
+        guard !data.isEmpty, data.count <= ExportImageResource.maximumBytes,
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0,
               let identifier = CGImageSourceGetType(source) as String?,
               let type = UTType(identifier),
+              let dimensions = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = dimensions[kCGImagePropertyPixelWidth] as? Double,
+              let height = dimensions[kCGImagePropertyPixelHeight] as? Double,
+              width > 0, height > 0, width * height <= ExportImageResource.maximumPixels,
               CGImageSourceCreateImageAtIndex(source, 0, nil) != nil else {
             throw CocoaError(.fileReadCorruptFile)
         }
@@ -144,25 +148,31 @@ nonisolated enum DocumentAssets {
         to destinationURL: URL,
         fileAccess: CoordinatedFileAccess
     ) throws {
-        let markdown = try fileAccess.string(at: destinationURL)
-        var movedNames: [String] = []
+        let original = try fileAccess.string(at: destinationURL)
+        var markdown = original
+        var operations: [(source: URL, destination: URL, copied: Bool)] = []
         do {
-            for name in directoryNames(in: markdown) {
+            for name in directoryNames(in: original) {
                 let source = directory(named: name, beside: sourceURL)
                 guard fileAccess.itemExists(at: source) else { continue }
-                let destination = directory(named: name, beside: destinationURL)
-                if source.standardizedFileURL == destination.standardizedFileURL {
-                    continue
+                try validateAssetDirectory(source)
+                var destination = directory(named: name, beside: destinationURL)
+                if source.standardizedFileURL == destination.standardizedFileURL { continue }
+                if fileAccess.itemExists(at: destination) {
+                    let replacement = newDirectoryName()
+                    destination = directory(named: replacement, beside: destinationURL)
+                    markdown = rewriteReferences(in: markdown, from: name, to: replacement)
                 }
-                try fileAccess.moveItem(at: source, to: destination)
-                movedNames.append(name)
+                let shared = try isReferencedByAnotherDocument(name, beside: sourceURL, fileAccess: fileAccess)
+                if shared { try fileAccess.copyItem(at: source, to: destination) }
+                else { try fileAccess.moveItem(at: source, to: destination) }
+                operations.append((source, destination, shared))
             }
+            if markdown != original { try fileAccess.write(markdown, to: destinationURL) }
         } catch {
-            for name in movedNames.reversed() {
-                try? fileAccess.moveItem(
-                    at: directory(named: name, beside: destinationURL),
-                    to: directory(named: name, beside: sourceURL)
-                )
+            for operation in operations.reversed() {
+                if operation.copied { try? fileAccess.removeItem(at: operation.destination) }
+                else { try? fileAccess.moveItem(at: operation.destination, to: operation.source) }
             }
             throw error
         }
@@ -180,6 +190,7 @@ nonisolated enum DocumentAssets {
             for originalName in originalNames {
                 let source = directory(named: originalName, beside: sourceURL)
                 guard fileAccess.itemExists(at: source) else { continue }
+                try validateAssetDirectory(source)
                 let newName = newDirectoryName()
                 let destination = directory(named: newName, beside: destinationURL)
                 try fileAccess.copyItem(at: source, to: destination)
@@ -211,6 +222,7 @@ nonisolated enum DocumentAssets {
         for originalName in directoryNames(in: markdown) {
             let sourceDirectory = directory(named: originalName, beside: sourceURL)
             guard fileAccess.itemExists(at: sourceDirectory) else { continue }
+            try validateAssetDirectory(sourceDirectory)
             let newName = newDirectoryName()
             directoryNamesToCreate.append(newName)
             let files = try fileAccess.contentsOfDirectory(
@@ -263,9 +275,12 @@ nonisolated enum DocumentAssets {
         fileAccess: CoordinatedFileAccess
     ) throws -> [URL] {
         let markdown = try fileAccess.string(at: documentURL)
-        return directoryNames(in: markdown).map {
+        return try directoryNames(in: markdown).map {
             directory(named: $0, beside: documentURL)
-        }.filter { fileAccess.itemExists(at: $0) }
+        }.filter { asset in
+            guard fileAccess.itemExists(at: asset) else { return false }
+            return try !isReferencedByAnotherDocument(asset.lastPathComponent, beside: documentURL, fileAccess: fileAccess)
+        }
     }
 
     static func files(
@@ -277,6 +292,7 @@ nonisolated enum DocumentAssets {
         for name in directoryNames(in: markdown) {
             let assetDirectory = directory(named: name, beside: documentURL)
             guard fileAccess.itemExists(at: assetDirectory) else { continue }
+            try validateAssetDirectory(assetDirectory)
             result += try fileAccess.contentsOfDirectory(
                 at: assetDirectory,
                 includingPropertiesForKeys: [
@@ -294,19 +310,58 @@ nonisolated enum DocumentAssets {
         return result
     }
 
-    static func directoryNames(in markdown: String) -> [String] {
-        let pattern = #"\.ghostwriter-assets-[a-fA-F0-9-]+"#
-        guard let expression = try? NSRegularExpression(pattern: pattern) else {
-            return []
+    private static func validateAssetDirectory(_ directory: URL) throws {
+        let keys: Set<URLResourceKey> = [.isSymbolicLinkKey, .isDirectoryKey]
+        let values = try directory.resourceValues(forKeys: keys)
+        guard values.isDirectory == true, values.isSymbolicLink != true else {
+            throw CocoaError(.fileReadInvalidFileName)
         }
-        let range = NSRange(markdown.startIndex..., in: markdown)
+        var enumerationError: Error?
+        guard let items = FileManager.default.enumerator(
+            at: directory, includingPropertiesForKeys: Array(keys),
+            errorHandler: { _, error in enumerationError = error; return false }
+        ) else { throw CocoaError(.fileReadUnknown) }
+        for case let item as URL in items {
+            try Task.checkCancellation()
+            if try item.resourceValues(forKeys: keys).isSymbolicLink == true {
+                throw CocoaError(.fileReadInvalidFileName)
+            }
+        }
+        if let enumerationError { throw enumerationError }
+    }
+
+    static func directoryNames(in markdown: String) -> [String] {
         var names: [String] = []
-        for match in expression.matches(in: markdown, range: range) {
-            guard let swiftRange = Range(match.range, in: markdown) else { continue }
-            let name = String(markdown[swiftRange])
+        for image in MarkdownDocumentParser.parse(markdown).images {
+            guard let decoded = image.source.removingPercentEncoding,
+                  URL(string: decoded)?.scheme == nil, !decoded.hasPrefix("/"),
+                  !decoded.contains("\\") else { continue }
+            let parts = decoded.split(separator: "/", omittingEmptySubsequences: false)
+            guard parts.count >= 2, !parts.contains(".."),
+                  let first = parts.first,
+                  first.range(of: #"^\.ghostwriter-assets-[a-fA-F0-9-]+$"#, options: .regularExpression) != nil else { continue }
+            let name = String(first)
             if !names.contains(name) { names.append(name) }
         }
         return names
+    }
+
+    private static func isReferencedByAnotherDocument(
+        _ name: String, beside documentURL: URL, fileAccess: CoordinatedFileAccess
+    ) throws -> Bool {
+        let siblings = try fileAccess.contentsOfDirectory(
+            at: documentURL.deletingLastPathComponent(), includingPropertiesForKeys: [.isRegularFileKey]
+        )
+        for sibling in siblings where sibling.standardizedFileURL != documentURL.standardizedFileURL {
+            guard ["md", "markdown", "txt"].contains(sibling.pathExtension.lowercased()) else { continue }
+            // Preserve assets if another document cannot currently be inspected,
+            // including an iCloud file that has not finished downloading.
+            guard let data = try? fileAccess.read(at: sibling, {
+                try BoundedFile.read($0, maximumBytes: WordPackage.maximumFileSize)
+            }), let text = String(data: data, encoding: .utf8) else { return true }
+            if directoryNames(in: text).contains(name) { return true }
+        }
+        return false
     }
 
     private static func rewriteReferences(

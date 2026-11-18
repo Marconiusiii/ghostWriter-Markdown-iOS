@@ -181,7 +181,7 @@ nonisolated enum PDFTextLayout {
                 append(content, to: result, style: nested)
                 // The URL is attached so the tagged writer can emit a real link
                 // annotation, not merely coloured text.
-                if result.length > start {
+                if result.length > start, let destination = MarkdownRenderer.safeLinkDestination(destination) {
                     result.addAttribute(linkStart, value: start, range: NSRange(location: start, length: result.length - start))
                     result.addAttribute(
                         .link,

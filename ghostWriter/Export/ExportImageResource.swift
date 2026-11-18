@@ -10,6 +10,33 @@ import ImageIO
 import UniformTypeIdentifiers
 
 nonisolated enum ExportImageResource {
+    static let maximumBytes = 10 * 1024 * 1024
+    static let maximumPixels = 40_000_000.0
+
+    final class Budget {
+        private var bytes = 0
+        private var count = 0
+        private var pixels = 0.0
+        var canLoad: Bool { count < 128 && bytes < 40 * 1024 * 1024 }
+        func include(_ data: Data) -> Bool {
+            guard canLoad, data.count <= maximumBytes,
+                  data.count <= 40 * 1024 * 1024 - bytes else { return false }
+            var imagePixels = 0.0
+            if let source = CGImageSourceCreateWithData(data as CFData, nil),
+               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+               let width = properties[kCGImagePropertyPixelWidth] as? Double,
+               let height = properties[kCGImagePropertyPixelHeight] as? Double {
+                imagePixels = width * height
+                guard width > 0, height > 0, imagePixels <= maximumPixels,
+                      imagePixels <= 80_000_000 - pixels else { return false }
+            }
+            pixels += imagePixels
+            bytes += data.count
+            count += 1
+            return true
+        }
+    }
+
     struct Resolved: Sendable {
         var data: Data
         var mediaType: String
@@ -18,9 +45,10 @@ nonisolated enum ExportImageResource {
 
     static func resolveManagedAsset(
         source: String,
-        sourceDirectory: URL?
+        sourceDirectory: URL?,
+        budget: Budget? = nil
     ) -> Resolved? {
-        guard let sourceDirectory else { return nil }
+        guard let sourceDirectory, budget?.canLoad != false else { return nil }
 
         let decoded = source.removingPercentEncoding ?? source
         guard !decoded.hasPrefix("/"), URL(string: decoded)?.scheme == nil else {
@@ -40,8 +68,9 @@ nonisolated enum ExportImageResource {
 
         guard url.path.hasPrefix(rootPrefix),
               let mediaType = mediaType(for: url.pathExtension),
-              let data = try? Data(contentsOf: url),
+              let data = try? BoundedFile.read(url, maximumBytes: maximumBytes),
               !data.isEmpty,
+              budget?.include(data) != false,
               hasValidImageData(data, mediaType: mediaType) else {
             return nil
         }
@@ -62,7 +91,17 @@ nonisolated enum ExportImageResource {
         }
     }
 
+    static func isValidDocumentImage(_ data: Data, extension ext: String) -> Bool {
+        if let mediaType = mediaType(for: ext) {
+            return hasValidImageData(data, mediaType: mediaType)
+        }
+        guard ["gif", "bmp", "tif", "tiff", "heic"].contains(ext.lowercased()),
+              let type = UTType(filenameExtension: ext) else { return false }
+        return isDecodableRaster(data, expectedType: type)
+    }
+
     static func hasValidImageData(_ data: Data, mediaType: String) -> Bool {
+        guard !data.isEmpty, data.count <= maximumBytes else { return false }
         switch mediaType {
         case "image/jpeg":
             return isDecodableRaster(data, expectedType: .jpeg)
@@ -78,6 +117,7 @@ nonisolated enum ExportImageResource {
     /// SVG is executable XML, so exports accept only self-contained graphics
     /// without scripts, active content, animation, or external references.
     static func isSafeSVG(_ data: Data) -> Bool {
+        guard data.count <= maximumBytes else { return false }
         let validator = SafeSVGValidator()
         let parser = XMLParser(data: data)
         parser.shouldProcessNamespaces = true
@@ -86,15 +126,20 @@ nonisolated enum ExportImageResource {
         return parser.parse() && validator.isSafe && validator.sawSVGRoot
     }
 
-    private static func isDecodableRaster(
+    static func isDecodableRaster(
         _ data: Data,
         expectedType: UTType
     ) -> Bool {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+        guard !data.isEmpty, data.count <= maximumBytes,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0,
               let identifier = CGImageSourceGetType(source) as String?,
               let actualType = UTType(identifier),
               actualType.conforms(to: expectedType),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Double,
+              let height = properties[kCGImagePropertyPixelHeight] as? Double,
+              width > 0, height > 0, width * height <= maximumPixels,
               CGImageSourceCreateImageAtIndex(source, 0, nil) != nil else {
             return false
         }
@@ -114,6 +159,8 @@ nonisolated private final class SafeSVGValidator: NSObject, XMLParserDelegate {
     private var sawRootElement = false
     private var insideStyle = false
     private var styleText = ""
+    private var depth = 0
+    private var elements = 0
 
     func parser(
         _ parser: XMLParser,
@@ -122,6 +169,13 @@ nonisolated private final class SafeSVGValidator: NSObject, XMLParserDelegate {
         qualifiedName qName: String?,
         attributes attributeDict: [String: String]
     ) {
+        depth += 1
+        elements += 1
+        guard depth <= 64, elements <= 150_000 else {
+            isSafe = false
+            parser.abortParsing()
+            return
+        }
         let element = elementName.lowercased()
         if !sawRootElement {
             sawRootElement = true
@@ -137,8 +191,8 @@ nonisolated private final class SafeSVGValidator: NSObject, XMLParserDelegate {
             let name = rawName.lowercased()
             let value = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
                 .lowercased()
-            if name.hasPrefix("on") { isSafe = false }
-            if name == "style", containsExternalCSS(value) { isSafe = false }
+            if name.hasPrefix("on") || name == "xml:base" { isSafe = false }
+            if containsExternalCSS(value) { isSafe = false }
             if name == "href" || name == "xlink:href" || name == "src" {
                 guard value.isEmpty || value.hasPrefix("#") else {
                     isSafe = false
@@ -154,6 +208,7 @@ nonisolated private final class SafeSVGValidator: NSObject, XMLParserDelegate {
         namespaceURI: String?,
         qualifiedName qName: String?
     ) {
+        depth -= 1
         if elementName.lowercased() == "style" {
             if containsExternalCSS(styleText.lowercased()) { isSafe = false }
             insideStyle = false
@@ -173,6 +228,15 @@ nonisolated private final class SafeSVGValidator: NSObject, XMLParserDelegate {
         systemID: String?
     ) {
         isSafe = false
+    }
+
+    func parser(_ parser: XMLParser, foundCDATA data: Data) {
+        self.parser(parser, foundCharacters: String(decoding: data, as: UTF8.self))
+    }
+
+    func parser(_ parser: XMLParser, foundInternalEntityDeclarationWithName: String, value: String?) {
+        isSafe = false
+        parser.abortParsing()
     }
 
     private func containsExternalCSS(_ value: String) -> Bool {

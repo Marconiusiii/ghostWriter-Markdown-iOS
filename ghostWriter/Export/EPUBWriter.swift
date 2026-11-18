@@ -573,13 +573,14 @@ nonisolated enum EPUBWriter {
         var sources: [String] = []
         collectImageSources(document.blocks, into: &sources)
 
+        let budget = ExportImageResource.Budget()
         var images: [EmbeddedImage] = []
         var hrefBySource: [String: String] = [:]
         for source in sources {
             guard hrefBySource[source] == nil,
                   let resource = ExportImageResource.resolveManagedAsset(
                     source: source,
-                    sourceDirectory: sourceDirectory
+                    sourceDirectory: sourceDirectory, budget: budget
                   ) else { continue }
 
             let href = "images/image-\(images.count + 1)-\(sanitizedFileName(resource.fileName))"

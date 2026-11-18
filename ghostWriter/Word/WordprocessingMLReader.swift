@@ -56,7 +56,11 @@ nonisolated enum WordprocessingMLReader {
             entries["word/numbering.xml"],
             styles: styles
         )
-        let mediaEntries = try WordPackage.entries(from: data, withPrefix: "word/media/")
+        let xmlBytes = entries.values.reduce(UInt64(0)) { $0 + UInt64($1.count) }
+        let mediaEntries = try WordPackage.entries(
+            from: data, withPrefix: "word/media/",
+            maximumTotalBytes: WordPackage.maximumTotalSize - xmlBytes
+        )
         let relationships = try parseRelationships(
             entries["word/_rels/document.xml.rels"],
             packageEntries: mediaEntries
@@ -569,19 +573,22 @@ nonisolated enum WordprocessingMLReader {
     ) throws -> [String: Relationship] {
         guard let data else { return [:] }
         let root = try WordXMLTreeParser.parse(data, partName: "relationships")
-        return Dictionary(uniqueKeysWithValues: root.descendants(named: "Relationship").compactMap {
-            guard let id = $0.attribute("Id"),
-                  let target = $0.attribute("Target"),
-                  let type = $0.attribute("Type") else { return nil }
-            let isExternal = $0.attribute("TargetMode")?.lowercased() == "external"
+        var result: [String: Relationship] = [:]
+        for node in root.descendants(named: "Relationship") {
+            guard let id = node.attribute("Id"),
+                  let target = node.attribute("Target"),
+                  let type = node.attribute("Type") else { throw WordConversionError.invalidPackage }
+            let isExternal = node.attribute("TargetMode")?.lowercased() == "external"
             let packagePath = packagePath(forDocumentTarget: target)
-            return (id, Relationship(
+            guard result[id] == nil else { throw WordConversionError.invalidPackage }
+            result[id] = Relationship(
                 target: target,
                 type: type,
                 isExternal: isExternal,
                 data: isExternal ? nil : packageEntries[packagePath]
-            ))
-        })
+            )
+        }
+        return result
     }
 
     private static func packagePath(forDocumentTarget target: String) -> String {

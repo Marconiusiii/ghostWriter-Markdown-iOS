@@ -5,8 +5,10 @@ grade 1 and grade 2 Unified English Braille and Spanish braille tables.
 
 ## Version
 
-liblouis 3.38.0, released 1 June 2026, from the upstream release tarball at
+liblouis 3.39.0, released 1 September 2026, from the upstream release tarball at
 https://github.com/liblouis/liblouis
+
+The rebuild script verifies the release tarball against its pinned SHA-256 before extraction.
 
 ## What is here
 

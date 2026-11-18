@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta 128 MiB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
+          }
+        }
+      }
+    },
+    "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las imágenes adjuntas pueden ocupar hasta 10 MiB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
+          }
+        }
+      }
+    },
+    "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las imágenes vinculadas en archivos de Word deben estar en la misma carpeta que el archivo de Word o en una de sus subcarpetas. Colócalas allí antes de importar el archivo o incrústalas en el documento de Word."
+          }
+        }
+      }
+    },
+    "%@: Choose a file smaller than 128 MiB." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: Elige un archivo de menos de 128 MiB."
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -813,13 +853,13 @@
         }
       }
     },
-    "Braille translation for eBraille and Braille Ready Format export. Version 3.38.0, built from the upstream release source for iOS." : {
+    "Braille translation for eBraille and Braille Ready Format export. Version 3.39.0, built from the upstream release source for iOS." : {
       "comment" : "AcknowledgementsView.swift:19",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traducción braille para exportaciones eBraille y Braille Ready Format. Versión 3.38.0, compilada para iOS a partir del código fuente de la versión original."
+            "value" : "Traducción braille para exportaciones eBraille y Braille Ready Format. Versión 3.39.0, compilada para iOS a partir del código fuente de la versión original."
           }
         }
       }

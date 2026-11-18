@@ -891,7 +891,7 @@ nonisolated enum PowerPointWriter {
                 ? "<a:latin typeface=\"Courier New\"/>" : ordinaryTypeface
             let color = run.hyperlink == nil ? paragraph.color : paragraph.linkColor
             let hyperlinkXML: String
-            if let target = run.hyperlink, !target.isEmpty {
+            if let rawTarget = run.hyperlink, let target = MarkdownRenderer.safeLinkDestination(rawTarget) {
                 let action = context.compilationLinks[target] == nil ? "" : " action=\"ppaction://hlinksldjump\""
                 hyperlinkXML = "<a:hlinkClick r:id=\"\(context.addHyperlink(target))\"\(action)/>"
             } else {

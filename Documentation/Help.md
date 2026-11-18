@@ -34,6 +34,8 @@ You can change this at any time. Open the folder’s actions and choose “New d
 
 To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.
 
+Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.
+
 ### Writing and editing
 
 You can use Insert as you write or select words you’ve already written and apply formatting to them. For example, to link the words “meeting agenda” to a website, select those words and choose Insert > Link. They’ll be filled in as the link text. Enter the web address as the destination.
@@ -71,6 +73,8 @@ Choose Insert, then Image from Files or Image from Photo Library to attach a pic
 Image from Web inserts a link to an image at an http:// or https:// address. Rendering may contact that website to load the image, and the image remains dependent on its availability.
 
 Choose Tactile Graphic for an SVG, PNG, or JPG prepared for tactile presentation. Supply a description so readers can understand its purpose.
+
+Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them.
 
 ## Library and storage
 
@@ -209,6 +213,8 @@ Choose Import in the Library and select a .docx file. Headings, lists, tables, q
 Your imported copy keeps footnote references in the text and collects their definitions at the end. Tracked changes read as they would with the edits accepted.
 
 Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one.
+
+Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document.
 
 ### Word Export
 

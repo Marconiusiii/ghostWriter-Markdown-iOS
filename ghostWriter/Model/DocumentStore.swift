@@ -60,11 +60,11 @@ final class DocumentStore {
         }
     }
 
-    private static let invalidNameCharacters = CharacterSet(
+    nonisolated private static let invalidNameCharacters = CharacterSet(
         charactersIn: "/\\:?%*|\"<>"
     ).union(.controlCharacters)
-    private static let maximumNameCharacters = 120
-    private static let maximumNameBytes = 240
+    nonisolated private static let maximumNameCharacters = 120
+    nonisolated private static let maximumNameBytes = 240
 
     private(set) var libraryPresentationRevision = 0
     private(set) var documents: [Document] = [] {
@@ -1459,7 +1459,7 @@ final class DocumentStore {
                     }
                 } else {
                     imported = try Self.importedDocument(
-                        from: fileAccess.data(at: sourceURL), sourceURL: sourceURL,
+                        from: fileAccess.read(at: sourceURL) { try BoundedFile.read($0, maximumBytes: WordPackage.maximumFileSize) }, sourceURL: sourceURL,
                         destinationURL: destination, powerPointOptions: powerPointOptions
                     )
                 }
@@ -1699,7 +1699,7 @@ final class DocumentStore {
     ) async throws -> MarkdownDocumentImport {
         guard url.pathExtension.lowercased() == "pptx" else {
             return try await Self.importedDocumentAwayFromTyping(
-                from: fileAccess.data(at: url), sourceURL: url,
+                from: fileAccess.read(at: url) { try BoundedFile.read($0, maximumBytes: WordPackage.maximumFileSize) }, sourceURL: url,
                 destinationURL: destinationURL, powerPointOptions: powerPointOptions
             )
         }
@@ -1758,6 +1758,10 @@ final class DocumentStore {
         sourceURL: URL,
         error: Error
     ) -> String {
+        if (error as NSError).domain == NSCocoaErrorDomain,
+           (error as NSError).code == CocoaError.fileReadTooLarge.rawValue {
+            return String(localized: "\(fileName): Choose a file smaller than 128 MiB.")
+        }
         if ["docx", "pptx"].contains(sourceURL.pathExtension.lowercased()) {
             return "\(fileName): \(error.localizedDescription)"
         }
@@ -1954,7 +1958,7 @@ final class DocumentStore {
     /// so a heading pasted into a filename cannot produce an unwritable path or
     /// escape the ghostWriter folder. Validation remains the user-facing path;
     /// this is the final safety boundary for names received elsewhere.
-    static func sanitize(_ name: String) -> String {
+    nonisolated static func sanitize(_ name: String) -> String {
         let cleaned = name
             .components(separatedBy: invalidNameCharacters)
             .joined(separator: " ")

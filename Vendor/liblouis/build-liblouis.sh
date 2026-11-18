@@ -11,15 +11,17 @@
 
 set -euo pipefail
 
-VERSION="3.38.0"
+VERSION="3.39.0"
+SHA256="629fa8cb0dfd9ad457c5bf47a42f0953b673e62c8ad6b1d03ddc4e2bd20008f1"
 MIN_IOS="17.0"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 echo "Fetching liblouis ${VERSION}..."
-curl -sL -o "$WORK/liblouis.tar.gz" \
+curl --fail --show-error --silent --location --proto "=https" --proto-redir "=https" -o "$WORK/liblouis.tar.gz" \
   "https://github.com/liblouis/liblouis/releases/download/v${VERSION}/liblouis-${VERSION}.tar.gz"
+printf '%s  %s\n' "$SHA256" "$WORK/liblouis.tar.gz" | shasum -a 256 -c -
 tar xzf "$WORK/liblouis.tar.gz" -C "$WORK"
 SRC="$WORK/liblouis-${VERSION}"
 

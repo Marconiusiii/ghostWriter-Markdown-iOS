@@ -125,7 +125,8 @@ struct HelpCategory: Identifiable {
                         "“Ask for a name” lets you enter a name each time you create a document in this folder.",
                         "“Use today’s date” names each new document in this folder with the current date.",
                         "You can change this at any time. Open the folder’s actions and choose “New document settings.”",
-                        "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number."
+                        "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.",
+                        "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing."
                     ]
                 ),
                 HelpTopic(
@@ -164,7 +165,8 @@ struct HelpCategory: Identifiable {
                     paragraphs: [
                         "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.",
                         "Image from Web inserts a link to an image at an http:// or https:// address. Rendering may contact that website to load the image, and the image remains dependent on its availability.",
-                        "Choose Tactile Graphic for an SVG, PNG, or JPG prepared for tactile presentation. Supply a description so readers can understand its purpose."
+                        "Choose Tactile Graphic for an SVG, PNG, or JPG prepared for tactile presentation. Supply a description so readers can understand its purpose.",
+                        "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them."
                     ]
                 )
             ]
@@ -286,7 +288,8 @@ struct HelpCategory: Identifiable {
                     paragraphs: [
                         "Choose Import in the Library and select a .docx file. Headings, lists, tables, quotations, code, links, and footnotes convert to Markdown. Bold, italic, strikethrough, and underline carry over. Underline uses the <u> tag.",
                         "Your imported copy keeps footnote references in the text and collects their definitions at the end. Tracked changes read as they would with the edits accepted.",
-                        "Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one."
+                        "Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one.",
+                        "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document."
                     ]
                 ),
                 HelpTopic(

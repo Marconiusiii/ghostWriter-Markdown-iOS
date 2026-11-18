@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WebKit
 
 @main
 struct ghostWriterApp: App {
@@ -18,6 +19,12 @@ struct ghostWriterApp: App {
     @State private var supportStore = SupportStore()
 
     init() {
+        Task.detached(priority: .utility) { TemporaryExportFiles.removeExpired() }
+        Task { @MainActor in
+            await WKWebsiteDataStore.default().removeData(
+                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
+            )
+        }
         let storage = DocumentStorage()
         _storage = State(initialValue: storage)
         _store = State(

@@ -58,6 +58,7 @@ nonisolated enum WordToMarkdownConverter {
         var assets: [WordImportedAsset] = []
         var usedNames: Set<String> = []
         var missingAlternativeText = 0
+        let imageBudget = ExportImageResource.Budget()
 
         func prepare(_ runs: inout [WordRun]) {
             for index in runs.indices {
@@ -66,7 +67,8 @@ nonisolated enum WordToMarkdownConverter {
                     target: image.externalTarget,
                     sourceDirectory: sourceDirectory
                 )
-                guard let data else {
+                guard let data, imageBudget.include(data),
+                      ExportImageResource.isValidDocumentImage(data, extension: URL(fileURLWithPath: image.fileName).pathExtension) else {
                     runs[index].image = nil
                     runs[index].text = image.alternativeText.map { "[Image: \($0)]" }
                         ?? "[Image]"
@@ -159,7 +161,7 @@ nonisolated enum WordToMarkdownConverter {
                     }
                     let key = "\(list.identifier):\(list.level)"
                     let value = listCounters[key] ?? start
-                    listCounters[key] = value + 1
+                    listCounters[key] = value < Int.max ? value + 1 : value
                     numberedValue = value
                 } else {
                     numberedValue = nil
@@ -208,7 +210,7 @@ nonisolated enum WordToMarkdownConverter {
             return String(repeating: "#", count: level) + " " + text
         }
         if let list = paragraph.list {
-            let indent = String(repeating: "    ", count: max(0, list.level))
+            let indent = String(repeating: "    ", count: min(8, max(0, list.level)))
             let marker: String
             switch list.kind {
             case .bullet: marker = "- "
@@ -502,19 +504,11 @@ nonisolated enum WordToMarkdownConverter {
         target: String?,
         sourceDirectory: URL?
     ) -> Data? {
-        guard let target, let sourceDirectory else { return nil }
-        let decoded = target.removingPercentEncoding ?? target
-        let url: URL
-        if let absolute = URL(string: decoded), absolute.isFileURL {
-            url = absolute
-        } else {
-            url = sourceDirectory.appendingPathComponent(decoded).standardizedFileURL
-        }
-        guard let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
-              (values.fileSize ?? 0) <= Int(WordPackage.maximumEntrySize) else {
-            return nil
-        }
-        return try? Data(contentsOf: url)
+        guard let target, let sourceDirectory,
+              let url = BoundedFile.containedURL(target, in: sourceDirectory),
+              let data = try? BoundedFile.read(url, maximumBytes: ExportImageResource.maximumBytes),
+              ExportImageResource.isValidDocumentImage(data, extension: url.pathExtension) else { return nil }
+        return data
     }
 
     private static func escapeParagraphStart(_ text: String) -> String {

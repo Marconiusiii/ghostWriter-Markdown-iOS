@@ -55,7 +55,7 @@ nonisolated struct ListMarker: Equatable, Sendable {
             }
             // A number only starts a list when followed by "." or ")".
             guard cursor < line.endIndex, line[cursor] == "." || line[cursor] == ")",
-                  let number = Int(digits) else { return nil }
+                  digits.count <= 9, let number = Int(digits) else { return nil }
             style = .ordered(number)
             afterMarker = line.index(after: cursor)
         } else {

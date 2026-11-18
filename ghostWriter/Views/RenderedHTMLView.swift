@@ -88,6 +88,7 @@ struct HTMLWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
         // No JavaScript is needed to display rendered markdown, and disabling
         // it means a document containing a script tag cannot run it.
         configuration.defaultWebpagePreferences.allowsContentJavaScript = false
