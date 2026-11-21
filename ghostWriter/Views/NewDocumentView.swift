@@ -21,7 +21,7 @@ struct NewDocumentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var attemptedSubmission = false
 
-    private let fieldLabel = "Document name"
+    private let fieldLabel = String(localized: "Document name")
 
     var body: some View {
         NavigationStack {

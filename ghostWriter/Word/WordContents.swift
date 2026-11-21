@@ -50,7 +50,7 @@ nonisolated struct WordContents {
         guard !entries.isEmpty else { return "" }
         let pages = options.pageNumbers ?? true
         let instruction = " TOC \\o \"\(options.minimumLevel ?? 1)-\(options.maximumLevel ?? 3)\" \\h \\b GWContentsBody" + (pages ? " " : " \\n ")
-        var result = "<w:p><w:pPr><w:pStyle w:val=\"TOCHeading\"/></w:pPr><w:r><w:t>\(MarkdownRenderer.escape(options.title ?? "Table of Contents"))</w:t></w:r></w:p>"
+        var result = "<w:p><w:pPr><w:pStyle w:val=\"TOCHeading\"/></w:pPr><w:r><w:t>\(MarkdownRenderer.escape(options.title ?? String(localized: "Table of Contents")))</w:t></w:r></w:p>"
         result += "<w:p><w:r><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r><w:r><w:instrText xml:space=\"preserve\">\(MarkdownRenderer.escape(instruction))</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r></w:p>"
         for entry in entries {
             result += "<w:p><w:pPr><w:pStyle w:val=\"TOC\(entry.level)\"/></w:pPr><w:hyperlink w:anchor=\"\(entry.bookmark)\"><w:r><w:t>\(MarkdownRenderer.escape(entry.text))</w:t></w:r></w:hyperlink>"

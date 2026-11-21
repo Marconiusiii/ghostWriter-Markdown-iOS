@@ -110,7 +110,7 @@ struct RecentlyDeletedView: View {
                 dismissError()
             }
         } message: {
-            Text(store.lastError ?? "An unknown error occurred.")
+            Text(store.lastError ?? String(localized: "An unknown error occurred."))
         }
     }
 

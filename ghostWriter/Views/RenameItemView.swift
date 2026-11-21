@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct RenameItemView: View {
-    let title: String
-    let fieldLabel: String
+    let title: LocalizedStringKey
+    let fieldLabel: LocalizedStringKey
     @Binding var name: String
     let onCancel: () -> Void
     let onRename: () -> Void

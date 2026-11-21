@@ -99,7 +99,7 @@ nonisolated final class PowerPointDocumentReader {
                 title[i].text = title[i].text.components(separatedBy: .newlines).joined(separator: " ")
             }
             if title.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                title = [WordRun(text: "Slide \(index + 1)")]
+                title = [WordRun(text: String(localized: "Slide \(index + 1)"))]
             }
             var blocks: [WordBlock] = []
             for shape in shapes where shape !== titleShape {

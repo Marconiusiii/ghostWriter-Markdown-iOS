@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Prepare German review data, or validate/import a returned workbook.
+
+prepare writes review.json for build-german-review.mjs. import is read-only
+unless --apply is supplied. Requires openpyxl only for reading returned XLSX.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = Path("ghostWriter/Localizable.xcstrings")
+WELCOME = Path("ghostWriter/Resources/Welcome to ghostWriter Markdown.md")
+GERMAN_WELCOME = Path("ghostWriter/de.lproj/Welcome to ghostWriter Markdown.md")
+LEDGER = Path("Documentation/German translation review.json")
+DEFAULT_OUTPUT = ROOT / "outputs/ghostwriter-german-localization"
+HEADERS = ["Stable ID", "Context", "English source", "German draft", "Correction", "Review status", "Notes", "Placeholders"]
+PRINTF = re.compile(r"%(?:\d+\$)?(?:[-+ #0]*\d*(?:\.\d+)?)?(?:ll|l|z)?[@diuoxXfFeEgGcCsSp%]")
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, separators=(",", " : ")) + "\n", encoding="utf-8")
+
+
+def records(root):
+    catalog = read_json(root / CATALOG)
+    help_text = (root / "ghostWriter/Resources/ghostWriter Help Manual.md").read_text()
+    result = []
+    for key, entry in catalog["strings"].items():
+        if not key or entry.get("extractionState") == "stale":
+            continue
+        german = entry.get("localizations", {}).get("de", {}).get("stringUnit", {}).get("value")
+        if not german:
+            raise ValueError("Missing German translation: " + key)
+        english = entry.get("localizations", {}).get("en", {}).get("stringUnit", {}).get("value", key)
+        result.append(dict(id="DE-" + digest("catalog:" + key)[:16], kind="catalog", key=key,
+            sheet="Help" if key in help_text else "Interface", english=english, german=german,
+            context=entry.get("comment", "") or ("Help text" if key in help_text else "App text")))
+    source = (root / WELCOME).read_text().strip().split("\n\n")
+    translated = (root / GERMAN_WELCOME).read_text().strip().split("\n\n")
+    if len(source) != len(translated):
+        raise ValueError("Welcome paragraph counts differ; reconcile before preparing review.")
+    for index, (english, german) in enumerate(zip(source, translated)):
+        result.append(dict(id="DE-" + digest(f"welcome:{index}:{english}")[:16], kind="welcome",
+            key=str(index), sheet="Welcome", english=english, german=german, context=f"Welcome document, block {index + 1}"))
+    return result
+
+
+def prepare(args):
+    rows = records(args.root)
+    ledger = read_json(args.root / LEDGER) if (args.root / LEDGER).exists() else {}
+    for row in rows:
+        previous = ledger.get(row["id"], {})
+        approved = previous.get("status") == "Approved" and previous.get("english") == row["english"] and previous.get("german") == row["german"]
+        row["status"] = "Approved" if approved else (previous.get("status", "Needs review") if previous.get("english") == row["english"] and previous.get("status") != "Approved" else "Needs review")
+        row["notes"] = previous.get("notes", "") if previous.get("english") == row["english"] else ""
+        row["correction"] = previous.get("german", "") if previous.get("english") == row["english"] and previous.get("german") != row["german"] else ""
+    if not args.include_approved:
+        rows = [r for r in rows if r["status"] != "Approved"]
+    args.output.mkdir(parents=True, exist_ok=True)
+    write_json(args.output / "review.json", {"version": 1, "headers": HEADERS, "records": rows})
+    print(f"Prepared {len(rows)} review entries.")
+
+
+def import_review(args):
+    import openpyxl
+    manifest = read_json(args.manifest)
+    expected = {r["id"]: r for r in manifest["records"]}
+    if len(expected) != len(manifest["records"]):
+        raise ValueError("Duplicate manifest IDs.")
+    current = {r["id"]: r for r in records(args.root)}
+    book = openpyxl.load_workbook(args.workbook, read_only=True, data_only=False)
+    accepted, pending, seen = [], [], set()
+    for sheet in book:
+        rows = sheet.iter_rows()
+        next(rows)
+        if [c.value for c in next(rows)] != HEADERS:
+            raise ValueError(f"Unexpected columns in {sheet.title}.")
+        for cells in rows:
+            if all(c.value is None for c in cells):
+                continue
+            if any(c.data_type == "f" for c in cells):
+                raise ValueError(f"Formula in review row {sheet.title}!{cells[0].row}.")
+            identifier, context, english, draft, correction, status, notes, placeholders = [c.value for c in cells]
+            if identifier in seen or identifier not in expected:
+                raise ValueError(f"Duplicate or unknown ID: {identifier}")
+            seen.add(identifier)
+            original = expected[identifier]
+            live = current.get(identifier)
+            if live is None or any(live[k] != original[k] for k in ("english", "german", "key", "kind")):
+                raise ValueError(f"Source or draft changed since this workbook was prepared: {identifier}")
+            if english != original["english"] or draft != original["german"]:
+                raise ValueError(f"Source/draft edited; put changes in Correction: {identifier}")
+            if status not in ("Needs review", "Approved", "Changed", "Question"):
+                raise ValueError(f"Unknown review status: {identifier}")
+            if status == "Changed" and not correction:
+                raise ValueError(f"Changed requires a correction: {identifier}")
+            translation = correction if correction else draft
+            if not isinstance(translation, str) or not translation.strip():
+                raise ValueError(f"Empty translation: {identifier}")
+            format_source = original["key"] if original["kind"] == "catalog" else english
+            if Counter(PRINTF.findall(format_source)) != Counter(PRINTF.findall(translation)):
+                raise ValueError(f"Placeholder mismatch: {identifier}")
+            item = dict(live, german=translation, status="Approved" if status in ("Approved", "Changed") else status, notes=notes or "")
+            (accepted if item["status"] == "Approved" else pending).append(item)
+    if seen != set(expected):
+        raise ValueError("Workbook is missing review rows.")
+    print(f"Validated {len(seen)} entries: {len(accepted)} approved, {len(pending)} pending.")
+    if not args.apply:
+        print("Read-only check. Use --apply to import approved translations.")
+        return
+    catalog = read_json(args.root / CATALOG)
+    welcome = (args.root / GERMAN_WELCOME).read_text().strip().split("\n\n")
+    ledger = read_json(args.root / LEDGER) if (args.root / LEDGER).exists() else {}
+    for row in accepted:
+        if row["kind"] == "catalog":
+            catalog["strings"][row["key"]]["localizations"]["de"]["stringUnit"] = {"state": "translated", "value": row["german"]}
+        else:
+            welcome[int(row["key"])] = row["german"]
+        ledger[row["id"]] = row
+    for row in pending:
+        ledger[row["id"]] = row
+    write_json(args.root / CATALOG, catalog)
+    (args.root / GERMAN_WELCOME).write_text("\n\n".join(welcome) + "\n", encoding="utf-8")
+    write_json(args.root / LEDGER, ledger)
+    print("Imported approved translations. Regenerate the Help manual before building.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    sub = parser.add_subparsers(dest="command", required=True)
+    make = sub.add_parser("prepare")
+    make.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    make.add_argument("--include-approved", action="store_true")
+    review = sub.add_parser("import")
+    review.add_argument("workbook", type=Path)
+    review.add_argument("--manifest", type=Path, default=DEFAULT_OUTPUT / "review.json")
+    review.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    try:
+        (prepare if args.command == "prepare" else import_review)(args)
+    except (ValueError, KeyError) as error:
+        parser.exit(1, str(error) + "\n")
+
+
+if __name__ == "__main__":
+    main()

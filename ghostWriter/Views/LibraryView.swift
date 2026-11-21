@@ -336,7 +336,7 @@ struct LibraryView: View {
         .alert("ghostWriter Error", isPresented: errorBinding) {
             Button("OK") { dismissError() }
         } message: {
-            Text(store.lastError ?? "An unknown error occurred.")
+            Text(store.lastError ?? String(localized: "An unknown error occurred."))
         }
         .alert("Document Import", isPresented: importNoticeBinding) {
             Button("OK") { dismissImportNotice() }

@@ -307,9 +307,8 @@ nonisolated enum BRFWriter {
             for (rowIndex, row) in table.rows.enumerated() {
                 let rowHeading = try asciiBraille(
                     try await translator.translate(
-                        grade.languageTag == "es"
-                            ? "Fila \(rowIndex + 1)"
-                            : "Row \(rowIndex + 1)",
+                        grade.languageTag == "de" ? "Zeile \(rowIndex + 1)" : (
+                            grade.languageTag == "es" ? "Fila \(rowIndex + 1)" : "Row \(rowIndex + 1)"),
                         grade: grade
                     )
                 )
@@ -381,7 +380,9 @@ nonisolated enum BRFWriter {
             case .image(let image):
                 if let alternative = image.alternativeText {
                     let prefix: String
-                    if grade.languageTag == "es" {
+                    if grade.languageTag == "de" {
+                        prefix = image.isTactile ? "Taktile Grafik: " : "Bild: "
+                    } else if grade.languageTag == "es" {
                         prefix = image.isTactile ? "Gráfico táctil: " : "Imagen: "
                     } else {
                         prefix = image.isTactile ? "Tactile graphic: " : "Image: "

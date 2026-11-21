@@ -1025,7 +1025,7 @@ final class DocumentStore {
 
     /// Creates a new file with the given contents, choosing a name that does not
     /// collide with an existing file. Returns the URL it settled on.
-    func createDocument(named preferredName: String = "Untitled", contents: String = "") -> URL? {
+    func createDocument(named preferredName: String = String(localized: "Untitled"), contents: String = "") -> URL? {
         guard !usesICloudStorage else {
             lastError = String(localized: "Could not create a new document because iCloud placement was not started.")
             return nil
@@ -1070,7 +1070,7 @@ final class DocumentStore {
     /// Creates a new local file directly, or stages a complete iCloud file
     /// locally before registering it with the ubiquity container.
     func createDocument(
-        named preferredName: String = "Untitled",
+        named preferredName: String = String(localized: "Untitled"),
         contents: String = "",
         in destinationDirectory: URL? = nil
     ) async -> URL? {
@@ -1489,7 +1489,7 @@ final class DocumentStore {
         if !failedNames.isEmpty {
             let names = failedNames.joined(separator: ", ")
             let detail = failureDetails.isEmpty
-                ? "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx."
+                ? String(localized: "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx.")
                 : failureDetails.joined(separator: " ")
             lastError = String(localized: "Could not import \(names). \(detail)")
         }
@@ -1600,7 +1600,7 @@ final class DocumentStore {
         if !failedNames.isEmpty {
             let names = failedNames.joined(separator: ", ")
             let detail = failureDetails.isEmpty
-                ? "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx."
+                ? String(localized: "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx.")
                 : failureDetails.joined(separator: " ")
             lastError = String(localized: "Could not import \(names). \(detail)")
         }
@@ -1681,7 +1681,7 @@ final class DocumentStore {
         if !failedNames.isEmpty {
             let names = failedNames.joined(separator: ", ")
             let detail = failureDetails.isEmpty
-                ? "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx."
+                ? String(localized: "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx.")
                 : failureDetails.joined(separator: " ")
             lastError = String(localized: "Could not import \(names). \(detail)")
         }
@@ -1721,11 +1721,10 @@ final class DocumentStore {
 
     private nonisolated static func imageImportNotices(count: Int) -> [String] {
         guard count > 0 else { return [] }
-        let noun = count == 1 ? "image is" : "images are"
-        let verb = count == 1 ? "has" : "have"
-        return [
-            "\(count) imported \(noun) not marked decorative and \(verb) no alternative text. Add a description in the empty square brackets, or leave them empty if the image is decorative."
-        ]
+        if count == 1 {
+            return [String(localized: "1 imported image is not marked decorative and has no alternative text. Add a description in the empty square brackets, or leave them empty if the image is decorative.")]
+        }
+        return [String(localized: "\(count) imported images are not marked decorative and have no alternative text. Add descriptions in the empty square brackets, or leave them empty for decorative images.")]
     }
 
     private nonisolated static func importedDocumentAwayFromTyping(
@@ -1974,7 +1973,7 @@ final class DocumentStore {
                   candidate.utf8.count <= maximumNameBytes else { break }
             safe = candidate
         }
-        return safe.isEmpty ? "Untitled" : safe
+        return safe.isEmpty ? String(localized: "Untitled") : safe
     }
 
     private static func documentBaseName(from name: String) -> String {

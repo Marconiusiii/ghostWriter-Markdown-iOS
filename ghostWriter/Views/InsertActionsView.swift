@@ -48,7 +48,7 @@ struct InsertActionsView: View {
     }
 
     private func categoryButton(
-        _ title: String,
+        _ title: LocalizedStringKey,
         category: InsertCategory
     ) -> some View {
         Button(title) {
@@ -66,7 +66,7 @@ struct InsertActionsView: View {
                 title: "Headings",
                 choices: (1...6).map {
                     InsertChoice(
-                        title: "Heading \($0)",
+                        title: String(localized: "Heading \($0)"),
                         command: .heading(level: $0)
                     )
                 },
@@ -193,12 +193,12 @@ private struct InsertChoiceView: View {
     var body: some View {
         NavigationStack {
             List(choices) { choice in
-                Button(choice.title) {
+                Button(String(localized: String.LocalizationValue(choice.title))) {
                     onChoose(choice.command)
                     dismiss()
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle(String(localized: String.LocalizationValue(title)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -73,9 +73,9 @@ struct ReferenceSection: Identifiable {
     let lines: [SyntaxLine]
 
     init(title: String, explanation: String, syntax: [String]) {
-        self.title = title
-        self.explanation = explanation
-        self.lines = syntax.map(SyntaxLine.init(syntax:))
+        self.title = String(localized: String.LocalizationValue(title))
+        self.explanation = String(localized: String.LocalizationValue(explanation))
+        self.lines = syntax.map { SyntaxLine(syntax: String(localized: String.LocalizationValue($0))) }
     }
 
     static let all: [ReferenceSection] = [

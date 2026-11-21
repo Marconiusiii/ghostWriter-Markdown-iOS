@@ -81,7 +81,7 @@ struct NewFolderView: View {
 
     /// One string for both the visible label and the field's accessible name,
     /// so the two can never drift apart.
-    private let fieldLabel = "Folder Name"
+    private let fieldLabel = String(localized: "Folder Name")
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -157,8 +157,8 @@ nonisolated struct DocumentStatus: Equatable, Sendable {
         var parts: [String] = []
 
         if options.lineAndColumn {
-            parts.append("Line \(currentLine)")
-            parts.append("Column \(currentColumn)")
+            parts.append(String(localized: "Line \(currentLine)"))
+            parts.append(String(localized: "Column \(currentColumn)"))
         }
         if options.lineCount {
             parts.append(countDescription(lineCount, singular: "line", plural: "lines"))
@@ -173,7 +173,7 @@ nonisolated struct DocumentStatus: Equatable, Sendable {
             parts.append(countDescription(characterCount, singular: "character", plural: "characters"))
         }
         if options.headingLevel, let headingLevel {
-            parts.append("Heading level \(headingLevel)")
+            parts.append(String(localized: "Heading level \(headingLevel)"))
         }
         if selectedCharacterCount > 0 {
             if options.selectedWordCount {
@@ -196,10 +196,10 @@ nonisolated struct DocumentStatus: Equatable, Sendable {
             }
         }
 
-        return parts.isEmpty ? "No status information selected" : parts.joined(separator: ", ")
+        return parts.isEmpty ? String(localized: "No status information selected") : parts.joined(separator: ", ")
     }
 
     private func countDescription(_ count: Int, singular: String, plural: String) -> String {
-        "\(count.formatted()) \(count == 1 ? singular : plural)"
+        "\(count.formatted()) \(String(localized: String.LocalizationValue(count == 1 ? singular : plural)))"
     }
 }

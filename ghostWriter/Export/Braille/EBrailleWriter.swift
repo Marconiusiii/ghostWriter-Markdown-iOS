@@ -536,6 +536,9 @@ nonisolated enum EBrailleWriter {
     }
 
     private static func accessibilitySummary(for grade: BrailleGrade) -> String {
+        if grade.languageTag == "de" {
+            return "Deutsches Braille-Dokument mit semantischen Überschriften, Listen, Links und Tabellen, aus Markdown erstellt."
+        }
         if grade.languageTag == "es" {
             return "Documento en braille español con encabezados semánticos, listas, enlaces y marcado de tablas, generado a partir de Markdown."
         }

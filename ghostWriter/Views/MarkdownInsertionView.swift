@@ -100,7 +100,7 @@ struct ImageAttachmentInsertionView: View {
         .alert("Could Not Attach Image", isPresented: failureBinding) {
             Button("OK") { failureMessage = nil }
         } message: {
-            Text(failureMessage ?? "The selected image could not be attached.")
+            Text(failureMessage ?? String(localized: "The selected image could not be attached."))
         }
         .onChange(of: isDecorative) { _, decorative in
             if decorative { alternativeTextFocused = false }
@@ -111,14 +111,14 @@ struct ImageAttachmentInsertionView: View {
     private var sourcePicker: some View {
         switch source {
         case .files:
-            LabeledContent("File", value: selectedFile?.lastPathComponent ?? "None selected")
+            LabeledContent("File", value: selectedFile?.lastPathComponent ?? String(localized: "None selected"))
             Button(selectedFile == nil ? "Choose file…" : "Choose another file…") {
                 showingFileImporter = true
             }
         case .photoLibrary:
-            LabeledContent("Photo", value: selectedPhoto == nil ? "None selected" : "Selected")
+            LabeledContent("Photo", value: selectedPhoto == nil ? String(localized: "None selected") : String(localized: "Selected"))
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                Text(selectedPhoto == nil ? "Choose photo…" : "Choose another photo…")
+                Text(selectedPhoto == nil ? String(localized: "Choose photo…") : String(localized: "Choose another photo…"))
             }
         }
     }
@@ -222,7 +222,7 @@ struct TactileGraphicInsertionView: View {
                 }
 
                 Section {
-                    LabeledContent("File", value: selectedFile?.lastPathComponent ?? "None selected")
+                    LabeledContent("File", value: selectedFile?.lastPathComponent ?? String(localized: "None selected"))
                     Button(selectedFile == nil ? "Choose file…" : "Choose another file…") {
                         showingImporter = true
                     }
@@ -261,7 +261,7 @@ struct TactileGraphicInsertionView: View {
         .alert("Could Not Attach Tactile Graphic", isPresented: failureBinding) {
             Button("OK") { failureMessage = nil }
         } message: {
-            Text(failureMessage ?? "The selected file could not be attached.")
+            Text(failureMessage ?? String(localized: "The selected file could not be attached."))
         }
     }
 
@@ -400,7 +400,7 @@ struct MarkdownInsertionView: View {
     }
 
     private var descriptiveTextLabel: String {
-        kind == .link ? "Link text" : "Alternative text"
+        kind == .link ? String(localized: "Link text") : String(localized: "Alternative text")
     }
 
     private var instructions: String {

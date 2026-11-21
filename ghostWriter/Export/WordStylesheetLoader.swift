@@ -12,11 +12,11 @@ nonisolated enum WordStylesheetLoader {
         guard !filename.isEmpty else { return nil }
         do {
             guard let theme = try await WordStylesheetLoader.load(in: root, enabled: true, filename: filename) else {
-                throw WordThemeError.invalid("The file is no longer available. Choose another stylesheet or Standard Word output.")
+                throw WordThemeError.invalid(String(localized: "The file is no longer available. Choose another stylesheet or Standard Word output."))
             }
             return theme
         } catch is CancellationError { throw CancellationError() }
-        catch { throw WordThemeError.invalid("\(filename): \(error.localizedDescription)") }
+        catch { throw WordThemeError.invalid(String(localized: "\(filename): \(error.localizedDescription)")) }
     }
 
     static let filename = "word-theme.json"
@@ -25,7 +25,7 @@ nonisolated enum WordStylesheetLoader {
         var filename: String
         var error: String?
         var id: String { filename }
-        var name: String { String(filename.dropLast(5)) }
+        var name: String { filename == "Large Print.json" ? String(localized: "Large Print") : String(filename.dropLast(5)) }
     }
 
     static func choices(in root: URL) async throws -> [Choice] {
@@ -48,7 +48,7 @@ nonisolated enum WordStylesheetLoader {
             try Task.checkCancellation()
             do {
                 guard try await load(in: root, enabled: true, filename: url.lastPathComponent) != nil else {
-                    throw WordThemeError.invalid("The stylesheet is no longer available.")
+                    throw WordThemeError.invalid(String(localized: "The stylesheet is no longer available."))
                 }
                 result.append(Choice(filename: url.lastPathComponent))
             } catch is CancellationError { throw CancellationError() }
@@ -76,7 +76,7 @@ nonisolated enum WordStylesheetLoader {
         guard enabled else { return nil }
         try Task.checkCancellation()
         guard filename == URL(fileURLWithPath: filename).lastPathComponent,
-              filename.lowercased().hasSuffix(".json") else { throw WordThemeError.invalid("Choose a JSON file in Word Stylesheets.") }
+              filename.lowercased().hasSuffix(".json") else { throw WordThemeError.invalid(String(localized: "Choose a JSON file in Word Stylesheets.")) }
         let folder = directory(in: root)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(filename)
@@ -92,7 +92,7 @@ nonisolated enum WordStylesheetLoader {
                 refreshedURL.removeAllCachedResourceValues()
                 let status = try refreshedURL.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus
                 if status == .current || status == .downloaded { break }
-                guard Date() < deadline else { throw WordThemeError.invalid("\(filename) is not downloaded yet. Try again when it is available in Files.") }
+                guard Date() < deadline else { throw WordThemeError.invalid(String(localized: "\(filename) is not downloaded yet. Try again when it is available in Files.")) }
                 try await Task.sleep(for: .milliseconds(250))
             }
         }

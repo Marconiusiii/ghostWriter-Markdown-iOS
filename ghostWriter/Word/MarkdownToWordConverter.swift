@@ -200,7 +200,7 @@ nonisolated enum MarkdownToWordConverter {
                 var content = marker.content
                 if marker.taskBox != nil {
                     let completed = marker.taskBox?.lowercased() == "[x]"
-                    content = (completed ? "Completed: " : "Not completed: ") + content
+                    content = (completed ? String(localized: "Completed:") : String(localized: "Not completed:")) + " " + content
                 }
                 blocks.append(.paragraph(WordParagraph(
                     runs: inlineRuns(content, definitions: definitions),

@@ -24,16 +24,17 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
     }
 
     func navigationText(language: String = "en") -> [NavigationText] {
-        let spanish = DocumentLanguage.baseLanguage(of: language) == "es"
+        let baseLanguage = DocumentLanguage.baseLanguage(of: language)
+        let spanish = baseLanguage == "es"
         switch kind {
         case .reference:
             return [.init(text: "[\(referenceName)]", id: referenceID(occurrence), href: "#" + targetID)]
         case .definition:
-            let label = spanish ? "Nota" : "Footnote"
+            let label = baseLanguage == "de" ? "Fußnote" : (spanish ? "Nota" : "Footnote")
             return [.init(text: "\(label) \(number): ", id: targetID)]
         case .returns:
             return returnLinks.map {
-                .init(text: (spanish ? " Volver a " : " Return to ") + $0.name, href: "#" + $0.target)
+                .init(text: (baseLanguage == "de" ? " Zurück zu " : (spanish ? " Volver a " : " Return to ")) + $0.name, href: "#" + $0.target)
             }
         }
     }
@@ -46,7 +47,7 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
     var text: String {
         switch kind {
         case .reference: return "[\(number)]"
-        case .definition: return "Footnote \(number): "
+        case .definition: return String(localized: "Footnote \(number): ")
         case .returns: return ""
         }
     }
@@ -86,14 +87,14 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         case .reference:
             let name = marker(for: occurrence, count: referenceCounts[number, default: 0])
             let semantics = epub ? " epub:type=\"noteref\"" : ""
-            return "<sup><a\(semantics) id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\"><span class=\"note-link-prefix\">Footnote </span>\(name)</a></sup>"
+            return "<sup><a\(semantics) id=\"\(target)-ref-\(occurrence)\" href=\"#\(target)\"><span class=\"note-link-prefix\">\(MarkdownRenderer.escape(String(localized: "Footnote ")))</span>\(name)</a></sup>"
         case .definition:
             return ""
         case .returns:
             guard occurrence > 0 else { return "" }
             return (1...occurrence).map { index in
                 let name = marker(for: index, count: occurrence)
-                return " <a class=\"note-return\" href=\"#\(target)-ref-\(index)\"><span class=\"note-link-prefix\">Return to </span>\(name)</a>"
+                return " <a class=\"note-return\" href=\"#\(target)-ref-\(index)\"><span class=\"note-link-prefix\">\(MarkdownRenderer.escape(String(localized: "Return to ")))</span>\(name)</a>"
             }.joined()
         }
     }
@@ -260,7 +261,7 @@ nonisolated struct MarkdownFootnotes {
         occurrences.removeAll(keepingCapacity: true)
         var body = blocks(input)
         if headingLineInBody == nil {
-            body.append(.heading(level: 2, content: [.text("Footnotes")]))
+            body.append(.heading(level: 2, content: [.text(String(localized: "Footnotes"))]))
         }
         for label in labels { _ = number(label) }
         for label in order {

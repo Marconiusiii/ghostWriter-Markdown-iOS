@@ -42,3 +42,23 @@ with tempfile.TemporaryDirectory(prefix='ghostwriter-manual-') as temporary:
 for path in ['Documentation/Help.md', 'ghostWriter/Resources/ghostWriter Help Manual.md']:
     (root / path).write_text(output['manual'])
 (root / 'Documentation/Word export.md').write_text(output['word'])
+
+# German uses the same Help source and reviewed catalog entries as native Help.
+import re
+catalog = json.loads((root / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
+localized = []
+in_code = False
+for block in output['manual'].strip().split('\n\n'):
+    if block.startswith('```') or in_code:
+        localized.append(block)
+        if block.count('```') % 2: in_code = not in_code
+        continue
+    match = re.match(r'^(#+ )?(.*)$', block, re.S)
+    prefix, key = match.group(1) or '', match.group(2)
+    unit = catalog.get(key, {}).get('localizations', {}).get('de', {}).get('stringUnit')
+    if not unit:
+        raise ValueError('Missing German Help translation: ' + key)
+    localized.append(prefix + unit['value'])
+folder = root / 'ghostWriter/de.lproj'
+folder.mkdir(exist_ok=True)
+(folder / 'ghostWriter Help Manual.md').write_text('\n\n'.join(localized) + '\n')

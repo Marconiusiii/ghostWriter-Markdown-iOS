@@ -14,11 +14,7 @@ enum WelcomeDocument {
     static let fileName = "\(name).md"
 
     static func bundledMarkdown(in bundle: Bundle = .main) throws -> String {
-        let resourceURL = bundle.url(
-            forResource: name,
-            withExtension: "md",
-            subdirectory: "Resources"
-        ) ?? bundle.url(forResource: name, withExtension: "md")
+        let resourceURL = LocalizedBundledDocument.url(named: name, in: bundle)
 
         guard let resourceURL else {
             throw WelcomeDocumentError.missingResource

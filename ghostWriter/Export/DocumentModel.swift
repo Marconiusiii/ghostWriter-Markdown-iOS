@@ -113,14 +113,17 @@ nonisolated struct ExportListItem: Equatable, Sendable {
         /// either silent or read as a meaningless symbol.
         var spokenPrefix: String {
             switch self {
-            case .completed: return "Completed:"
-            case .notCompleted: return "Not completed:"
+            case .completed: return String(localized: "Completed:")
+            case .notCompleted: return String(localized: "Not completed:")
             }
         }
 
         func spokenPrefix(for language: String) -> String {
+            if DocumentLanguage.baseLanguage(of: language) == "de" {
+                return self == .completed ? "Erledigt:" : "Nicht erledigt:"
+            }
             guard DocumentLanguage.baseLanguage(of: language) == "es" else {
-                return spokenPrefix
+                return self == .completed ? "Completed:" : "Not completed:"
             }
             switch self {
             case .completed: return "Completado:"

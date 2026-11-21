@@ -95,7 +95,7 @@ enum VoiceOverVerbosity: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .off: return String(localized: "Off")
-        case .light: return String(localized: "Light")
+        case .light: return String(localized: "editorVerbosity.light", defaultValue: "Light", comment: "Brief Markdown editing feedback, not the light appearance theme.")
         case .full: return String(localized: "Full")
         }
     }

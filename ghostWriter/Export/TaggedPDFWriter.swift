@@ -135,7 +135,7 @@ nonisolated enum TaggedPDFWriter {
         let headings = Array(document.headings(startingAt: 1).dropFirst(opening))
         func contents(_ state: inout RenderState) {
             guard let contentsPages, !headings.isEmpty else { return }
-            drawHeading(level: 2, content: [.text("Table of Contents")], state: &state, registersDestination: false)
+            drawHeading(level: 2, content: [.text(String(localized: "Table of Contents"))], state: &state, registersDestination: false)
             draw([ExportTableOfContents.list(headings, pages: contentsPages)], state: &state)
             newPage(&state)
         }

@@ -324,7 +324,7 @@ struct EditorView: View {
                 store.lastError = nil
             }
         } message: {
-            Text(store.lastError ?? "An unknown error occurred.")
+            Text(store.lastError ?? String(localized: "An unknown error occurred."))
         }
         .alert(
             externalConflict?.title ?? "Document Changed",

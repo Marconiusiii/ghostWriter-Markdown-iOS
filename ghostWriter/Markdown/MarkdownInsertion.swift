@@ -90,16 +90,17 @@ enum MarkdownInsertion {
             var parsedLines = lines
             let notes = MarkdownFootnotes(lines: &parsedLines)
             var caret = insertion.selection
+            let notesHeading = "## " + String(localized: "Footnotes")
             let hasEmptyNotesHeading = lines.last { !$0.trimmingCharacters(in: .whitespaces).isEmpty }?
-                .trimmingCharacters(in: .whitespaces) == "## Footnotes"
+                .trimmingCharacters(in: .whitespaces) == notesHeading
             if notes.headingLineInBody == nil && !hasEmptyNotesHeading {
                 if let first = notes.trailingDefinitionLine {
                     let offset = lines[..<first].reduce(0) { $0 + $1.count + 1 }
-                    lines.insert(contentsOf: ["## Footnotes", ""], at: first)
-                    if caret.location >= offset { caret.location += "## Footnotes\n\n".count }
+                    lines.insert(contentsOf: [notesHeading, ""], at: first)
+                    if caret.location >= offset { caret.location += (notesHeading + "\n\n").count }
                 } else {
                     if lines.last != "" { lines.append("") }
-                    lines.append("## Footnotes")
+                    lines.append(notesHeading)
                 }
             }
             if lines.last != "" { lines.append("") }
@@ -306,7 +307,7 @@ enum MarkdownInsertion {
     ) -> MarkdownInsertionResult {
         let safeColumns = min(max(1, columns), 12)
         let safeRows = min(max(2, rows), 20)
-        let headers = (1...safeColumns).map { "Column \($0)" }
+        let headers = (1...safeColumns).map { String(localized: "Column \($0)") }
         let headerRow = "| " + headers.joined(separator: " | ") + " |"
         let dividerRow = "| "
             + Array(repeating: "---", count: safeColumns)

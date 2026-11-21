@@ -31,11 +31,11 @@ nonisolated struct WordExportTheme: Codable, Equatable, Sendable {
 
     static func decode(_ data: Data) throws -> Self {
         guard data.count <= maximumBytes else {
-            throw WordThemeError.invalid("The Word Stylesheet must be 64 KiB or smaller.")
+            throw WordThemeError.invalid(String(localized: "The Word Stylesheet must be 64 KiB or smaller."))
         }
         do {
             guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                throw WordThemeError.invalid("The Word Stylesheet must contain an object.")
+                throw WordThemeError.invalid(String(localized: "The Word Stylesheet must contain an object."))
             }
             try checkKeys(object, allowed: ["version", "body", "headings", "quote", "code", "list", "table", "page", "title", "subtitle", "thematicBreak", "header", "footer", "differentFirstPage", "paragraphAfterHeading", "metadata", "tableOfContents"], path: "theme")
             let styleKeys: Set<String> = ["font", "size", "color", "bold", "italic", "spaceBefore", "spaceAfter", "lineSpacing", "alignment", "firstLineIndent", "pageBreakBefore", "pageBreakAfter", "keepWithNext", "widowControl", "keepLinesTogether"]
@@ -70,7 +70,7 @@ nonisolated struct WordExportTheme: Codable, Equatable, Sendable {
                 try checkKeys(try dictionary(value, path: "tableOfContents"), allowed: ["title", "minimumLevel", "maximumLevel", "pageNumbers", "pageBreakAfter"], path: "tableOfContents")
             }
             let theme = try JSONDecoder().decode(Self.self, from: data)
-            guard theme.version == 1 else { throw WordThemeError.invalid("version must be 1.") }
+            guard theme.version == 1 else { throw WordThemeError.invalid(String(localized: "version must be 1.")) }
             for (path, style) in [("body", theme.body), ("quote", theme.quote), ("code", theme.code), ("list", theme.list), ("table", theme.table), ("title", theme.title), ("subtitle", theme.subtitle)] {
                 try style?.validate(path: path)
             }
@@ -88,24 +88,24 @@ nonisolated struct WordExportTheme: Codable, Equatable, Sendable {
             let context: DecodingError.Context
             switch error {
             case .keyNotFound(_, let value), .typeMismatch(_, let value), .valueNotFound(_, let value), .dataCorrupted(let value): context = value
-            @unknown default: throw WordThemeError.invalid("Check the stylesheet field values and version.")
+            @unknown default: throw WordThemeError.invalid(String(localized: "Check the stylesheet field values and version."))
             }
             let path = context.codingPath.map(\.stringValue).joined(separator: ".")
-            throw WordThemeError.invalid("Check \(path.isEmpty ? "version and field values" : path): \(context.debugDescription)")
-        } catch { throw WordThemeError.invalid("The Word Stylesheet format is invalid. Check quotes, commas, and brackets.") }
+            throw WordThemeError.invalid(String(localized: "Check \(path.isEmpty ? "version and field values" : path): \(context.debugDescription)"))
+        } catch { throw WordThemeError.invalid(String(localized: "The Word Stylesheet format is invalid. Check quotes, commas, and brackets.")) }
     }
 
     private static func dictionary(_ value: Any?, path: String) throws -> [String: Any] {
-        guard let value = value as? [String: Any] else { throw WordThemeError.invalid("\(path) must be an object.") }
+        guard let value = value as? [String: Any] else { throw WordThemeError.invalid(String(localized: "\(path) must be an object.")) }
         return value
     }
 
     private static func checkKeys(_ values: [String: Any], allowed: Set<String>, path: String) throws {
         if let key = values.keys.sorted().first(where: { !allowed.contains($0) }) {
-            throw WordThemeError.invalid("Unknown setting: \(path).\(key).")
+            throw WordThemeError.invalid(String(localized: "Unknown setting: \(path).\(key)."))
         }
         if let key = values.keys.sorted().first(where: { values[$0] is NSNull }) {
-            throw WordThemeError.invalid("Omit \(path).\(key) instead of setting it to null.")
+            throw WordThemeError.invalid(String(localized: "Omit \(path).\(key) instead of setting it to null."))
         }
     }
 }
@@ -130,17 +130,17 @@ nonisolated struct WordThemeStyle: Codable, Equatable, Sendable {
     func validate(path: String) throws {
         if let font, font.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || font.count > 128 || font.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
-            throw WordThemeError.invalid("\(path).font must be a font name of 1 to 128 characters without control characters.")
+            throw WordThemeError.invalid(String(localized: "\(path).font must be a font name of 1 to 128 characters without control characters."))
         }
         if let color, color.range(of: "^[0-9A-Fa-f]{6}$", options: .regularExpression) == nil {
-            throw WordThemeError.invalid("\(path).color must contain six hexadecimal digits, without #.")
+            throw WordThemeError.invalid(String(localized: "\(path).color must contain six hexadecimal digits, without #."))
         }
         if let alignment, !["left", "center", "right", "justify"].contains(alignment) {
-            throw WordThemeError.invalid("\(path).alignment must be left, center, right, or justify.")
+            throw WordThemeError.invalid(String(localized: "\(path).alignment must be left, center, right, or justify."))
         }
         for (name, value, range) in [("firstLineIndent", firstLineIndent, 0.0...720.0), ("size", size, 1.0...200.0), ("spaceBefore", spaceBefore, 0.0...720.0), ("spaceAfter", spaceAfter, 0.0...720.0), ("lineSpacing", lineSpacing, 0.5...5.0)] {
             if let value, !value.isFinite || !range.contains(value) {
-                throw WordThemeError.invalid("\(path).\(name) must be between \(range.lowerBound) and \(range.upperBound).")
+                throw WordThemeError.invalid(String(localized: "\(path).\(name) must be between \(range.lowerBound) and \(range.upperBound)."))
             }
         }
     }
@@ -157,12 +157,12 @@ nonisolated struct WordThemePage: Codable, Equatable, Sendable {
     func validate() throws {
         for (name, value, range) in [("width", width, 144.0...1584.0), ("height", height, 144.0...1584.0), ("top", top, 0.0...720.0), ("right", right, 0.0...720.0), ("bottom", bottom, 0.0...720.0), ("left", left, 0.0...720.0)] {
             if let value, !value.isFinite || !range.contains(value) {
-                throw WordThemeError.invalid("page.\(name) must be between \(range.lowerBound) and \(range.upperBound) points.")
+                throw WordThemeError.invalid(String(localized: "page.\(name) must be between \(range.lowerBound) and \(range.upperBound) points."))
             }
         }
         guard (width ?? 612) - (left ?? 72) - (right ?? 72) >= 72,
               (height ?? 792) - (top ?? 72) - (bottom ?? 72) >= 72 else {
-            throw WordThemeError.invalid("Page margins must leave at least 72 points of content width and height.")
+            throw WordThemeError.invalid(String(localized: "Page margins must leave at least 72 points of content width and height."))
         }
     }
 }
@@ -180,15 +180,15 @@ nonisolated struct WordThemeBreak: Codable, Equatable, Sendable {
 
     func validate() throws {
         guard ["separator", "omit", "pageBreak"].contains(behavior) else {
-            throw WordThemeError.invalid("thematicBreak.behavior must be separator, omit, or pageBreak.")
+            throw WordThemeError.invalid(String(localized: "thematicBreak.behavior must be separator, omit, or pageBreak."))
         }
         if behavior == "separator" {
             guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   text.count <= 128, !text.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
-                throw WordThemeError.invalid("thematicBreak.text must contain 1 to 128 characters on one line.")
+                throw WordThemeError.invalid(String(localized: "thematicBreak.text must contain 1 to 128 characters on one line."))
             }
         } else if text != nil {
-            throw WordThemeError.invalid("Omit thematicBreak.text unless behavior is separator.")
+            throw WordThemeError.invalid(String(localized: "Omit thematicBreak.text unless behavior is separator."))
         }
     }
 }
@@ -201,17 +201,17 @@ nonisolated struct WordThemePageContent: Codable, Equatable, Sendable {
 
     func validate(path: String) throws {
         if let alignment, !["left", "center", "right"].contains(alignment) {
-            throw WordThemeError.invalid("\(path).alignment must be left, center, or right.")
+            throw WordThemeError.invalid(String(localized: "\(path).alignment must be left, center, or right."))
         }
         if let text, text.count > 1024 || text.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
-            throw WordThemeError.invalid("\(path).text must be at most 1024 characters on one line.")
+            throw WordThemeError.invalid(String(localized: "\(path).text must be at most 1024 characters on one line."))
         }
         if let template {
             guard text == nil, pageNumber == nil else {
-                throw WordThemeError.invalid("Use either \(path).template or \(path).text and pageNumber, not both.")
+                throw WordThemeError.invalid(String(localized: "Use either \(path).template or \(path).text and pageNumber, not both."))
             }
             guard template.count <= 1024, !template.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
-                throw WordThemeError.invalid("\(path).template must be at most 1024 characters on one line.")
+                throw WordThemeError.invalid(String(localized: "\(path).template must be at most 1024 characters on one line."))
             }
             _ = try WordThemeTemplate.parts(template, path: "\(path).template")
         }
@@ -224,10 +224,10 @@ nonisolated struct WordThemeFollowingParagraph: Codable, Equatable, Sendable {
 
     func validate() throws {
         guard !headingLevels.isEmpty, headingLevels.allSatisfy({ (1...6).contains($0) }), Set(headingLevels).count == headingLevels.count else {
-            throw WordThemeError.invalid("paragraphAfterHeading.headingLevels must contain distinct heading levels from 1 to 6.")
+            throw WordThemeError.invalid(String(localized: "paragraphAfterHeading.headingLevels must contain distinct heading levels from 1 to 6."))
         }
         guard firstLineIndent.isFinite, (0...720).contains(firstLineIndent) else {
-            throw WordThemeError.invalid("paragraphAfterHeading.firstLineIndent must be between 0 and 720 points.")
+            throw WordThemeError.invalid(String(localized: "paragraphAfterHeading.firstLineIndent must be between 0 and 720 points."))
         }
     }
 }
@@ -240,7 +240,7 @@ nonisolated struct WordThemeMetadata: Codable, Equatable, Sendable {
     func validate() throws {
         for (key, value) in [("title", title), ("subtitle", subtitle), ("author", author)] {
             if let value, value.count > 1024 || value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
-                throw WordThemeError.invalid("metadata.\(key) must be at most 1024 characters on one line.")
+                throw WordThemeError.invalid(String(localized: "metadata.\(key) must be at most 1024 characters on one line."))
             }
         }
     }
@@ -257,16 +257,16 @@ nonisolated enum WordThemeTemplate {
         var result: [Part] = []
         while let open = rest.range(of: "{{") {
             let prefix = String(rest[..<open.lowerBound])
-            guard !prefix.contains("}}") else { throw WordThemeError.invalid("Unmatched placeholder braces in \(path).") }
+            guard !prefix.contains("}}") else { throw WordThemeError.invalid(String(localized: "Unmatched placeholder braces in \(path).")) }
             result.append(.text(prefix))
             rest = rest[open.upperBound...]
-            guard let close = rest.range(of: "}}") else { throw WordThemeError.invalid("Unclosed placeholder in \(path).") }
+            guard let close = rest.range(of: "}}") else { throw WordThemeError.invalid(String(localized: "Unclosed placeholder in \(path).")) }
             let key = String(rest[..<close.lowerBound])
-            guard allowed.contains(key) else { throw WordThemeError.invalid("Unsupported placeholder {{\(key)}} in \(path).") }
+            guard allowed.contains(key) else { throw WordThemeError.invalid(String(localized: "Unsupported placeholder {{\(key)}} in \(path).")) }
             result.append(.field(key))
             rest = rest[close.upperBound...]
         }
-        guard !rest.contains("}}") else { throw WordThemeError.invalid("Unmatched placeholder braces in \(path).") }
+        guard !rest.contains("}}") else { throw WordThemeError.invalid(String(localized: "Unmatched placeholder braces in \(path).")) }
         result.append(.text(String(rest)))
         return result
     }
@@ -283,10 +283,10 @@ nonisolated struct WordThemeContents: Codable, Equatable, Sendable {
         let lower = minimumLevel ?? 1
         let upper = maximumLevel ?? 3
         guard (1...6).contains(lower), (lower...6).contains(upper) else {
-            throw WordThemeError.invalid("tableOfContents levels must be from 1 to 6, with minimumLevel no greater than maximumLevel.")
+            throw WordThemeError.invalid(String(localized: "tableOfContents levels must be from 1 to 6, with minimumLevel no greater than maximumLevel."))
         }
         if let title, title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || title.count > 128 || title.unicodeScalars.contains(where: { CharacterSet.controlCharacters.union(.newlines).contains($0) }) {
-            throw WordThemeError.invalid("tableOfContents.title must contain 1 to 128 characters on one line.")
+            throw WordThemeError.invalid(String(localized: "tableOfContents.title must contain 1 to 128 characters on one line."))
         }
     }
 }

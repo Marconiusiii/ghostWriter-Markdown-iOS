@@ -24,6 +24,9 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     case grade2 = "en-ueb-g2.ctb"
     case spanishGrade1 = "es-g1.ctb"
     case spanishGrade2 = "es-g2.ctb"
+    case germanGrade0 = "de-g0.utb"
+    case germanGrade1 = "de-g1.ctb"
+    case germanGrade2 = "de-g2.ctb"
 
     var id: String { rawValue }
 
@@ -47,6 +50,9 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         case .grade2: return "ueb grade2"
         case .spanishGrade1: return "Spanish grade1"
         case .spanishGrade2: return "Spanish grade2"
+        case .germanGrade0: return "German grade0"
+        case .germanGrade1: return "German grade1"
+        case .germanGrade2: return "German grade2"
         }
     }
 
@@ -59,6 +65,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .grade1, .grade2: return "en"
         case .spanishGrade1, .spanishGrade2: return "es"
+        case .germanGrade0, .germanGrade1, .germanGrade2: return "de"
         }
     }
 
@@ -69,13 +76,18 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         case .grade2: return String(localized: "Unified English Braille, grade 2 (contracted)")
         case .spanishGrade1: return String(localized: "Spanish braille, grade 1 (uncontracted)")
         case .spanishGrade2: return String(localized: "Spanish braille, grade 2 (contracted)")
+        case .germanGrade0: return String(localized: "German braille, grade 0 (Basisschrift)")
+        case .germanGrade1: return String(localized: "German braille, grade 1 (Vollschrift)")
+        case .germanGrade2: return String(localized: "German braille, grade 2 (Kurzschrift)")
         }
     }
 
     static func suggested(for documentLanguage: String, englishDefault: BrailleGrade) -> BrailleGrade {
-        DocumentLanguage.baseLanguage(of: documentLanguage) == "es"
-            ? .spanishGrade1
-            : (englishDefault.languageTag == "en" ? englishDefault : .grade2)
+        switch DocumentLanguage.baseLanguage(of: documentLanguage) {
+        case "es": return .spanishGrade1
+        case "de": return .germanGrade1
+        default: return englishDefault.languageTag == "en" ? englishDefault : .grade2
+        }
     }
 }
 
