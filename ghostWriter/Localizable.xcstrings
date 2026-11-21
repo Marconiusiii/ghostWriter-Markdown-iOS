@@ -1,46 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta 128 MiB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
-          }
-        }
-      }
-    },
-    "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Las imágenes adjuntas pueden ocupar hasta 10 MiB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
-          }
-        }
-      }
-    },
-    "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Las imágenes vinculadas en archivos de Word deben estar en la misma carpeta que el archivo de Word o en una de sus subcarpetas. Colócalas allí antes de importar el archivo o incrústalas en el documento de Word."
-          }
-        }
-      }
-    },
-    "%@: Choose a file smaller than 128 MiB." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@: Elige un archivo de menos de 128 MiB."
-          }
-        }
-      }
-    },
     "" : {
 
     },
@@ -176,6 +136,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
+          }
+        }
+      }
+    },
+    "%@: Choose a file smaller than 128 MiB." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: Elige un archivo de menos de 128 MiB."
           }
         }
       }
@@ -640,6 +610,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adjuntar e insertar"
+          }
+        }
+      }
+    },
+    "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las imágenes adjuntas pueden ocupar hasta 10 MiB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
           }
         }
       }
@@ -3796,6 +3777,17 @@
         }
       }
     },
+    "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta 128 MiB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
+          }
+        }
+      }
+    },
     "Importing a Word document brings across headings, paragraphs, bulleted and numbered lists including nested levels and custom starting numbers, tables, block quotes, code blocks, and links. Bold, italic, underline, strikethrough, and inline code are preserved. Underline becomes a <u> tag, because markdown has no underline syntax of its own." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -4286,6 +4278,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enlace…"
+          }
+        }
+      }
+    },
+    "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las imágenes vinculadas en archivos de Word deben estar en la misma carpeta que el archivo de Word o en una de sus subcarpetas. Colócalas allí antes de importar el archivo o incrústalas en el documento de Word."
           }
         }
       }
@@ -7546,18 +7549,6 @@
         }
       }
     },
-    "When using VoiceOver on macOS with a one-page PDF, activating a footnote link or its return link may leave the reading cursor on the source link or move it near the target. Navigation to the exact note or reference is unreliable." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Al usar VoiceOver en macOS con un PDF de una sola página, al activar el enlace de una nota al pie o su enlace de retorno, el cursor de lectura puede quedarse en el enlace de origen o situarse cerca del destino. El cursor no siempre llega a la nota o a la referencia exacta."
-          }
-        }
-      }
-    },
     "When App Opens" : {
       "comment" : "SettingsView.swift:71",
       "localizations" : {
@@ -7600,6 +7591,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al iniciar un documento nuevo"
+          }
+        }
+      }
+    },
+    "When using VoiceOver on macOS with a one-page PDF, activating a footnote link or its return link may leave the reading cursor on the source link or move it near the target. Navigation to the exact note or reference is unreliable." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al usar VoiceOver en macOS con un PDF de una sola página, al activar el enlace de una nota al pie o su enlace de retorno, el cursor de lectura puede quedarse en el enlace de origen o situarse cerca del destino. El cursor no siempre llega a la nota o a la referencia exacta."
           }
         }
       }
