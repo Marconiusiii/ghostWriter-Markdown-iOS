@@ -16,10 +16,5 @@ Keep the Stable ID, English source, and German draft columns intact. Enter corre
 
 Use standard German spelling with ß, including words such as "Schließen" and "Straße". The interface uses "du". Keep ghostWriter Markdown, VoiceOver, Markdown, and file extensions as written. Keep placeholders such as %@ and %lld intact; the app replaces them with names and numbers. Keep Markdown punctuation, link addresses, and JSON property names intact while translating the surrounding prose.
 
-The included German Welcome and Help documents let you read longer passages in context. Put corrections in the workbook so they can be matched to the app text.
+The German Welcome and Help documents are optional reading references for longer passages. Put corrections in the workbook so they can be matched to the app text.
 
-## Check the app
-
-Use German as the app language in your device settings. Check the Library, editor, Settings, Help, document creation, and export controls. Record the control name and your proposed wording if a label sounds unnatural or English text appears.
-
-The German braille check is separate. Follow the checklist if you can test braille output; translation review can be returned independently.

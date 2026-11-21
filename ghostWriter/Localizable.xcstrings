@@ -5861,6 +5861,23 @@
         }
       }
     },
+    "German translation" : {
+      "comment" : "Acknowledgements section identifying the German translation contributor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deutsche Übersetzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducción al alemán"
+          }
+        }
+      }
+    },
     "Getting started with Markdown" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -11338,6 +11355,23 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vielen Dank für deinen %@ am %@. ghostWriter fühlt sich angenehm heimgesucht."
+          }
+        }
+      }
+    },
+    "Thank you to Jonas Pauchard for helping with the German translation." : {
+      "comment" : "Thanks to German translation contributor Jonas Pauchard. Keep his name unchanged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gracias a Jonas Pauchard por su ayuda con la traducción al alemán."
           }
         }
       }

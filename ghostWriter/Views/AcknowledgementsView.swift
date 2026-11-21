@@ -11,6 +11,10 @@ struct AcknowledgementsView: View {
                     Text(verbatim: "Mónica Montes")
                 }
 
+                Section("German translation") {
+                    Text("Thank you to Jonas Pauchard for helping with the German translation.")
+                }
+
                 Section("ZIPFoundation") {
                     Link(
                         "Project website",
