@@ -2,7 +2,7 @@
 
 Mit ghostWriter Markdown schreibst du Notizen, Artikel, Listen, Dokumentation und alles, was du in Worte fassen möchtest, als reinen Text.
 
-Markdown gibt deinem Text mit wenigen gewöhnlichen Satzzeichen Struktur. Deine Dokumente bleiben als einfacher Text lesbar. Mit Rendern kannst du jederzeit die fertige Formatierung ansehen.
+Markdown gibt deinem Text mit wenigen gewöhnlichen Zeichen Struktur. Deine Dokumente bleiben als einfacher Text lesbar. Mit „Rendern“ kannst du jederzeit die fertige Formatierung ansehen.
 
 Dieses Dokument gehört dir. Lies es, bearbeite es oder dupliziere es, bevor du experimentierst.
 
@@ -20,25 +20,25 @@ Die Leerzeile trennt die beiden Absätze. Zwei Leerzeilen sind nicht nötig.
 
 ## Markdown in einer Minute
 
-Ein Markdown-Dokument ist weiterhin einfacher Text. Zeichen wie Rauten, Sternchen und Klammern zeigen einer App, wie Teile dieses Texts dargestellt werden sollen.
+Ein Markdown-Dokument bleibt einfacher Text. Zeichen wie Nummernzeichen, Sternchen und Klammern zeigen einer App, wie Teile dieses Texts dargestellt werden sollen.
 
-Eine Raute mit anschließendem Leerzeichen erzeugt zum Beispiel eine Überschrift. Ein Bindestrich mit Leerzeichen erzeugt einen Listeneintrag.
+Ein Nummernzeichen mit anschließendem Leerzeichen erzeugt zum Beispiel eine Überschrift. Ein Bindestrich mit Leerzeichen erzeugt einen Listeneintrag.
 
-Du musst dir nicht alles merken. "Einfügen" im Editor ergänzt häufige Markdown-Elemente. Die "Markdown-Referenz" unter "Dateiaktionen" bietet eine kurze Syntaxübersicht.
+Du musst dir nicht alles merken. „Einfügen“ im Editor ergänzt häufige Markdown-Elemente. Die „Markdown-Referenz“ unter „Dateiaktionen“ bietet eine kurze Syntaxübersicht.
 
 ## Mit Überschriften gliedern
 
 Überschriften teilen ein Dokument in sinnvolle Abschnitte. Mit der Gliederung und der Überschriftennavigation eines Screenreaders erleichtern sie auch die Navigation in längeren Dokumenten.
 
-Verwende eine Raute für die Hauptüberschrift:
+Verwende ein Nummernzeichen für die Hauptüberschrift:
 
 # Hauptüberschrift
 
-Verwende zwei Rauten für einen Abschnitt:
+Verwende zwei Nummernzeichen für die Überschrift eines Abschnitts:
 
 ## Abschnittsüberschrift
 
-Ergänze weitere Rauten für tiefere Unterabschnitte. Markdown unterstützt sechs Überschriftenebenen.
+Ergänze weitere Nummernzeichen für die Überschriften von Unterabschnitten. Markdown unterstützt sechs Überschriftenebenen.
 
 Verwende die Ebenen möglichst in ihrer Reihenfolge, statt sie nach ihrer sichtbaren Größe auszuwählen.
 
@@ -90,7 +90,7 @@ Ein Bild verwendet eine ähnliche Syntax mit einem Ausrufezeichen am Anfang:
 
 `![Eine hilfreiche Beschreibung des Bildes](https://example.com/image.jpg)`
 
-Die Beschreibung in den eckigen Klammern ist der Alternativtext. Beschreibe das Wesentliche des Bildes, damit jemand, der es nicht sehen kann, dieselben hilfreichen Informationen erhält.
+Die Beschreibung in den eckigen Klammern ist der Alternativtext. Beschreibe das Wesentliche des Bildes, damit Menschen, die es nicht sehen können, dieselben hilfreichen Informationen erhalten.
 
 Um eine angehängte SVG-, PNG- oder JPG-Datei als taktile Grafik zu kennzeichnen, füge den genauen Titel tactile hinzu: `![Taktiler Plan](map.svg "tactile")`
 
@@ -114,16 +114,16 @@ Eine horizontale Linie kennzeichnet einen Themenwechsel oder eine sinnvolle Tren
 
 ## Code oder wörtlichen Text zeigen
 
-Setze einen Backtick vor und hinter ein kurzes Stück Code oder wörtlich zu behandelnden Text, etwa `Command-S`.
+Setze einen Gravis vor und hinter ein kurzes Stück Code oder wörtlich zu behandelnden Text, etwa `Befehlstaste-S`.
 
-Verwende drei Backticks vor und nach einem längeren Codebeispiel:
+Verwende drei Gravis vor und nach einem längeren Codebeispiel:
 
 ```swift
 let appName = "ghostWriter Markdown"
 print(appName)
 ```
 
-Nach den öffnenden Backticks kannst du optional eine Programmiersprache angeben.
+Nach den öffnenden Gravis kannst du optional eine Programmiersprache angeben.
 
 ## Eine Tabelle erstellen
 
@@ -138,24 +138,24 @@ Verwende senkrechte Striche zwischen Zellen und eine Zeile mit Bindestrichen unt
 
 Aussagekräftige Spaltenüberschriften helfen allen, eine Tabelle zu verstehen, auch bei der Navigation mit einem Screenreader.
 
-"Einfügen" kann diese Struktur für dich anlegen. Wähle Spalten- und Zeilenanzahl und ersetze dann die erzeugten Spaltennamen und leeren Zellen durch eigene Inhalte.
+„Einfügen“ kann diese Struktur für dich anlegen. Wähle Spalten- und Zeilenanzahl und ersetze dann die erzeugten Spaltennamen und leeren Zellen durch eigene Inhalte.
 
 ## Den Editor verwenden
 
-Der Editor zeigt die Markdown-Satzzeichen an, damit du den Quelltext jederzeit kontrollierst.
+Der Editor zeigt die Markdown-Zeichen an, damit du den Quelltext jederzeit kontrollierst.
 
-- "Einfügen" ergänzt Überschriften, Links, Listen, Tabellen, Zitate, Code und weitere Elemente.
-- "Gliederung" listet deine Überschriften auf und lässt dich direkt zu einer springen.
-- "Rendern" öffnet die formatierte Version deines Dokuments.
-- "Dateiaktionen" bietet Speichern, Teilen, Umbenennen, Navigation und die Markdown-Referenz.
+- „Einfügen“ ergänzt Überschriften, Links, Listen, Tabellen, Zitate, Code und weitere Elemente.
+- „Gliederung“ listet deine Überschriften auf und lässt dich direkt zu einer springen.
+- „Rendern“ öffnet die formatierte Version deines Dokuments.
+- „Dateiaktionen“ bietet Speichern, Teilen, Umbenennen, Navigation und die Markdown-Referenz.
 
-ghostWriter speichert automatisch nach einer Schreibpause und beim Wechsel in den Hintergrund. "Jetzt speichern" fordert eine sofortige Speicherung an.
+ghostWriter speichert automatisch nach einer Schreibpause und beim Wechsel in den Hintergrund. Mit „Jetzt speichern“ speicherst du sofort.
 
 ## Deine Dokumente und iCloud
 
-Dokumente werden auf diesem Gerät gespeichert, sofern du in den Einstellungen nicht iCloud Drive auswählst.
+Dokumente werden auf diesem Gerät gespeichert, es sei denn, du wählst in den Einstellungen iCloud Drive.
 
-Wenn iCloud Drive aktiviert ist, bleiben die Dateien gewöhnliche Markdown-Dokumente im Ordner ghostWriter Markdown. Du kannst sie mit einer anderen kompatiblen App oder auf einem anderen Gerät öffnen und bearbeiten.
+Wenn iCloud Drive aktiviert ist, bleiben die Dateien gewöhnliche Markdown-Dokumente im Ordner „ghostWriter Markdown“. Du kannst sie mit einer anderen kompatiblen App oder auf einem anderen Gerät öffnen und bearbeiten.
 
 ## Selbst ausprobieren
 
@@ -166,6 +166,6 @@ Hier sind ein paar Ideen zum Erkunden dieses Dokuments:
 - [ ] Einen Link einfügen
 - [ ] Die Gliederung öffnen
 - [ ] Das Dokument rendern
-- [ ] Es über die Dateiaktionen duplizieren
+- [ ] Das Dokument über „Dateiaktionen“ duplizieren
 
 Du kennst jetzt genug Markdown, um loszuschreiben. Der Rest kann warten, bis du ihn brauchst.

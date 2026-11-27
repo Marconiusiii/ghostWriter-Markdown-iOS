@@ -1212,7 +1212,7 @@ final class DocumentStore {
             for: trimmed,
             in: folder.url.deletingLastPathComponent()
         )
-        return moveFolder(folder, to: destination, failureVerb: "rename")
+        return moveFolder(folder, to: destination, operation: .rename)
     }
 
     @discardableResult
@@ -1247,7 +1247,7 @@ final class DocumentStore {
                 for: folder.displayName,
                 in: destinationDirectory
             )
-            return moveFolder(folder, to: destination, failureVerb: "move")
+            return moveFolder(folder, to: destination, operation: .move)
         }
     }
 
@@ -1868,10 +1868,14 @@ final class DocumentStore {
         confirmAvailable(at: destination, modified: modified)
     }
 
+    private enum FolderOperation {
+        case move, rename
+    }
+
     private func moveFolder(
         _ folder: LibraryFolder,
         to destination: URL,
-        failureVerb: String
+        operation: FolderOperation
     ) -> URL? {
         do {
             try fileAccess.moveItem(at: folder.url, to: destination)
@@ -1879,7 +1883,12 @@ final class DocumentStore {
             refresh()
             return destination
         } catch {
-            lastError = String(localized: "Could not \(failureVerb) \(folder.displayName). \(error.localizedDescription)")
+            switch operation {
+            case .move:
+                lastError = String(localized: "Could not move \(folder.displayName). \(error.localizedDescription)")
+            case .rename:
+                lastError = String(localized: "Could not rename \(folder.displayName). \(error.localizedDescription)")
+            }
             return nil
         }
     }

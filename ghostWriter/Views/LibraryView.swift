@@ -407,7 +407,7 @@ struct LibraryView: View {
                 showingRecentlyDeleted = true
             } label: {
                 HStack {
-                    Label("Deleted", systemImage: "trash")
+                    Label("Recently Deleted", systemImage: "trash")
                     Spacer()
                     Text("\(store.recentlyDeletedItems.count)")
                 }
@@ -417,7 +417,7 @@ struct LibraryView: View {
             .controlSize(.large)
             .disabled(!store.storageAvailable)
             .accessibilityLabel(
-                "Deleted, \(recentlyDeletedCountDescription)"
+                "Recently Deleted, \(recentlyDeletedCountDescription)"
             )
         }
         .padding(.top, 8)

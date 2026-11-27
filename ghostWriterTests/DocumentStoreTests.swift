@@ -13,6 +13,17 @@ import Testing
 
 @MainActor
 struct DocumentStoreTests {
+    @Test func missingFolderReportsTheSpecificMoveOrRenameFailure() throws {
+        let store = makeStore()
+        defer { cleanUp(store) }
+        let missing = LibraryFolder(url: store.directory.appendingPathComponent("Missing folder", isDirectory: true))
+        #expect(store.rename(missing, to: "New name") == nil)
+        #expect(store.lastError?.hasPrefix("Could not rename Missing folder.") == true)
+        let destination = try #require(store.createFolder(named: "Destination", in: store.directory))
+        #expect(store.move(.folder(missing), to: destination.url) == nil)
+        #expect(store.lastError?.hasPrefix("Could not move Missing folder.") == true)
+    }
+
     @Test func closingDocumentRefreshesItsCachedRowBeforeReturn() async throws {
         let store = makeStore()
         defer { cleanUp(store) }

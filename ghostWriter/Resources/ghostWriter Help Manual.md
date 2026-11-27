@@ -96,7 +96,7 @@ Pin keeps documents at the beginning of the document group. In Manual order, pin
 
 Touch and hold a file or folder to open its actions, or use its VoiceOver Actions. These include renaming, moving, and deleting; files also offer actions such as duplication and sharing.
 
-Delete moves an item to Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone.
+Delete moves an item to Recently Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone.
 
 ### File word count
 
@@ -256,7 +256,7 @@ Body settings are inherited by paragraph styles unless a more specific style sup
 
 Keep the JSON file at or below 64 KiB. Include only the settings you want to change. Unknown fields, unsupported versions, incorrect value types, and out-of-range values prevent Word export and produce an error. Correct the named setting in word-theme.json and export again, or choose Standard Word output. JSON requires double quotes around field names and text values; comments and trailing commas are not allowed.
 
-tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels.
+tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents, localized to the app language), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels.
 
 The table of contents includes links. In Word, update the entire table after opening or editing the document to calculate its page numbers.
 

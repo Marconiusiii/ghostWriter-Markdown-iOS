@@ -16,7 +16,7 @@ enum NewDocumentCreationMode: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .askForTitle:
-            return String(localized: "Ask for a Title")
+            return String(localized: "Ask for a name")
         case .useTodaysDate:
             return String(localized: "Use Today’s Date")
         }

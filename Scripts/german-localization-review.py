@@ -18,6 +18,7 @@ GERMAN_WELCOME = Path("ghostWriter/de.lproj/Welcome to ghostWriter Markdown.md")
 LEDGER = Path("Documentation/German translation review.json")
 DEFAULT_OUTPUT = ROOT / "outputs/ghostwriter-german-localization"
 HEADERS = ["Stable ID", "Context", "English source", "German draft", "Correction", "Review status", "Notes", "Placeholders"]
+OPTIONAL_HEADERS = {"German (CH, ss instead of ß)", "Your response", "Next step"}
 PRINTF = re.compile(r"%(?:\d+\$)?(?:[-+ #0]*\d*(?:\.\d+)?)?(?:ll|l|z)?[@diuoxXfFeEgGcCsSp%]")
 
 
@@ -33,20 +34,55 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, separators=(",", " : ")) + "\n", encoding="utf-8")
 
 
+def placeholder_arguments(text):
+    """Compare argument positions and types, allowing explicit argument order."""
+    arguments = Counter()
+    next_position = 1
+    for token in PRINTF.findall(text):
+        if token == "%%":
+            arguments[(0, "%")] += 1
+            continue
+        position = re.match(r"%(\d+)\$", token)
+        if position:
+            index = int(position[1])
+            token = "%" + token[position.end():]
+        else:
+            index = next_position
+            next_position += 1
+        arguments[(index, token)] += 1
+    return arguments
+
+
+def help_keys(root):
+    """Read the same paragraph boundaries and code fences as the manual builder."""
+    result = set()
+    in_code = False
+    for block in (root / "ghostWriter/Resources/ghostWriter Help Manual.md").read_text().strip().split("\n\n"):
+        if block.startswith("```") or in_code:
+            if block.count("```") % 2:
+                in_code = not in_code
+            continue
+        result.add(re.sub(r"^#+ ", "", block))
+    return result
+
+
 def records(root):
     catalog = read_json(root / CATALOG)
-    help_text = (root / "ghostWriter/Resources/ghostWriter Help Manual.md").read_text()
+    active_help = help_keys(root)
+    missing = active_help - catalog["strings"].keys()
+    if missing:
+        raise ValueError("Help text missing from catalog: " + sorted(missing)[0])
     result = []
     for key, entry in catalog["strings"].items():
-        if not key or entry.get("extractionState") == "stale":
+        if not key or (entry.get("extractionState") == "stale" and key not in active_help):
             continue
         german = entry.get("localizations", {}).get("de", {}).get("stringUnit", {}).get("value")
         if not german:
             raise ValueError("Missing German translation: " + key)
         english = entry.get("localizations", {}).get("en", {}).get("stringUnit", {}).get("value", key)
         result.append(dict(id="DE-" + digest("catalog:" + key)[:16], kind="catalog", key=key,
-            sheet="Help" if key in help_text else "Interface", english=english, german=german,
-            context=entry.get("comment", "") or ("Help text" if key in help_text else "App text")))
+            sheet="Help" if key in active_help else "Interface", english=english, german=german,
+            context=entry.get("comment", "") or ("Help text" if key in active_help else "App text")))
     source = (root / WELCOME).read_text().strip().split("\n\n")
     translated = (root / GERMAN_WELCOME).read_text().strip().split("\n\n")
     if len(source) != len(translated):
@@ -82,26 +118,35 @@ def import_review(args):
     current = {r["id"]: r for r in records(args.root)}
     book = openpyxl.load_workbook(args.workbook, read_only=True, data_only=False)
     accepted, pending, seen = [], [], set()
+    information_only = 0
     for sheet in book:
         rows = sheet.iter_rows()
         next(rows)
-        if [c.value for c in next(rows)] != HEADERS:
+        headers = [c.value for c in next(rows)]
+        if headers[:len(HEADERS)] != HEADERS or any(h not in OPTIONAL_HEADERS for h in headers[len(HEADERS):]) or len(set(headers)) != len(headers):
             raise ValueError(f"Unexpected columns in {sheet.title}.")
         for cells in rows:
             if all(c.value is None for c in cells):
                 continue
-            if any(c.data_type == "f" for c in cells):
+            if any(c.data_type == "f" for c in cells[:len(HEADERS)]):
                 raise ValueError(f"Formula in review row {sheet.title}!{cells[0].row}.")
-            identifier, context, english, draft, correction, status, notes, placeholders = [c.value for c in cells]
+            identifier, context, english, draft, correction, status, notes, placeholders = [c.value for c in cells[:len(HEADERS)]]
             if identifier in seen or identifier not in expected:
                 raise ValueError(f"Duplicate or unknown ID: {identifier}")
             seen.add(identifier)
             original = expected[identifier]
+            if english != original["english"] or draft != original["german"]:
+                raise ValueError(f"Source/draft edited; put changes in Correction: {identifier}")
+            # Follow-up workbooks retain answered/retired questions as context,
+            # without allowing those historical rows to overwrite current text.
+            if original.get("review_only"):
+                if status != original["status"] or correction != (original.get("correction") or None):
+                    raise ValueError(f"Answered question changed; use its current review entry: {identifier}")
+                information_only += 1
+                continue
             live = current.get(identifier)
             if live is None or any(live[k] != original[k] for k in ("english", "german", "key", "kind")):
                 raise ValueError(f"Source or draft changed since this workbook was prepared: {identifier}")
-            if english != original["english"] or draft != original["german"]:
-                raise ValueError(f"Source/draft edited; put changes in Correction: {identifier}")
             if status not in ("Needs review", "Approved", "Changed", "Question"):
                 raise ValueError(f"Unknown review status: {identifier}")
             if status == "Changed" and not correction:
@@ -110,13 +155,15 @@ def import_review(args):
             if not isinstance(translation, str) or not translation.strip():
                 raise ValueError(f"Empty translation: {identifier}")
             format_source = original["key"] if original["kind"] == "catalog" else english
-            if Counter(PRINTF.findall(format_source)) != Counter(PRINTF.findall(translation)):
+            if placeholder_arguments(format_source) != placeholder_arguments(translation):
                 raise ValueError(f"Placeholder mismatch: {identifier}")
             item = dict(live, german=translation, status="Approved" if status in ("Approved", "Changed") else status, notes=notes or "")
             (accepted if item["status"] == "Approved" else pending).append(item)
     if seen != set(expected):
         raise ValueError("Workbook is missing review rows.")
     print(f"Validated {len(seen)} entries: {len(accepted)} approved, {len(pending)} pending.")
+    if information_only:
+        print(f"Retained {information_only} answered or retired questions for reference only.")
     if not args.apply:
         print("Read-only check. Use --apply to import approved translations.")
         return
