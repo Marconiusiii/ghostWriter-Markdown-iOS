@@ -8561,6 +8561,29 @@
         }
       }
     },
+    "German and Swiss German translations" : {
+      "comment" : "Acknowledgements heading for the German and Swiss German translator.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Traducciones al alemán y al alemán de Suiza"
+          }
+        }
+      }
+    },
     "German braille, grade 0 (Basisschrift)" : {
       "localizations" : {
         "de" : {
@@ -8611,6 +8634,7 @@
     },
     "German translation" : {
       "comment" : "Acknowledgements section identifying the German translation contributor.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8630,8 +8654,7 @@
             "value" : "Traducción al alemán"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Getting started with Markdown" : {
       "extractionState" : "manual",
@@ -16873,8 +16896,32 @@
         }
       }
     },
+    "Thank you to Jonas Pauchard for helping with the German and Swiss German translations." : {
+      "comment" : "Thanks to Jonas Pauchard for both German variants. Keep his name unchanged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gracias a Jonas Pauchard por su ayuda con las traducciones al alemán y al alemán de Suiza."
+          }
+        }
+      }
+    },
     "Thank you to Jonas Pauchard for helping with the German translation." : {
       "comment" : "Thanks to German translation contributor Jonas Pauchard. Keep his name unchanged.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16894,8 +16941,30 @@
             "value" : "Gracias a Jonas Pauchard por su ayuda con la traducción al alemán."
           }
         }
-      },
-      "extractionState" : "stale"
+      }
+    },
+    "Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation." : {
+      "comment" : "Thanks to the Spanish translators. Keep both names unchanged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gracias a Jose María Ortiz y Mónica Montes por su ayuda con la traducción al español."
+          }
+        }
+      }
     },
     "That haunting lost its way. No support was recorded. Please try again." : {
       "comment" : "SettingsView.swift: failed support purchase",
@@ -19796,6 +19865,7 @@
     },
     "Version" : {
       "comment" : "SettingsView.swift:223",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19816,6 +19886,30 @@
           }
         }
       }
+    },
+    "Version %@ (%@)" : {
+      "comment" : "App version followed by its build number in the About footer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Versión %1$@ (%2$@)"
+          }
+        }
+      },
+      "extractionState" : "stale"
     },
     "version must be 1." : {
       "localizations" : {
@@ -20906,94 +21000,25 @@
         }
       }
     },
-    "Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation." : {
-      "comment" : "Thanks to the Spanish translators. Keep both names unchanged.",
+    "© %@ Marco Salsiccia, Version %@ (%@)" : {
+      "comment" : "About footer: copyright year, creator, app version, and build number in one text element. Keep the name unchanged.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gracias a Jose María Ortiz y Mónica Montes por su ayuda con la traducción al español."
+            "value" : "© %1$@ Marco Salsiccia, Version %2$@ (%3$@)"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
-          }
-        }
-      }
-    },
-    "German and Swiss German translations" : {
-      "comment" : "Acknowledgements heading for the German and Swiss German translator.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
+            "value" : "© %1$@ Marco Salsiccia, Version %2$@ (%3$@)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Traducciones al alemán y al alemán de Suiza"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
-          }
-        }
-      }
-    },
-    "Thank you to Jonas Pauchard for helping with the German and Swiss German translations." : {
-      "comment" : "Thanks to Jonas Pauchard for both German variants. Keep his name unchanged.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gracias a Jonas Pauchard por su ayuda con las traducciones al alemán y al alemán de Suiza."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
-          }
-        }
-      }
-    },
-    "Version %@ (%@)" : {
-      "comment" : "App version followed by its build number in the About footer.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version %1$@ (%2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Versión %1$@ (%2$@)"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version %1$@ (%2$@)"
+            "value" : "© %1$@ Marco Salsiccia, Versión %2$@ (%3$@)"
           }
         }
       }

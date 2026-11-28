@@ -281,10 +281,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(copyright)
-                        Text(appVersion)
-                    }
+                    Text(aboutFooter)
                 }
             }
             .navigationTitle("Settings")
@@ -360,10 +357,11 @@ struct SettingsView: View {
         }
     }
 
-    private var appVersion: String {
+    private var aboutFooter: String {
+        let year = String(Calendar.current.component(.year, from: .now))
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return String(localized: "Version \(version) (\(build))", comment: "App version followed by its build number in the About footer.")
+        return String(localized: "© \(year) Marco Salsiccia, Version \(version) (\(build))", comment: "About footer: copyright year, creator, app version, and build number in one text element. Keep the name unchanged.")
     }
 
     private var supportSection: some View {
@@ -506,11 +504,6 @@ struct SettingsView: View {
                 requestedStorageLocation = location
             }
         )
-    }
-
-    private var copyright: String {
-        let year = Calendar.current.component(.year, from: .now)
-        return "© \(year) Marco Salsiccia"
     }
 
     private func sendFeedback() {
