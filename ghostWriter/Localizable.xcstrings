@@ -2042,7 +2042,7 @@
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein interner XML-Bestandteil überschreitet die Grenze von 150.000 Elementen."
+            "value" : "Ein interner XML-Bestandteil überschreitet die Grenze von 150'000 Elementen."
           }
         }
       }
@@ -2338,13 +2338,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB gross sein und bis zu 40 Megapixel haben. Verkleinere grössere Bilder vor dem Einfügen."
           }
         },
@@ -5254,13 +5254,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ konnte nicht umbenannt werden. %@"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ konnte nicht umbenannt werden. %@"
           }
         }
@@ -8732,13 +8732,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ghostWriter hat weder Werbung noch Abonnements. Wenn dir die App beim Schreiben hilft, kannst du ihre Weiterentwicklung mit einem dieser freiwilligen, freundlichen Spukbesuche unterstützen. Für jede Option erhältst du dasselbe herzliche Dankeschön."
+            "value" : "ghostWriter hat weder Werbung noch Abonnements. Wenn dir die App beim Schreiben hilft, kannst du ihre Weiterentwicklung mit einem freiwilligen Beitrag unterstützen, einem freundlichen kleinen Spuk deiner Wahl. Für jede Option erhältst du dasselbe herzliche Dankeschön."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ghostWriter hat weder Werbung noch Abonnements. Wenn dir die App beim Schreiben hilft, kannst du ihre Weiterentwicklung mit einem dieser freiwilligen, freundlichen Spukbesuche unterstützen. Für jede Option erhältst du dasselbe herzliche Dankeschön."
+            "value" : "ghostWriter hat weder Werbung noch Abonnements. Wenn dir die App beim Schreiben hilft, kannst du ihre Weiterentwicklung mit einem freiwilligen Beitrag unterstützen, einem freundlichen kleinen Spuk deiner Wahl. Für jede Option erhältst du dasselbe herzliche Dankeschön."
           }
         },
         "es" : {
@@ -10042,14 +10042,14 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Importierte Markdown-, Text- und Word-Dateien dürfen bis zu 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf."
+            "state" : "translated",
+            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Importierte Markdown-, Text- und Word-Dateien dürfen bis zu 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf."
+            "state" : "translated",
+            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf."
           }
         },
         "es" : {
@@ -10915,7 +10915,7 @@
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ältere .ppt-Dateien und passwortgeschützte Präsentationen werden nicht unterstützt. Weitere Grenzen sind 500 Folien und 4.096 interne Dateien und Ordner. Wird eine Grössen- oder Komplexitätsgrenze erreicht, nennt die Meldung diese Grenze. Ungültige Präsentationen erzeugen kein Markdown-Dokument. Andere gültige Dateien derselben Auswahl können weiterhin importiert werden."
+            "value" : "Ältere .ppt-Dateien und passwortgeschützte Präsentationen werden nicht unterstützt. Weitere Grenzen sind 500 Folien und 4'096 interne Dateien und Ordner. Wird eine Grössen- oder Komplexitätsgrenze erreicht, nennt die Meldung diese Grenze. Ungültige Präsentationen erzeugen kein Markdown-Dokument. Andere gültige Dateien derselben Auswahl können weiterhin importiert werden."
           }
         },
         "es" : {
@@ -11299,14 +11299,14 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verknüpfte Bilder in Word-Dateien müssen im selben Ordner wie die Word-Datei oder in einem ihrer Unterordner liegen. Lege sie vor dem Import dort ab oder bette sie in das Word-Dokument ein."
+            "state" : "translated",
+            "value" : "Verknüpfte Bilder einer Word-Datei müssen im selben Ordner wie diese Datei oder in einem ihrer Unterordner liegen. Lege die Bilder vor dem Import dort ab oder bette sie in das Word-Dokument ein."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verknüpfte Bilder in Word-Dateien müssen im selben Ordner wie die Word-Datei oder in einem ihrer Unterordner liegen. Lege sie vor dem Import dort ab oder bette sie in das Word-Dokument ein."
+            "state" : "translated",
+            "value" : "Verknüpfte Bilder einer Word-Datei müssen im selben Ordner wie diese Datei oder in einem ihrer Unterordner liegen. Lege die Bilder vor dem Import dort ab oder bette sie in das Word-Dokument ein."
           }
         },
         "es" : {
@@ -14315,13 +14315,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Zuletzt gelöscht, %@"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Zuletzt gelöscht, %@"
           }
         }
@@ -15171,14 +15171,14 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dein %@ wandert durch die Spukflure …"
+            "state" : "translated",
+            "value" : "„%@“ geistert durch die Spukflure …"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dein %@ wandert durch die Spukflure …"
+            "state" : "translated",
+            "value" : "«%@» geistert durch die Spukflure …"
           }
         },
         "es" : {
@@ -16546,13 +16546,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis in deutscher App-Sprache), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht größer als maximumLevel sein darf. Das Verzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen."
+            "value" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht größer als maximumLevel sein darf. Das Inhaltsverzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis in deutscher App-Sprache), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht grösser als maximumLevel sein darf. Das Verzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen."
+            "value" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht grösser als maximumLevel sein darf. Das Inhaltsverzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen."
           }
         }
       }
@@ -16878,14 +16878,14 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vielen Dank für deinen %@ am %@. ghostWriter fühlt sich angenehm heimgesucht."
+            "state" : "translated",
+            "value" : "Vielen Dank für „%@“ vom %@. ghostWriter freut sich über den freundlichen Spuk."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vielen Dank für deinen %@ am %@. ghostWriter fühlt sich angenehm heimgesucht."
+            "state" : "translated",
+            "value" : "Vielen Dank für «%@» vom %@. ghostWriter freut sich über den freundlichen Spuk."
           }
         },
         "es" : {
@@ -17673,7 +17673,7 @@
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Präsentation überschreitet die Grenze von 4.096 internen Dateien und Ordnern."
+            "value" : "Die Präsentation überschreitet die Grenze von 4'096 internen Dateien und Ordnern."
           }
         }
       }
@@ -19464,7 +19464,7 @@
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu 512 MiB, 500 Folien und 4.096 internen Einträgen."
+            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu 512 MiB, 500 Folien und 4'096 internen Einträgen."
           }
         }
       }

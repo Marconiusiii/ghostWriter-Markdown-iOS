@@ -10,7 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from swiss_german import sync_resources
+from swiss_german import sync_resources, swiss_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = Path("ghostWriter/Localizable.xcstrings")
@@ -143,7 +143,8 @@ def import_review(args):
                 raise ValueError("Workbook is missing answers.")
             continue
         if compact:
-            if headers != ["Item", "English", "German", "Status", "Feedback"]:
+            if headers not in (["Item", "English", "German", "Status", "Feedback"],
+                               ["Item", "English", "German", "Status", "Feedback", "German (Swiss spelling)"]):
                 raise ValueError("Unexpected columns in Review.")
             labels = {r["item"]: r["id"] for r in expected.values()}
             if len(labels) != len(expected):
@@ -156,7 +157,7 @@ def import_review(args):
             if any(c.data_type == "f" for c in cells[:len(HEADERS)]):
                 raise ValueError(f"Formula in review row {sheet.title}!{cells[0].row}.")
             if compact:
-                label, english, correction, status, notes = [c.value for c in cells]
+                label, english, correction, status, notes = [c.value for c in cells[:5]]
                 identifier = labels.get(label)
                 draft = expected.get(identifier, {}).get("german")
                 if notes == "No feedback yet":
@@ -169,7 +170,7 @@ def import_review(args):
             original = expected[identifier]
             if compact:
                 notes = "\n\n".join(part for part in (original.get("notes", ""), notes) if part)
-            if english != original["english"] or draft != original["german"]:
+            if english != original.get("workbook_english", original["english"]) or draft != original["german"]:
                 raise ValueError(f"Source/draft edited: {identifier}")
             # Follow-up workbooks retain answered/retired questions as context,
             # without allowing those historical rows to overwrite current text.
@@ -191,7 +192,13 @@ def import_review(args):
             format_source = original["key"] if original["kind"] == "catalog" else english
             if placeholder_arguments(format_source) != placeholder_arguments(translation):
                 raise ValueError(f"Placeholder mismatch: {identifier}")
+            if compact and len(headers) == 6:
+                swiss = cells[5].value
+                if not isinstance(swiss, str) or swiss != swiss_text(translation):
+                    raise ValueError(f"Swiss translation differs from generation rules: {identifier}")
             item = dict(live, german=translation, status="Approved" if status in ("Approved", "Changed") else status, notes=notes or "")
+            if original.get("workbook_english"):
+                item["notes"] += "\n\nReviewed against earlier English wording: " + original["workbook_english"]
             (accepted if item["status"] == "Approved" else pending).append(item)
     if seen != set(expected):
         raise ValueError("Workbook is missing review rows.")

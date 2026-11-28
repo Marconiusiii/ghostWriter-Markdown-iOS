@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from swiss_german import swiss_text, swiss_localization
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts/german-localization-review.py"
+SCRIPT = ROOT / "Scripts/german-localization-review.py"
 OUTPUT = ROOT / "outputs/ghostwriter-german-localization"
 COMPACT = ROOT / "outputs/ghostwriter-german-followup-simple-2026-11-27"
 NAMESPACE = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -23,6 +23,10 @@ spec.loader.exec_module(review)
 
 
 class GermanReviewTests(unittest.TestCase):
+    def test_swiss_reviewed_integer_limits_preserve_literals(self):
+        self.assertEqual(swiss_text('150.000 Elemente, 4.096 Dateien; 1.5, v4.096, 4.096.1; `4.096`'),
+                         "150'000 Elemente, 4'096 Dateien; 1.5, v4.096, 4.096.1; `4.096`")
+
     def test_swiss_spelling_preserves_markdown_examples_and_placeholders(self):
         source = '„Straße“ %1$@ %2$lld\n\n`Straße` und ``„ß“ `code` ``\n\n```json\n{"Straße": "„ß“"}\n```\n\n~~~\nStraße\n~~~\n\nGröße'
         expected = '«Strasse» %1$@ %2$lld\n\n`Straße` und ``„ß“ `code` ``\n\n```json\n{"Straße": "„ß“"}\n```\n\n~~~\nStraße\n~~~\n\nGrösse'
@@ -84,6 +88,18 @@ class GermanReviewTests(unittest.TestCase):
                 destination.writestr(entry, data)
         return target
 
+    def restore_compact_baseline(self, manifest=None):
+        manifest = manifest or COMPACT / 'review.json'
+        catalog_path = self.root / review.CATALOG
+        catalog = json.loads(catalog_path.read_text())
+        for row in json.loads(manifest.read_text())['records']:
+            if row.get('review_only'):
+                continue
+            entry = catalog['strings'][row['key']]
+            entry['extractionState'] = 'manual'
+            entry['localizations']['de']['stringUnit'] = {'state': 'needs_review', 'value': row['german']}
+        catalog_path.write_text(json.dumps(catalog))
+
     def run_import(self, workbook, apply=False, manifest=None):
         command = [sys.executable, str(SCRIPT), "--root", str(self.root), "import", str(workbook), "--manifest", str(manifest or OUTPUT / "review.json")]
         return subprocess.run(command + (["--apply"] if apply else []), text=True, capture_output=True)
@@ -98,6 +114,7 @@ class GermanReviewTests(unittest.TestCase):
     def test_compact_review_imports_direct_edits_and_preserves_notes(self):
         for filename in (review.CATALOG, review.GERMAN_WELCOME):
             shutil.copyfile(ROOT / filename, self.root / filename)
+        self.restore_compact_baseline()
         manifest = COMPACT / "review.json"
         source = COMPACT / "ghostWriter-German-followup-simple.xlsx"
         before = (self.root / review.CATALOG).read_bytes()
@@ -123,6 +140,7 @@ class GermanReviewTests(unittest.TestCase):
     def test_compact_rejects_invalid_edits_without_writing(self):
         for filename in (review.CATALOG, review.GERMAN_WELCOME):
             shutil.copyfile(ROOT / filename, self.root / filename)
+        self.restore_compact_baseline()
         before = (self.root / review.CATALOG).read_bytes()
         source = COMPACT / "ghostWriter-German-followup-simple.xlsx"
         cases = [(2, {"B3": "Edited source"}), (2, {"A4": "Question 7: Support purchase"}),
@@ -137,6 +155,7 @@ class GermanReviewTests(unittest.TestCase):
     def test_compact_sorting_keeps_translation_identity(self):
         for filename in (review.CATALOG, review.GERMAN_WELCOME):
             shutil.copyfile(ROOT / filename, self.root / filename)
+        self.restore_compact_baseline()
         rows = json.loads((COMPACT / "review.json").read_text())["records"][:2]
         changes = {}
         for index, row in zip((3, 4), reversed(rows)):
@@ -147,6 +166,54 @@ class GermanReviewTests(unittest.TestCase):
         ledger = json.loads((self.root / review.LEDGER).read_text())
         for row in rows:
             self.assertEqual(ledger[row["id"]]["german"], row["german"])
+
+    def test_reviewed_followup_imports_mapped_rows_and_swiss_text(self):
+        manifest = COMPACT / 'review-reconciled.json'
+        self.restore_compact_baseline(manifest)
+        source = COMPACT / 'ghostWriter-German-followup-reviewed.xlsx'
+        result = self.run_import(source, apply=True, manifest=manifest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('11 approved, 0 pending', result.stdout)
+        self.assertIn('Retained 2', result.stdout)
+        catalog = json.loads((self.root / review.CATALOG).read_text())['strings']
+        import openpyxl
+        book = openpyxl.load_workbook(source, read_only=True)
+        rows = {r[0]: r for r in book['Review'].iter_rows(min_row=3, values_only=True)}
+        for record in json.loads(manifest.read_text())['records']:
+            if record.get('review_only'):
+                continue
+            row = rows[record['item']]
+            for language, value in [('de', row[2]), ('de-CH', row[5])]:
+                self.assertEqual(catalog[record['key']]['localizations'][language]['stringUnit'],
+                                 {'state': 'translated', 'value': value})
+        book.close()
+
+    def test_reviewed_followup_rejects_unmapped_or_inconsistent_changes(self):
+        manifest = COMPACT / 'review-reconciled.json'
+        self.restore_compact_baseline(manifest)
+        before = (self.root / review.CATALOG).read_bytes()
+        source = COMPACT / 'ghostWriter-German-followup-reviewed.xlsx'
+        for changes in ({'F3': 'Different Swiss wording'}, {'F3': ''},
+                        {'A15': 'Unknown added row'}, {'B12': 'Changed source'},
+                        {'A15': 'Question 10: Library shortcut'},
+                        {'F2': 'Unknown column'}):
+            with self.subTest(changes=changes):
+                result = self.run_import(self.modified_workbook(changes, source, 2),
+                                         apply=True, manifest=manifest)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(before, (self.root / review.CATALOG).read_bytes())
+
+    def test_reconciled_mapping_rejects_later_source_changes(self):
+        manifest = COMPACT / 'review-reconciled.json'
+        self.restore_compact_baseline(manifest)
+        path = self.root / review.CATALOG
+        catalog = json.loads(path.read_text())
+        catalog['strings']['Recently Deleted']['localizations']['de']['stringUnit']['value'] = 'Later change'
+        path.write_text(json.dumps(catalog))
+        result = self.run_import(COMPACT / 'ghostWriter-German-followup-reviewed.xlsx',
+                                 apply=True, manifest=manifest)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Source or draft changed', result.stderr)
 
     def test_approval_is_imported_and_omitted_from_next_review(self):
         result = self.run_import(self.modified_workbook({"F3": "Approved"}), apply=True)

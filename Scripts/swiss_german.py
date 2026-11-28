@@ -11,7 +11,10 @@ import re
 
 def swiss_text(text):
     def prose(value):
-        return value.replace("ß", "ss").replace("ẞ", "SS").replace("„", "«").replace("“", "»")
+        value = value.replace("ß", "ss").replace("ẞ", "SS").replace("„", "«").replace("“", "»")
+        # Reviewed integer limits only: do not reinterpret decimals or versions.
+        return re.sub(r"(?<![\w.])(?:150\.000|4\.096)(?![\w.])",
+                      lambda match: match[0].replace(".", "'"), value)
 
     def inline(value):
         # A closing delimiter must have exactly the opening backtick run length.

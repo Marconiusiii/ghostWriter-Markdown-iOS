@@ -34,7 +34,7 @@ Du kannst dies jederzeit ändern. Öffne die Ordneraktionen und wähle „Einste
 
 Um eine vorhandene Datei zu übernehmen, öffne den gewünschten Zielordner und wähle „Importieren“. Du kannst Markdown-, Text-, Word- oder PowerPoint-Dateien auswählen. Word- und PowerPoint-Dateien werden zu Markdown-Dokumenten. Ist ein Dateiname schon vergeben, erhält die importierte Kopie eine Nummer.
 
-Importierte Markdown-, Text- und Word-Dateien dürfen bis zu 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf.
+Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf.
 
 ### Schreiben und Bearbeiten
 
@@ -214,7 +214,7 @@ Die importierte Kopie behält Fußnotenverweise im Text und sammelt ihre Definit
 
 Angehängte Bilder werden mit ihren Beschreibungen neben der Markdown-Datei gespeichert. Fehlt eine Beschreibung, nennt das Importergebnis das Bild, damit du sie ergänzen kannst.
 
-Verknüpfte Bilder in Word-Dateien müssen im selben Ordner wie die Word-Datei oder in einem ihrer Unterordner liegen. Lege sie vor dem Import dort ab oder bette sie in das Word-Dokument ein.
+Verknüpfte Bilder einer Word-Datei müssen im selben Ordner wie diese Datei oder in einem ihrer Unterordner liegen. Lege die Bilder vor dem Import dort ab oder bette sie in das Word-Dokument ein.
 
 ### Word-Export
 
@@ -256,7 +256,7 @@ Absatzstile übernehmen die Einstellungen des Fließtexts, sofern der jeweilige 
 
 Die JSON-Datei darf höchstens 64 KiB groß sein. Gib nur Einstellungen an, die du ändern möchtest. Unbekannte Felder, nicht unterstützte Versionen, falsche Werttypen und Werte außerhalb des zulässigen Bereichs verhindern den Word-Export und erzeugen eine Fehlermeldung. Korrigiere die genannte Einstellung in word-theme.json und exportiere erneut oder wähle die Standardausgabe für Word. JSON verlangt doppelte Anführungszeichen um Feldnamen und Textwerte. Kommentare und abschließende Kommas sind nicht zulässig.
 
-tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis in deutscher App-Sprache), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht größer als maximumLevel sein darf. Das Verzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen.
+tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht größer als maximumLevel sein darf. Das Inhaltsverzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen.
 
 Das Inhaltsverzeichnis enthält Links. Aktualisiere in Word nach dem Öffnen oder Bearbeiten des Dokuments das gesamte Verzeichnis, um seine Seitenzahlen zu berechnen.
 

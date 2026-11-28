@@ -1,0 +1,259 @@
+{
+  "version" : 2,
+  "layout" : "compact-followup",
+  "answers" : [
+    [
+      "Question 1",
+      "Is the second %@ a date (e.g. 27.11.2026) or a relative expression (e.g. \"yesterday\")? \"gelöscht am %@\" only works with a date.",
+      "You can disregard this entry. It is obsolete copy that is no longer used by the current deleted-item announcement."
+    ],
+    [
+      "Question 2",
+      "The English source says \"Ask for a Title\" here, but the Help says \"Ask for a name\". Suggest \"Namen eingeben\" in both places: it is the document name, and the key word comes first. OK?",
+      "Good catch. Yes, go ahead and use “Namen eingeben” consistently. I’ll make the English wording consistent too."
+    ],
+    [
+      "Question 3",
+      "The English source still says Braille Ready Format creates Unified English Braille only. Since version 1.8.0 also offers Spanish and German, should the source be updated? German quotation marks („…“).",
+      "This was an obsolete paragraph that accidentally got included in the translation workbook. You can disregard this one. Its replacement was included in the workbook and has already been reviewed."
+    ],
+    [
+      "Question 4",
+      "What does the first %@ contain? If it is an English verb such as \"move\", the German sentence \"%@ von %@ fehlgeschlagen\" does not work. It would need a German noun such as \"Verschieben\".",
+      "I'll fix this in the English side and provide newer strings to review which should make this error text translate more naturally."
+    ],
+    [
+      "Question 5",
+      "Is this the confirmation button in the \"Empty Recently Deleted?\" alert? If so, it is the verb: \"Leeren\", not the adjective \"Leer\".",
+      "Yes, “Leeren” should be used here. This is the destructive confirmation button that permanently deletes the items in Recently Deleted."
+    ],
+    [
+      "Question 6",
+      "The English source still says \"select grade 1 or grade 2\". With German grade 0, the Help already says \"choose a braille code\". Correction follows the Help and names the actual field labels. Should the English source be updated too? Gender-inclusive wording (\"Autor*in\"). German quotation marks („…“).",
+      "This unfortunately was another obsolete paragraph mistakenly added into the overall review workbook. You may disregard this entry."
+    ],
+    [
+      "Question 7",
+      "What does %@ contain (the name of the support option)? German articles depend on the word's gender (\"Dein\" or \"Deine\"). Are these names localized?",
+      "It contains the support-option name. The app can use the StoreKit product’s display name; its fallback names are “Little Boo,” “Big Boo,” “Spooky Wail,” and “Startling Scream.” Would you be able to suggest a playful German sentence that accommodates the name without requiring a gender-dependent article?"
+    ],
+    [
+      "Question 8",
+      "Same as the earlier question: the German article in \"deinen %@\" depends on the gender of the support option's name.",
+      "The first placeholder is the support-option name and the second is the purchase date. Would you be able to suggest playful German wording that accommodates the names without requiring gender-dependent articles?"
+    ],
+    [
+      "Question 9",
+      "Command names in quotes for readability. German quotation marks („…“). The English source says Cancel returns \"to File Actions\", but the Help (Help row 157) says Cancel \"closes the sheet\". Which is correct? The German follows the English source for now.",
+      "This was another obsolete paragraph that accidentally got included in the translation workbook. You can disregard it. Cancel closes the File Actions sheet, as described in the current Help."
+    ],
+    [
+      "Question 10",
+      "German quotation marks („…“). Simpler last sentence. Question: Is \"Deleted\" here the same place as \"Recently Deleted\" (\"Zuletzt gelöscht\") in the interface? If so, the German should say \"Zuletzt gelöscht\" here too.",
+      "Yes, they refer to the same destination. The Library shortcut currently says “Deleted,” while the destination heading and confirmation messages say “Recently Deleted.” I recommend consistent German wording, “Zuletzt gelöscht,” and I'll handle the English changes separately."
+    ],
+    [
+      "Question 11",
+      "If this is the Settings section heading, it should be the noun \"Export\", as the Help text says \"Einstellungen > Export\". If it is a button, \"Exportieren\" is correct. Which is it?",
+      "This is a Settings section heading, so \"Export\" should be used here."
+    ],
+    [
+      "Question 12",
+      "Is the default table-of-contents title in Word still the English \"Table of Contents\" when the app runs in German? If it becomes \"Inhaltsverzeichnis\", the German text should say so.",
+      "The default title is already localized as “Inhaltsverzeichnis” when the app is running in German. Please use that in the German explanation. If someone supplies a custom title, the exporter uses their text as written."
+    ]
+  ],
+  "records" : [
+    {
+      "id" : "DE-0df191e8f5d0571d",
+      "kind" : "catalog",
+      "key" : "Sending your %@ through the haunted halls…",
+      "sheet" : "Questions",
+      "english" : "Sending your %@ through the haunted halls…",
+      "german" : "Dein %@ wandert durch die Spukflure …",
+      "context" : "Question 7; original Interface row 431. SettingsView.swift: support purchase in progress",
+      "status" : "Question",
+      "notes" : "What does %@ contain (the name of the support option)? German articles depend on the word's gender (\"Dein\" or \"Deine\"). Are these names localized?",
+      "correction" : "",
+      "response" : "It contains the support-option name. The app can use the StoreKit product’s display name; its fallback names are “Little Boo,” “Big Boo,” “Spooky Wail,” and “Startling Scream.” Would you be able to suggest a playful German sentence that accommodates the name without requiring a gender-dependent article?",
+      "next_step" : "Please enter your proposed German wording in Correction and set Review status to Changed.",
+      "review_only" : false,
+      "item" : "Question 7: Support purchase"
+    },
+    {
+      "id" : "DE-0816177ab99543d0",
+      "kind" : "catalog",
+      "key" : "Thank you for your %@ on %@. ghostWriter is feeling pleasantly haunted.",
+      "sheet" : "Questions",
+      "english" : "Thank you for your %@ on %@. ghostWriter is feeling pleasantly haunted.",
+      "german" : "Vielen Dank für deinen %@ am %@. ghostWriter fühlt sich angenehm heimgesucht.",
+      "context" : "Question 8; original Interface row 474. SettingsView.swift: persistent support purchase thank-you",
+      "status" : "Question",
+      "notes" : "Same as the earlier question: the German article in \"deinen %@\" depends on the gender of the support option's name.",
+      "correction" : "",
+      "response" : "The first placeholder is the support-option name and the second is the purchase date. Would you be able to suggest playful German wording that accommodates the names without requiring gender-dependent articles?",
+      "next_step" : "Please enter your proposed German wording in Correction and set Review status to Changed.",
+      "review_only" : false,
+      "item" : "Question 8: Purchase thank-you"
+    },
+    {
+      "id" : "DE-2839b6e326dc8bb4",
+      "kind" : "catalog",
+      "key" : "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them.",
+      "sheet" : "Additional review",
+      "english" : "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them.",
+      "german" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen.",
+      "context" : "Help text",
+      "status" : "Needs review",
+      "correction" : "",
+      "notes" : "This active Help paragraph was omitted from the original workbook. Please confirm or correct the existing German draft.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Attached image limits"
+    },
+    {
+      "id" : "DE-c36a4da630d76a5d",
+      "kind" : "catalog",
+      "key" : "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
+      "sheet" : "Additional review",
+      "english" : "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
+      "german" : "Importierte Markdown-, Text- und Word-Dateien dürfen bis zu 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf.",
+      "context" : "Help text",
+      "status" : "Needs review",
+      "correction" : "",
+      "notes" : "This active Help paragraph was omitted from the original workbook. Please confirm or correct the existing German draft.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Import size limit"
+    },
+    {
+      "id" : "DE-09aee2899870109e",
+      "kind" : "catalog",
+      "key" : "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document.",
+      "sheet" : "Additional review",
+      "english" : "Linked images in Word files must be inside the same folder as the Word file or one of its subfolders. Place those images there before importing, or embed them in the Word document.",
+      "german" : "Verknüpfte Bilder in Word-Dateien müssen im selben Ordner wie die Word-Datei oder in einem ihrer Unterordner liegen. Lege sie vor dem Import dort ab oder bette sie in das Word-Dokument ein.",
+      "context" : "Help text",
+      "status" : "Needs review",
+      "correction" : "",
+      "notes" : "This active Help paragraph was omitted from the original workbook. Please confirm or correct the existing German draft.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Linked Word images"
+    },
+    {
+      "id" : "DE-103a81f63d6b5529",
+      "kind" : "catalog",
+      "key" : "German translation",
+      "sheet" : "Additional review",
+      "english" : "German translation",
+      "german" : "Deutsche Übersetzung",
+      "context" : "Acknowledgements section identifying the German translation contributor.",
+      "status" : "Approved",
+      "correction" : "Deutsche Übersetzung",
+      "notes" : "Acknowledgment added after the original workbook was prepared. Please confirm or correct the German draft.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "German translation heading",
+      "review_only" : true
+    },
+    {
+      "id" : "DE-e62ef9817369d2e1",
+      "kind" : "catalog",
+      "key" : "Thank you to Jonas Pauchard for helping with the German translation.",
+      "sheet" : "Additional review",
+      "english" : "Thank you to Jonas Pauchard for helping with the German translation.",
+      "german" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung.",
+      "context" : "Thanks to German translation contributor Jonas Pauchard. Keep his name unchanged.",
+      "status" : "Approved",
+      "correction" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung.",
+      "notes" : "Acknowledgment added after the original workbook was prepared. Please confirm or correct the German draft.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Translator credit",
+      "review_only" : true
+    },
+    {
+      "id" : "DE-8fec52019eb9a655",
+      "kind" : "catalog",
+      "key" : "Could not rename %@. %@",
+      "sheet" : "Additional review",
+      "english" : "Could not rename %@. %@",
+      "german" : "%@ konnte nicht umbenannt werden. %@",
+      "context" : "Folder rename failure. First placeholder: original folder name. Second: system error details.",
+      "status" : "Needs review",
+      "correction" : "",
+      "notes" : "New complete folder-rename error. First placeholder: original folder name. Second: system error details. The move error reuses your reviewed translation.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Folder rename error"
+    },
+    {
+      "id" : "DE-8f9c31d866d33059",
+      "kind" : "catalog",
+      "key" : "Recently Deleted, %@",
+      "sheet" : "Additional review",
+      "english" : "Recently Deleted, %@",
+      "german" : "Zuletzt gelöscht, %@",
+      "context" : "Library shortcut announcement. Placeholder: localized deleted-item count.",
+      "status" : "Needs review",
+      "correction" : "",
+      "notes" : "Library shortcut announcement after consistent naming. Placeholder: localized count such as “3 gelöschte Objekte”. This draft needs review.",
+      "response" : "",
+      "next_step" : "Review the German draft. Choose Approved, or enter a complete Correction and choose Changed.",
+      "item" : "Recently Deleted count"
+    },
+    {
+      "id" : "DE-9dd213e575bb5cb9",
+      "kind" : "catalog",
+      "key" : "Delete moves an item to Recently Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone.",
+      "sheet" : "Help",
+      "english" : "Delete moves an item to Recently Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone.",
+      "german" : "„Löschen“ verschiebt ein Objekt nach „Zuletzt gelöscht“. „Wiederherstellen“ bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach „Dokumente“. Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen.",
+      "context" : "Help text",
+      "item" : "Question 10: Help text on deleting",
+      "status" : "Needs review",
+      "notes" : "Added by translator in the reviewed follow-up workbook.",
+      "workbook_english" : "Delete moves an item to Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone."
+    },
+    {
+      "id" : "DE-df77d63d75335e76",
+      "kind" : "catalog",
+      "key" : "Recently Deleted",
+      "sheet" : "Interface",
+      "english" : "Recently Deleted",
+      "german" : "Zuletzt gelöscht",
+      "context" : "RecentlyDeletedView.swift:41",
+      "item" : "Question 10: Library shortcut",
+      "status" : "Needs review",
+      "notes" : "Added by translator in the reviewed follow-up workbook.",
+      "workbook_english" : "Deleted"
+    },
+    {
+      "id" : "DE-5b57016d32b5d2a3",
+      "kind" : "catalog",
+      "key" : "tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents, localized to the app language), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels.",
+      "sheet" : "Help",
+      "english" : "tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents, localized to the app language), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels.",
+      "german" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis in deutscher App-Sprache), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht größer als maximumLevel sein darf. Das Verzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen.",
+      "context" : "Help text",
+      "item" : "Question 12: Help text on table of contents",
+      "status" : "Needs review",
+      "notes" : "Added by translator in the reviewed follow-up workbook.",
+      "workbook_english" : "tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels."
+    },
+    {
+      "id" : "DE-7aedde41c6429d64",
+      "kind" : "catalog",
+      "key" : "ghostWriter has no ads or subscriptions. If it helps you write, you can support future updates with one of these optional friendly hauntings. Every option offers the same heartfelt thank-you.",
+      "sheet" : "Interface",
+      "english" : "ghostWriter has no ads or subscriptions. If it helps you write, you can support future updates with one of these optional friendly hauntings. Every option offers the same heartfelt thank-you.",
+      "german" : "ghostWriter hat weder Werbung noch Abonnements. Wenn dir die App beim Schreiben hilft, kannst du ihre Weiterentwicklung mit einem dieser freiwilligen, freundlichen Spukbesuche unterstützen. Für jede Option erhältst du dasselbe herzliche Dankeschön.",
+      "context" : "SettingsView.swift: optional support introduction",
+      "item" : "Interface row 605: Support introduction",
+      "status" : "Needs review",
+      "notes" : "Added by translator in the reviewed follow-up workbook."
+    }
+  ],
+  "reconciliation" : "2026-11-28: Added four reviewer rows, explicitly mapping the retired Deleted shortcut and earlier Help source wording to current entries. Original handoff manifest remains unchanged."
+}

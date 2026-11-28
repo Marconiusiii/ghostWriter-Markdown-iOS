@@ -6,7 +6,7 @@ German interface and Help translations use standard German spelling with ß and 
 
 The app also includes German (Switzerland), `de-CH`, using Swiss written German spelling and quotation marks. Apple selects the regional localization through the system's language preferences. German remains available as `de`.
 
-The Swiss variant follows Jonas Pauchard's workbook suggestions: ss instead of ß, SS instead of capital ß, and Swiss quotation marks in prose. The conversion matches all 1,011 suggestions in his returned workbook. Code spans, fenced examples, placeholders, and Markdown syntax remain literal. Later German copy corrections use the same conventions; entries awaiting review retain that status in both variants.
+The Swiss variant follows Jonas Pauchard's workbook suggestions: ss instead of ß, SS instead of capital ß, and Swiss quotation marks in prose. His follow-up corrects the integer limits to 150'000 and 4'096 in Swiss text. The generator converts those two reviewed numbers without reinterpreting decimals or version numbers. Code spans, fenced examples, placeholders, and Markdown syntax remain literal. Later German copy corrections use the same conventions; entries awaiting review retain that status in both variants.
 
 Importing approved German corrections updates the Swiss string catalog and Welcome document too. Running `Scripts/generate-help-manual.py` refreshes those resources and both German manuals from the current catalog. The Swiss entries are derived resources: make wording corrections in the German review workflow so regeneration keeps them synchronized. Separate Swiss wording beyond these conventions would need its own review workflow.
 
@@ -46,6 +46,23 @@ python3 Scripts/generate-help-manual.py
 The review ledger preserves approved translations. prepare omits unchanged approved entries; --include-approved prepares a complete review copy. Keep each sent workbook with its matching review.json, and pass --manifest when importing an older package. Reconcile changes to source text before importing a stale workbook.
 
 The Help screen and generated German manual share catalog translations. The Welcome document is reviewed by block. Existing Library copies remain user documents; new bundled-document installation uses the selected app language.
+
+### Reviewed follow-up, 28 November 2026
+
+The returned workbook in `outputs/ghostwriter-german-followup-simple-2026-11-27/ghostWriter-German-followup-reviewed.xlsx` contains 13 approved or changed rows. Eleven apply to current strings. Two approvals refer to retired translator-credit wording; the newer credits mentioning both German and Swiss German retain their existing review status.
+
+`review-reconciled.json` in the same directory preserves the original nine-row handoff manifest separately and adds the four reviewer-supplied rows. It maps the old Deleted shortcut to Recently Deleted and the two older Help paragraphs to their current source entries. A `workbook_english` field records the earlier source text where needed, while the usual live-source and draft checks still validate the current target. Unknown rows are rejected. The optional compact-workbook column `German (Swiss spelling)` must match the generated Swiss text exactly; a mismatch stops the import for reconciliation.
+
+The reviewed support wording, image/import Help, deletion terminology, and table-of-contents wording have been imported. Namen eingeben, Leeren, and Export were reconfirmed from the translator's email. Answered questions about obsolete text are recorded as Resolved, not as approvals of that obsolete text.
+
+To reproduce the import against its pre-import baseline:
+
+```sh
+python3 Scripts/german-localization-review.py import outputs/ghostwriter-german-followup-simple-2026-11-27/ghostWriter-German-followup-reviewed.xlsx --manifest outputs/ghostwriter-german-followup-simple-2026-11-27/review-reconciled.json --apply
+python3 Scripts/generate-help-manual.py
+```
+
+The importer deliberately rejects reapplying this snapshot after its drafts have changed. The regression tests reconstruct the baseline in temporary directories.
 
 ## Validation
 
