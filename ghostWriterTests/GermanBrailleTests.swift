@@ -62,15 +62,33 @@ struct GermanBrailleTests {
         }
     }
 
-    @Test func swissGermanUsesGermanBundledDocuments() throws {
+    @Test(arguments: ["de", "de-CH", "de-AT"])
+    func germanRegionalResources(language: String) throws {
+        let localization = language == "de-CH" ? "de-CH" : "de"
         for name in ["Welcome to ghostWriter Markdown", "ghostWriter Help Manual"] {
-            let url = try #require(LocalizedBundledDocument.url(named: name, preferredLanguages: ["de-CH"]))
-            #expect(url.path.contains("de.lproj"))
-            #expect(try String(contentsOf: url, encoding: .utf8).contains("Überschrift"))
+            let url = try #require(LocalizedBundledDocument.url(named: name, preferredLanguages: [language]))
+            #expect(url.path.contains("\(localization).lproj"))
+            let text = try String(contentsOf: url, encoding: .utf8)
+            #expect(text.contains("Überschrift"))
+            if localization == "de-CH" {
+                #expect(!text.contains("ß"))
+                #expect(text.contains("«"))
+            }
         }
-        let folder = try #require(Bundle.main.url(forResource: "de", withExtension: "lproj"))
+        let folder = try #require(Bundle.main.url(forResource: localization, withExtension: "lproj"))
         let bundle = try #require(Bundle(url: folder))
-        #expect(bundle.localizedString(forKey: "Close", value: nil, table: nil) == "Schließen")
+        #expect(bundle.localizedString(forKey: "Close", value: nil, table: nil) == (localization == "de-CH" ? "Schliessen" : "Schließen"))
         #expect(bundle.localizedString(forKey: "editorVerbosity.light", value: nil, table: nil) == "Knapp")
+    }
+
+    @Test func footnoteLabelsFollowDocumentRegion() {
+        let mark = FootnoteMark(kind: .definition, label: "note", number: 1)
+        for language in ["de-CH", "de_CH", "de-Latn-CH"] {
+            #expect(mark.navigationText(language: language).first?.text == "Fussnote 1: ")
+        }
+        for language in ["de", "de-DE", "de-AT"] {
+            #expect(mark.navigationText(language: language).first?.text == "Fußnote 1: ")
+        }
+        #expect(mark.navigationText(language: "fr-CH").first?.text == "Footnote 1: ")
     }
 }

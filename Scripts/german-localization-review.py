@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from swiss_german import sync_resources
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = Path("ghostWriter/Localizable.xcstrings")
@@ -119,24 +120,57 @@ def import_review(args):
     book = openpyxl.load_workbook(args.workbook, read_only=True, data_only=False)
     accepted, pending, seen = [], [], set()
     information_only = 0
+    compact = manifest.get("layout") == "compact-followup"
+    if compact and set(book.sheetnames) != {"Answers", "Review"}:
+        raise ValueError("Expected Answers and Review worksheets.")
     for sheet in book:
         rows = sheet.iter_rows()
         next(rows)
         headers = [c.value for c in next(rows)]
-        if headers[:len(HEADERS)] != HEADERS or any(h not in OPTIONAL_HEADERS for h in headers[len(HEADERS):]) or len(set(headers)) != len(headers):
+        if compact and sheet.title == "Answers":
+            if headers != ["Reference", "Question", "Answer"]:
+                raise ValueError("Unexpected columns in Answers.")
+            answers = {a[0]: a for a in manifest["answers"]}
+            found = set()
+            for cells in rows:
+                if all(c.value is None for c in cells):
+                    continue
+                values = [c.value for c in cells]
+                if any(c.data_type == "f" for c in cells) or values[0] in found or values != answers.get(values[0]):
+                    raise ValueError("Answers changed; enter translation feedback on Review.")
+                found.add(values[0])
+            if found != set(answers):
+                raise ValueError("Workbook is missing answers.")
+            continue
+        if compact:
+            if headers != ["Item", "English", "German", "Status", "Feedback"]:
+                raise ValueError("Unexpected columns in Review.")
+            labels = {r["item"]: r["id"] for r in expected.values()}
+            if len(labels) != len(expected):
+                raise ValueError("Duplicate review item labels.")
+        elif headers[:len(HEADERS)] != HEADERS or any(h not in OPTIONAL_HEADERS for h in headers[len(HEADERS):]) or len(set(headers)) != len(headers):
             raise ValueError(f"Unexpected columns in {sheet.title}.")
         for cells in rows:
             if all(c.value is None for c in cells):
                 continue
             if any(c.data_type == "f" for c in cells[:len(HEADERS)]):
                 raise ValueError(f"Formula in review row {sheet.title}!{cells[0].row}.")
-            identifier, context, english, draft, correction, status, notes, placeholders = [c.value for c in cells[:len(HEADERS)]]
+            if compact:
+                label, english, correction, status, notes = [c.value for c in cells]
+                identifier = labels.get(label)
+                draft = expected.get(identifier, {}).get("german")
+                if notes == "No feedback yet":
+                    notes = ""
+            else:
+                identifier, context, english, draft, correction, status, notes, placeholders = [c.value for c in cells[:len(HEADERS)]]
             if identifier in seen or identifier not in expected:
                 raise ValueError(f"Duplicate or unknown ID: {identifier}")
             seen.add(identifier)
             original = expected[identifier]
+            if compact:
+                notes = "\n\n".join(part for part in (original.get("notes", ""), notes) if part)
             if english != original["english"] or draft != original["german"]:
-                raise ValueError(f"Source/draft edited; put changes in Correction: {identifier}")
+                raise ValueError(f"Source/draft edited: {identifier}")
             # Follow-up workbooks retain answered/retired questions as context,
             # without allowing those historical rows to overwrite current text.
             if original.get("review_only"):
@@ -151,7 +185,7 @@ def import_review(args):
                 raise ValueError(f"Unknown review status: {identifier}")
             if status == "Changed" and not correction:
                 raise ValueError(f"Changed requires a correction: {identifier}")
-            translation = correction if correction else draft
+            translation = correction if compact or correction else draft
             if not isinstance(translation, str) or not translation.strip():
                 raise ValueError(f"Empty translation: {identifier}")
             format_source = original["key"] if original["kind"] == "catalog" else english
@@ -181,6 +215,7 @@ def import_review(args):
     write_json(args.root / CATALOG, catalog)
     (args.root / GERMAN_WELCOME).write_text("\n\n".join(welcome) + "\n", encoding="utf-8")
     write_json(args.root / LEDGER, ledger)
+    sync_resources(args.root)
     print("Imported approved translations. Regenerate the Help manual before building.")
 
 

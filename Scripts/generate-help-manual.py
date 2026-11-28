@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import json
 import tempfile
+from swiss_german import sync_resources
 
 root = Path(__file__).resolve().parents[1]
 view = (root / 'ghostWriter/Views/HelpView.swift').read_text()
@@ -43,22 +44,24 @@ for path in ['Documentation/Help.md', 'ghostWriter/Resources/ghostWriter Help Ma
     (root / path).write_text(output['manual'])
 (root / 'Documentation/Word export.md').write_text(output['word'])
 
-# German uses the same Help source and reviewed catalog entries as native Help.
+# Both German variants use the same source and catalog entries as native Help.
 import re
+sync_resources(root)
 catalog = json.loads((root / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
-localized = []
-in_code = False
-for block in output['manual'].strip().split('\n\n'):
-    if block.startswith('```') or in_code:
-        localized.append(block)
-        if block.count('```') % 2: in_code = not in_code
-        continue
-    match = re.match(r'^(#+ )?(.*)$', block, re.S)
-    prefix, key = match.group(1) or '', match.group(2)
-    unit = catalog.get(key, {}).get('localizations', {}).get('de', {}).get('stringUnit')
-    if not unit:
-        raise ValueError('Missing German Help translation: ' + key)
-    localized.append(prefix + unit['value'])
-folder = root / 'ghostWriter/de.lproj'
-folder.mkdir(exist_ok=True)
-(folder / 'ghostWriter Help Manual.md').write_text('\n\n'.join(localized) + '\n')
+for language in ('de', 'de-CH'):
+    localized = []
+    in_code = False
+    for block in output['manual'].strip().split('\n\n'):
+        if block.startswith('```') or in_code:
+            localized.append(block)
+            if block.count('```') % 2: in_code = not in_code
+            continue
+        match = re.match(r'^(#+ )?(.*)$', block, re.S)
+        prefix, key = match.group(1) or '', match.group(2)
+        unit = catalog.get(key, {}).get('localizations', {}).get(language, {}).get('stringUnit')
+        if not unit:
+            raise ValueError(f'Missing {language} Help translation: ' + key)
+        localized.append(prefix + unit['value'])
+    folder = root / f'ghostWriter/{language}.lproj'
+    folder.mkdir(exist_ok=True)
+    (folder / 'ghostWriter Help Manual.md').write_text('\n\n'.join(localized) + '\n')

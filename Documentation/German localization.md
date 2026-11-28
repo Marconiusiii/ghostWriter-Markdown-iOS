@@ -2,6 +2,14 @@
 
 German interface and Help translations use standard German spelling with ß and informal "du". Drafts are available in the app for review. Translator approval is recorded separately from compilation and automated testing.
 
+## German for Switzerland
+
+The app also includes German (Switzerland), `de-CH`, using Swiss written German spelling and quotation marks. Apple selects the regional localization through the system's language preferences. German remains available as `de`.
+
+The Swiss variant follows Jonas Pauchard's workbook suggestions: ss instead of ß, SS instead of capital ß, and Swiss quotation marks in prose. The conversion matches all 1,011 suggestions in his returned workbook. Code spans, fenced examples, placeholders, and Markdown syntax remain literal. Later German copy corrections use the same conventions; entries awaiting review retain that status in both variants.
+
+Importing approved German corrections updates the Swiss string catalog and Welcome document too. Running `Scripts/generate-help-manual.py` refreshes those resources and both German manuals from the current catalog. The Swiss entries are derived resources: make wording corrections in the German review workflow so regeneration keeps them synchronized. Separate Swiss wording beyond these conventions would need its own review workflow.
+
 ## Braille
 
 The bundled liblouis 3.39.0 tables are de-g0.utb (Basisschrift), de-g1.ctb (Vollschrift), and de-g2.ctb (Kurzschrift). The copy-tables.py helper follows their include dependencies when rebuilding the vendor package. German documents initially suggest Vollschrift. Existing English and Spanish choices remain available.
@@ -41,4 +49,4 @@ The Help screen and generated German manual share catalog translations. The Welc
 
 ## Validation
 
-GermanBrailleTests checks all three real tables, ß and umlaut cells, BRF character encoding, eBraille language and grade metadata, and German resource fallback for de-CH. Native-speaker review, braille-reader usability, and Excel navigation with VoiceOver require hands-on checks.
+GermanBrailleTests checks all three real tables, ß and umlaut cells, BRF character encoding, eBraille language and grade metadata, regional German resources, and Swiss export footnote labels. The importer tests cover Swiss spelling, literal code examples, review states, and synchronization after import. Native-speaker review, braille-reader usability, and Excel navigation with VoiceOver require hands-on checks.

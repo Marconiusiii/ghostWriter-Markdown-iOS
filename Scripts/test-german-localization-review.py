@@ -10,10 +10,12 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
+from swiss_german import swiss_text, swiss_localization
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/german-localization-review.py"
 OUTPUT = ROOT / "outputs/ghostwriter-german-localization"
+COMPACT = ROOT / "outputs/ghostwriter-german-followup-simple-2026-11-27"
 NAMESPACE = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 spec = importlib.util.spec_from_file_location("german_review", SCRIPT)
 review = importlib.util.module_from_spec(spec)
@@ -21,6 +23,20 @@ spec.loader.exec_module(review)
 
 
 class GermanReviewTests(unittest.TestCase):
+    def test_swiss_spelling_preserves_markdown_examples_and_placeholders(self):
+        source = '„Straße“ %1$@ %2$lld\n\n`Straße` und ``„ß“ `code` ``\n\n```json\n{"Straße": "„ß“"}\n```\n\n~~~\nStraße\n~~~\n\nGröße'
+        expected = '«Strasse» %1$@ %2$lld\n\n`Straße` und ``„ß“ `code` ``\n\n```json\n{"Straße": "„ß“"}\n```\n\n~~~\nStraße\n~~~\n\nGrösse'
+        self.assertEqual(swiss_text(source), expected)
+        self.assertEqual(review.placeholder_arguments(source), review.placeholder_arguments(expected))
+
+    def test_swiss_variations_keep_review_state(self):
+        source = {"variations": {"plural": {"one": {"stringUnit": {"state": "needs_review", "value": "Straße"}},
+                                             "other": {"stringUnit": {"state": "translated", "value": "%lld Straßen"}}}}}
+        result = swiss_localization(source)["variations"]["plural"]
+        self.assertEqual(result["one"]["stringUnit"], {"state": "needs_review", "value": "Strasse"})
+        self.assertEqual(result["other"]["stringUnit"], {"state": "translated", "value": "%lld Strassen"})
+        self.assertEqual(source["variations"]["plural"]["one"]["stringUnit"]["value"], "Straße")
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="german-review-test-")
         self.addCleanup(self.temporary.cleanup)
@@ -47,12 +63,12 @@ class GermanReviewTests(unittest.TestCase):
         catalog_path.write_text(json.dumps(catalog))
         (self.root / review.GERMAN_WELCOME).write_text("\n\n".join(welcome) + "\n")
 
-    def modified_workbook(self, changes):
+    def modified_workbook(self, changes, source_path=None, sheet_number=1):
         target = self.root / "returned.xlsx"
-        with ZipFile(OUTPUT / "ghostWriter-German-review.xlsx") as source, ZipFile(target, "w") as destination:
+        with ZipFile(source_path or OUTPUT / "ghostWriter-German-review.xlsx") as source, ZipFile(target, "w") as destination:
             for entry in source.infolist():
                 data = source.read(entry)
-                if entry.filename == "xl/worksheets/sheet1.xml":
+                if entry.filename == f"xl/worksheets/sheet{sheet_number}.xml":
                     tree = ET.fromstring(data)
                     for address, text in changes.items():
                         row_id = "".join(c for c in address if c.isdigit())
@@ -78,6 +94,59 @@ class GermanReviewTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(before, (self.root / "ghostWriter/Localizable.xcstrings").read_bytes())
         self.assertFalse((self.root / "Documentation/German translation review.json").exists())
+
+    def test_compact_review_imports_direct_edits_and_preserves_notes(self):
+        for filename in (review.CATALOG, review.GERMAN_WELCOME):
+            shutil.copyfile(ROOT / filename, self.root / filename)
+        manifest = COMPACT / "review.json"
+        source = COMPACT / "ghostWriter-German-followup-simple.xlsx"
+        before = (self.root / review.CATALOG).read_bytes()
+        result = self.run_import(source, manifest=manifest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("9 pending", result.stdout)
+        self.assertEqual(before, (self.root / review.CATALOG).read_bytes())
+        workbook = self.modified_workbook({"C3": "Dein %@ ist groß.", "D3": "Changed", "E3": "Updated wording."}, source, 2)
+        result = self.run_import(workbook, apply=True, manifest=manifest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        first = json.loads(manifest.read_text())["records"][0]
+        ledger = json.loads((self.root / review.LEDGER).read_text())
+        self.assertEqual(ledger[first["id"]]["german"], "Dein %@ ist groß.")
+        self.assertEqual(ledger[first["id"]]["notes"], first["notes"] + "\n\nUpdated wording.")
+        catalog = json.loads((self.root / review.CATALOG).read_text())["strings"]
+        self.assertEqual(catalog[first["key"]]["localizations"]["de-CH"]["stringUnit"],
+                         {"state": "translated", "value": "Dein %@ ist gross."})
+        second = json.loads(manifest.read_text())["records"][1]
+        self.assertEqual(catalog[second["key"]]["localizations"]["de-CH"]["stringUnit"]["state"], "needs_review")
+        welcome = self.root / "ghostWriter/de-CH.lproj/Welcome to ghostWriter Markdown.md"
+        self.assertEqual(welcome.read_text(), swiss_text((self.root / review.GERMAN_WELCOME).read_text()))
+
+    def test_compact_rejects_invalid_edits_without_writing(self):
+        for filename in (review.CATALOG, review.GERMAN_WELCOME):
+            shutil.copyfile(ROOT / filename, self.root / filename)
+        before = (self.root / review.CATALOG).read_bytes()
+        source = COMPACT / "ghostWriter-German-followup-simple.xlsx"
+        cases = [(2, {"B3": "Edited source"}), (2, {"A4": "Question 7: Support purchase"}),
+                 (2, {"C3": "No placeholder", "D3": "Changed"}), (2, {"C3": ""}),
+                 (1, {"C3": "Changed answer"}), (2, {"D3": "Complete"})]
+        for sheet_number, changes in cases:
+            with self.subTest(changes=changes):
+                result = self.run_import(self.modified_workbook(changes, source, sheet_number), apply=True, manifest=COMPACT / "review.json")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(before, (self.root / review.CATALOG).read_bytes())
+
+    def test_compact_sorting_keeps_translation_identity(self):
+        for filename in (review.CATALOG, review.GERMAN_WELCOME):
+            shutil.copyfile(ROOT / filename, self.root / filename)
+        rows = json.loads((COMPACT / "review.json").read_text())["records"][:2]
+        changes = {}
+        for index, row in zip((3, 4), reversed(rows)):
+            for col, value in zip("ABCDE", (row["item"], row["english"], row["german"], "Approved", "No feedback yet")):
+                changes[f"{col}{index}"] = value
+        result = self.run_import(self.modified_workbook(changes, COMPACT / "ghostWriter-German-followup-simple.xlsx", 2), apply=True, manifest=COMPACT / "review.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        ledger = json.loads((self.root / review.LEDGER).read_text())
+        for row in rows:
+            self.assertEqual(ledger[row["id"]]["german"], row["german"])
 
     def test_approval_is_imported_and_omitted_from_next_review(self):
         result = self.run_import(self.modified_workbook({"F3": "Approved"}), apply=True)

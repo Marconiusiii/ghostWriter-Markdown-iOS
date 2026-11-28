@@ -30,7 +30,8 @@ nonisolated struct FootnoteMark: Equatable, Sendable {
         case .reference:
             return [.init(text: "[\(referenceName)]", id: referenceID(occurrence), href: "#" + targetID)]
         case .definition:
-            let label = baseLanguage == "de" ? "Fußnote" : (spanish ? "Nota" : "Footnote")
+            let swiss = Locale(identifier: DocumentLanguage.resolvedTag(language)).region?.identifier == "CH"
+            let label = baseLanguage == "de" ? (swiss ? "Fussnote" : "Fußnote") : (spanish ? "Nota" : "Footnote")
             return [.init(text: "\(label) \(number): ", id: targetID)]
         case .returns:
             return returnLinks.map {
