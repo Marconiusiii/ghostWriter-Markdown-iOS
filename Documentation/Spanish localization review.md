@@ -1,5 +1,27 @@
 # Spanish localization review for 1.6.0
 
+## Spanish follow-up for 1.8.0, 28 November 2026
+
+At the user's request, 17 strings affected by the German and Swiss German work now have Spanish text in the app catalog. These are AI-produced translations or AI-reviewed existing drafts, not native-speaker approvals. All 17 retain `needs_review` metadata; their Spanish values are included in compiled localization resources.
+
+The scope comprises 12 new translations, one terminology correction, and four existing drafts retained after review:
+
+- Ask for a name.
+- Recently Deleted shortcut announcement with its count.
+- Folder rename failure.
+- Singular and plural imported-image alternative-text notices (two strings).
+- German braille grade 0, 1, and 2 labels (three strings).
+- eBraille code selection, BRF layout, and available braille grades Help paragraphs (three strings).
+- Word table-of-contents configuration Help paragraph.
+- Deletion Help paragraph, corrected to match Eliminados recientemente.
+- German and Swiss German acknowledgment heading and translator thank-you (two strings).
+- Spanish translator thank-you.
+- Combined copyright, creator, version, and build footer.
+
+Format placeholders, literal stylesheet field names, contributor names, and braille system names are preserved. The historical 1.6.0 review results below and the wider Spanish backlog are unchanged. This update does not provide a complete Spanish bundled Help manual or change release-language availability.
+
+## Historical 1.6.0 review
+
 Returned workbook: ghostWriter-Spanish-review-1.xlsx
 
 Workbook SHA-256: `0301ebc882fef1b6a5f510c3c18d893b491af385477829e14afe97a2e4547466`

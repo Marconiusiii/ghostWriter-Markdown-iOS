@@ -990,6 +990,12 @@
             "state" : "translated",
             "value" : "%lld importierte Bilder sind nicht als dekorativ gekennzeichnet und haben keinen Alternativtext. Füge Beschreibungen in die leeren eckigen Klammern ein oder lass sie bei dekorativen Bildern leer."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld imágenes importadas no están marcadas como decorativas y no tienen texto alternativo. Añade descripciones entre los corchetes vacíos o déjalos vacíos si las imágenes son decorativas."
+          }
         }
       }
     },
@@ -1423,6 +1429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 importiertes Bild ist nicht als dekorativ gekennzeichnet und hat keinen Alternativtext. Füge eine Beschreibung in die leeren eckigen Klammern ein oder lass sie leer, wenn das Bild dekorativ ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 imagen importada no está marcada como decorativa y no tiene texto alternativo. Añade una descripción entre los corchetes vacíos o déjalos vacíos si la imagen es decorativa."
           }
         }
       }
@@ -2241,6 +2253,12 @@
             "state" : "translated",
             "value" : "Namen eingeben"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pedir un nombre"
+          }
         }
       }
     },
@@ -2833,6 +2851,12 @@
             "state" : "translated",
             "value" : "Braille Ready Format erstellt Brailleschrift mit festem Seitenlayout und der Dateiendung .brf. Wähle «Braillezeile» oder «Auf Papier prägen». «Standardseite» verwendet 40 Zeichen pro Zeile und 25 Zeilen. Mit «Eigene Brailleseite» kannst du andere Werte festlegen. Listen verwenden Braille-Aufzählungszeichen, Tabellen werden zu beschrifteten Zeilen, Aufgaben nennen ihren Status als erledigt oder nicht erledigt und Bilder erhalten gekennzeichnete Beschreibungen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formato Braille Ready crea braille con una distribución fija y un nombre de archivo terminado en .brf. Elige Línea braille o Imprimir en papel. Página común utiliza 40 celdas por 25 líneas. Selecciona Página braille personalizada para elegir otra cantidad de celdas y líneas. Las listas utilizan viñetas braille, las tablas se convierten en filas con etiquetas, las tareas indican Completada o No completada y las imágenes se convierten en descripciones con etiquetas."
+          }
         }
       }
     },
@@ -3419,6 +3443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle Englisch oder Spanisch in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige braille inglés o español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones."
           }
         }
       }
@@ -5263,6 +5293,12 @@
             "state" : "translated",
             "value" : "%@ konnte nicht umbenannt werden. %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo cambiar el nombre de %@. %@"
+          }
         }
       }
     },
@@ -5872,8 +5908,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar mueve un elemento a Eliminados. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
+            "state" : "needs_review",
+            "value" : "Eliminar mueve un elemento a Eliminados recientemente. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
           }
         }
       }
@@ -8398,6 +8434,12 @@
             "state" : "translated",
             "value" : "Wähle für eBraille eine Brailleschrift und fülle «Autor*in», «Erstellt von», «Copyright-Datum» und «Vollständiges Dokument» aus. Gib das Datum als Jahr, Jahr und Monat oder vollständiges Datum ein, etwa 2026, 2026-04 oder 2026-04-17."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para eBraille, selecciona un código braille e introduce el autor, el productor, la fecha de copyright y si la exportación contiene el documento completo. Introduce la fecha como un año, un año y un mes o una fecha completa, por ejemplo, 2026, 2026-04 o 2026-04-17."
+          }
         }
       }
     },
@@ -8597,6 +8639,12 @@
             "state" : "translated",
             "value" : "Deutsche Basisschrift (Grad 0)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Braille alemán, grado 0 (Basisschrift)"
+          }
         }
       }
     },
@@ -8613,6 +8661,12 @@
             "state" : "translated",
             "value" : "Deutsche Vollschrift (Grad 1)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Braille alemán, grado 1 (Vollschrift)"
+          }
         }
       }
     },
@@ -8628,6 +8682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deutsche Kurzschrift (Grad 2)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Braille alemán, grado 2 (Kurzschrift)"
           }
         }
       }
@@ -14324,6 +14384,12 @@
             "state" : "translated",
             "value" : "Zuletzt gelöscht, %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminados recientemente, %@"
+          }
         }
       }
     },
@@ -16553,6 +16619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tableOfContents aktiviert ein Word-Inhaltsverzeichnis. Lass das Feld weg, wenn du keines möchtest. Optionale Felder sind title (1 bis 128 Zeichen in einer Zeile; Standard: Inhaltsverzeichnis), minimumLevel (Standard: 1), maximumLevel (Standard: 3), pageNumbers (Standard: true) und pageBreakAfter (Standard: true). Überschriftenebenen müssen zwischen 1 und 6 liegen, wobei minimumLevel nicht grösser als maximumLevel sein darf. Das Inhaltsverzeichnis folgt auf den einleitenden Titel und einen erkannten Untertitel. Beide sind von den Einträgen ausgeschlossen. Eine gewöhnliche Überschrift der Ebene 2 bleibt ein Eintrag, wenn nicht beide Stile title und subtitle definiert sind. Zusammenstellungen verwenden ihre endgültigen Überschriftenebenen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tableOfContents activa una tabla de contenido en Word cuando está presente; omítelo para no incluirla. Sus campos opcionales son title (de 1 a 128 caracteres en una sola línea; por defecto, Table of Contents, traducido al idioma de la app), minimumLevel (por defecto, 1), maximumLevel (por defecto, 3), pageNumbers (por defecto, true) y pageBreakAfter (por defecto, true). Los niveles de encabezado deben estar entre 1 y 6, y minimumLevel no puede ser mayor que maximumLevel. La tabla de contenido aparece después del título inicial y de cualquier subtítulo reconocido, sin incluir ninguno de los dos entre sus entradas. Un encabezado normal de nivel 2 sigue siendo una entrada si los estilos title y subtitle no están ambos definidos. Las compilaciones utilizan sus niveles de encabezado finales de exportación."
           }
         }
       }
