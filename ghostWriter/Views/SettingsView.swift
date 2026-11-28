@@ -260,7 +260,6 @@ struct SettingsView: View {
                 supportSection
 
                 Section {
-                    LabeledContent("Version", value: appVersion)
                     Button("Why ghostWriter?") {
                         showingWhyGhostWriter = true
                     }
@@ -284,6 +283,7 @@ struct SettingsView: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(copyright)
+                        Text(appVersion)
                     }
                 }
             }
@@ -363,7 +363,7 @@ struct SettingsView: View {
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return "\(version) (\(build))"
+        return String(localized: "Version \(version) (\(build))", comment: "App version followed by its build number in the About footer.")
     }
 
     private var supportSection: some View {

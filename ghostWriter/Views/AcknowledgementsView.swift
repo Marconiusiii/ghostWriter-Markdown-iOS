@@ -7,12 +7,11 @@ struct AcknowledgementsView: View {
         NavigationStack {
             List {
                 Section("Spanish translation") {
-                    Text(verbatim: "Jose María Ortiz")
-                    Text(verbatim: "Mónica Montes")
+                    Text("Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation.")
                 }
 
-                Section("German translation") {
-                    Text("Thank you to Jonas Pauchard for helping with the German translation.")
+                Section("German and Swiss German translations") {
+                    Text("Thank you to Jonas Pauchard for helping with the German and Swiss German translations.")
                 }
 
                 Section("ZIPFoundation") {
