@@ -1,0 +1,839 @@
+{
+  "  * Nested bullet": {
+    "spanish": "  * Viñeta anidada",
+    "provenance": "new AI draft"
+  },
+  "![Alt text](https://example.com/image.jpg)": {
+    "spanish": "![Texto alternativo](https://example.com/image.jpg)",
+    "provenance": "new AI draft"
+  },
+  "![Tactile map](map.svg \"tactile\")": {
+    "spanish": "![Mapa táctil](map.svg \"tactile\")",
+    "provenance": "new AI draft"
+  },
+  "# Heading 1": {
+    "spanish": "# Encabezado 1",
+    "provenance": "new AI draft"
+  },
+  "## Heading 2": {
+    "spanish": "## Encabezado 2",
+    "provenance": "new AI draft"
+  },
+  "### Heading 3": {
+    "spanish": "### Encabezado 3",
+    "provenance": "new AI draft"
+  },
+  "%@ is not downloaded yet. Try again when it is available in Files.": {
+    "spanish": "%@ aún no se ha descargado. Vuelve a intentarlo cuando esté disponible en Archivos.",
+    "provenance": "new AI draft"
+  },
+  "%@ must be an object.": {
+    "spanish": "%@ debe ser un objeto.",
+    "provenance": "new AI draft"
+  },
+  "%@.%@ must be between %lf and %lf.": {
+    "spanish": "%@.%@ debe estar entre %lf y %lf.",
+    "provenance": "new AI draft"
+  },
+  "%@.alignment must be left, center, or right.": {
+    "spanish": "%@.alignment debe ser left, center o right.",
+    "provenance": "new AI draft"
+  },
+  "%@.alignment must be left, center, right, or justify.": {
+    "spanish": "%@.alignment debe ser left, center, right o justify.",
+    "provenance": "new AI draft"
+  },
+  "%@.color must contain six hexadecimal digits, without #.": {
+    "spanish": "%@.color debe contener seis dígitos hexadecimales, sin #.",
+    "provenance": "new AI draft"
+  },
+  "%@.font must be a font name of 1 to 128 characters without control characters.": {
+    "spanish": "%@.font debe ser un nombre de fuente de 1 a 128 caracteres, sin caracteres de control.",
+    "provenance": "new AI draft"
+  },
+  "%@.template must be at most 1024 characters on one line.": {
+    "spanish": "%@.template debe tener como máximo 1024 caracteres en una sola línea.",
+    "provenance": "new AI draft"
+  },
+  "%@.text must be at most 1024 characters on one line.": {
+    "spanish": "%@.text debe tener como máximo 1024 caracteres en una sola línea.",
+    "provenance": "new AI draft"
+  },
+  "* First bullet": {
+    "spanish": "* Primera viñeta",
+    "provenance": "new AI draft"
+  },
+  "* Second bullet": {
+    "spanish": "* Segunda viñeta",
+    "provenance": "new AI draft"
+  },
+  "***bold and italic***": {
+    "spanish": "***negrita y cursiva***",
+    "provenance": "new AI draft"
+  },
+  "**bold**": {
+    "spanish": "**negrita**",
+    "provenance": "new AI draft"
+  },
+  "*italic*": {
+    "spanish": "*cursiva*",
+    "provenance": "new AI draft"
+  },
+  "- [ ] Unchecked task": {
+    "spanish": "- [ ] Tarea sin completar",
+    "provenance": "new AI draft"
+  },
+  "- [x] Completed task": {
+    "spanish": "- [x] Tarea completada",
+    "provenance": "new AI draft"
+  },
+  "1. First item": {
+    "spanish": "1. Primer elemento",
+    "provenance": "new AI draft"
+  },
+  "2. Second item": {
+    "spanish": "2. Segundo elemento",
+    "provenance": "new AI draft"
+  },
+  "<u>underlined</u>": {
+    "spanish": "<u>subrayado</u>",
+    "provenance": "new AI draft"
+  },
+  "> This is a quote": {
+    "spanish": "> Esto es una cita",
+    "provenance": "new AI draft"
+  },
+  ">> Nested quote": {
+    "spanish": ">> Cita anidada",
+    "provenance": "new AI draft"
+  },
+  "__bold__": {
+    "spanish": "__negrita__",
+    "provenance": "new AI draft"
+  },
+  "_italic_": {
+    "spanish": "_cursiva_",
+    "provenance": "new AI draft"
+  },
+  "`inline code`": {
+    "spanish": "`código en línea`",
+    "provenance": "new AI draft"
+  },
+  "A dash or asterisk for bullets, a number and period for numbered lists. Pressing Return continues the list, and pressing Return on an empty item ends it. Indent two spaces to nest.": {
+    "spanish": "Usa un guion o un asterisco para las viñetas, y un número seguido de un punto para las listas numeradas. Al pulsar Retorno, la lista continúa; al pulsarlo en un elemento vacío, la lista termina. Añade una sangría de dos espacios para anidar elementos.",
+    "provenance": "new AI draft"
+  },
+  "A sentence with a note.[^source]\n\n[^source]: Publication details.": {
+    "spanish": "Una frase con una nota.[^source]\n\n[^source]: Datos de la publicación.",
+    "provenance": "new AI draft"
+  },
+  "An unknown error occurred.": {
+    "spanish": "Se ha producido un error desconocido.",
+    "provenance": "new AI draft"
+  },
+  "Block Quote": {
+    "spanish": "Cita en bloque",
+    "provenance": "new AI draft"
+  },
+  "Blockquotes begin with a greater-than sign. A horizontal rule is three or more dashes alone on a line.": {
+    "spanish": "Las citas en bloque empiezan con un signo mayor que. Una línea horizontal se crea con tres o más guiones en una línea independiente.",
+    "provenance": "new AI draft"
+  },
+  "Blocks": {
+    "spanish": "Bloques",
+    "provenance": "new AI draft"
+  },
+  "Bold": {
+    "spanish": "Negrita",
+    "provenance": "new AI draft"
+  },
+  "Bulleted List": {
+    "spanish": "Lista con viñetas",
+    "provenance": "new AI draft"
+  },
+  "character": {
+    "spanish": "carácter",
+    "provenance": "new AI draft"
+  },
+  "characters": {
+    "spanish": "caracteres",
+    "provenance": "new AI draft"
+  },
+  "Check %@: %@": {
+    "spanish": "Comprueba %@: %@",
+    "provenance": "new AI draft"
+  },
+  "Check the stylesheet field values and version.": {
+    "spanish": "Comprueba los valores de los campos y la versión de la hoja de estilo.",
+    "provenance": "new AI draft"
+  },
+  "Choose a JSON file in Word Stylesheets.": {
+    "spanish": "Elige un archivo JSON en Word Stylesheets.",
+    "provenance": "new AI draft"
+  },
+  "Code Block": {
+    "spanish": "Bloque de código",
+    "provenance": "new AI draft"
+  },
+  "Code Blocks": {
+    "spanish": "Bloques de código",
+    "provenance": "new AI draft"
+  },
+  "Column %lld": {
+    "spanish": "Columna %lld",
+    "provenance": "new AI draft"
+  },
+  "Completed:": {
+    "spanish": "Completada:",
+    "provenance": "new AI draft"
+  },
+  "Emphasis": {
+    "spanish": "Énfasis",
+    "provenance": "new AI draft"
+  },
+  "Folder name": {
+    "spanish": "Nombre de la carpeta",
+    "provenance": "new AI draft"
+  },
+  "Folder Name": {
+    "spanish": "Nombre de la carpeta",
+    "provenance": "new AI draft"
+  },
+  "Footnote": {
+    "spanish": "Nota al pie",
+    "provenance": "new AI draft"
+  },
+  "Footnote ": {
+    "spanish": "Nota al pie ",
+    "provenance": "new AI draft"
+  },
+  "Footnote %lld: ": {
+    "spanish": "Nota al pie %lld: ",
+    "provenance": "new AI draft"
+  },
+  "Footnote inserted.": {
+    "spanish": "Nota al pie insertada.",
+    "provenance": "new AI draft"
+  },
+  "Footnote text": {
+    "spanish": "Texto de la nota al pie",
+    "provenance": "new AI draft"
+  },
+  "Footnote…": {
+    "spanish": "Nota al pie…",
+    "provenance": "new AI draft"
+  },
+  "Heading %lld": {
+    "spanish": "Encabezado %lld",
+    "provenance": "new AI draft"
+  },
+  "Headings": {
+    "spanish": "Encabezados",
+    "provenance": "new AI draft"
+  },
+  "Horizontal Rule": {
+    "spanish": "Línea horizontal",
+    "provenance": "new AI draft"
+  },
+  "HTML export": {
+    "spanish": "Exportación HTML",
+    "provenance": "new AI draft"
+  },
+  "Import Markdown or plain-text files saved as UTF-8, Word documents saved as .docx, or PowerPoint presentations saved as .pptx.": {
+    "spanish": "Importa archivos Markdown o de texto sin formato guardados como UTF-8, documentos de Word guardados como .docx o presentaciones de PowerPoint guardadas como .pptx.",
+    "provenance": "new AI draft"
+  },
+  "Inline Code": {
+    "spanish": "Código en línea",
+    "provenance": "new AI draft"
+  },
+  "Italic": {
+    "spanish": "Cursiva",
+    "provenance": "new AI draft"
+  },
+  "Large Print": {
+    "spanish": "Letra grande",
+    "provenance": "new AI draft"
+  },
+  "let note = \"ghostWriter\"": {
+    "spanish": "let note = \"ghostWriter\"",
+    "provenance": "new AI draft"
+  },
+  "line": {
+    "spanish": "línea",
+    "provenance": "new AI draft"
+  },
+  "Line %lld": {
+    "spanish": "Línea %lld",
+    "provenance": "new AI draft"
+  },
+  "lines": {
+    "spanish": "líneas",
+    "provenance": "new AI draft"
+  },
+  "Link text": {
+    "spanish": "Texto del enlace",
+    "provenance": "new AI draft"
+  },
+  "Links and images": {
+    "spanish": "Enlaces e imágenes",
+    "provenance": "new AI draft"
+  },
+  "Lists": {
+    "spanish": "Listas",
+    "provenance": "new AI draft"
+  },
+  "metadata.%@ must be at most 1024 characters on one line.": {
+    "spanish": "metadata.%@ debe tener como máximo 1024 caracteres en una sola línea.",
+    "provenance": "new AI draft"
+  },
+  "New document settings": {
+    "spanish": "Ajustes de documentos nuevos",
+    "provenance": "new AI draft"
+  },
+  "New documents": {
+    "spanish": "Documentos nuevos",
+    "provenance": "new AI draft"
+  },
+  "No status information selected": {
+    "spanish": "No se ha seleccionado información de estado",
+    "provenance": "new AI draft"
+  },
+  "None selected": {
+    "spanish": "Sin seleccionar",
+    "provenance": "new AI draft"
+  },
+  "Not completed:": {
+    "spanish": "No completada:",
+    "provenance": "new AI draft"
+  },
+  "Numbered List": {
+    "spanish": "Lista numerada",
+    "provenance": "new AI draft"
+  },
+  "Omit %@.%@ instead of setting it to null.": {
+    "spanish": "Omite %@.%@ en lugar de asignarle null.",
+    "provenance": "new AI draft"
+  },
+  "Omit thematicBreak.text unless behavior is separator.": {
+    "spanish": "Omite thematicBreak.text a menos que behavior sea separator.",
+    "provenance": "new AI draft"
+  },
+  "One to six number signs followed by a space.": {
+    "spanish": "De uno a seis signos de almohadilla seguidos de un espacio.",
+    "provenance": "new AI draft"
+  },
+  "Page margins must leave at least 72 points of content width and height.": {
+    "spanish": "Los márgenes de página deben dejar al menos 72 puntos de ancho y de alto para el contenido.",
+    "provenance": "new AI draft"
+  },
+  "page.%@ must be between %lf and %lf points.": {
+    "spanish": "page.%@ debe estar entre %lf y %lf puntos.",
+    "provenance": "new AI draft"
+  },
+  "paragraphAfterHeading.firstLineIndent must be between 0 and 720 points.": {
+    "spanish": "paragraphAfterHeading.firstLineIndent debe estar entre 0 y 720 puntos.",
+    "provenance": "new AI draft"
+  },
+  "paragraphAfterHeading.headingLevels must contain distinct heading levels from 1 to 6.": {
+    "spanish": "paragraphAfterHeading.headingLevels debe contener niveles de encabezado distintos, entre 1 y 6.",
+    "provenance": "new AI draft"
+  },
+  "Paragraphs": {
+    "spanish": "Párrafos",
+    "provenance": "new AI draft"
+  },
+  "PDF export": {
+    "spanish": "Exportación PDF",
+    "provenance": "new AI draft"
+  },
+  "Pipes between cells, with a divider row of dashes beneath the header. Colons in the divider row set alignment. Screen readers read these as real tables, so headers matter.": {
+    "spanish": "Usa barras verticales entre las celdas y una fila separadora de guiones debajo de los encabezados. Los dos puntos de la fila separadora establecen la alineación. Los lectores de pantalla reconocen estas estructuras como tablas, por lo que los encabezados son importantes.",
+    "provenance": "new AI draft"
+  },
+  "Press Return twice to start a new paragraph, leaving one empty line between paragraphs. Pressing Return once usually continues the same paragraph when Markdown is rendered or exported.": {
+    "spanish": "Pulsa Retorno dos veces para empezar un párrafo nuevo y dejar una línea vacía entre párrafos. Al pulsar Retorno una sola vez, normalmente se continúa el mismo párrafo al renderizar o exportar el Markdown.",
+    "provenance": "new AI draft"
+  },
+  "Quotes and Rules": {
+    "spanish": "Citas y líneas horizontales",
+    "provenance": "new AI draft"
+  },
+  "Return to ": {
+    "spanish": "Volver a ",
+    "provenance": "new AI draft"
+  },
+  "selected character": {
+    "spanish": "carácter seleccionado",
+    "provenance": "new AI draft"
+  },
+  "selected characters": {
+    "spanish": "caracteres seleccionados",
+    "provenance": "new AI draft"
+  },
+  "selected word": {
+    "spanish": "palabra seleccionada",
+    "provenance": "new AI draft"
+  },
+  "selected words": {
+    "spanish": "palabras seleccionadas",
+    "provenance": "new AI draft"
+  },
+  "sentence": {
+    "spanish": "frase",
+    "provenance": "new AI draft"
+  },
+  "sentences": {
+    "spanish": "frases",
+    "provenance": "new AI draft"
+  },
+  "Single markers give italics, double markers give bold, and triple markers combine both. Underlined text uses u tags. Two tildes give strikethrough, and backticks mark inline code.": {
+    "spanish": "Los marcadores simples producen cursiva, los dobles producen negrita y los triples combinan ambas. El texto subrayado utiliza etiquetas u. Dos virgulillas indican texto tachado, y los acentos graves delimitan el código en línea.",
+    "provenance": "new AI draft"
+  },
+  "Slide %lld": {
+    "spanish": "Diapositiva %lld",
+    "provenance": "new AI draft"
+  },
+  "Strikethrough": {
+    "spanish": "Tachado",
+    "provenance": "new AI draft"
+  },
+  "Table of Contents": {
+    "spanish": "Tabla de contenido",
+    "provenance": "new AI draft"
+  },
+  "tableOfContents levels must be from 1 to 6, with minimumLevel no greater than maximumLevel.": {
+    "spanish": "Los niveles de tableOfContents deben estar entre 1 y 6, y minimumLevel no puede ser mayor que maximumLevel.",
+    "provenance": "new AI draft"
+  },
+  "tableOfContents.title must contain 1 to 128 characters on one line.": {
+    "spanish": "tableOfContents.title debe contener de 1 a 128 caracteres en una sola línea.",
+    "provenance": "new AI draft"
+  },
+  "Task List": {
+    "spanish": "Lista de tareas",
+    "provenance": "new AI draft"
+  },
+  "The bundled ghostWriter Help Manual could not be found.": {
+    "spanish": "No se ha encontrado el Manual de ayuda de ghostWriter incluido en la app.",
+    "provenance": "new AI draft"
+  },
+  "The file is no longer available. Choose another stylesheet or Standard Word output.": {
+    "spanish": "El archivo ya no está disponible. Elige otra hoja de estilo o Formato estándar de Word.",
+    "provenance": "new AI draft"
+  },
+  "The ghostWriter Help Manual could not be installed.": {
+    "spanish": "No se ha podido instalar el Manual de ayuda de ghostWriter.",
+    "provenance": "new AI draft"
+  },
+  "The selected file could not be attached.": {
+    "spanish": "No se ha podido adjuntar el archivo seleccionado.",
+    "provenance": "new AI draft"
+  },
+  "The stylesheet is no longer available.": {
+    "spanish": "La hoja de estilo ya no está disponible.",
+    "provenance": "new AI draft"
+  },
+  "The table of contents could not be paginated. Turn off Table of Contents and export again.": {
+    "spanish": "No se ha podido calcular la paginación de la tabla de contenido. Desactiva Tabla de contenido y vuelve a exportar.",
+    "provenance": "new AI draft"
+  },
+  "The Word Stylesheet format is invalid. Check quotes, commas, and brackets.": {
+    "spanish": "El formato de la hoja de estilo de Word no es válido. Comprueba las comillas, las comas y los corchetes.",
+    "provenance": "new AI draft"
+  },
+  "The Word Stylesheet must be 64 KiB or smaller.": {
+    "spanish": "La hoja de estilo de Word debe ocupar 64 KiB o menos.",
+    "provenance": "new AI draft"
+  },
+  "The Word Stylesheet must contain an object.": {
+    "spanish": "La hoja de estilo de Word debe contener un objeto.",
+    "provenance": "new AI draft"
+  },
+  "thematicBreak.behavior must be separator, omit, or pageBreak.": {
+    "spanish": "thematicBreak.behavior debe ser separator, omit o pageBreak.",
+    "provenance": "new AI draft"
+  },
+  "thematicBreak.text must contain 1 to 128 characters on one line.": {
+    "spanish": "thematicBreak.text debe contener de 1 a 128 caracteres en una sola línea.",
+    "provenance": "new AI draft"
+  },
+  "This is the first paragraph.\n\nThis is the second paragraph.": {
+    "spanish": "Este es el primer párrafo.\n\nEste es el segundo párrafo.",
+    "provenance": "new AI draft"
+  },
+  "Three backticks before and after the code, with an optional language name on the opening fence.": {
+    "spanish": "Tres acentos graves antes y después del código, con un nombre de lenguaje opcional en la línea de apertura.",
+    "provenance": "new AI draft"
+  },
+  "Unclosed placeholder in %@.": {
+    "spanish": "Hay un marcador de posición sin cerrar en %@.",
+    "provenance": "new AI draft"
+  },
+  "Unknown setting: %@.%@.": {
+    "spanish": "Ajuste desconocido: %@.%@.",
+    "provenance": "new AI draft"
+  },
+  "Unmatched placeholder braces in %@.": {
+    "spanish": "Hay llaves de marcador de posición sin pareja en %@.",
+    "provenance": "new AI draft"
+  },
+  "Unsupported placeholder {{%@}} in %@.": {
+    "spanish": "Marcador de posición no admitido: {{%@}} en %@.",
+    "provenance": "new AI draft"
+  },
+  "Use app setting": {
+    "spanish": "Usar el ajuste de la app",
+    "provenance": "new AI draft"
+  },
+  "Use either %@.template or %@.text and pageNumber, not both.": {
+    "spanish": "Usa %@.template o bien %@.text y pageNumber, pero no ambos.",
+    "provenance": "new AI draft"
+  },
+  "Use the same label in the reference and its definition. Indent additional lines of the note by four spaces or a tab.": {
+    "spanish": "Usa la misma etiqueta en la referencia y en su definición. Añade cuatro espacios o una tabulación al principio de las líneas adicionales de la nota.",
+    "provenance": "new AI draft"
+  },
+  "Use today’s date": {
+    "spanish": "Usar la fecha de hoy",
+    "provenance": "new AI draft"
+  },
+  "version must be 1.": {
+    "spanish": "version debe ser 1.",
+    "provenance": "new AI draft"
+  },
+  "word": {
+    "spanish": "palabra",
+    "provenance": "new AI draft"
+  },
+  "words": {
+    "spanish": "palabras",
+    "provenance": "new AI draft"
+  },
+  "| Bold | **text** |": {
+    "spanish": "| Negrita | **texto** |",
+    "provenance": "new AI draft"
+  },
+  "| Feature | Syntax |": {
+    "spanish": "| Función | Sintaxis |",
+    "provenance": "new AI draft"
+  },
+  "| Italic | *text* |": {
+    "spanish": "| Cursiva | *texto* |",
+    "provenance": "new AI draft"
+  },
+  "~~strikethrough~~": {
+    "spanish": "~~tachado~~",
+    "provenance": "new AI draft"
+  },
+  "You can read this manual in the Library or open it from the ghostWriter Help Manual button in Help. Your Library copy is editable, so you can try a Markdown example right here or add a note of your own.": {
+    "spanish": "Puedes leer este manual en la Biblioteca o abrirlo con el botón Manual de ayuda de ghostWriter de Ayuda. Tu copia de la Biblioteca se puede editar, así que puedes probar aquí mismo un ejemplo de Markdown o añadir una nota.",
+    "provenance": "new AI draft"
+  },
+  "When you choose Back after editing, choose Save to keep your changes, Don’t Save to discard them, or Cancel to keep reading and editing. You can also save as you go with File Actions > Save Now.": {
+    "spanish": "Al elegir Atrás después de editar, selecciona Guardar para conservar los cambios, No guardar para descartarlos o Cancelar para seguir leyendo y editando. También puedes guardar mientras trabajas mediante Acciones de archivo > Guardar ahora.",
+    "provenance": "new AI draft"
+  },
+  "Markdown lets you format a document as you write in plain text. You can type a heading or a list using a few punctuation marks, then choose Render to read the formatted result.": {
+    "spanish": "Markdown te permite dar formato a un documento mientras escribes en texto sin formato. Puedes crear un encabezado o una lista con unos pocos signos de puntuación y después elegir Renderizar para leer el resultado con formato.",
+    "provenance": "new AI draft"
+  },
+  "Press Return twice to start a new paragraph. The blank line tells Markdown where one paragraph ends and the next begins.": {
+    "spanish": "Pulsa Retorno dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente.",
+    "provenance": "new AI draft"
+  },
+  "For a heading, type a number sign and a space before the words, as in # Meeting notes. Within that section, you could use ## Decisions and ## Next steps. Each additional number sign takes you one level deeper, up to Heading 6.": {
+    "spanish": "Para crear un encabezado, escribe una almohadilla y un espacio antes del texto, como en # Notas de la reunión. Dentro de esa sección, puedes usar ## Decisiones y ## Próximos pasos. Cada almohadilla adicional aumenta el nivel, hasta Encabezado 6.",
+    "provenance": "new AI draft"
+  },
+  "Put two asterisks on each side of a word for bold, or one on each side for italic. To start a list, type a hyphen and a space for bullets or 1. and a space for numbered items.": {
+    "spanish": "Pon dos asteriscos a cada lado de una palabra para escribirla en negrita, o uno a cada lado para escribirla en cursiva. Para empezar una lista, escribe un guion y un espacio para las viñetas, o 1. y un espacio para los elementos numerados.",
+    "provenance": "new AI draft"
+  },
+  "You can also choose formatting from Insert. For examples you can copy into your document, open File Actions > Markdown Reference.": {
+    "spanish": "También puedes elegir el formato desde Insertar. Para consultar ejemplos que puedes copiar en el documento, abre Acciones de archivo > Referencia de Markdown.",
+    "provenance": "new AI draft"
+  },
+  "Choose New in the Library to create a document in your current folder. To return to something you’ve written, select its name in the Library.": {
+    "spanish": "Elige Nuevo en la Biblioteca para crear un documento en la carpeta actual. Para volver a algo que hayas escrito, selecciona su nombre en la Biblioteca.",
+    "provenance": "new AI draft"
+  },
+  "Choose New Folder to create a folder in your current location. When you create a folder, you can choose how you’d like to name the documents you create there. Enter the folder name, then choose an option under “New documents.”": {
+    "spanish": "Elige Nueva carpeta para crear una carpeta en la ubicación actual. Al crearla, puedes elegir cómo se nombrarán los documentos que crees en ella. Introduce el nombre de la carpeta y elige una opción en \"Documentos nuevos\".",
+    "provenance": "new AI draft"
+  },
+  "“Use app setting” follows your choice under “When Starting a New Document” in Settings.": {
+    "spanish": "\"Usar el ajuste de la app\" sigue la opción elegida en \"Al iniciar un documento nuevo\" en Ajustes.",
+    "provenance": "new AI draft"
+  },
+  "“Ask for a name” lets you enter a name each time you create a document in this folder.": {
+    "spanish": "\"Pedir un nombre\" te permite introducir un nombre cada vez que creas un documento en esta carpeta.",
+    "provenance": "new AI draft"
+  },
+  "“Use today’s date” names each new document in this folder with the current date.": {
+    "spanish": "\"Usar la fecha de hoy\" asigna la fecha actual como nombre de cada documento nuevo de esta carpeta.",
+    "provenance": "new AI draft"
+  },
+  "You can change this at any time. Open the folder’s actions and choose “New document settings.”": {
+    "spanish": "Puedes cambiar esta opción en cualquier momento. Abre las acciones de la carpeta y elige \"Ajustes de documentos nuevos\".",
+    "provenance": "new AI draft"
+  },
+  "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.": {
+    "spanish": "Para incorporar un archivo existente, abre la carpeta donde quieras guardarlo y elige Importar. Puedes seleccionar archivos Markdown, texto sin formato, Word o PowerPoint. Los archivos de Word y PowerPoint se convierten a Markdown. Si ya existe un archivo con el mismo nombre, se añade un número al nombre de la copia importada.",
+    "provenance": "new AI draft"
+  },
+  "You can use Insert as you write or select words you’ve already written and apply formatting to them. For example, to link the words “meeting agenda” to a website, select those words and choose Insert > Link. They’ll be filled in as the link text. Enter the web address as the destination.": {
+    "spanish": "Puedes usar Insertar mientras escribes o seleccionar palabras ya escritas y darles formato. Por ejemplo, para enlazar las palabras \"orden del día\" a un sitio web, selecciónalas y elige Insertar > Enlace. Aparecerán como texto del enlace. Introduce la dirección web como destino.",
+    "provenance": "new AI draft"
+  },
+  "To organize information into a table, choose Table in Insert and enter the number of columns and rows. Count the header row as your first row. For a schedule with a header and three appointments, enter four rows.": {
+    "spanish": "Para organizar información en una tabla, elige Tabla en Insertar e introduce el número de columnas y filas. Cuenta la fila de encabezados como la primera fila. Para un horario con un encabezado y tres citas, introduce cuatro filas.",
+    "provenance": "new AI draft"
+  },
+  "Open File Actions when you want to save, share, find and replace text, or look up Markdown syntax. Opening File Actions dismisses the keyboard. Choose Cancel to close the sheet.": {
+    "spanish": "Abre Acciones de archivo para guardar, compartir, buscar y reemplazar texto o consultar la sintaxis de Markdown. Al abrir Acciones de archivo, se oculta el teclado. Elige Cancelar para cerrar el panel.",
+    "provenance": "new AI draft"
+  },
+  "If someone gives you a line number to review, choose File Actions > Jump to Line. Enter the number and choose Jump to place the cursor on that line.": {
+    "spanish": "Si alguien te indica un número de línea para revisar, abre Acciones de archivo > Ir a la línea. Introduce el número y elige Ir para colocar el cursor en esa línea.",
+    "provenance": "new AI draft"
+  },
+  "Footnotes": {
+    "spanish": "Notas al pie",
+    "provenance": "new AI draft"
+  },
+  "A footnote gives you a place for a source or a side comment while keeping the sentence easy to follow. Place the cursor where you want the reference, choose Insert > Footnote, enter the note, and choose Insert. The first note adds a Footnotes heading at the end of your document. You can rename that heading and edit the definitions beneath it. Your cursor stays just after the reference so you can keep writing.": {
+    "spanish": "Una nota al pie te permite añadir una fuente o un comentario sin dificultar la lectura de la frase. Coloca el cursor donde quieras la referencia, elige Insertar > Nota al pie, escribe la nota y elige Insertar. La primera nota añade un encabezado Notas al pie al final del documento. Puedes cambiar ese encabezado y editar las definiciones que aparecen debajo. El cursor permanece justo después de la referencia para que puedas seguir escribiendo.",
+    "provenance": "new AI draft"
+  },
+  "You can also type a footnote yourself. For example, add [^map] after a walking direction. On a separate line, type [^map]: Route checked against the city trail map. The label connects the direction to its source. For a longer note, indent each continuation line by four spaces or a tab.": {
+    "spanish": "También puedes escribir una nota al pie directamente. Por ejemplo, añade [^map] después de una indicación de una ruta a pie. En una línea aparte, escribe [^map]: Ruta comprobada con el mapa de senderos de la ciudad. La etiqueta conecta la indicación con su fuente. Para una nota más larga, añade cuatro espacios o una tabulación al principio de cada línea de continuación.",
+    "provenance": "new AI draft"
+  },
+  "In Render, HTML, and EPUB, follow a reference to its entry in the numbered list of notes. If the first note is cited twice, its references are 1a and 1b. To resume at the second reference, choose the return arrow labeled 1b. Its link name is “Return to 1b.” PDF collects notes at the end of each source document. Word places editable footnotes on the page containing the first reference. When combining documents, each document’s labels refer to its own notes.": {
+    "spanish": "En Renderizar, HTML y EPUB, sigue una referencia para ir a su entrada en la lista numerada de notas. Si la primera nota se cita dos veces, sus referencias son 1a y 1b. Para volver a la segunda referencia, elige la flecha de retorno etiquetada como 1b. El nombre de su enlace es \"Volver a 1b\". PDF reúne las notas al final de cada documento de origen. Word coloca las notas al pie editables en la página que contiene la primera referencia. Al combinar documentos, las etiquetas de cada documento se refieren a sus propias notas.",
+    "provenance": "new AI draft"
+  },
+  "Outline lists the headings you’ve written, in document order, along with their levels. If you’re taking meeting notes and want to add a decision, choose Outline, then your Decisions heading. The cursor moves there so you can continue writing.": {
+    "spanish": "Esquema muestra los encabezados que has escrito, en el orden del documento y con sus niveles. Si estás tomando notas de una reunión y quieres añadir una decisión, elige Esquema y después el encabezado Decisiones. El cursor se desplaza allí para que puedas seguir escribiendo.",
+    "provenance": "new AI draft"
+  },
+  "Choose Render when you’d like to read the formatted document. You can navigate its headings, read a table, or follow a footnote and return to the sentence it came from.": {
+    "spanish": "Elige Renderizar para leer el documento con formato. Puedes navegar por sus encabezados, leer una tabla o seguir una nota al pie y volver a la frase de la que procede.",
+    "provenance": "new AI draft"
+  },
+  "ghostWriter saves your writing after you pause typing and when the app enters the background. Choose File Actions > Save Now for an immediate save. The Help Manual prompts you to save edits when you leave.": {
+    "spanish": "ghostWriter guarda lo que escribes después de una pausa y cuando la app pasa a segundo plano. Elige Acciones de archivo > Guardar ahora para guardar de inmediato. El Manual de ayuda te pregunta si quieres guardar los cambios al salir.",
+    "provenance": "new AI draft"
+  },
+  "Choose Settings > Files > Document Storage to select on-device or iCloud storage. Open the ghostWriter folder in Files to access your Markdown files. Use Import to copy documents from another Files provider.": {
+    "spanish": "Abre Ajustes > Archivos > Almacenamiento de documentos para elegir entre el almacenamiento del dispositivo e iCloud. Abre la carpeta ghostWriter en Archivos para acceder a tus archivos Markdown. Usa Importar para copiar documentos desde otro proveedor de Archivos.",
+    "provenance": "new AI draft"
+  },
+  "If you remember a phrase from a document, enter it in Library Search. Search checks both the filenames and the text inside your documents.": {
+    "spanish": "Si recuerdas una frase de un documento, introdúcela en la búsqueda de la Biblioteca. La búsqueda comprueba tanto los nombres de archivo como el texto de los documentos.",
+    "provenance": "new AI draft"
+  },
+  "Pin keeps documents at the beginning of the document group. In Manual order, pinned documents can be reordered within their own group.": {
+    "spanish": "Fijar mantiene los documentos al principio del grupo de documentos. En el orden Manual, los documentos fijados se pueden reordenar dentro de su propio grupo.",
+    "provenance": "new AI draft"
+  },
+  "Choose Word Count in a file’s actions to count its words, sentences, and characters. Characters include Markdown punctuation, spaces, and line breaks. You can count any individual file, including one excluded from compilations.": {
+    "spanish": "Elige Número de palabras en las acciones de un archivo para contar sus palabras, frases y caracteres. Los caracteres incluyen los signos de Markdown, los espacios y los saltos de línea. Puedes contar cualquier archivo individual, incluso uno excluido de las compilaciones.",
+    "provenance": "new AI draft"
+  },
+  "To check the length of several documents together, choose Total Word Count in their folder’s actions. The total includes Markdown files in nested folders and follows your saved compilation choices. The result shows words, sentences, characters, and the number of documents counted.": {
+    "spanish": "Para comprobar la longitud de varios documentos a la vez, elige Número total de palabras en las acciones de su carpeta. El total incluye los archivos Markdown de las subcarpetas y respeta las opciones de compilación guardadas. El resultado muestra palabras, frases, caracteres y el número de documentos contados.",
+    "provenance": "new AI draft"
+  },
+  "Choose Cancel to stop counting. Partial total lists any files the app could not read.": {
+    "spanish": "Elige Cancelar para detener el recuento. Total parcial enumera los archivos que la app no ha podido leer.",
+    "provenance": "new AI draft"
+  },
+  "Swipe left on a document for Share and Delete or right for Pin or Unpin. Retry Download appears after a failed download.": {
+    "spanish": "Desliza un documento hacia la izquierda para Compartir y Eliminar, o hacia la derecha para Fijar o Desfijar. Reintentar descarga aparece cuando falla una descarga.",
+    "provenance": "new AI draft"
+  },
+  "Swipe left on a folder for Move and Delete or right for Rename. Touch and hold an item for its full actions menu.": {
+    "spanish": "Desliza una carpeta hacia la izquierda para Mover y Eliminar, o hacia la derecha para Renombrar. Mantén pulsado un elemento para abrir su menú completo de acciones.",
+    "provenance": "new AI draft"
+  },
+  "In Settings > VoiceOver Settings, choose Editor Verbosity. Light announces list changes, indentation, and Insert actions. Full also announces completed Markdown structures. Choose Off to silence these editing announcements.": {
+    "spanish": "En Ajustes > Ajustes de VoiceOver, elige Verbosidad del editor. Medio anuncia cambios en las listas, la sangría y las acciones de Insertar. Completa también anuncia las estructuras de Markdown terminadas. Elige Desactivada para silenciar estos anuncios de edición.",
+    "provenance": "new AI draft"
+  },
+  "Use File List Verbosity to choose Creation Dates, Modified Dates, and Compilation Status for Library rows. Compilation Status shows a circled checkmark or minus and reports Included in Compilations or Excluded from Compilations.": {
+    "spanish": "Usa Verbosidad de la lista de archivos para elegir Fechas de creación, Fechas de modificación y Estado de compilación en las filas de la Biblioteca. Estado de compilación muestra una marca de verificación o un signo menos dentro de un círculo y anuncia Incluido en las compilaciones o Excluido de las compilaciones.",
+    "provenance": "new AI draft"
+  },
+  "Turn on Heading Swipe Navigation to move between headings in the editor. With the three-finger gestures available, swipe right for the next heading or left for the previous heading. Braille Screen Input uses its own gestures.": {
+    "spanish": "Activa Navegación por encabezados con deslizamiento para moverte entre los encabezados del editor. Con los gestos de tres dedos disponibles, desliza hacia la derecha para ir al siguiente encabezado o hacia la izquierda para ir al anterior. La entrada braille en pantalla utiliza sus propios gestos.",
+    "provenance": "new AI draft"
+  },
+  "Open VoiceOver Actions on a file, folder, or open folder’s heading for its commands.": {
+    "spanish": "Abre las acciones de VoiceOver en un archivo, una carpeta o el encabezado de una carpeta abierta para acceder a sus comandos.",
+    "provenance": "new AI draft"
+  },
+  "Choose where you’d like to begin under When App Opens. You can start in the Library, create a new document, or pick up where you left off in your last document. When Starting a New Document sets the default naming choice.": {
+    "spanish": "Elige dónde empezar en Al abrir la app. Puedes empezar en la Biblioteca, crear un documento nuevo o retomar el último documento donde lo dejaste. Al iniciar un documento nuevo establece la opción predeterminada para nombrarlo.",
+    "provenance": "new AI draft"
+  },
+  "Under Editing, choose Indentation, Automatic Lists, and Keyboard Shortcuts. Under Appearance, choose Theme and Editor Font.": {
+    "spanish": "En Edición, elige Sangría, Listas automáticas y Atajos de teclado. En Apariencia, elige Tema y Fuente del editor.",
+    "provenance": "new AI draft"
+  },
+  "Enable Status Bar and choose Customize Status Bar to select the information below the editor. Turn on Sentences to show the sentence count. Enable Render Sound to play a sound when rendering.": {
+    "spanish": "Activa Barra de estado y elige Personalizar barra de estado para seleccionar la información que aparece debajo del editor. Activa Frases para mostrar su recuento. Activa Sonido de renderizado para reproducir un sonido al renderizar.",
+    "provenance": "new AI draft"
+  },
+  "Under Export, choose Use smart punctuation and Thematic separator. Choose Set eBraille Defaults for metadata to reuse in new exports.": {
+    "spanish": "En Exportar, elige Usar puntuación inteligente y Separador temático. Elige Establecer valores predeterminados de eBraille para reutilizar los metadatos en nuevas exportaciones.",
+    "provenance": "new AI draft"
+  },
+  "To combine several documents into one output, use Export Compilation… on their folder.": {
+    "spanish": "Para combinar varios documentos en un único archivo de salida, elige Exportar compilación… en su carpeta.",
+    "provenance": "new AI draft"
+  },
+  "A compilation brings several documents together in one file. For example, you can keep a separate file for each meeting and share the month’s notes as one PDF. Choose Export Compilation… in the folder’s context menu or VoiceOver Actions. Inside an open folder, you can use its heading actions. Enter a name for the exported file and choose a format.": {
+    "spanish": "Una compilación reúne varios documentos en un solo archivo. Por ejemplo, puedes guardar un archivo por reunión y compartir las notas del mes como un único PDF. Elige Exportar compilación… en el menú contextual de la carpeta o en sus acciones de VoiceOver. Dentro de una carpeta abierta, puedes usar las acciones de su encabezado. Introduce un nombre para el archivo exportado y elige un formato.",
+    "provenance": "new AI draft"
+  },
+  "Use the switches in Files and folders to select what to include. Expand a folder to choose individual items inside it. Turn off a folder to leave out everything inside it for this export. If you turn it back on, your individual selections are restored.": {
+    "spanish": "Usa los interruptores de Archivos y carpetas para seleccionar qué incluir. Expande una carpeta para elegir archivos individuales. Desactiva una carpeta para excluir todo su contenido de esta exportación. Si vuelves a activarla, se restauran las selecciones individuales.",
+    "provenance": "new AI draft"
+  },
+  "Turn on Settings > Export > Use smart punctuation to convert straight quotes and apostrophes to curly marks and three periods to an ellipsis (…). It applies to individual and compilation exports in every format.": {
+    "spanish": "Activa Ajustes > Exportar > Usar puntuación inteligente para convertir las comillas y los apóstrofos rectos en tipográficos, y tres puntos en un signo de puntos suspensivos (…). Se aplica a las exportaciones individuales y a las compilaciones en todos los formatos.",
+    "provenance": "new AI draft"
+  },
+  "Review the result before publication. The conversion uses surrounding text to interpret punctuation and can mistake unusual quotations, leading apostrophes, abbreviations, or measurement marks. Review multilingual text for quotation style and spacing.": {
+    "spanish": "Revisa el resultado antes de publicarlo. La conversión usa el texto circundante para interpretar la puntuación y puede confundir citas poco habituales, apóstrofos iniciales, abreviaturas o símbolos de medida. Revisa el estilo de las comillas y el espaciado en los textos multilingües.",
+    "provenance": "new AI draft"
+  },
+  "When exporting HTML or PDF, turn on Table of Contents before choosing Export and share…. The toggle is off by default and is also available for compilations. The contents uses all nonempty heading levels in their final exported order, omits the opening title, and is omitted if no entries remain. HTML places a collapsed Table of Contents disclosure after the opening title. Activate its summary to show or hide the nested heading links. PDF adds linked entries with final page numbers and begins the remaining content on a new page after the contents. A following Heading 2 is an ordinary contents entry in these formats.": {
+    "spanish": "Al exportar a HTML o PDF, activa Tabla de contenido antes de elegir Exportar y compartir…. El interruptor está desactivado por defecto y también está disponible para las compilaciones. La tabla utiliza todos los niveles de encabezado no vacíos en su orden final de exportación, omite el título inicial y no se incluye si no quedan entradas. HTML coloca una sección desplegable Tabla de contenido después del título inicial, cerrada por defecto. Activa su resumen para mostrar u ocultar los enlaces de encabezados anidados. PDF añade entradas enlazadas con los números de página finales y comienza el contenido restante en una página nueva después de la tabla. En estos formatos, un Encabezado 2 que siga al título es una entrada normal de la tabla de contenido.",
+    "provenance": "new AI draft"
+  },
+  "HTML preserves document structure, embeds supported attached images, and retains image descriptions. Choose Standard or ghostWriter with the HTML style picker when exporting a document or compilation. The ghostWriter style automatically follows the reader’s light or dark appearance. Its styling is included in the exported file and works offline. Text size follows the app used to open it.": {
+    "spanish": "HTML conserva la estructura del documento, incrusta las imágenes adjuntas compatibles y mantiene sus descripciones. Elige Estándar o ghostWriter en el selector de estilo HTML al exportar un documento o una compilación. El estilo ghostWriter sigue automáticamente la apariencia clara u oscura del lector. Su formato se incluye en el archivo exportado y funciona sin conexión. El tamaño del texto depende de la app utilizada para abrirlo.",
+    "provenance": "new AI draft"
+  },
+  "Word and PowerPoint": {
+    "spanish": "Word y PowerPoint",
+    "provenance": "new AI draft"
+  },
+  "Choose Import in the Library and select a .docx file. Headings, lists, tables, quotations, code, links, and footnotes convert to Markdown. Bold, italic, strikethrough, and underline carry over. Underline uses the <u> tag.": {
+    "spanish": "Elige Importar en la Biblioteca y selecciona un archivo .docx. Los encabezados, las listas, las tablas, las citas, el código, los enlaces y las notas al pie se convierten a Markdown. Se conservan la negrita, la cursiva, el tachado y el subrayado. El subrayado utiliza la etiqueta <u>.",
+    "provenance": "new AI draft"
+  },
+  "Your imported copy keeps footnote references in the text and collects their definitions at the end. Tracked changes read as they would with the edits accepted.": {
+    "spanish": "La copia importada conserva las referencias a notas al pie en el texto y reúne sus definiciones al final. El control de cambios se interpreta como si se hubieran aceptado las modificaciones.",
+    "provenance": "new AI draft"
+  },
+  "Attached images are saved alongside the Markdown file with their descriptions. If an image needs a description, the import result identifies it so you can add one.": {
+    "spanish": "Las imágenes adjuntas se guardan junto al archivo Markdown con sus descripciones. Si una imagen necesita una descripción, el resultado de la importación la identifica para que puedas añadirla.",
+    "provenance": "new AI draft"
+  },
+  "You can continue working with the structure you set up in Markdown. Use Word’s heading navigation to move between sections, edit list items, or add rows to a table. The first row contains your column headings. Links and text formatting carry over, and quotes and code blocks have their own paragraph styles.": {
+    "spanish": "Puedes seguir trabajando con la estructura que has creado en Markdown. Usa la navegación por encabezados de Word para moverte entre secciones, editar elementos de listas o añadir filas a una tabla. La primera fila contiene los encabezados de columna. Se conservan los enlaces y el formato del texto, y las citas y el código tienen sus propios estilos de párrafo.",
+    "provenance": "new AI draft"
+  },
+  "Task items begin with Completed or Not completed. Markdown footnotes become editable Word footnotes. Repeated references point to the same note.": {
+    "spanish": "Los elementos de las listas de tareas empiezan por Completada o No completada. Las notas al pie de Markdown se convierten en notas al pie editables de Word. Las referencias repetidas apuntan a la misma nota.",
+    "provenance": "new AI draft"
+  },
+  "Choose Word Stylesheet in the exporter to apply a named JSON stylesheet.": {
+    "spanish": "Elige Hoja de estilo de Word en el exportador para aplicar una hoja de estilo JSON con nombre.",
+    "provenance": "new AI draft"
+  },
+  "A Word stylesheet lets you reuse formatting across documents. For example, you could give a set of handouts larger type and wider line spacing. When exporting a document or compilation, choose Large Print, Standard Word output, or your own stylesheet in the Word Stylesheet picker. Your choice carries over to the next Word export.": {
+    "spanish": "Una hoja de estilo de Word te permite reutilizar el formato en distintos documentos. Por ejemplo, puedes dar un tamaño de letra mayor y un interlineado más amplio a unos materiales de lectura. Al exportar un documento o una compilación, elige Letra grande, Formato estándar de Word o tu propia hoja de estilo en el selector Hoja de estilo de Word. Tu elección se mantiene para la siguiente exportación a Word.",
+    "provenance": "new AI draft"
+  },
+  "To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.": {
+    "spanish": "Para añadir tu propia hoja de estilo, abre primero las opciones de exportación a Word. En Archivos, abre la carpeta Word Stylesheets de la ubicación de almacenamiento activa de ghostWriter y coloca allí el archivo JSON. Dale un nombre que puedas reconocer en el selector. También puedes usar un archivo word-theme.json existente.",
+    "provenance": "new AI draft"
+  },
+  "Optional title and subtitle definitions format only an opening Heading 1 immediately followed by Heading 2, allowing blank lines. Both definitions must be present. When the pair qualifies, its Heading 1 supplies the title even if the filename is different. Any intervening content, a missing definition, or a missing heading leaves both headings with standard formatting. They remain Word Heading 1 and Heading 2 for structure and heading navigation.": {
+    "spanish": "Las definiciones opcionales title y subtitle solo dan formato a un Encabezado 1 inicial seguido inmediatamente por un Encabezado 2, permitiendo líneas vacías entre ambos. Deben estar presentes las dos definiciones. Cuando se cumplen estas condiciones, el Encabezado 1 proporciona el título aunque el nombre del archivo sea distinto. Si hay contenido intermedio, falta una definición o falta un encabezado, ambos encabezados conservan el formato estándar. Siguen siendo Encabezado 1 y Encabezado 2 de Word para la estructura y la navegación por encabezados.",
+    "provenance": "new AI draft"
+  },
+  "In compilations, only the first source document can supply the opening title and subtitle pair. Preserve individual document heading structure must be on. Use headings from the source text for the pair.": {
+    "spanish": "En las compilaciones, solo el primer documento de origen puede proporcionar el par inicial de título y subtítulo. Debe estar activada la opción Conservar la estructura de encabezados de cada documento. Utiliza los encabezados del texto de origen para ese par.",
+    "provenance": "new AI draft"
+  },
+  "Every style sheet must contain version with the number 1. Optional top-level fields are body, headings, quote, code, list, table, page, title, subtitle, thematicBreak, header, footer, differentFirstPage, paragraphAfterHeading, metadata, and tableOfContents. Use the exact field names and capitalization. The headings object accepts keys 1 through 6, written in quotes, to style the resulting Word heading levels after any compilation heading changes.": {
+    "spanish": "Todas las hojas de estilo deben contener version con el número 1. Los campos opcionales de nivel superior son body, headings, quote, code, list, table, page, title, subtitle, thematicBreak, header, footer, differentFirstPage, paragraphAfterHeading, metadata y tableOfContents. Usa los nombres exactos de los campos y respeta las mayúsculas y minúsculas. El objeto headings acepta claves del 1 al 6, escritas entre comillas, para dar estilo a los niveles de encabezado resultantes de Word después de los cambios de nivel de las compilaciones.",
+    "provenance": "new AI draft"
+  },
+  "Keep the JSON file at or below 64 KiB. Include only the settings you want to change. Unknown fields, unsupported versions, incorrect value types, and out-of-range values prevent Word export and produce an error. Correct the named setting in word-theme.json and export again, or choose Standard Word output. JSON requires double quotes around field names and text values; comments and trailing commas are not allowed.": {
+    "spanish": "El archivo JSON debe ocupar 64 KiB o menos. Incluye solo los ajustes que quieras cambiar. Los campos desconocidos, las versiones no admitidas, los tipos de valor incorrectos y los valores fuera de rango impiden exportar a Word y producen un error. Corrige el ajuste indicado en word-theme.json y vuelve a exportar, o elige Formato estándar de Word. JSON requiere comillas dobles alrededor de los nombres de campo y los valores de texto; no admite comentarios ni comas finales.",
+    "provenance": "new AI draft"
+  },
+  "The table of contents includes links. In Word, update the entire table after opening or editing the document to calculate its page numbers.": {
+    "spanish": "La tabla de contenido incluye enlaces. En Word, actualiza toda la tabla después de abrir o editar el documento para calcular sus números de página.",
+    "provenance": "new AI draft"
+  },
+  "widowControl asks Word to keep at least two paragraph lines together at the top and bottom of a page. keepLinesTogether asks Word to keep a paragraph on one page when it fits. These differ from keepWithNext, which keeps a paragraph with the next paragraph. Set them on body or on a specific paragraph style. Word determines pagination using the fonts and page settings available when the document is opened.": {
+    "spanish": "widowControl pide a Word que mantenga al menos dos líneas de párrafo juntas en la parte superior e inferior de una página. keepLinesTogether pide a Word que mantenga un párrafo en una sola página cuando quepa. Son distintas de keepWithNext, que mantiene un párrafo junto al siguiente. Establécelas en body o en un estilo de párrafo concreto. Word determina la paginación según las fuentes y los ajustes de página disponibles al abrir el documento.",
+    "provenance": "new AI draft"
+  },
+  "paragraphAfterHeading contains headingLevels, a nonempty array of distinct numbers from 1 to 6, and firstLineIndent, a number from 0 to 720 points. For example, set headingLevels to [1, 2] and firstLineIndent to 0 to remove indentation from the first body paragraph after Heading 1 or Heading 2 while body.firstLineIndent supplies the normal indent. Blank paragraphs are ignored. A new heading replaces the previous heading; a list, table, quote, code block, image, or thematic break ends the rule. The rule applies to body paragraphs within the same source document. Heading levels are the resulting Word levels after compilation heading changes.": {
+    "spanish": "paragraphAfterHeading contiene headingLevels, una matriz no vacía de números distintos del 1 al 6, y firstLineIndent, un número de 0 a 720 puntos. Por ejemplo, establece headingLevels en [1, 2] y firstLineIndent en 0 para quitar la sangría del primer párrafo de texto después de Encabezado 1 o Encabezado 2, mientras body.firstLineIndent proporciona la sangría normal. Las líneas vacías se ignoran. Un nuevo encabezado sustituye al anterior; una lista, tabla, cita, bloque de código, separador temático o imagen pone fin a la regla. La regla se aplica a los párrafos de texto del mismo documento de origen. Los niveles de encabezado son los niveles finales de Word después de los cambios de nivel de la compilación.",
+    "provenance": "new AI draft"
+  },
+  "For placeholders, give header or footer a template instead of text and pageNumber. A template accepts up to 1024 characters on one line, with placeholders {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}}, and {{date}}. Names are case-sensitive. Unknown placeholders and unmatched double braces are errors. Existing text remains literal and never expands placeholders.": {
+    "spanish": "Para usar marcadores de posición, asigna una template a header o footer en lugar de text y pageNumber. Una plantilla acepta hasta 1024 caracteres en una sola línea, con los marcadores {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}} y {{date}}. Los nombres distinguen mayúsculas y minúsculas. Los marcadores desconocidos y las llaves sin pareja producen errores. El texto existente sigue siendo literal y nunca expande marcadores.",
+    "provenance": "new AI draft"
+  },
+  "metadata accepts optional title, subtitle, and author strings, each at most 1024 characters on one line. The title placeholder uses metadata.title or the export title when omitted. Subtitle and author use the corresponding metadata values, or empty text when omitted. Metadata supplies export information without inserting a title page or changing Markdown. It is separate from the title and subtitle paragraph styles. Missing values leave surrounding template punctuation in place. The date placeholder is the export date in UTC, written as YYYY-MM-DD.": {
+    "spanish": "metadata acepta cadenas opcionales title, subtitle y author, cada una de hasta 1024 caracteres en una sola línea. El marcador title utiliza metadata.title o, si se omite, el título de exportación. Subtitle y author utilizan los valores de metadatos correspondientes o texto vacío si se omiten. Los metadatos proporcionan información de exportación sin insertar una portada ni cambiar el Markdown. Son independientes de los estilos de párrafo title y subtitle. Cuando falta un valor, se conserva la puntuación que rodea al marcador en la plantilla. El marcador date es la fecha de exportación en UTC, escrita como YYYY-MM-DD.",
+    "provenance": "new AI draft"
+  },
+  "The pageNumber placeholder creates a Word PAGE field. heading1 and heading2 create Word STYLEREF fields that use the exported Heading 1 and Heading 2 styles. In Word print layout, these look for the first matching heading on the page, then preceding pages, then following pages. A heading level absent from the document produces empty text. Word evaluates these fields as it lays out the document; other readers or previews may show cached values. Update fields in Word before final printing or sharing. Optional title and subtitle formatting retains heading structure and therefore still participates in heading fields.": {
+    "spanish": "El marcador pageNumber crea un campo PAGE de Word. heading1 y heading2 crean campos STYLEREF de Word que utilizan los estilos Encabezado 1 y Encabezado 2 exportados. En la vista de diseño de impresión de Word, buscan el primer encabezado coincidente de la página, después en las páginas anteriores y, por último, en las siguientes. Un nivel de encabezado ausente del documento produce texto vacío. Word evalúa estos campos al distribuir el documento en páginas; otros lectores o vistas previas pueden mostrar valores guardados en caché. Actualiza los campos en Word antes de la impresión o distribución final. El formato opcional de título y subtítulo conserva la estructura de encabezados y, por tanto, también participa en estos campos.",
+    "provenance": "new AI draft"
+  },
+  "Paragraph styles accept firstLineIndent in points from 0 to 720, plus true or false for pageBreakBefore, pageBreakAfter, keepWithNext, widowControl, and keepLinesTogether. Omit a property to inherit its value. Page break after inserts a page break after the paragraph. The table object does not accept pageBreakBefore or pageBreakAfter; page breaks are not inserted inside table cells. Heading styles can use keepWithNext to stay with the following paragraph.": {
+    "spanish": "Los estilos de párrafo aceptan firstLineIndent en puntos de 0 a 720, además de true o false para pageBreakBefore, pageBreakAfter, keepWithNext, widowControl y keepLinesTogether. Omite una propiedad para heredar su valor. Page break after inserta un salto de página después del párrafo. El objeto table no acepta pageBreakBefore ni pageBreakAfter; no se insertan saltos de página dentro de las celdas de tabla. Los estilos de encabezado pueden usar keepWithNext para mantenerse junto al párrafo siguiente.",
+    "provenance": "new AI draft"
+  },
+  "Set differentFirstPage to true to leave the first page's header and footer blank. Headers, footers, and page numbering apply to the whole exported document, including compilations. Header and footer distances are 18 points from the page edge; leave sufficient page margins for their text. Use heading placeholders for running chapter headings.": {
+    "spanish": "Establece differentFirstPage en true para dejar vacíos el encabezado y el pie de la primera página. Los encabezados, pies y la numeración de páginas se aplican a todo el documento exportado, incluidas las compilaciones. Las distancias del encabezado y del pie son de 18 puntos desde el borde de la página; deja suficiente margen para su texto. Usa marcadores de encabezado para repetir los títulos de capítulo en los encabezados o pies de página.",
+    "provenance": "new AI draft"
+  },
+  "To turn a slide deck into notes you can edit, choose Import and select the .pptx file. Choose the content you want, then Import as Markdown. You can select several presentations at once. Each becomes a separate document in the current folder.": {
+    "spanish": "Para convertir una presentación en notas que puedas editar, elige Importar y selecciona el archivo .pptx. Elige el contenido que quieras y después Importar como Markdown. Puedes seleccionar varias presentaciones a la vez. Cada una se convierte en un documento separado en la carpeta actual.",
+    "provenance": "new AI draft"
+  },
+  "Select slide text, tables, images, speaker notes, formatting, and links as needed. Additional choices include hidden slides, decorative images, slide numbers, dates, and headers and footers. For speaker notes with slide titles, select Speaker notes and turn off Slide text, Tables, and Images.": {
+    "spanish": "Selecciona texto de diapositivas, tablas, imágenes, notas del orador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del orador con los títulos de las diapositivas, selecciona Notas del orador y desactiva Texto de las diapositivas, Tablas e Imágenes.",
+    "provenance": "new AI draft"
+  },
+  "A title slide supplies Heading 1. Other slide titles become Heading 2. Untitled slides use their original slide number. Speaker notes follow three asterisks on their own line.": {
+    "spanish": "Una diapositiva de título proporciona un Encabezado 1. Los demás títulos de diapositiva se convierten en Encabezado 2. Las diapositivas sin título utilizan su número original. Las notas del orador aparecen después de tres asteriscos en una línea independiente.",
+    "provenance": "new AI draft"
+  },
+  "Lists keep their nesting. Merged tables become labeled rows. Images retain available descriptions. Review object order in slides with multiple columns.": {
+    "spanish": "Las listas conservan sus niveles de anidación. Las tablas con celdas combinadas se convierten en filas con etiquetas. Las imágenes conservan las descripciones disponibles. Revisa el orden de los objetos en las diapositivas con varias columnas.",
+    "provenance": "new AI draft"
+  },
+  "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries.": {
+    "spanish": "Usa un archivo .pptx sin protección por contraseña de hasta 512 MiB, con un máximo de 500 diapositivas y 4.096 entradas internas.",
+    "provenance": "new AI draft"
+  },
+  "PowerPoint keeps bulleted and numbered lists, including nested levels. Task lists become list items beginning with Completed or Not completed. Links remain clickable, including links inside table cells. Quotes become paragraphs introduced by Quote, and code blocks become monospaced text without syntax highlighting.": {
+    "spanish": "PowerPoint conserva las listas con viñetas y numeradas, incluidos sus niveles anidados. Las listas de tareas se convierten en elementos que empiezan por Completada o No completada. Los enlaces siguen siendo activables, incluidos los de las celdas de tabla. Las citas se convierten en párrafos precedidos de Cita, y los bloques de código se convierten en texto monoespaciado sin resaltado de sintaxis.",
+    "provenance": "new AI draft"
+  },
+  "PowerPoint allows up to four included images per slide. If a slide contains too much text, too many images, or a table that is too wide or tall, divide the content with another level 2 heading.": {
+    "spanish": "PowerPoint permite hasta cuatro imágenes incluidas por diapositiva. Si una diapositiva contiene demasiado texto, demasiadas imágenes o una tabla demasiado ancha o alta, divide el contenido con otro encabezado de nivel 2.",
+    "provenance": "new AI draft"
+  },
+  "Light": {
+    "spanish": "Claro",
+    "context": "Appearance theme: light colors, not the editor verbosity setting. The approved Medio wording is retained for verbosity.",
+    "provenance": "new context-specific AI draft"
+  }
+}
