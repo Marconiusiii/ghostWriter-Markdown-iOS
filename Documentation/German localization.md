@@ -1,6 +1,6 @@
 # German localization
 
-German interface and Help translations use standard German spelling with ß and informal "du". Drafts are available in the app for review. Translator approval is recorded separately from compilation and automated testing.
+German interface and Help translations use standard German spelling with ß and informal "du". The final six wording items were approved by Jonas Pauchard on 30 November 2026 for both German and Swiss German. Translator approval is recorded separately from compilation and automated testing.
 
 ## German for Switzerland
 
@@ -63,6 +63,14 @@ python3 Scripts/generate-help-manual.py
 ```
 
 The importer deliberately rejects reapplying this snapshot after its drafts have changed. The regression tests reconstruct the baseline in temporary directories.
+
+### Final email approval, 30 November 2026
+
+Jonas approved the six final strings unchanged for German and Swiss German: the German/Swiss acknowledgments heading, both translator thank-you sentences, Rename Folder, Selected, and the image-attachment error. Their catalog review states and ledger entries now record that approval.
+
+The two image-insertion commands reuse previously approved labels with an added ellipsis. Their review flags were reconciled without requesting another translation review. The combined copyright/version footer was administratively accepted by Marco, separately from Jonas's six-string approval. The obsolete deletion entry remains Resolved in the ledger and is not a pending translator question.
+
+These updates change review metadata only. The 30 November 2026 archive, version 1.8.0 build 12, already contains the approved wording and does not need rebuilding for this approval. Distribution validation and device testing remain separate release checks.
 
 ## Validation
 

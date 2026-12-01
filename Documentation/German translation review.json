@@ -11196,5 +11196,104 @@
     "context" : "Library shortcut announcement. Placeholder: localized deleted-item count.",
     "status" : "Approved",
     "notes" : "Library shortcut announcement after consistent naming. Placeholder: localized count such as “3 gelöschte Objekte”. This draft needs review.\n\nLooks good."
+  },
+  "DE-ab38f7081f6bb971" : {
+    "id" : "DE-ab38f7081f6bb971",
+    "kind" : "catalog",
+    "key" : "German and Swiss German translations",
+    "sheet" : "Interface",
+    "english" : "German and Swiss German translations",
+    "german" : "Übersetzungen für Deutsch und Deutsch (Schweiz)",
+    "context" : "Acknowledgements heading for the German and Swiss German translator.",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-d7ea15da2d42031f" : {
+    "id" : "DE-d7ea15da2d42031f",
+    "kind" : "catalog",
+    "key" : "Thank you to Jonas Pauchard for helping with the German and Swiss German translations.",
+    "sheet" : "Interface",
+    "english" : "Thank you to Jonas Pauchard for helping with the German and Swiss German translations.",
+    "german" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante.",
+    "context" : "Thanks to Jonas Pauchard for both German variants. Keep his name unchanged.",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-97785e92b37dffc7" : {
+    "id" : "DE-97785e92b37dffc7",
+    "kind" : "catalog",
+    "key" : "Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation.",
+    "sheet" : "Interface",
+    "english" : "Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation.",
+    "german" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung.",
+    "context" : "Thanks to the Spanish translators. Keep both names unchanged.",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-bdc920759892a09e" : {
+    "id" : "DE-bdc920759892a09e",
+    "kind" : "catalog",
+    "key" : "Rename Folder",
+    "sheet" : "Interface",
+    "english" : "Rename Folder",
+    "german" : "Ordner umbenennen",
+    "context" : "LibraryView.swift:338",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-cf57a66717140f73" : {
+    "id" : "DE-cf57a66717140f73",
+    "kind" : "catalog",
+    "key" : "Selected",
+    "sheet" : "Interface",
+    "english" : "Selected",
+    "german" : "Ausgewählt",
+    "context" : "MarkdownInsertionView.swift:114",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-8438d7c9be6fb141" : {
+    "id" : "DE-8438d7c9be6fb141",
+    "kind" : "catalog",
+    "key" : "The selected image could not be attached.",
+    "sheet" : "Interface",
+    "english" : "The selected image could not be attached.",
+    "german" : "Das ausgewählte Bild konnte nicht angehängt werden.",
+    "context" : "MarkdownInsertionView.swift:103",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Jonas Pauchard approved all six final strings by email as written and confirmed that they work unchanged for the Swiss variant."
+  },
+  "DE-28a5f4c6fb0718cf" : {
+    "id" : "DE-28a5f4c6fb0718cf",
+    "kind" : "catalog",
+    "key" : "Image from Files…",
+    "sheet" : "Interface",
+    "english" : "Image from Files…",
+    "german" : "Bild aus Dateien …",
+    "context" : "InsertActionsView.swift:27",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Reconciled with the previously translator-approved label without an ellipsis. Only the command ellipsis differs; no new translator review required. Reconciliation approved by Marco."
+  },
+  "DE-951f712c2e83c078" : {
+    "id" : "DE-951f712c2e83c078",
+    "kind" : "catalog",
+    "key" : "Image from Photo Library…",
+    "sheet" : "Interface",
+    "english" : "Image from Photo Library…",
+    "german" : "Bild aus der Fotomediathek …",
+    "context" : "InsertActionsView.swift:28",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Reconciled with the previously translator-approved label without an ellipsis. Only the command ellipsis differs; no new translator review required. Reconciliation approved by Marco."
+  },
+  "DE-cb665e15354a51e1" : {
+    "id" : "DE-cb665e15354a51e1",
+    "kind" : "catalog",
+    "key" : "© %@ Marco Salsiccia, Version %@ (%@)",
+    "sheet" : "Interface",
+    "english" : "© %@ Marco Salsiccia, Version %@ (%@)",
+    "german" : "© %1$@ Marco Salsiccia, Version %2$@ (%3$@)",
+    "context" : "About footer: copyright year, creator, app version, and build number in one text element. Keep the name unchanged.",
+    "status" : "Approved",
+    "notes" : "2026-11-30: Administrative reconciliation approved by Marco. Footer combines copyright, author, Version, and version/build placeholders; not part of the six strings reviewed by Jonas. No displayed wording changed."
   }
 }

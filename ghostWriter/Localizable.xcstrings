@@ -8608,13 +8608,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Übersetzungen für Deutsch und Deutsch (Schweiz)"
           }
         },
@@ -9815,13 +9815,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bild aus Dateien …"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bild aus Dateien …"
           }
         },
@@ -9861,13 +9861,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bild aus der Fotomediathek …"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bild aus der Fotomediathek …"
           }
         },
@@ -14490,13 +14490,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ordner umbenennen"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ordner umbenennen"
           }
         },
@@ -15073,13 +15073,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ausgewählt"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ausgewählt"
           }
         },
@@ -16973,13 +16973,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vielen Dank an Jonas Pauchard für seine Hilfe bei der deutschen Übersetzung und der Schweizer Variante."
           }
         },
@@ -17020,13 +17020,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vielen Dank an Jose María Ortiz und Mónica Montes für ihre Hilfe bei der spanischen Übersetzung."
           }
         },
@@ -17894,13 +17894,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Das ausgewählte Bild konnte nicht angehängt werden."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Das ausgewählte Bild konnte nicht angehängt werden."
           }
         },
@@ -21077,13 +21077,13 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "© %1$@ Marco Salsiccia, Version %2$@ (%3$@)"
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "© %1$@ Marco Salsiccia, Version %2$@ (%3$@)"
           }
         },
