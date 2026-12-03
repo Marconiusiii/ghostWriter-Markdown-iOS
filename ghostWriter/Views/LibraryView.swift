@@ -348,60 +348,73 @@ struct LibraryView: View {
     // MARK: - Header
 
     /// The screen's reading order, written in the order it should be heard:
-    /// app heading, Settings, New Document, then the Documents heading with the
-    /// controls that act on that list directly beneath it.
+    /// app heading, Settings, New Document, New Folder, Import, Recently Deleted,
+    /// then the Documents heading and its list controls.
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ghostWriter Markdown")
-                .font(.largeTitle.bold())
-                .foregroundStyle(Color.ghostAccent)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 12) {
+                Text("ghostWriter Markdown")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(Color.ghostAccent)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            Button {
-                showingSettings = true
-            } label: {
-                Label("Settings", systemImage: "gearshape")
+                Button {
+                    showingSettings = true
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .fixedSize()
+                .keyboardShortcut(shortcut(",", modifiers: .command))
             }
-            .buttonStyle(.bordered)
-            .keyboardShortcut(shortcut(",", modifiers: .command))
 
-            // New Document is the primary action, so it comes straight after
-            // Settings rather than being buried among the list filters.
-            Button {
-                newDocument()
-            } label: {
-                Label("New", systemImage: "square.and.pencil")
-                    .frame(maxWidth: .infinity)
-            }
-            .ghostProminentButtonStyle()
-            .controlSize(.large)
-            .disabled(!store.storageAvailable)
-            .accessibilityLabel("New document")
+            HStack(spacing: 12) {
+                // New Document is the primary action, so it comes straight after
+                // Settings rather than being buried among the list filters.
+                Button {
+                    newDocument()
+                } label: {
+                    Label("New", systemImage: "square.and.pencil")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .ghostProminentButtonStyle()
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .disabled(!store.storageAvailable)
+                .accessibilityLabel("New document")
 
-            Button {
-                showingNewFolder = true
-            } label: {
-                Label("New Folder", systemImage: "folder.badge.plus")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .disabled(!store.storageAvailable)
+                Button {
+                    showingNewFolder = true
+                } label: {
+                    Label("New Folder", systemImage: "folder.badge.plus")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .disabled(!store.storageAvailable)
 
-            Button {
-                showingImporter = true
-            } label: {
-                Label("Import", systemImage: "square.and.arrow.down")
-                    .frame(maxWidth: .infinity)
+                Button {
+                    showingImporter = true
+                } label: {
+                    Label("Import", systemImage: "square.and.arrow.down")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .disabled(!store.storageAvailable)
+                .accessibilityLabel("Import document")
+                .disabled(isImporting)
+                .accessibilityHint("Copies Markdown, plain-text, Word, or PowerPoint documents into ghostWriter")
+                .keyboardShortcut(shortcut("o", modifiers: .command))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .disabled(!store.storageAvailable)
-            .accessibilityLabel("Import document")
-            .disabled(isImporting)
-            .accessibilityHint("Copies Markdown, plain-text, Word, or PowerPoint documents into ghostWriter")
-            .keyboardShortcut(shortcut("o", modifiers: .command))
 
             Button {
                 showingRecentlyDeleted = true
