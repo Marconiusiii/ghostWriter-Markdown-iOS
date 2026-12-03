@@ -92,6 +92,22 @@ A temporary native rendered presentation is the simpler initial option for maxim
 
 ## Shared editor toolbar follow-up
 
+### Approved Render placement beside the heading
+
+Render now follows the document heading in a native HStack at the trailing edge. Back remains above it. Outline, Insert, and File Actions retain equal flexible columns in the row below. Heading semantics, full accessible name, and action handlers are unchanged.
+
+The arm64 Simulator build and diff check passed. On iPhone 18 Pro, the Welcome title wrapped to two lines at Text Size 3 with the keyboard hidden. At Text Size 7 with the keyboard visible, the title visually truncated while its full accessible name remained present, and Render and all three lower actions remained visible. Device Hub exposed Back, heading, Render, Outline, Insert, and File Actions in order. Activating Render opened the Rendered screen. Text Size was restored to 3. This placement was not separately rechecked on Duo or iPad, and spoken VoiceOver remains unverified.
+
+### Approved single-row correction
+
+The subsequent approved correction replaces the left-aligned two-row/vertical action layouts with one HStack. Each native button receives an equal flexible column. Back and the explicit document heading remain above it; Render, Outline, Insert, and File Actions remain directly present in that order. Button names, handlers, and minimum label dimensions are unchanged.
+
+The arm64 Simulator build and diff check passed. Device Hub screenshots showed all four controls evenly distributed across one row on the open Duo and iPhone 18 Pro, with the keyboard visible, at Text Size settings 3 and 7. The accessibility tree exposed Back, the document heading, and the four named buttons in the intended order. Text Size was restored to 3. The long heading visually truncated at the larger iPhone text size but retained its full accessible name. Spoken VoiceOver and physical touch exploration were not tested. Changing the Duo hinge slider to 0 did not visibly produce the closed outer display, so closed-Duo verification remains incomplete; the slider was restored to 180. No alternative layout was introduced in response.
+
+### Rejected toolbar history
+
+This toolbar implementation was rejected by the user and removed. It changed the approved control order, removed the explicit screen heading, and hid actions in overflow. The correction restores the original header and action-row hierarchy exactly, with only icon presentation and minimum 44-point label dimensions added to the four action buttons. Back, the heading, all action names and handlers, and the existing heading context actions are restored. The corrected arm64 Simulator build and source comparison passed; spoken VoiceOver behavior has not been retested. The observations below describe the rejected implementation, not the current interface.
+
 Replaced the stacked editor heading and action rows with a native navigation toolbar shared by iPhone, iPad, and Duo. Render retains visible text in the leading area. Outline, Insert, and File Actions use their existing labeled native controls with icon presentation in the trailing area. The system controls overflow. Back continues to call the existing guarded close action. Compilation inclusion is available from the native document-title menu and File Actions.
 
 ### Observed final layout

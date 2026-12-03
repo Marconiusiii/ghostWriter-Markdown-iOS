@@ -133,7 +133,6 @@ struct EditorView: View {
     @Environment(DocumentLibraryMetadataStore.self) private var libraryMetadata
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
         document: Document,
@@ -174,34 +173,8 @@ struct EditorView: View {
         renderWorkspace
         .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
         .background(Color.editorBackground)
-        .navigationTitle(displayTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Back", systemImage: "chevron.backward") { closeEditor() }
-                    .keyboardShortcut(shortcut("w", modifiers: .command))
-            }
-            ToolbarItem(placement: .topBarLeading) {
-                renderButton.labelStyle(.titleOnly)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                outlineButton.labelStyle(.iconOnly)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                insertButton.labelStyle(.iconOnly)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                fileActionsMenu.labelStyle(.iconOnly)
-            }
-        }
-        .toolbarTitleMenu {
-            if !isHelpManual, let url = fileURL ?? saveController.currentURL {
-                Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
-            }
-        }
+        .navigationBarHidden(true)
+        .navigationBarBackButtonHidden(isHelpManual)
         .interactiveDismissDisabled(isHelpManual)
         .accessibilityAction(.escape) { closeEditor() }
         .alert("Save changes to ghostWriter Help Manual?", isPresented: $showingManualSavePrompt) {
@@ -390,13 +363,7 @@ struct EditorView: View {
 
     private var editingContent: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !statusMessage.isEmpty {
-                Text(statusMessage)
-                    .font(.footnote)
-                    .foregroundStyle(Color.ghostMuted)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 4)
-            }
+            header
             editor.disabled(manualSaveInProgress)
                 .accessibilityFocused($editorHasVoiceOverFocus)
             if settings.statusBarEnabled, statusIndex != nil { statusBar }
@@ -411,12 +378,72 @@ struct EditorView: View {
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                closeEditor()
+            } label: {
+                Label("Documents", systemImage: "chevron.left")
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Back")
+            .keyboardShortcut(shortcut("w", modifiers: .command))
+
+            HStack(spacing: 12) {
+                Text(displayTitle)
+                    .contextMenu {
+                        if !isHelpManual, let url = fileURL ?? saveController.currentURL {
+                            Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+                        }
+                    }
+                    .accessibilityActions {
+                        if !isHelpManual, let url = fileURL ?? saveController.currentURL {
+                            Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+                        }
+                    }
+                    .font(.title2.bold())
+                    .foregroundStyle(Color.ghostAccent)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                renderButton
+                    .fixedSize()
+            }
+
+            editorActions
+
+            if !statusMessage.isEmpty {
+                Text(statusMessage)
+                    .font(.footnote)
+                    .foregroundStyle(Color.ghostMuted)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+        .background(Color.panelBackground)
+    }
+
+    private var editorActions: some View {
+        HStack(spacing: 12) {
+            outlineButton
+                .frame(maxWidth: .infinity)
+            insertButton
+                .frame(maxWidth: .infinity)
+            fileActionsMenu
+                .frame(maxWidth: .infinity)
+        }
+    }
+
     private var renderButton: some View {
         Button {
             render()
         } label: {
             Label("Render", systemImage: "doc.richtext")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .ghostProminentButtonStyle()
         .accessibilityHint("Shows this document as formatted HTML")
         .keyboardShortcut(shortcut("r", modifiers: .command))
     }
@@ -427,7 +454,10 @@ struct EditorView: View {
             present { showingOutline = true }
         } label: {
             Label("Outline", systemImage: "list.bullet.indent")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .buttonStyle(.bordered)
         .accessibilityHint("Shows a list of document headings")
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
@@ -439,7 +469,10 @@ struct EditorView: View {
             beginInsertion()
         } label: {
             Label("Insert…", systemImage: "plus")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .buttonStyle(.bordered)
         .accessibilityHint("Opens list of insertable Markdown elements")
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
@@ -454,7 +487,10 @@ struct EditorView: View {
             showingFileActions = true
         } label: {
             Label("File Actions", systemImage: "ellipsis.circle")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .buttonStyle(.bordered)
         .accessibilityLabel("File actions")
         .accessibilityFocused($fileActionsHasFocus)
         .sheet(isPresented: $showingFileActions, onDismiss: finishFileActions) {
