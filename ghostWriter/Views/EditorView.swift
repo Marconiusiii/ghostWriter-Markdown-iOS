@@ -35,6 +35,9 @@ struct EditorView: View {
     @State private var pendingFindRequest: UUID?
 
     @State private var showingRendered = false
+    @State private var renderSnapshot: EditorRenderSnapshot?
+    @State private var showingRenderSheet = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showingOutline = false
     @State private var showingReference = false
     @State private var showingRename = false
@@ -168,18 +171,37 @@ struct EditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            editor.disabled(manualSaveInProgress)
-                .accessibilityFocused($editorHasVoiceOverFocus)
-            if settings.statusBarEnabled, statusIndex != nil {
-                statusBar
-            }
-        }
+        renderWorkspace
         .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
         .background(Color.editorBackground)
-        .navigationBarHidden(true)
-        .navigationBarBackButtonHidden(isHelpManual)
+        .navigationTitle(displayTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Back", systemImage: "chevron.backward") { closeEditor() }
+                    .keyboardShortcut(shortcut("w", modifiers: .command))
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                renderButton.labelStyle(.titleOnly)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                outlineButton.labelStyle(.iconOnly)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                insertButton.labelStyle(.iconOnly)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                fileActionsMenu.labelStyle(.iconOnly)
+            }
+        }
+        .toolbarTitleMenu {
+            if !isHelpManual, let url = fileURL ?? saveController.currentURL {
+                Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+            }
+        }
         .interactiveDismissDisabled(isHelpManual)
         .accessibilityAction(.escape) { closeEditor() }
         .alert("Save changes to ghostWriter Help Manual?", isPresented: $showingManualSavePrompt) {
@@ -252,10 +274,16 @@ struct EditorView: View {
         }
         .fullScreenCover(isPresented: $showingRendered) {
             RenderedHTMLView(
-                title: displayTitle,
-                markdown: text,
-                documentURL: fileURL
+                title: renderSnapshot?.title ?? displayTitle,
+                markdown: renderSnapshot?.markdown ?? text,
+                documentURL: renderSnapshot?.documentURL ?? fileURL
             )
+        }
+        .sheet(isPresented: $showingRenderSheet) {
+            if let renderSnapshot {
+                RenderedHTMLView(title: renderSnapshot.title, markdown: renderSnapshot.markdown,
+                                 documentURL: renderSnapshot.documentURL)
+            }
         }
         .sheet(isPresented: $showingOutline, onDismiss: finishCursorNavigation) {
             OutlineView(entries: OutlineBuilder.build(from: text)) { offset in
@@ -360,70 +388,26 @@ struct EditorView: View {
 
     // MARK: - Header
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                closeEditor()
-            } label: {
-                Label("Documents", systemImage: "chevron.left")
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("Back")
-            .keyboardShortcut(shortcut("w", modifiers: .command))
-
-            Text(displayTitle)
-                .contextMenu {
-                    if !isHelpManual, let url = fileURL ?? saveController.currentURL {
-                        Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
-                    }
-                }
-                .accessibilityActions {
-                    if !isHelpManual, let url = fileURL ?? saveController.currentURL {
-                        Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
-                    }
-                }
-                .font(.title2.bold())
-                .foregroundStyle(Color.ghostAccent)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            editorActions
-
+    private var editingContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if !statusMessage.isEmpty {
                 Text(statusMessage)
                     .font(.footnote)
                     .foregroundStyle(Color.ghostMuted)
-                    .accessibilityAddTraits(.updatesFrequently)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
             }
+            editor.disabled(manualSaveInProgress)
+                .accessibilityFocused($editorHasVoiceOverFocus)
+            if settings.statusBarEnabled, statusIndex != nil { statusBar }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-        .background(Color.panelBackground)
     }
 
-    @ViewBuilder
-    private var editorActions: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 12) {
-                renderButton
-                outlineButton
-                insertButton
-                fileActionsMenu
-            }
+    @ViewBuilder private var renderWorkspace: some View {
+        if #available(iOS 27.1, *), EditorRenderExperiment.current == .split {
+            EditorRenderWorkspace(snapshot: $renderSnapshot) { editingContent }
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    renderButton
-                    outlineButton
-                    Spacer(minLength: 0)
-                }
-                HStack(spacing: 12) {
-                    insertButton
-                    fileActionsMenu
-                    Spacer(minLength: 0)
-                }
-            }
+            editingContent
         }
     }
 
@@ -433,7 +417,6 @@ struct EditorView: View {
         } label: {
             Label("Render", systemImage: "doc.richtext")
         }
-        .ghostProminentButtonStyle()
         .accessibilityHint("Shows this document as formatted HTML")
         .keyboardShortcut(shortcut("r", modifiers: .command))
     }
@@ -445,7 +428,6 @@ struct EditorView: View {
         } label: {
             Label("Outline", systemImage: "list.bullet.indent")
         }
-        .buttonStyle(.bordered)
         .accessibilityHint("Shows a list of document headings")
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
@@ -458,7 +440,6 @@ struct EditorView: View {
         } label: {
             Label("Insert…", systemImage: "plus")
         }
-        .buttonStyle(.bordered)
         .accessibilityHint("Opens list of insertable Markdown elements")
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
@@ -474,7 +455,6 @@ struct EditorView: View {
         } label: {
             Label("File Actions", systemImage: "ellipsis.circle")
         }
-        .buttonStyle(.bordered)
         .accessibilityLabel("File actions")
         .accessibilityFocused($fileActionsHasFocus)
         .sheet(isPresented: $showingFileActions, onDismiss: finishFileActions) {
@@ -643,6 +623,15 @@ struct EditorView: View {
         captureCurrentEditorState()
         if settings.renderSoundEnabled { RenderSound.shared.play() }
         requestSave(announce: false)
+        if EditorRenderExperiment.current != .baseline {
+            renderSnapshot = EditorRenderSnapshot(title: displayTitle, markdown: text, documentURL: fileURL)
+            editorSession.endTextEntry()
+            if EditorRenderExperiment.current == .sheet {
+                showingRenderSheet = true
+                return
+            }
+            if #available(iOS 27.1, *), horizontalSizeClass == .regular { return }
+        }
         showingRendered = true
     }
 

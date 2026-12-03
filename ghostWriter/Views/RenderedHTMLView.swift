@@ -24,6 +24,7 @@ struct RenderedHTMLView: View {
     enum Presentation {
         case standalone
         case navigation
+        case embedded
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -31,6 +32,8 @@ struct RenderedHTMLView: View {
 
     var body: some View {
         switch presentation {
+        case .embedded:
+            HTMLWebView(html: html, baseURL: documentURL?.deletingLastPathComponent())
         case .navigation:
             renderedContent
                 .toolbar(.visible, for: .navigationBar)
