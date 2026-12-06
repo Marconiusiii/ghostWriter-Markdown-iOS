@@ -4042,6 +4042,30 @@
         }
       }
     },
+    "Close Preview" : {
+      "comment" : "Closes the rendered preview beside the Markdown editor. Draft translations need translator review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorschau schließen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorschau schliessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar vista previa"
+          }
+        }
+      }
+    },
     "Close Without Saving" : {
       "comment" : "EditorView.swift:358",
       "localizations" : {
@@ -7691,6 +7715,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluido de las compilaciones"
+          }
+        }
+      }
+    },
+    "Expand" : {
+      "comment" : "Expands the rendered document to full-screen review. Draft translations need translator review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vergrößern"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vergrössern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ampliar"
           }
         }
       }
@@ -14705,6 +14753,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zurück zu "
+          }
+        }
+      }
+    },
+    "Return to Split View" : {
+      "comment" : "Returns from full-screen review to the editor and rendered preview. Draft translations need translator review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur geteilten Ansicht"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur geteilten Ansicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volver a la vista dividida"
           }
         }
       }

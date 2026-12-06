@@ -11,6 +11,7 @@ struct EditorRenderWorkspaceTests {
     @MainActor @Observable final class Model {
         var snapshot: EditorRenderSnapshot?
         var expanded = false
+        var splitEnabled = true
         var editor: UITextView?
         var creations = 0
         var storage = HTMLWebView.Storage()
@@ -35,11 +36,55 @@ struct EditorRenderWorkspaceTests {
     private struct WorkspaceHost: View {
         @Bindable var model: Model
         var body: some View {
-            EditorRenderWorkspace(snapshot: $model.snapshot) {
+            EditorRenderWorkspace(snapshot: $model.snapshot, splitEnabled: model.splitEnabled) {
                 EditorProbe(model: model)
             }
             .frame(width: model.workspaceSize?.width, height: model.workspaceSize?.height)
         }
+    }
+
+    @Test func splitRequiresDivisionRegionAndRegularWidth() {
+        #expect(EditorRenderLayout.supportsSplit(hasDivisionRegion: true, horizontalSizeClass: .regular))
+        #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: false, horizontalSizeClass: .regular))
+        #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: true, horizontalSizeClass: .compact))
+        #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: false, horizontalSizeClass: .compact))
+        #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: true, horizontalSizeClass: nil))
+    }
+
+    @Test(arguments: [true, false])
+    func losingSplitSpaceKeepsReviewAndEditor(reopenBeforeDismissal: Bool) async throws {
+        guard #available(iOS 27.1, *) else { return }
+        let model = Model()
+        let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(\.horizontalSizeClass, .regular))
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(300))
+        let editor = try #require(model.editor)
+        editor.selectedRange = NSRange(location: 5, length: 0)
+        let snapshot = EditorRenderSnapshot(title: "Trial", markdown: editor.text, documentURL: nil)
+        model.snapshot = snapshot
+        try await Task.sleep(for: .milliseconds(300))
+        model.splitEnabled = false
+        try await Task.sleep(for: .milliseconds(700))
+        let cover = try #require(host.presentedViewController)
+        #expect(model.snapshot?.id == snapshot.id)
+        #expect(model.editor === editor)
+        #expect(model.creations == 1)
+        #expect(editor.selectedRange.location == 5)
+        if reopenBeforeDismissal {
+            model.splitEnabled = true
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(model.snapshot?.id == snapshot.id)
+        }
+        await withCheckedContinuation { continuation in
+            cover.dismiss(animated: false) { continuation.resume() }
+        }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect((model.snapshot != nil) == reopenBeforeDismissal)
+        #expect(model.editor === editor)
+        #expect(model.creations == 1)
+        #expect(editor.text == "Original paragraph")
     }
 
     @Test func openingAndClosingPreviewKeepsNativeEditorAndUndo() async throws {

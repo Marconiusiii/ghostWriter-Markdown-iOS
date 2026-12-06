@@ -36,7 +36,7 @@ struct EditorView: View {
 
     @State private var showingRendered = false
     @State private var renderSnapshot: EditorRenderSnapshot?
-    @State private var showingRenderSheet = false
+    @State private var hasDivisionRegion = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showingOutline = false
     @State private var showingReference = false
@@ -252,12 +252,6 @@ struct EditorView: View {
                 documentURL: renderSnapshot?.documentURL ?? fileURL
             )
         }
-        .sheet(isPresented: $showingRenderSheet) {
-            if let renderSnapshot {
-                RenderedHTMLView(title: renderSnapshot.title, markdown: renderSnapshot.markdown,
-                                 documentURL: renderSnapshot.documentURL)
-            }
-        }
         .sheet(isPresented: $showingOutline, onDismiss: finishCursorNavigation) {
             OutlineView(entries: OutlineBuilder.build(from: text)) { offset in
                 navigationCursorOffset = offset
@@ -371,11 +365,23 @@ struct EditorView: View {
     }
 
     @ViewBuilder private var renderWorkspace: some View {
-        if #available(iOS 27.1, *), EditorRenderExperiment.current == .split {
-            EditorRenderWorkspace(snapshot: $renderSnapshot) { editingContent }
+        if #available(iOS 27.1, *) {
+            EditorRenderWorkspace(snapshot: $renderSnapshot, splitEnabled: usesSplitPreview) { editingContent }
+                .background {
+                    Color.clear
+                        .onGeometryChange(for: Bool.self) { geometry in
+                            !geometry.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+                        } action: { hasDivisionRegion = $0 }
+                        .ignoresSafeArea(.keyboard)
+                }
         } else {
             editingContent
         }
+    }
+
+    private var usesSplitPreview: Bool {
+        EditorRenderLayout.supportsSplit(hasDivisionRegion: hasDivisionRegion,
+                                         horizontalSizeClass: horizontalSizeClass)
     }
 
     private var header: some View {
@@ -659,15 +665,12 @@ struct EditorView: View {
         captureCurrentEditorState()
         if settings.renderSoundEnabled { RenderSound.shared.play() }
         requestSave(announce: false)
-        if EditorRenderExperiment.current != .baseline {
+        editorSession.endTextEntry()
+        if usesSplitPreview {
             renderSnapshot = EditorRenderSnapshot(title: displayTitle, markdown: text, documentURL: fileURL)
-            editorSession.endTextEntry()
-            if EditorRenderExperiment.current == .sheet {
-                showingRenderSheet = true
-                return
-            }
-            if #available(iOS 27.1, *), horizontalSizeClass == .regular { return }
+            return
         }
+        renderSnapshot = nil
         showingRendered = true
     }
 

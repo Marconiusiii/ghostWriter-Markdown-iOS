@@ -1,15 +1,8 @@
 import SwiftUI
 
-/// Development-only comparison; no persisted user preference or device detection.
-enum EditorRenderExperiment {
-    case baseline, split, sheet
-
-    static var current: Self {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-DuoRenderSplit") { return .split }
-        if ProcessInfo.processInfo.arguments.contains("-DuoRenderSheet") { return .sheet }
-        #endif
-        return .baseline
+enum EditorRenderLayout {
+    static func supportsSplit(hasDivisionRegion: Bool, horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
+        hasDivisionRegion && horizontalSizeClass == .regular
     }
 }
 
@@ -24,6 +17,7 @@ struct EditorRenderSnapshot: Identifiable {
 @available(iOS 27.1, *)
 struct EditorRenderWorkspace<Editor: View>: View {
     @Binding var snapshot: EditorRenderSnapshot?
+    var splitEnabled = true
     @ViewBuilder var editor: () -> Editor
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var webViewStorage = HTMLWebView.Storage()
@@ -32,9 +26,12 @@ struct EditorRenderWorkspace<Editor: View>: View {
     @State private var previewIsExpanded = false
     @State private var isCalendarLayout = false
     @State private var keyboardIsVisible = false
+    // The cover retains its dismissal callback from presentation. Read current
+    // availability from state so reopening while reviewing is respected.
+    @State private var splitSpaceIsAvailable = true
 
     private var splitAxes: Axis.Set {
-        guard snapshot != nil, horizontalSizeClass != .compact else { return [] }
+        guard splitEnabled, snapshot != nil, horizontalSizeClass != .compact else { return [] }
         if isCalendarLayout {
             return keyboardIsVisible ? [] : .vertical
         }
@@ -46,7 +43,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
             editor()
                 .accessibilityElement(children: .contain)
         } secondary: {
-            if let snapshot, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
+            if let snapshot, splitEnabled, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
                 VStack(spacing: 0) {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 16) {
@@ -113,14 +110,27 @@ struct EditorRenderWorkspace<Editor: View>: View {
         .onChange(of: snapshot?.id) { _, _ in
             webViewStorage = HTMLWebView.Storage()
         }
+        .onChange(of: splitEnabled, initial: true) { _, enabled in
+            splitSpaceIsAvailable = enabled
+            // Keep an open review available when the inner display gives way
+            // to a compact display, without moving or recreating the editor.
+            if !enabled, snapshot != nil, !previewIsExpanded {
+                expandPreview()
+            }
+        }
         .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
             keyboardIsVisible = false
             previewIsExpanded = false
+            if !splitSpaceIsAvailable { snapshot = nil }
         }) {
             if let snapshot {
                 VStack(spacing: 0) {
                     HStack {
-                        Button("Return to Split View") { showingExpandedPreview = false }
+                        if splitEnabled {
+                            Button("Return to Split View") { showingExpandedPreview = false }
+                        } else {
+                            Button("Back") { showingExpandedPreview = false }
+                        }
                         Spacer()
                         Text("Rendered").accessibilityAddTraits(.isHeader)
                     }
@@ -139,11 +149,13 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var expandButton: some View {
-        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right") {
-            keyboardIsVisible = false
-            previewIsExpanded = true
-            showingExpandedPreview = true
-        }
+        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right", action: expandPreview)
+    }
+
+    private func expandPreview() {
+        keyboardIsVisible = false
+        previewIsExpanded = true
+        showingExpandedPreview = true
     }
 
     private var closeButton: some View {

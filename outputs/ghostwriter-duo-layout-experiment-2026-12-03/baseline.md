@@ -314,3 +314,55 @@ The final build-for-testing succeeded. All 16 tests in four suites passed in 14.
 An intermediate run failed the Calendar keyboard fixture because becoming first responder produced no keyboard-show notification. A trace confirmed that only the test's synthetic zero-height event arrived (/private/tmp/ghostwriter-duo-keyboard-probe-tests.log). The test now supplies both empty and nonempty frames explicitly and verifies dismissal and non-reopening, while keeping native editor identity, text, and selection checks. It does not claim to automate software-keyboard presentation. The final normal-launch UI check also showed the Simulator's software keyboard hidden; Device > Keyboard > Toggle Software Keyboard restored it visibly. This is an environment-dependent keyboard presentation state, separately covered by the actual-app interaction observations above.
 
 Normal launch without the Duo argument was checked because the HTMLWebView bridge is shared: Render showed the standard full-screen document with Back and Rendered in the native navigation bar; Back returned to the editor. No document text was changed. The app was then relaunched with -DuoRenderSplit. VoiceOver is off, Text Size is 3, and the hinge slider has its original value. git diff --check passed. No Git commit was created.
+
+
+## Production preparation, 6 December 2026
+
+### Activation and transition policy
+
+The approved production path replaces the Debug-only experiment switches. On iOS 27.1 and later, the editor queries GeometryProxy.reservedRegions(kind: .division, options: .includeInactive). A division region plus regular horizontal size class enables the split preview. Including inactive regions allows the inner display to retain this behavior when flat. Ordinary phones and iPads without a division region use the existing full-screen rendering flow. No device-model names or screen-size thresholds select the layout.
+
+The native editor remains inside a stable ArrangementView hierarchy on supported OS versions. A lost split capability moves an existing review to the native full-screen cover. The cover offers Back when split space is unavailable, and Return to Split View when it is available again. Dismissing while compact closes that review; reopening before dismissal allows return to the existing snapshot. Rendering still captures a snapshot and ends text entry.
+
+Apple references:
+
+- https://developer.apple.com/videos/play/tech-talks/111463/ (reserved division regions, inactive regions, and native arrangements)
+- https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub (Closed, Partially Open, and Open controls)
+
+### Translation review
+
+These entries are included in Localizable.xcstrings with contextual comments and needs_review state. They are draft translations, not translator approvals. Existing approved translations were not rewritten.
+
+| English | German | Swiss German | Spanish |
+| --- | --- | --- | --- |
+| Close Preview | Vorschau schließen | Vorschau schliessen | Cerrar vista previa |
+| Expand | Vergrößern | Vergrössern | Ampliar |
+| Return to Split View | Zur geteilten Ansicht | Zur geteilten Ansicht | Volver a la vista dividida |
+
+### Proposed TestFlight notes
+
+This build adds an editor and rendered preview layout for iPhone Duo. Press Render to review your document beside the editor in book orientation or below it in Calendar orientation. Render hides the keyboard; starting to edit in Calendar closes the preview. Expand opens full-screen review.
+
+Please try opening and closing the phone while editing and reviewing, switching orientations, and using Expand and Return to Split View. Check that your text and editing position remain usable. If you use VoiceOver or larger text, please also check the controls and navigation order. Tell me the steps you took and the orientation you were using if something behaves unexpectedly.
+
+Known limitation: expanding near the end of a document can shift the visible passage. Physical-device results are still needed.
+
+
+### Release verification findings
+
+The initial normal iOS Release build succeeded using Apple Development: Marco Salsiccia (AAUGAJQNP3), team 4FL3XZDQ9P, and the existing team provisioning profile. The build identifies itself as 1.9.0 (13), minimum iOS 17.6. Signature verification succeeded with access to the certificate trust settings. German and Swiss draft strings were confirmed in the compiled Localizable.strings. The existing project exclusion of es.lproj remains in place, so Spanish is prepared in the source catalog but is not included in the app bundle.
+
+The optimized Release test build needs ENABLE_TESTABILITY=YES because the tests use @testable import; this is a command-line test-build setting only. The normal device Release build keeps its existing settings. The first new transition test found that the native cover's retained onDismiss callback used the split availability from presentation time. Current availability is now held in state, allowing a review opened on the inner display, continued on the outer display, and reopened before dismissal to return to split preview correctly. Both compact dismissal and reopen-before-dismissal are covered by the test.
+
+On the initial production Simulator build, launched without any experiment arguments, Render opened the Calendar split preview. The refreshed Device Hub exposed the documented Closed, Partially Open, and Open buttons. Closing while reviewing visibly moved the document into full-screen review on the front display. Back returned to the front-display editor; Partially Open returned to the inner-display editor with the document still present. This supersedes the earlier inability to exercise the Closed button. The corrected-build results follow below.
+
+### Final production verification
+
+- The final normal device Release build succeeded; deep, strict signature verification passed with the existing signing identity and team. Log: /private/tmp/ghostwriter-duo-device-final-build.log.
+- All 18 tests in four suites passed on the optimized, signed Release test build, including both closing and reopening transition cases. Logs: /private/tmp/ghostwriter-duo-production-corrected-build.log and /private/tmp/ghostwriter-duo-production-corrected-tests.log.
+- Normal launches without experiment arguments on iPhone 18 Pro and iPad Pro 13-inch showed the single editor, standard full-screen Render, and successful Back navigation.
+- On the final Duo build, Calendar Render dismissed the visible software keyboard and presented the preview below the editor. Closing moved review to the front screen; reopening before dismissal changed Back to Return to Split View. That button restored the lower preview and retained the editor.
+- Rotation to book placed the editor on the left and preview on the right. Text Size 7 wrapped the preview header while retaining Close Preview, Rendered, and Expand. Text Size was restored to 3.
+- Individual simulated VoiceOver swipes visibly moved from the editor status to Close Preview, then Rendered, then Expand in book orientation. VoiceOver was restored to off. This verifies those observed Simulator focus transitions, not physical-device usability or speech output.
+- The previously recorded near-end reading-position shift remains. Physical Duo results are still outstanding. No Settings options were added.
+- git diff --check passed. No archive, distribution export, upload, or Git commit was performed.
