@@ -30,12 +30,22 @@ struct EditorRenderWorkspace<Editor: View>: View {
     @State private var showingExpandedPreview = false
     // Keep the embedded representable detached until the cover has dismissed.
     @State private var previewIsExpanded = false
+    @State private var isCalendarLayout = false
+    @State private var keyboardIsVisible = false
+
+    private var splitAxes: Axis.Set {
+        guard snapshot != nil, horizontalSizeClass != .compact else { return [] }
+        if isCalendarLayout {
+            return keyboardIsVisible ? [] : .vertical
+        }
+        return [.horizontal, .vertical]
+    }
 
     var body: some View {
         ArrangementView {
             editor()
         } secondary: {
-            if let snapshot, !previewIsExpanded {
+            if let snapshot, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
                 VStack(spacing: 0) {
                     HStack {
                         Text("Rendered")
@@ -55,8 +65,26 @@ struct EditorRenderWorkspace<Editor: View>: View {
                 .background(Color.pageBackground)
             }
         }
-        .arrangementViewStyle(.split.axes(snapshot == nil || horizontalSizeClass == .compact
-                                         ? Axis.Set() : Axis.Set([.horizontal, .vertical])))
+        .arrangementViewStyle(.split.axes(splitAxes))
+        .background {
+            // Measure the workspace before keyboard avoidance, so the keyboard
+            // cannot turn calendar mode into a landscape arrangement.
+            Color.clear
+                .onGeometryChange(for: Bool.self) { geometry in
+                    geometry.size.height > geometry.size.width
+                } action: { isCalendar in
+                    isCalendarLayout = isCalendar
+                    if isCalendar && keyboardIsVisible { snapshot = nil }
+                }
+                .ignoresSafeArea(.keyboard)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsVisible = true
+            if isCalendarLayout { snapshot = nil }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+            keyboardIsVisible = false
+        }
         .onChange(of: snapshot?.id) { _, _ in
             webViewStorage = HTMLWebView.Storage()
         }

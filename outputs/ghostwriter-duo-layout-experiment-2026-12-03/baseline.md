@@ -177,3 +177,25 @@ The approved follow-up remains behind the Debug-only -DuoRenderSplit argument. N
 - https://developer.apple.com/videos/play/tech-talks/111463/
 
 The axes API documents primary-only presentation for excluded axes. The system selects the split direction from available space; orientation alone does not guarantee a particular arrangement with the keyboard present.
+
+## Calendar keyboard correction, 5 December 2026
+
+This approved correction supersedes the earlier calendar keyboard limitation. It remains development-only.
+
+- Calendar preview supports only the native vertical split axis. A keyboard-independent background geometry observation identifies the tall workspace; the editor retains ordinary keyboard avoidance.
+- keyboardWillShowNotification closes the calendar snapshot. While the keyboard is showing or hiding, calendar preview is excluded. Render captures the next snapshot, dismisses the keyboard, and reveals the preview after keyboardDidHideNotification.
+- Rotating from book into calendar with the keyboard active also closes the snapshot. Dismissing the keyboard alone does not restore the old preview.
+- Book behavior, shared editor controls, and Library controls are unchanged.
+
+Observed on the partially folded Duo Simulator: Render produced editor above/preview below with no keyboard. Tapping the editor closed the preview and showed a full-width editor above the keyboard. Book text entry retained its side-by-side preview. Rotation from that book state into calendar closed the preview. Dismiss left the calendar preview closed. No document text was changed during these checks.
+
+The native text-entry regression test checks both workspace shapes, editor identity, text, and selection. Its first book case failed because the fixed-size test workspace expanded into the portrait host window's safe areas. The harness now disables those unrelated safe areas; the actual app keeps keyboard avoidance and was checked separately in Device Hub.
+
+Apple references:
+- https://developer.apple.com/documentation/swiftui/splitarrangementviewstyle/axes(_:)
+- https://developer.apple.com/documentation/uikit/uiresponder/keyboardwillshownotification
+- https://developer.apple.com/documentation/swiftui/view/ongeometrychange(for:of:action:)
+
+The prior reading-position, larger-text header, and cross-pane VoiceOver findings are outside this correction and remain open. Spoken VoiceOver and physical-device behavior were not tested.
+
+Final verification: build-for-testing succeeded; test-without-building exited 0 with 13 tests in four suites passing, including both cases of the new text-entry test. App and test products were signed with the user's Apple Development certificate. git diff --check passed. Logs: /private/tmp/ghostwriter-duo-calendar-build.log and /private/tmp/ghostwriter-duo-calendar-tests.log. Result bundle: /private/tmp/ghostwriter-duo-derived/Logs/Test/Test-ghostWriter-2026.12.05_21-49-49--0800.xcresult.

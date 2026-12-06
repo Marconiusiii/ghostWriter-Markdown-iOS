@@ -85,6 +85,38 @@ struct EditorRenderWorkspaceTests {
         }
     }
 
+    @Test(arguments: [true, false])
+    func textEntryClosesOnlyCalendarPreview(calendar: Bool) async throws {
+        guard #available(iOS 27.1, *) else { return }
+        let model = Model()
+        let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .frame(width: calendar ? 600 : 900, height: calendar ? 900 : 600)
+            .environment(\.horizontalSizeClass, .regular))
+        // These fixed-size workspaces test both shapes within one Simulator
+        // window. Do not extend them into that window's unrelated safe areas.
+        host.safeAreaRegions = []
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(300))
+        let editor = try #require(model.editor)
+        editor.selectedRange = NSRange(location: 8, length: 0)
+        let selection = editor.selectedRange
+        model.snapshot = EditorRenderSnapshot(title: "Trial", markdown: editor.text, documentURL: nil)
+        try await Task.sleep(for: .milliseconds(300))
+
+        #expect(editor.becomeFirstResponder())
+        try await Task.sleep(for: .milliseconds(700))
+        #expect((model.snapshot == nil) == calendar)
+        #expect(model.editor === editor)
+        #expect(model.creations == 1)
+        #expect(editor.selectedRange == selection)
+        #expect(editor.text == "Original paragraph")
+        editor.resignFirstResponder()
+        try await Task.sleep(for: .milliseconds(500))
+        // Dismissing the keyboard does not reopen a stale calendar preview.
+        #expect((model.snapshot == nil) == calendar)
+    }
+
     @Test func previewReattachmentKeepsWebViewAndReadingOffset() async throws {
         guard #available(iOS 27.1, *) else { return }
         let model = Model()
