@@ -44,26 +44,28 @@ struct EditorRenderWorkspace<Editor: View>: View {
     var body: some View {
         ArrangementView {
             editor()
+                .accessibilityElement(children: .contain)
         } secondary: {
             if let snapshot, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
                 VStack(spacing: 0) {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 16) {
+                            closeButton.fixedSize()
                             previewHeading.fixedSize()
                             Spacer(minLength: 0)
                             expandButton.fixedSize()
-                            closeButton.fixedSize()
                         }
                         VStack(alignment: .leading, spacing: 8) {
-                            previewHeading
+                            closeButton
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 16) {
+                                    previewHeading.fixedSize()
+                                    Spacer(minLength: 0)
                                     expandButton.fixedSize()
-                                    closeButton.fixedSize()
                                 }
                                 VStack(alignment: .leading, spacing: 8) {
+                                    previewHeading
                                     expandButton
-                                    closeButton
                                 }
                             }
                         }
@@ -75,6 +77,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                                      webViewStorage: webViewStorage)
                 }
                 .background(Color.pageBackground)
+                .accessibilityElement(children: .contain)
             }
         }
         .arrangementViewStyle(.split.axes(splitAxes))

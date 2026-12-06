@@ -215,4 +215,36 @@ struct EditorRenderWorkspaceTests {
         window.makeKeyAndVisible()
         return window
     }
+
+    // Diagnostic only: records native reflow without correcting scroll or focus.
+    @Test func reportPreviewPassageAcrossWidthChanges() async throws {
+        let url = try #require(Bundle.main.url(forResource: "Welcome to ghostWriter Markdown", withExtension: "md"))
+        let markdown = try String(contentsOf: url, encoding: .utf8)
+        let html = HTMLTemplate.document(title: "Trial", body: MarkdownRenderer.html(from: markdown), baseFontPointSize: 17)
+        let host = UIViewController()
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 360, height: 500), configuration: configuration)
+        host.view.addSubview(webView)
+        webView.loadHTMLString(html, baseURL: url.deletingLastPathComponent())
+        for _ in 0..<100 {
+            if !webView.isLoading, webView.scrollView.contentSize.height > 1000 { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(webView.scrollView.contentSize.height > 1000)
+        let headingTop = "Array.from(document.querySelectorAll('h2')).find(h => h.textContent === 'Make Lists').getBoundingClientRect().top"
+        let y = try #require(try await webView.evaluateJavaScript(headingTop, in: nil, contentWorld: .defaultClient) as? Double)
+        webView.scrollView.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+        for width in [360.0, 720.0, 360.0] {
+            webView.frame.size.width = width
+            webView.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(500))
+            let top = try #require(try await webView.evaluateJavaScript(headingTop, in: nil, contentWorld: .defaultClient) as? Double)
+            let passage = try await webView.evaluateJavaScript("Array.from(document.querySelectorAll('h1,h2,p,li,pre,table')).find(e => e.getBoundingClientRect().bottom > 0)?.textContent?.slice(0,100)", in: nil, contentWorld: .defaultClient)
+            let scroll = webView.scrollView
+            print("Preview reflow: width=\(width), viewport=\(scroll.bounds.height), contentHeight=\(scroll.contentSize.height), offset=\(scroll.contentOffset.y), Make Lists top=\(top), passage=\(String(describing: passage))")
+        }
+    }
 }

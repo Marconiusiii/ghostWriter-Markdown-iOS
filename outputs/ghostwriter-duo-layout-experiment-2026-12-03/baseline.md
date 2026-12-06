@@ -232,3 +232,33 @@ This is a component test of the native editor and presentation lifecycle, not pr
 Apple references: https://developer.apple.com/documentation/swiftui/viewthatfits and https://developer.apple.com/documentation/webkit/wkwebview/interactionstate.
 
 Final build succeeded. The final regression run exited 0 with 14 tests across four suites passing after the rotation correction. App and test bundles were signed with the user's Apple Development identity. Build log: /private/tmp/ghostwriter-duo-state-build.log. Test log: /private/tmp/ghostwriter-duo-state-final-tests.log. Result bundle: /private/tmp/ghostwriter-duo-derived/Logs/Test/Test-ghostWriter-2026.12.05_22-18-30--0800.xcresult. git diff --check passed.
+
+## Approved pane containment and scroll diagnostic, 5 December 2026
+
+The user explicitly approved an exception to the no-grouping rule for native accessibility containment of each experimental pane. EditorRenderWorkspace now applies accessibilityElement(children: .contain) separately to the editor and preview. Controls remain individual children and the visual layout is unchanged. Normal launch and Release still use the baseline workspace.
+
+### VoiceOver navigation
+
+Before the change, actual simulated swipe gestures with VoiceOver enabled moved its visible focus outline from Back to Rendered. Reverse traversal from Render visited the document heading, Close Preview, Expand, Rendered, and Back. This goes beyond the earlier flattened inspection list, but does not verify physical-device behavior or speech output.
+
+After the change, individual forward swipe gestures visibly visited Back, document heading, Render, Outline, Insert, File Actions, the native editor scroll indicator, Markdown Editor, Status Bar, Rendered, Expand, and Close Preview. No extra pane stop appeared in this sequence. This verifies the requested book-mode ordering in the Simulator.
+
+VoiceOver was restored to off. The follow-up rotation through the native Controls menu produced Calendar orientation with the preview closed. Attempts to reopen it through an accessibility click and a coordinate click did not produce a visible preview in this pass. Consequently Calendar swipe verification is incomplete; neither a containment regression nor a tooling-only cause has been established. No additional behavior was changed to compensate.
+
+### Scroll measurements
+
+The new test-only diagnostic uses production-rendered Welcome HTML, a single WKWebView, disabled document JavaScript, and isolated-world DOM measurement. It changes width without detaching the web view or correcting its scroll offset. The viewport remains 500 points tall.
+
+| Width | Content height | Scroll offset | Make Lists heading position |
+| --- | --- | --- | --- |
+| 360 | 7043 | 2072.33 | 0.39 |
+| 720 | 5032 | 1370.67 | -0.39 |
+| 360 | 7043 | 2072.33 | 0.39 |
+
+Make Lists remained the first visible passage. Native WebKit reflow therefore preserves this anchor in the isolated width-change case. The prior large actual-app jump cannot be attributed to width changes alone. Percentage-based restoration is not justified by this result; presentation/reattachment and intermediate layout sizes remain candidates for further isolation.
+
+The existing editor resize diagnostic observed first-visible UTF-16 offsets 630, 999, and 999 across its three workspace sizes. Text, selection, identity, and undo checks passed. This demonstrates some native editor viewport movement, not data loss or complete passage preservation. Neither diagnostic implements a scroll correction.
+
+### Verification
+
+Build-for-testing succeeded. App dylibs, test bundle, and app were signed with the user's Apple Development certificate, team 4FL3XZDQ9P, and codesign verification passed. The focused EditorRenderWorkspaceTests run passed all five test functions (including the two calendar/book parameter cases). Logs: /private/tmp/ghostwriter-duo-containment-build.log and /private/tmp/ghostwriter-duo-containment-tests.log. Screenshots were inspected inline; no image files were generated. No new user-facing strings were added.
