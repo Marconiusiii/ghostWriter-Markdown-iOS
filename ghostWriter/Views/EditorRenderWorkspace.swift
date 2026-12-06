@@ -93,10 +93,17 @@ struct EditorRenderWorkspace<Editor: View>: View {
                 }
                 .ignoresSafeArea(.keyboard)
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
             // UIKit may update the underlying editor's keyboard during a
             // rotation. An expanded review owns this snapshot until dismissal.
             guard !previewIsExpanded else { return }
+            // Rotation can send a show notification for a zero-height keyboard.
+            // That is not text entry and must not discard the rendered snapshot.
+            guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            guard frame.height > 0, frame.width > 0 else {
+                keyboardIsVisible = false
+                return
+            }
             keyboardIsVisible = true
             if isCalendarLayout { snapshot = nil }
         }

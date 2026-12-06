@@ -148,7 +148,7 @@ struct EditorRenderWorkspaceTests {
     }
 
     @Test(arguments: [true, false])
-    func textEntryClosesOnlyCalendarPreview(calendar: Bool) async throws {
+    func keyboardFramesCloseOnlyCalendarPreview(calendar: Bool) async throws {
         guard #available(iOS 27.1, *) else { return }
         let model = Model()
         let host = UIHostingController(rootView: WorkspaceHost(model: model)
@@ -166,15 +166,30 @@ struct EditorRenderWorkspaceTests {
         model.snapshot = EditorRenderSnapshot(title: "Trial", markdown: editor.text, documentURL: nil)
         try await Task.sleep(for: .milliseconds(300))
 
+        // UIKit sends these zero-height show notifications during rotation even
+        // when text entry has ended. They must not discard a review snapshot.
+        NotificationCenter.default.post(name: UIResponder.keyboardWillShowNotification,
+            object: window.screen, userInfo: [UIResponder.keyboardFrameEndUserInfoKey:
+                CGRect(x: 0, y: window.screen.bounds.height, width: window.screen.bounds.width, height: 0)])
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.snapshot != nil)
+
         #expect(editor.becomeFirstResponder())
-        try await Task.sleep(for: .milliseconds(700))
+        // A hosted component becoming first responder does not always present
+        // the Simulator keyboard. Exercise the notification contract explicitly;
+        // actual software-keyboard presentation is checked in the app.
+        NotificationCenter.default.post(name: UIResponder.keyboardWillShowNotification,
+            object: window.screen, userInfo: [UIResponder.keyboardFrameEndUserInfoKey:
+                CGRect(x: 0, y: window.screen.bounds.height - 300, width: window.screen.bounds.width, height: 300)])
+        try await Task.sleep(for: .milliseconds(300))
         #expect((model.snapshot == nil) == calendar)
         #expect(model.editor === editor)
         #expect(model.creations == 1)
         #expect(editor.selectedRange == selection)
         #expect(editor.text == "Original paragraph")
         editor.resignFirstResponder()
-        try await Task.sleep(for: .milliseconds(500))
+        NotificationCenter.default.post(name: UIResponder.keyboardDidHideNotification, object: window.screen)
+        try await Task.sleep(for: .milliseconds(100))
         // Dismissing the keyboard does not reopen a stale calendar preview.
         #expect((model.snapshot == nil) == calendar)
     }
@@ -216,6 +231,59 @@ struct EditorRenderWorkspaceTests {
         return window
     }
 
+    @available(iOS 27.1, *)
+    private struct ModalReadingHost: View {
+        @Bindable var model: Model
+        let html: String
+        @State private var previewIsExpanded = false
+        var body: some View {
+            VStack {
+                if !previewIsExpanded {
+                    HTMLWebView(html: html, baseURL: nil, storage: model.storage)
+                        .frame(width: 360, height: 500)
+                }
+            }
+            .onChange(of: model.expanded) { _, expanded in
+                if expanded { previewIsExpanded = true }
+            }
+            .fullScreenCover(isPresented: $model.expanded, onDismiss: {
+                previewIsExpanded = false
+            }) {
+                HTMLWebView(html: html, baseURL: nil, storage: model.storage)
+            }
+        }
+    }
+
+    @Test func nativeFullScreenCoverPreservesReadingPassage() async throws {
+        guard #available(iOS 27.1, *) else { return }
+        let url = try #require(Bundle.main.url(forResource: "Welcome to ghostWriter Markdown", withExtension: "md"))
+        let markdown = try String(contentsOf: url, encoding: .utf8)
+        let html = HTMLTemplate.document(title: "Trial", body: MarkdownRenderer.html(from: markdown), baseFontPointSize: 17)
+        let model = Model()
+        let host = UIHostingController(rootView: ModalReadingHost(model: model, html: html))
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        for _ in 0..<100 {
+            if let view = model.storage.webView, !view.isLoading, view.scrollView.contentSize.height > 1000 { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        let webView = try #require(model.storage.webView)
+        let measurement = "Array.from(document.querySelectorAll('h2')).find(h => h.textContent === 'Make Lists').getBoundingClientRect().top"
+        let initialTop = try #require(try await webView.evaluateJavaScript(measurement, in: nil, contentWorld: .defaultClient) as? Double)
+        webView.scrollView.setContentOffset(CGPoint(x: 0, y: initialTop), animated: false)
+        for expanded in [false, true, false] {
+            model.expanded = expanded
+            try await Task.sleep(for: .milliseconds(800))
+            #expect(model.storage.webView === webView)
+            #expect(!webView.isLoading)
+            let top = try #require(try await webView.evaluateJavaScript(measurement, in: nil, contentWorld: .defaultClient) as? Double)
+            // Allow ordinary line-sized reflow, but catch the former jump to
+            // the end of the document during native presentation handoff.
+            #expect(abs(top) < 24)
+            print("Native modal: expanded=\(expanded), bounds=\(webView.bounds), content=\(webView.scrollView.contentSize), offset=\(webView.scrollView.contentOffset), Make Lists top=\(top)")
+        }
+    }
+
     // Diagnostic only: records native reflow without correcting scroll or focus.
     @Test func reportPreviewPassageAcrossWidthChanges() async throws {
         let url = try #require(Bundle.main.url(forResource: "Welcome to ghostWriter Markdown", withExtension: "md"))
@@ -245,6 +313,24 @@ struct EditorRenderWorkspaceTests {
             let passage = try await webView.evaluateJavaScript("Array.from(document.querySelectorAll('h1,h2,p,li,pre,table')).find(e => e.getBoundingClientRect().bottom > 0)?.textContent?.slice(0,100)", in: nil, contentWorld: .defaultClient)
             let scroll = webView.scrollView
             print("Preview reflow: width=\(width), viewport=\(scroll.bounds.height), contentHeight=\(scroll.contentSize.height), offset=\(scroll.contentOffset.y), Make Lists top=\(top), passage=\(String(describing: passage))")
+        }
+        // Separate a width change from the temporary removal and zero-sized
+        // layout that can occur when a representable changes presentation.
+        for zeroSize in [false, true] {
+            let anchorY = try #require(try await webView.evaluateJavaScript(headingTop, in: nil, contentWorld: .defaultClient) as? Double)
+            webView.scrollView.setContentOffset(CGPoint(x: 0, y: webView.scrollView.contentOffset.y + anchorY), animated: false)
+            webView.removeFromSuperview()
+            if zeroSize {
+                webView.frame = .zero
+                webView.layoutIfNeeded()
+                try await Task.sleep(for: .milliseconds(300))
+            }
+            webView.frame = CGRect(x: 0, y: 0, width: 720, height: 700)
+            host.view.addSubview(webView)
+            webView.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(500))
+            let top = try #require(try await webView.evaluateJavaScript(headingTop, in: nil, contentWorld: .defaultClient) as? Double)
+            print("Preview reattachment: zeroSize=\(zeroSize), bounds=\(webView.bounds), content=\(webView.scrollView.contentSize), offset=\(webView.scrollView.contentOffset), Make Lists top=\(top)")
         }
     }
 }

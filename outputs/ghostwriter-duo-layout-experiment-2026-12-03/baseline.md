@@ -262,3 +262,55 @@ The existing editor resize diagnostic observed first-visible UTF-16 offsets 630,
 ### Verification
 
 Build-for-testing succeeded. App dylibs, test bundle, and app were signed with the user's Apple Development certificate, team 4FL3XZDQ9P, and codesign verification passed. The focused EditorRenderWorkspaceTests run passed all five test functions (including the two calendar/book parameter cases). Logs: /private/tmp/ghostwriter-duo-containment-build.log and /private/tmp/ghostwriter-duo-containment-tests.log. Screenshots were inspected inline; no image files were generated. No new user-facing strings were added.
+
+
+## Native transition corrections, 5 December 2026
+
+### Keyboard and rotation
+
+App diagnostics established that UIKit sent keyboardWillShowNotification with a zero-height end frame during rotation even though the keyboard was hidden. The previous handler marked the keyboard visible, and entering Calendar then discarded the snapshot. The handler now requires a nonempty end frame before treating the notification as text entry. Expanded review retains its existing guard. The parameterized Calendar/book test sends this empty-frame notification, makes the editor first responder, and supplies a nonempty keyboard frame to verify the Calendar-only dismissal contract.
+
+The corrected app was checked in Device Hub: Render dismisses the Calendar keyboard and opens the lower preview; Calendar-to-book-to-Calendar rotation retains preview; tapping the Calendar editor closes preview and shows the keyboard; Render opens it again. Calendar remains a vertical arrangement.
+
+### Web view presentation lifecycle
+
+The diagnostic separated ordinary width reflow, removal/reattachment, zero-sized layout, and a real SwiftUI fullScreenCover. Removal alone retained the measured Make Lists heading. Passing the WKWebView through zero size moved the heading roughly 2961 points above the viewport. The original production bridge also reproduced a large jump through the real full-screen cover.
+
+HTMLWebView now embeds its native WKWebView through UIViewControllerRepresentable. The controller lays out the web view when its own bounds are nonempty and the web view still belongs to it. During handoff, the departing controller cannot resize the destination's web view, and a temporary empty container does not collapse the retained viewport. HTML caching, disabled page JavaScript, native scrolling, and link handling remain in place. This shared bridge also hosts standalone rendering; the Duo workspace itself is still gated by the Debug launch argument.
+
+The same Make Lists passage was measured using production-rendered Welcome HTML:
+
+| Stage | Previous heading position | Corrected heading position |
+| --- | --- | --- |
+| Embedded, 360 by 500 | 0.39 points | 0.39 points |
+| Expanded, 669 by 835 | -2988.83 points | 0.17 points |
+| Returned, 360 by 500 | -4135.61 points | 0.39 points |
+
+The full-screen regression now asserts that this heading stays within 24 points of the viewport top, in addition to checking web-view identity and absence of a reload. Isolated-world JavaScript is used only for measurement in tests. No production JavaScript, percentage-based scroll restoration, or focus correction was added.
+
+### Actual app checks and remaining limits
+
+- Calendar expansion and return retained the passage around Use the Editor, with a small shift of lines above it.
+- Book expansion and return retained the mid-document passage around Add Emphasis. Subsequent rotation to Calendar kept that passage visible and kept preview open.
+- A separate book expansion near the end moved from just before Use the Editor to Your Documents and iCloud, which is the next section after its explanatory paragraph and bullet list. Return retained that later position. This residual shift is larger than the mid-document result; exact passage retention everywhere is not claimed. No extra scroll compensation was introduced.
+- Editor text remained at the Quote Someone passage across the observed rotations and expansions. The UI check did not edit document text. Component tests separately cover selection, text, editor identity, and Undo.
+- Preview header order remains Close Preview, Rendered, Expand. On the corrected build, individual simulated VoiceOver swipe gestures visibly visited Status Bar, Close Preview, Rendered, Expand, then the rendered document heading. These are Simulator focus observations, not physical-device testing.
+- Closed-display verification remains incomplete. The Device Hub hinge slider accepted zero through both its value setter and a pointer drag, but the visible device remained on the open Calendar display. The native Device and More Actions menus did not expose a separate fold command. Temporary screenshot unavailability was resolved by dismissing the still-open Device menu. The hinge value was restored to 123.3278121948242; VoiceOver was restored to off; Text Size stayed at 3.
+- No new interface strings were added. The approved controls and their order were retained.
+
+Apple references used for the native correction:
+
+- https://developer.apple.com/documentation/uikit/uiresponder/keyboardwillshownotification
+- https://developer.apple.com/documentation/swiftui/uiviewcontrollerrepresentable
+- https://developer.apple.com/documentation/uikit/uiviewcontroller/viewdidlayoutsubviews()
+
+Initial corrected verification passed 16 tests in four suites using the user's Apple Development identity. Logs: /private/tmp/ghostwriter-duo-container-build.log and /private/tmp/ghostwriter-duo-container-tests.log. The former failing measurements are in /private/tmp/ghostwriter-duo-transition-fix-tests.log. Final verification with the explicit passage assertion is recorded below.
+
+
+### Final verification
+
+The final build-for-testing succeeded. All 16 tests in four suites passed in 14.662 seconds, including the explicit full-screen passage assertion. App dylibs, test bundle, and app were signed with the user's Apple Development identity; deep signing verification passed. Final logs: /private/tmp/ghostwriter-duo-final-build.log and /private/tmp/ghostwriter-duo-final-tests.log.
+
+An intermediate run failed the Calendar keyboard fixture because becoming first responder produced no keyboard-show notification. A trace confirmed that only the test's synthetic zero-height event arrived (/private/tmp/ghostwriter-duo-keyboard-probe-tests.log). The test now supplies both empty and nonempty frames explicitly and verifies dismissal and non-reopening, while keeping native editor identity, text, and selection checks. It does not claim to automate software-keyboard presentation. The final normal-launch UI check also showed the Simulator's software keyboard hidden; Device > Keyboard > Toggle Software Keyboard restored it visibly. This is an environment-dependent keyboard presentation state, separately covered by the actual-app interaction observations above.
+
+Normal launch without the Duo argument was checked because the HTMLWebView bridge is shared: Render showed the standard full-screen document with Back and Rendered in the native navigation bar; Back returned to the editor. No document text was changed. The app was then relaunched with -DuoRenderSplit. VoiceOver is off, Text Size is 3, and the hinge slider has its original value. git diff --check passed. No Git commit was created.

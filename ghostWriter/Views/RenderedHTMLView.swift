@@ -84,7 +84,7 @@ struct RenderedHTMLView: View {
     }
 }
 
-struct HTMLWebView: UIViewRepresentable {
+struct HTMLWebView: UIViewControllerRepresentable {
     let html: String
     let baseURL: URL?
     var storage: Storage?
@@ -99,12 +99,12 @@ struct HTMLWebView: UIViewRepresentable {
         Coordinator()
     }
 
-    func makeUIView(context: Context) -> WKWebView {
+    func makeUIViewController(context: Context) -> WebViewController {
         if let webView = storage?.webView {
             context.coordinator.loadedHTML = storage?.loadedHTML
             context.coordinator.loadedBaseURL = storage?.loadedBaseURL
             webView.navigationDelegate = context.coordinator
-            return webView
+            return WebViewController(webView: webView)
         }
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
@@ -118,10 +118,11 @@ struct HTMLWebView: UIViewRepresentable {
         webView.backgroundColor = UIColor(named: "PageBackground") ?? .systemBackground
         storage?.webView = webView
 
-        return webView
+        return WebViewController(webView: webView)
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {
+    func updateUIViewController(_ controller: WebViewController, context: Context) {
+        let webView = controller.webView
         // A new snapshot can replace the storage while SwiftUI retains this
         // representable. Keep that storage attached even when HTML is unchanged.
         storage?.webView = webView
@@ -132,6 +133,33 @@ struct HTMLWebView: UIViewRepresentable {
         context.coordinator.loadedHTML = html
         context.coordinator.loadedBaseURL = baseURL
         webView.loadHTMLString(html, baseURL: baseURL)
+    }
+
+    final class WebViewController: UIViewController {
+        let webView: WKWebView
+
+        init(webView: WKWebView) {
+            self.webView = webView
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func loadView() {
+            view = UIView()
+            view.addSubview(webView)
+        }
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            // A retained preview moves between two native presentations. Keep
+            // its last viewport until the destination has a usable size:
+            // WebKit loses its reading position when laid out at zero size.
+            // The departing controller must not resize the new host's view.
+            guard webView.superview === view,
+                  view.bounds.width > 0, view.bounds.height > 0 else { return }
+            webView.frame = view.bounds
+        }
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
