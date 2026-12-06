@@ -47,15 +47,27 @@ struct EditorRenderWorkspace<Editor: View>: View {
         } secondary: {
             if let snapshot, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
                 VStack(spacing: 0) {
-                    HStack {
-                        Text("Rendered")
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right") {
-                            previewIsExpanded = true
-                            showingExpandedPreview = true
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 16) {
+                            previewHeading.fixedSize()
+                            Spacer(minLength: 0)
+                            expandButton.fixedSize()
+                            closeButton.fixedSize()
                         }
-                        Button("Close Preview") { self.snapshot = nil }
+                        VStack(alignment: .leading, spacing: 8) {
+                            previewHeading
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 16) {
+                                    expandButton.fixedSize()
+                                    closeButton.fixedSize()
+                                }
+                                VStack(alignment: .leading, spacing: 8) {
+                                    expandButton
+                                    closeButton
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding()
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
@@ -74,11 +86,14 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     geometry.size.height > geometry.size.width
                 } action: { isCalendar in
                     isCalendarLayout = isCalendar
-                    if isCalendar && keyboardIsVisible { snapshot = nil }
+                    if isCalendar && keyboardIsVisible && !previewIsExpanded { snapshot = nil }
                 }
                 .ignoresSafeArea(.keyboard)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            // UIKit may update the underlying editor's keyboard during a
+            // rotation. An expanded review owns this snapshot until dismissal.
+            guard !previewIsExpanded else { return }
             keyboardIsVisible = true
             if isCalendarLayout { snapshot = nil }
         }
@@ -89,6 +104,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
             webViewStorage = HTMLWebView.Storage()
         }
         .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
+            keyboardIsVisible = false
             previewIsExpanded = false
         }) {
             if let snapshot {
@@ -106,5 +122,21 @@ struct EditorRenderWorkspace<Editor: View>: View {
                 .background(Color.pageBackground)
             }
         }
+    }
+
+    private var previewHeading: some View {
+        Text("Rendered").accessibilityAddTraits(.isHeader)
+    }
+
+    private var expandButton: some View {
+        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right") {
+            keyboardIsVisible = false
+            previewIsExpanded = true
+            showingExpandedPreview = true
+        }
+    }
+
+    private var closeButton: some View {
+        Button("Close Preview") { snapshot = nil }
     }
 }

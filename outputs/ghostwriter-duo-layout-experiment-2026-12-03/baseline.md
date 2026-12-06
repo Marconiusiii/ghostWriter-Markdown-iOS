@@ -199,3 +199,36 @@ Apple references:
 The prior reading-position, larger-text header, and cross-pane VoiceOver findings are outside this correction and remain open. Spoken VoiceOver and physical-device behavior were not tested.
 
 Final verification: build-for-testing succeeded; test-without-building exited 0 with 13 tests in four suites passing, including both cases of the new text-entry test. App and test products were signed with the user's Apple Development certificate. git diff --check passed. Logs: /private/tmp/ghostwriter-duo-calendar-build.log and /private/tmp/ghostwriter-duo-calendar-tests.log. Result bundle: /private/tmp/ghostwriter-duo-derived/Logs/Test/Test-ghostWriter-2026.12.05_21-49-49--0800.xcresult.
+
+## Preview readability and state follow-up, 5 December 2026
+
+### Changes
+
+- The preview header uses native ViewThatFits. It keeps heading, Expand, and Close Preview on one row when they fit; otherwise the controls move below the heading, with a vertical button arrangement when needed. Labels and actions remain directly present in the same order. No new interface strings were added.
+- Full-screen rotation checks exposed a blank review: calendar keyboard handling could clear the snapshot behind the cover. Expanded review now retains its snapshot, ignores underlying keyboard-show notifications, and resets the keyboard flag when entering/leaving the cover. A subsequent check confirmed calendar-to-book-to-calendar rotation, Return to Split View, and resuming calendar text entry.
+
+### Native reading-position investigation
+
+Apple's WKWebView interactionState was tested using the bundled Welcome document, production MarkdownRenderer/HTMLTemplate output, JavaScript-disabled page content, and the same loadHTMLString/baseURL loading approach as the app. A snapshot from a 360-point-wide native view was restored to a new 720-point-wide native view. The destination did not restore a readable document within the bounded wait. The target heading was absent. This did not establish paragraph restoration and the approach was not adopted.
+
+NativeWebStateProbeTests.swift in this output directory preserves the investigation source outside the normal test target. Its isolated-world JavaScript measures a heading only in the test; no script-based anchoring was added to the app. The initial probe used the callback API accidentally; it was corrected to WebKit's async contentWorld overload before the documented failed restoration result. Investigation log: /private/tmp/ghostwriter-duo-state-tests.log. The final regression suite excludes this unsuccessful candidate.
+
+### Extended editor checks
+
+The hosted editor fixture now uses MarkdownEditorTextView's TextKit 1 factory. The new check loads the Welcome text, inserts one trial edit, captures selection, opens preview, changes workspace sizes, presents/dismisses a native full-screen rendered controller, and performs native Undo. Text, selection, editor identity, and undo passed. Native editor bounds changed among approximately 500 by 720, 400 by 405, and 720 by 455 points. The sampled first visible UTF-16 offset remained 1114 in that hosted test.
+
+This is a component test of the native editor and presentation lifecycle, not proof of every actual app fold or scroll transition. In the actual app, the editor's visible passage still moved during rotation/expanded-return checks. Full reading-position preservation remains unresolved for both the editor workflow and rendered preview.
+
+### Simulator observations
+
+- Text Size 3: calendar preview header fits on one row.
+- Text Size 7, book: Rendered is on its own row; Expand and Close Preview share the next row without the previous broken-word wrapping.
+- Text Size 10, book: heading and both controls occupy separate readable lines. Expand opens a wider full-screen document and Return remains visible.
+- Final corrected build: expanded review survives rotation to book and back to calendar. Return restores the top/bottom panes. Tapping the editor closes preview and shows the keyboard below the full-width editor.
+- Device Hub still interleaves editor and preview elements by their on-screen positions in book mode. No accessibility grouping, sort-priority, or focus workaround was added. Actual VoiceOver swipe order and touch exploration remain unverified.
+- The hinge slider accepted zero but did not visibly switch to the outer closed display in this pass. It was restored to 123.3278121948242. A new closed-display result is not claimed.
+- Text Size was restored to 3. Screenshots were inspected inline. No document text was edited during the UI checks.
+
+Apple references: https://developer.apple.com/documentation/swiftui/viewthatfits and https://developer.apple.com/documentation/webkit/wkwebview/interactionstate.
+
+Final build succeeded. The final regression run exited 0 with 14 tests across four suites passing after the rotation correction. App and test bundles were signed with the user's Apple Development identity. Build log: /private/tmp/ghostwriter-duo-state-build.log. Test log: /private/tmp/ghostwriter-duo-state-final-tests.log. Result bundle: /private/tmp/ghostwriter-duo-derived/Logs/Test/Test-ghostWriter-2026.12.05_22-18-30--0800.xcresult. git diff --check passed.

@@ -14,14 +14,16 @@ struct EditorRenderWorkspaceTests {
         var editor: UITextView?
         var creations = 0
         var storage = HTMLWebView.Storage()
+        var workspaceSize: CGSize?
+        var initialText = "Original paragraph"
     }
 
     @available(iOS 27.1, *)
     private struct EditorProbe: UIViewRepresentable {
         let model: Model
         func makeUIView(context: Context) -> UITextView {
-            let view = UITextView()
-            view.text = "Original paragraph"
+            let view = MarkdownEditorTextView.makeTextKit1()
+            view.text = model.initialText
             model.editor = view
             model.creations += 1
             return view
@@ -36,6 +38,7 @@ struct EditorRenderWorkspaceTests {
             EditorRenderWorkspace(snapshot: $model.snapshot) {
                 EditorProbe(model: model)
             }
+            .frame(width: model.workspaceSize?.width, height: model.workspaceSize?.height)
         }
     }
 
@@ -83,6 +86,65 @@ struct EditorRenderWorkspaceTests {
                 HStack { HTMLWebView(html: html, baseURL: nil, storage: model.storage) }
             }
         }
+    }
+
+    @Test func resizingAndModalReviewKeepEditorTextSelectionAndUndo() async throws {
+        guard #available(iOS 27.1, *) else { return }
+        let model = Model()
+        let url = try #require(Bundle.main.url(forResource: "Welcome to ghostWriter Markdown", withExtension: "md"))
+        model.initialText = try String(contentsOf: url, encoding: .utf8)
+        model.workspaceSize = CGSize(width: 720, height: 950)
+        let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(\.horizontalSizeClass, .regular))
+        host.safeAreaRegions = []
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(300))
+        let editor = try #require(model.editor)
+        editor.becomeFirstResponder()
+        let anchor = (editor.text as NSString).range(of: "## Make Lists")
+        #expect(anchor.location != NSNotFound)
+        editor.selectedRange = NSRange(location: anchor.location, length: 0)
+        editor.insertText("Trial edit.\n\n")
+        let text = editor.text
+        let selection = editor.selectedRange
+        editor.resignFirstResponder()
+        try await Task.sleep(for: .milliseconds(400))
+        model.snapshot = EditorRenderSnapshot(title: "Trial", markdown: text ?? "", documentURL: url)
+        try await Task.sleep(for: .milliseconds(300))
+        editor.scrollRangeToVisible(selection)
+
+        var observedSizes: [CGSize] = []
+        for size in [CGSize(width: 1000, height: 720), CGSize(width: 400, height: 850), CGSize(width: 720, height: 950)] {
+            model.workspaceSize = size
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(model.creations == 1)
+            #expect(model.editor === editor)
+            #expect(editor.text == text)
+            #expect(editor.selectedRange == selection)
+            #expect(editor.undoManager?.canUndo == true)
+            if !observedSizes.contains(editor.bounds.size) { observedSizes.append(editor.bounds.size) }
+            let point = CGPoint(x: editor.textContainerInset.left, y: editor.contentOffset.y + editor.textContainerInset.top)
+            if let position = editor.closestPosition(to: point) {
+                print("Editor resize \(size), native bounds \(editor.bounds.size): first visible UTF16 offset=\(editor.offset(from: editor.beginningOfDocument, to: position)), selection=\(selection.location)")
+            }
+        }
+        #expect(observedSizes.count > 1)
+
+        let cover = UIHostingController(rootView: RenderedHTMLView(title: "Trial", markdown: text ?? "", documentURL: url))
+        cover.modalPresentationStyle = .fullScreen
+        await withCheckedContinuation { continuation in
+            host.present(cover, animated: false) { continuation.resume() }
+        }
+        await withCheckedContinuation { continuation in
+            cover.dismiss(animated: false) { continuation.resume() }
+        }
+        #expect(model.creations == 1)
+        #expect(editor.text == text)
+        #expect(editor.selectedRange == selection)
+        #expect(editor.undoManager?.canUndo == true)
+        editor.undoManager?.undo()
+        #expect(editor.text == model.initialText)
     }
 
     @Test(arguments: [true, false])
