@@ -20,6 +20,9 @@ struct RenderedHTMLView: View {
     let markdown: String
     var documentURL: URL?
     var presentation: Presentation = .standalone
+    /// Supplied only by the development preview so expansion reuses the same
+    /// native document instead of loading a second copy of its HTML.
+    var webViewStorage: HTMLWebView.Storage?
 
     enum Presentation {
         case standalone
@@ -33,7 +36,7 @@ struct RenderedHTMLView: View {
     var body: some View {
         switch presentation {
         case .embedded:
-            HTMLWebView(html: html, baseURL: documentURL?.deletingLastPathComponent())
+            HTMLWebView(html: html, baseURL: documentURL?.deletingLastPathComponent(), storage: webViewStorage)
         case .navigation:
             renderedContent
                 .toolbar(.visible, for: .navigationBar)
@@ -84,12 +87,25 @@ struct RenderedHTMLView: View {
 struct HTMLWebView: UIViewRepresentable {
     let html: String
     let baseURL: URL?
+    var storage: Storage?
+
+    @MainActor final class Storage {
+        var webView: WKWebView?
+        var loadedHTML: String?
+        var loadedBaseURL: URL?
+    }
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
 
     func makeUIView(context: Context) -> WKWebView {
+        if let webView = storage?.webView {
+            context.coordinator.loadedHTML = storage?.loadedHTML
+            context.coordinator.loadedBaseURL = storage?.loadedBaseURL
+            webView.navigationDelegate = context.coordinator
+            return webView
+        }
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         // No JavaScript is needed to display rendered markdown, and disabling
@@ -100,11 +116,17 @@ struct HTMLWebView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
         webView.backgroundColor = UIColor(named: "PageBackground") ?? .systemBackground
+        storage?.webView = webView
 
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
+        // A new snapshot can replace the storage while SwiftUI retains this
+        // representable. Keep that storage attached even when HTML is unchanged.
+        storage?.webView = webView
+        storage?.loadedHTML = html
+        storage?.loadedBaseURL = baseURL
         guard context.coordinator.loadedHTML != html
                 || context.coordinator.loadedBaseURL != baseURL else { return }
         context.coordinator.loadedHTML = html

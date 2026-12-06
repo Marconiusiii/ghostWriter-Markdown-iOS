@@ -127,3 +127,53 @@ Replaced the stacked editor heading and action rows with a native navigation too
 - Device Hub did not expose the visible toolbar controls consistently in its accessibility tree. Its menu inspection and visual captures do not verify spoken VoiceOver navigation. VoiceOver was not operated.
 - Final toolbar checks covered the states above. Closed Duo, every fold angle, translated long labels, and all Dynamic Type categories were not exhaustively rechecked after the final placement adjustment.
 - Existing development-only split and sheet experiments remain available. Their earlier limitations still apply; no shipping preview mode or new settings were selected.
+
+## Preview trial, 5 December 2026
+
+### Scope and implementation
+
+The approved follow-up remains behind the Debug-only -DuoRenderSplit argument. Normal launches and Release retain the baseline. The approved Library and editor icon controls were not changed in this trial.
+
+- Native ArrangementView uses an empty set of split axes before Render, after Close Preview, and at compact horizontal size. This removes the previously reserved empty secondary space and prevents an existing snapshot from stacking above/below the editor on the outer display.
+- Render retains the existing snapshot and keyboard-dismissal behavior. The preview remains a snapshot, not live rendering.
+- Added native Expand, Return to Split View, and Close Preview buttons. Expand uses fullScreenCover; the existing native web view is reused between embedded and expanded presentations.
+- Fixed a storage handoff defect found in the app: replacing snapshot storage while SwiftUI retained the representable left expansion without the original web view. updateUIView now attaches the retained view even when its HTML is unchanged.
+- No pane geometry, accessibility traversal override, automatic dismissal on editing, or persisted setting was added.
+
+### Observed layouts
+
+- Open book before first Render: editor occupies the available width; no empty preview pane is reserved.
+- Partially folded book after Render: keyboard disappears, editor is left, rendered document is right.
+- Partially folded calendar after Render: editor is above the fold and rendered document below.
+- Calendar with preview open and editor activated: the software keyboard occupies most of the bottom region; the native arrangement changes to left/right panes above it. The editor becomes narrow and shallow. Close Preview restores the full editor width above the keyboard. Render then dismisses the keyboard and restores top/bottom review.
+- Expand fills the inner display in both book and calendar; Return to Split View restores the panes. Close Preview restores the full available editor area.
+- Fold an existing split preview to the outer portrait display: editor alone after the compact-width correction. Render on that display opens the existing full-screen Rendered view with Back. Reopening the device makes the captured preview available again.
+- Text Size 7: controls remain present in book and calendar. The book preview header wraps Rendered and Expand awkwardly; the calendar document title truncates visually. Full heading text remains exposed in Device Hub. Text Size was restored to 3.
+
+### Remaining limitations and findings
+
+1. Reading position across width changes is not solved. Reusing WKWebView avoids restarting the document, and the same-size component test preserves its numeric scroll offset. In the actual book expansion, reflow moved the visible passage from Make Lists to Try It Yourself. Return did not restore the original passage. Do not describe this as successful paragraph-position preservation.
+2. The native keyboard-driven arrangement does not deliver the proposed full-width calendar editor while leaving the preview open. This needs a separate decision about hiding preview during text entry or another documented native option; no custom layout was substituted.
+3. Device Hub exposed preview header controls between the editor Back button and document heading in book mode. This is an accessibility-order concern, not verified spoken VoiceOver behavior. VoiceOver was not toggled or operated. No sort-priority, focus, or grouping workaround was added.
+4. Larger-text preview headers need further native layout evaluation. This is not ready as a shipping default.
+5. Native editor identity, text, selection, and undo were verified for opening and closing preview in a hosted component test. That does not establish complete caret, editor scroll, undo, or VoiceOver behavior through every fold/resize/full-screen transition. Actual app resizing also changed the visible editor passage; comprehensive editor reading-position preservation remains unverified.
+
+### Build and test evidence
+
+- Final build-for-testing succeeded with Xcode 27.2 for Duo iOS 27.2.
+- Simulator initially selected Sign to Run Locally even with an explicit identity. For the final runs, the app dylibs, unit-test bundle, and app bundle were signed with the user's Apple Development certificate after building, then tested with test-without-building. codesign verified the Apple Development authority and team 4FL3XZDQ9P. No disabled-signing test run is used as final evidence.
+- Final test process exited 0. All 12 tests across EditorRenderWorkspaceTests, EditorRenderSnapshotTests, EditorSaveControllerTests, and HelpManualEditingTests passed.
+- Added tests exercise editor identity/selection/undo across preview open/close and native web-view reuse/offset across representable recreation, including replacement of snapshot storage. The latter is deliberately limited to unchanged width.
+- Build log: /private/tmp/ghostwriter-duo-preview-test-products.log.
+- Test log: /private/tmp/ghostwriter-duo-preview-certified-tests.log.
+- Final result bundle: /private/tmp/ghostwriter-duo-derived/Logs/Test/Test-ghostWriter-2026.12.05_21-31-20--0800.xcresult.
+- Screenshots were inspected inline. No standalone captures were saved. Device Hub remained usable during these checks.
+
+### Guidance consulted
+
+- https://developer.apple.com/documentation/swiftui/arrangementview
+- https://developer.apple.com/documentation/swiftui/splitarrangementviewstyle/axes(_:)
+- https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo
+- https://developer.apple.com/videos/play/tech-talks/111463/
+
+The axes API documents primary-only presentation for excluded axes. The system selects the split direction from available space; orientation alone does not guarantee a particular arrangement with the keyboard present.

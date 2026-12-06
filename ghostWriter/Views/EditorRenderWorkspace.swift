@@ -25,26 +25,58 @@ struct EditorRenderSnapshot: Identifiable {
 struct EditorRenderWorkspace<Editor: View>: View {
     @Binding var snapshot: EditorRenderSnapshot?
     @ViewBuilder var editor: () -> Editor
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var webViewStorage = HTMLWebView.Storage()
+    @State private var showingExpandedPreview = false
+    // Keep the embedded representable detached until the cover has dismissed.
+    @State private var previewIsExpanded = false
 
     var body: some View {
         ArrangementView {
             editor()
         } secondary: {
-            if let snapshot {
+            if let snapshot, !previewIsExpanded {
                 VStack(spacing: 0) {
                     HStack {
                         Text("Rendered")
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        Button("Close") { self.snapshot = nil }
+                        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right") {
+                            previewIsExpanded = true
+                            showingExpandedPreview = true
+                        }
+                        Button("Close Preview") { self.snapshot = nil }
                     }
                     .padding()
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
-                                     documentURL: snapshot.documentURL, presentation: .embedded)
+                                     documentURL: snapshot.documentURL, presentation: .embedded,
+                                     webViewStorage: webViewStorage)
                 }
                 .background(Color.pageBackground)
             }
         }
-        .arrangementViewStyle(.split)
+        .arrangementViewStyle(.split.axes(snapshot == nil || horizontalSizeClass == .compact
+                                         ? Axis.Set() : Axis.Set([.horizontal, .vertical])))
+        .onChange(of: snapshot?.id) { _, _ in
+            webViewStorage = HTMLWebView.Storage()
+        }
+        .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
+            previewIsExpanded = false
+        }) {
+            if let snapshot {
+                VStack(spacing: 0) {
+                    HStack {
+                        Button("Return to Split View") { showingExpandedPreview = false }
+                        Spacer()
+                        Text("Rendered").accessibilityAddTraits(.isHeader)
+                    }
+                    .padding()
+                    RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
+                                     documentURL: snapshot.documentURL, presentation: .embedded,
+                                     webViewStorage: webViewStorage)
+                }
+                .background(Color.pageBackground)
+            }
+        }
     }
 }
