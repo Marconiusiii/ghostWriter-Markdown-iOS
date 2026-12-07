@@ -75,8 +75,12 @@ struct CompilationExportView: View {
                             .accessibilityValue("\(preparedDocumentCount) of \(documentTotal) documents prepared")
                         }
                     }
-                    Button("Export and share…", action: export)
+                    Button("Export and share…") { export() }
                         .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting || (options.format == .eBraille && options.eBraille.validationMessage != nil))
+                    if options.format == .html {
+                        Button("Copy HTML Source") { export(copyHTMLSource: true) }
+                            .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting)
+                    }
                 }
             }
             .environment(\.editMode, $editMode)
@@ -123,7 +127,7 @@ struct CompilationExportView: View {
         items.flatMap(\.includedDocuments)
     }
 
-    private func export() {
+    private func export(copyHTMLSource: Bool = false) {
         guard !exporting else { return }
         focusedField = nil
         exporting = true
@@ -169,11 +173,16 @@ struct CompilationExportView: View {
                     if resolvedOptions.format == .word {
                         resolvedOptions.word.theme = try await WordStylesheetLoader.loadSelection(stylesheet, in: libraryRoot)
                     }
-                    return try await CompilationFileWriter.write(title: outputTitle, sources: inputs, settings: resolvedOptions)
+                    return try await CompilationFileWriter.write(title: outputTitle, sources: inputs, settings: resolvedOptions, packagesLinkedAssets: !copyHTMLSource)
                 }
                 let url = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
                 if Task.isCancelled { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()); return }
-                sharedFile = CompilationSharedFile(url: url)
+                if copyHTMLSource {
+                    try await HTMLSourceClipboard.copyFile(url)
+                    dismiss()
+                } else {
+                    sharedFile = CompilationSharedFile(url: url)
+                }
             } catch is CancellationError { }
             catch { errorMessage = error.localizedDescription }
         }

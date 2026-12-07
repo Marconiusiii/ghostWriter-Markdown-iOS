@@ -1,6 +1,7 @@
 import SwiftUI
 
 nonisolated enum HTMLExportStyle: String, CaseIterable, Identifiable, Sendable {
+    case none
     case standard
     case ghostWriter
 
@@ -15,6 +16,7 @@ struct HTMLStylePicker: View {
             Text("HTML style")
                 .accessibilityHidden(true)
             Picker("HTML style", selection: $selection) {
+                Text("None").tag(HTMLExportStyle.none)
                 Text("Standard").tag(HTMLExportStyle.standard)
                 Text(verbatim: "ghostWriter").tag(HTMLExportStyle.ghostWriter)
             }

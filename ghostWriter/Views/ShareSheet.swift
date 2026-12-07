@@ -69,6 +69,22 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
+enum HTMLSourceClipboard {
+    /// Read the same complete document used for file export off the main thread.
+    static func copyFile(_ url: URL) async throws {
+        let source = try await Task.detached(priority: .userInitiated) {
+            defer { TemporaryExportFiles.finish([url]) }
+            return try String(contentsOf: url, encoding: .utf8)
+        }.value
+        try Task.checkCancellation()
+        copy(source)
+    }
+
+    static func copy(_ source: String, to pasteboard: UIPasteboard = .general) {
+        pasteboard.string = source
+    }
+}
+
 nonisolated struct SharePreparationState {
     private(set) var hasStarted = false
 
@@ -118,6 +134,7 @@ struct EditorShareView: View {
     @State private var contentsConfirmed = false
     @State private var includesTableOfContents = false
     @State private var htmlStyle = HTMLExportStyle.standard
+    @State private var copiesHTMLSource = false
     @State private var wordConfirmed = false
     @State private var wordStylesheet = ""
     @State private var powerPointOptions: PowerPointExportOptions?
@@ -136,7 +153,7 @@ struct EditorShareView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(16)
-                    .navigationTitle("Share Failed")
+                    .navigationTitle(copiesHTMLSource ? String(localized: "Copy Failed") : String(localized: "Share Failed"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -151,6 +168,12 @@ struct EditorShareView: View {
                         if format == .html { HTMLStylePicker(selection: $htmlStyle) }
                         Toggle("Table of Contents", isOn: $includesTableOfContents)
                         Button("Export and share…") { contentsConfirmed = true }
+                        if format == .html {
+                            Button("Copy HTML Source") {
+                                copiesHTMLSource = true
+                                contentsConfirmed = true
+                            }
+                        }
                     }
                     .navigationTitle(format == .html ? String(localized: "HTML export") : String(localized: "PDF export"))
                     .navigationBarTitleDisplayMode(.inline)
@@ -277,9 +300,21 @@ struct EditorShareView: View {
 
         switch result {
         case .success(let url):
-            fileURL = url
+            if copiesHTMLSource {
+                do {
+                    try await HTMLSourceClipboard.copyFile(url)
+                    onClose()
+                } catch is CancellationError { }
+                catch {
+                    failureMessage = String(localized: "Could not copy HTML. Try Copy HTML Source again. \(error.localizedDescription)")
+                }
+            } else {
+                fileURL = url
+            }
         case .failure(let error):
-            failureMessage = "\(title) could not be prepared for sharing. \(error.localizedDescription)"
+            failureMessage = copiesHTMLSource
+                ? String(localized: "Could not copy HTML. Try Copy HTML Source again. \(error.localizedDescription)")
+                : "\(title) could not be prepared for sharing. \(error.localizedDescription)"
         }
     }
 }

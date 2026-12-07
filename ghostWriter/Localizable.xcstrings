@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Could not copy HTML. Try Copy HTML Source again. %@": {
+      "comment": "HTML export and source copying. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML konnte nicht kopiert werden. Versuche es erneut mit HTML-Quelltext kopieren. %@"
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML konnte nicht kopiert werden. Versuche es erneut mit HTML-Quelltext kopieren. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se pudo copiar el HTML. Vuelve a elegir Copiar código HTML. %@"
+          }
+        }
+      }
+    },
+    "Copy Failed": {
+      "comment": "HTML export and source copying. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kopieren fehlgeschlagen"
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kopieren fehlgeschlagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Error al copiar"
+          }
+        }
+      }
+    },
+    "Copy HTML Source": {
+      "comment": "HTML export and source copying. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML-Quelltext kopieren"
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML-Quelltext kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar código HTML"
+          }
+        }
+      }
+    },
+    "Choose Copy HTML Source to copy the complete HTML document as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.": {
+      "comment": "HTML export and source copying. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle HTML-Quelltext kopieren, um das vollständige HTML-Dokument einschließlich seiner Tags als reinen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge es in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle Exportieren und teilen…, um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst."
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle HTML-Quelltext kopieren, um das vollständige HTML-Dokument einschliesslich seiner Tags als reinen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge es in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle Exportieren und teilen…, um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige Copiar código HTML para copiar el documento HTML completo como texto sin formato, incluidas sus etiquetas, con el estilo y las opciones de índice seleccionados. Pégalo en un editor de código o en un campo de código HTML. Elige Exportar y compartir… para guardar o compartir el archivo HTML. La copia incluye las imágenes incrustadas, pero no los archivos adjuntos enlazados por separado; utiliza los archivos exportados cuando necesites esos adjuntos."
+          }
+        }
+      }
+    },
+    "HTML preserves document structure, embeds supported attached images, and retains image descriptions. In the HTML style picker, choose None for HTML without styles, Standard for a simple theme, or ghostWriter for the app theme. The ghostWriter style follows the reader's light or dark appearance. Standard and ghostWriter include their styles in the exported file and work offline. Text size follows the app used to open it.": {
+      "comment": "HTML export and source copying. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML erhält die Dokumentstruktur, bettet unterstützte angehängte Bilder ein und behält Bildbeschreibungen bei. Wähle im HTML-Stilwähler Keine für HTML ohne Gestaltung, Standard für eine einfache Gestaltung oder ghostWriter für die Gestaltung der App. Der ghostWriter-Stil folgt der hellen oder dunklen Darstellung des Lesegeräts. Standard und ghostWriter enthalten ihre Gestaltung in der Exportdatei und funktionieren offline. Die Textgröße richtet sich nach der App, in der die Datei geöffnet wird."
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML erhält die Dokumentstruktur, bettet unterstützte angehängte Bilder ein und behält Bildbeschreibungen bei. Wähle im HTML-Stilwähler Keine für HTML ohne Gestaltung, Standard für eine einfache Gestaltung oder ghostWriter für die Gestaltung der App. Der ghostWriter-Stil folgt der hellen oder dunklen Darstellung des Lesegeräts. Standard und ghostWriter enthalten ihre Gestaltung in der Exportdatei und funktionieren offline. Die Textgrösse richtet sich nach der App, in der die Datei geöffnet wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML conserva la estructura del documento, incrusta las imágenes adjuntas compatibles y mantiene sus descripciones. En el selector de estilo HTML, elige Ninguno para HTML sin estilos, Estándar para un tema sencillo o ghostWriter para el tema de la app. El estilo ghostWriter se adapta a la apariencia clara u oscura del lector. Estándar y ghostWriter incluyen sus estilos en el archivo exportado y funcionan sin conexión. El tamaño del texto depende de la app con la que se abra."
+          }
+        }
+      }
+    },
     "" : {},
     "  * Nested bullet" : {
       "extractionState" : "manual",

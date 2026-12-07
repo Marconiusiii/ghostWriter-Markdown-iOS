@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum CompilationFileWriter {
-    static func write(title: String, sources: [WordCompilationSource], settings: CompilationExportSettings) async throws -> URL {
+    static func write(title: String, sources: [WordCompilationSource], settings: CompilationExportSettings, packagesLinkedAssets: Bool = true) async throws -> URL {
         guard !sources.isEmpty else { throw WordThemeError.invalid("Select at least one document.") }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("ghostWriter-Compilation-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -47,7 +47,7 @@ nonisolated enum CompilationFileWriter {
             // Markdown carries relative assets; share a portable package when needed.
             let hasAssets = FileManager.default.fileExists(atPath: root.appendingPathComponent(".ghostwriter-assets-compilation").path)
             let needsAssetPackage = settings.format == .markdown ? hasAssets : (!linkedAssets.isEmpty && [.html, .pdf, .powerPoint, .plainText].contains(settings.format))
-            if needsAssetPackage {
+            if needsAssetPackage && packagesLinkedAssets {
                 var entries = [url.lastPathComponent: data]
                 let files = FileManager.default.enumerator(at: root.appendingPathComponent(".ghostwriter-assets-compilation"), includingPropertiesForKeys: [.isRegularFileKey])
                 while let file = files?.nextObject() as? URL {

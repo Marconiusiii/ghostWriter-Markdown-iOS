@@ -196,7 +196,9 @@ Settings > Export > Thematic separator replaces Markdown thematic breaks with yo
 
 When exporting HTML or PDF, turn on Table of Contents before choosing Export and share…. The toggle is off by default and is also available for compilations. The contents uses all nonempty heading levels in their final exported order, omits the opening title, and is omitted if no entries remain. HTML places a collapsed Table of Contents disclosure after the opening title. Activate its summary to show or hide the nested heading links. PDF adds linked entries with final page numbers and begins the remaining content on a new page after the contents. A following Heading 2 is an ordinary contents entry in these formats.
 
-HTML preserves document structure, embeds supported attached images, and retains image descriptions. Choose Standard or ghostWriter with the HTML style picker when exporting a document or compilation. The ghostWriter style automatically follows the reader’s light or dark appearance. Its styling is included in the exported file and works offline. Text size follows the app used to open it.
+HTML preserves document structure, embeds supported attached images, and retains image descriptions. In the HTML style picker, choose None for HTML without styles, Standard for a simple theme, or ghostWriter for the app theme. The ghostWriter style follows the reader's light or dark appearance. Standard and ghostWriter include their styles in the exported file and work offline. Text size follows the app used to open it.
+
+Choose Copy HTML Source to copy the complete HTML document as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.
 
 PDF produces tagged, fixed pages with headings, lists, tables, and image descriptions. Pages use US Letter with one-inch margins. Headings stay with the following text, and table rows stay together.
 

@@ -72,9 +72,7 @@ nonisolated enum HTMLTemplate {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>\(MarkdownRenderer.escape(title))</title>
-        <style>
-        \(exportStylesheet(for: style))
-        </style>
+        \(style == .none ? "" : "<style>\n" + exportStylesheet(for: style) + "\n</style>")
         </head>
         <body>
         <main>
@@ -281,7 +279,8 @@ nonisolated enum HTMLTemplate {
 
     /// Shared export CSS, independent of the in-app preview's text sizing.
     static func exportStylesheet(for style: HTMLExportStyle) -> String {
-        (style == .ghostWriter ? ghostWriterExportStylesheet : exportStylesheet) + "\n" + noteLinkStyles
+        guard style != .none else { return "" }
+        return (style == .ghostWriter ? ghostWriterExportStylesheet : exportStylesheet) + "\n" + noteLinkStyles
     }
 
     private static let ghostWriterExportStylesheet = """

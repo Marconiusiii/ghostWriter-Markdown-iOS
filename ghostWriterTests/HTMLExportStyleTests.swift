@@ -1,8 +1,90 @@
 import Foundation
 import Testing
+import UIKit
+import UniformTypeIdentifiers
 @testable import ghostWriter
 
 struct HTMLExportStyleTests {
+    @Test func unstyledExportsPreserveStructureWithoutCSS() async throws {
+        let markdown = """
+        # Title
+
+        ## Chapter
+
+        [Example](https://example.com)
+
+        - [x] Finished
+
+        | Left | Center | Right |
+        | :--- | :---: | ---: |
+        | One | Two | Three |
+
+        A note[^1].
+
+        [^1]: Footnote text.
+
+        ```html
+        <style>authored code</style>
+        ```
+        """
+        let single = try await EditorShareFileWriter.write(
+            format: .html, title: "Title", fileName: "Title", markdown: markdown,
+            sourceDirectory: nil, includesTableOfContents: true, htmlStyle: .none
+        )
+        var settings = CompilationExportSettings()
+        settings.format = .html
+        settings.htmlStyle = .none
+        settings.includesTableOfContents = true
+        let compilation = try await CompilationFileWriter.write(
+            title: "Title", sources: [WordCompilationSource(title: "Title", markdown: markdown, language: "en")], settings: settings
+        )
+        defer { TemporaryExportFiles.finish([single, compilation]) }
+        for url in [single, compilation] {
+            let html = try String(contentsOf: url, encoding: .utf8)
+            #expect(!html.contains("<style"))
+            #expect(!html.contains(" style="))
+            #expect(!html.contains("rel=\"stylesheet\""))
+            #expect(html.contains("<h1"))
+            #expect(html.contains("<h2"))
+            #expect(html.contains("scope=\"col\""))
+            #expect(html.contains("href=\"https://example.com\""))
+            #expect(html.contains("Footnote text."))
+            #expect(html.contains("Return to "))
+            #expect(html.contains("Finished"))
+            #expect(html.contains("Table of Contents"))
+            #expect(html.contains("&lt;style&gt;authored code&lt;/style&gt;"))
+        }
+    }
+
+    @Test @MainActor func sourceCopyUsesOnlyPlainTextAndReplacesRichClipboardContent() throws {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        board.setData(Data("<b>Old content</b>".utf8), forPasteboardType: UTType.html.identifier)
+        let source = HTMLTemplate.exportDocument(title: "Title", style: .none, body: "<h1>Title</h1><p>A &amp; B</p>")
+        HTMLSourceClipboard.copy(source, to: board)
+        #expect(board.string == source)
+        #expect(board.data(forPasteboardType: UTType.html.identifier) == nil)
+        #expect(board.data(forPasteboardType: UTType.rtf.identifier) == nil)
+    }
+
+    @Test func compilationCopyPreparesHTMLInsteadOfAttachmentArchive() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("Attachment".utf8).write(to: root.appendingPathComponent("notes.txt"))
+        let sources = [WordCompilationSource(title: "Title", markdown: "# Title\n\n[Notes](notes.txt)", sourceDirectory: root, language: "en", sourceURL: root.appendingPathComponent("title.md"))]
+        var settings = CompilationExportSettings()
+        settings.format = .html
+        settings.htmlStyle = .none
+        let shared = try await CompilationFileWriter.write(title: "Title", sources: sources, settings: settings)
+        let copied = try await CompilationFileWriter.write(title: "Title", sources: sources, settings: settings, packagesLinkedAssets: false)
+        defer { TemporaryExportFiles.finish([shared, copied]) }
+        #expect(shared.pathExtension == "zip")
+        #expect(copied.pathExtension == "html")
+        let archived = try WordPackage.entries(from: Data(contentsOf: shared), paths: ["Title.html"])
+        #expect(archived["Title.html"] == (try Data(contentsOf: copied)))
+    }
+
     @Test func bothExportPathsApplyOnlyTheSelectedStyle() async throws {
         for style in HTMLExportStyle.allCases {
             let markdown = "# Title\n\n## Chapter\n\n[Link](https://example.com)\n\n| A | B |\n|---|---|\n| One | Two |"
@@ -21,9 +103,13 @@ struct HTMLExportStyleTests {
             defer { try? FileManager.default.removeItem(at: compilation.deletingLastPathComponent()) }
             for url in [single, compilation] {
                 let html = try String(contentsOf: url, encoding: .utf8)
-                #expect(html.contains(HTMLTemplate.exportStylesheet(for: style)))
+                if style != .none {
+                    #expect(html.contains(HTMLTemplate.exportStylesheet(for: style)))
+                } else {
+                    #expect(!html.contains("<style"))
+                }
                 #expect(!html.split(separator: "\n", omittingEmptySubsequences: false).contains { $0.first == " " })
-                #expect(html.contains("prefers-color-scheme: dark"))
+                #expect(html.contains("prefers-color-scheme: dark") == (style != .none))
                 #expect(html.contains("<main>"))
                 #expect(html.contains("name=\"viewport\""))
                 #expect(html.contains("<details><summary><h2>Table of Contents</h2></summary>"))
@@ -51,6 +137,7 @@ struct HTMLExportStyleTests {
 
     @Test(arguments: HTMLExportStyle.allCases)
     func exportColorsAreAtTheTopAndIndentationUsesTabs(style: HTMLExportStyle) throws {
+        guard style != .none else { return }
         let css = HTMLTemplate.exportStylesheet(for: style)
         let sections = css.components(separatedBy: "/* Document */")
         #expect(sections.count == 2)
@@ -58,7 +145,7 @@ struct HTMLExportStyleTests {
         #expect(sections[0].contains("@media (prefers-color-scheme: dark)"))
         #expect(!sections[1].contains(":root"))
         #expect(!sections[1].contains("#"))
-        for style in HTMLExportStyle.allCases {
+        for style in HTMLExportStyle.allCases where style != .none {
             let output = HTMLTemplate.exportStylesheet(for: style)
             #expect(output.contains("\n\t"))
             #expect(!output.split(separator: "\n").contains { $0.first == " " })
@@ -70,6 +157,7 @@ struct HTMLExportStyleTests {
 
     @Test(arguments: HTMLExportStyle.allCases)
     func themePaletteMeetsContrastMinimums(style: HTMLExportStyle) throws {
+        guard style != .none else { return }
         let css = HTMLTemplate.exportStylesheet(for: style)
         func palette(_ dark: Bool) throws -> [String: String] {
             // Read actual exported declarations in order, including dark overrides.

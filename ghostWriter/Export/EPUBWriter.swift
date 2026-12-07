@@ -18,7 +18,7 @@ nonisolated enum EPUBWriter {
 
     static func compilationHTML(title: String, document: ExportDocument, sourceDirectory: URL, language: String, includesTableOfContents: Bool = false, htmlStyle: HTMLExportStyle = .standard) -> String {
         let resources = collectImageResources(document, sourceDirectory: sourceDirectory)
-        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents, epub: false)
+        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents, epub: false, includesInlineStyles: htmlStyle != .none)
         for image in resources.images {
             output = output.replacingOccurrences(of: "src=\"\(image.href)\"", with: "src=\"data:\(image.mediaType);base64,\(image.data.base64EncodedString())\"")
         }
@@ -28,7 +28,7 @@ nonisolated enum EPUBWriter {
         }
         output = output.replacingOccurrences(
             of: "<link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\"/>",
-            with: "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/><style>\(HTMLTemplate.exportStylesheet(for: htmlStyle))</style>"
+            with: "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>" + (htmlStyle == .none ? "" : "<style>\(HTMLTemplate.exportStylesheet(for: htmlStyle))</style>")
         )
         return output.replacingOccurrences(of: "<body>", with: "<body><main>")
             .replacingOccurrences(of: "</body>", with: "</main></body>")
@@ -284,9 +284,10 @@ nonisolated enum EPUBWriter {
         document: ExportDocument,
         includeTitleHeading: Bool,
         imageResources: ImageResources,
-        includesTableOfContents: Bool = false, epub: Bool = true
+        includesTableOfContents: Bool = false, epub: Bool = true,
+        includesInlineStyles: Bool = true
     ) -> String {
-        var builder = ContentBuilder(epub: epub, referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents)
+        var builder = ContentBuilder(epub: epub, referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents, includesInlineStyles: includesInlineStyles)
         var body = ""
 
         if includeTitleHeading {
@@ -339,6 +340,7 @@ nonisolated enum EPUBWriter {
         let imageResources: ImageResources
         let localTargets: Set<String>
         var skipsEmptyHeadingIdentifiers = false
+        var includesInlineStyles = true
 
         mutating func render(_ blocks: [ExportBlock]) -> String {
             var output = ""
@@ -421,6 +423,7 @@ nonisolated enum EPUBWriter {
             var output = "<table>\n"
 
             func alignmentStyle(_ column: Int) -> String {
+                guard includesInlineStyles else { return "" }
                 switch table.alignment(forColumn: column) {
                 case .natural: return ""
                 case .leading: return " style=\"text-align:left\""
