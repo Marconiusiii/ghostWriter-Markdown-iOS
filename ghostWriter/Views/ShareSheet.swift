@@ -114,6 +114,7 @@ struct EditorShareView: View {
     let sourceDirectory: URL?
     let documentLanguage: String
     let onClose: () -> Void
+    let onHTMLCopied: () -> Void
 
     @Environment(DocumentStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -306,6 +307,7 @@ struct EditorShareView: View {
             if copiesHTMLSource {
                 do {
                     try await HTMLSourceClipboard.copyFile(url)
+                    onHTMLCopied()
                     onClose()
                 } catch is CancellationError { }
                 catch {

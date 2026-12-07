@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CompilationExportView: View {
     let directory: URL
+    let onHTMLCopied: () -> Void
     @Environment(DocumentStore.self) private var store
     @Environment(AppSettings.self) private var settings
     @Environment(DocumentLibraryMetadataStore.self) private var metadata
@@ -179,6 +180,7 @@ struct CompilationExportView: View {
                 if Task.isCancelled { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()); return }
                 if copyHTMLSource {
                     try await HTMLSourceClipboard.copyFile(url)
+                    onHTMLCopied()
                     dismiss()
                 } else {
                     sharedFile = CompilationSharedFile(url: url)

@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "HTML copied to clipboard.": {
+      "comment": "Brief visible status and queued VoiceOver announcement after HTML source is copied and the export sheet closes. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML in die Zwischenablage kopiert."
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML in die Zwischenablage kopiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML copiado al portapapeles."
+          }
+        }
+      }
+    },
     "Content only": {
       "comment": "HTML export output options. Draft translations need review.",
       "extractionState": "manual",

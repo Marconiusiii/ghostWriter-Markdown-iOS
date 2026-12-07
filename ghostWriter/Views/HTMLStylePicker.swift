@@ -39,11 +39,17 @@ struct HTMLExportOptions: View {
     @Binding var style: HTMLExportStyle
 
     var body: some View {
-        Picker("HTML output", selection: $output) {
-            Text("Complete document").tag(HTMLExportOutput.completeDocument)
-            Text("Content only").tag(HTMLExportOutput.contentOnly)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("HTML output")
+                .accessibilityHidden(true)
+            Picker("HTML output", selection: $output) {
+                Text("Complete document").tag(HTMLExportOutput.completeDocument)
+                Text("Content only").tag(HTMLExportOutput.contentOnly)
+            }
+            .pickerStyle(.wheel)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("HTML output")
         }
-        .pickerStyle(.menu)
         if output == .completeDocument {
             HTMLStylePicker(selection: $style)
         }

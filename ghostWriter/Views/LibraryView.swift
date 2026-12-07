@@ -35,6 +35,9 @@ struct LibraryView: View {
     @State private var countDocument: Document?
     @State private var wordCountReturnURL: URL?
     @State private var compilationFolder: LibraryFolder?
+    @State private var pendingHTMLCopyConfirmation = false
+    @State private var copyStatusMessage = ""
+    @State private var copyStatusTask: Task<Void, Never>?
     @State private var showingSettings = false
     @State private var showingRecentlyDeleted = false
     @State private var renamingDocument: Document?
@@ -178,8 +181,20 @@ struct LibraryView: View {
         .sheet(item: $countDocument, onDismiss: finishWordCountPresentation) { document in
             DocumentCountView(document: document)
         }
-        .sheet(item: $compilationFolder) { folder in
-            CompilationExportView(directory: folder.url)
+        .sheet(item: $compilationFolder, onDismiss: finishCompilationPresentation) { folder in
+            CompilationExportView(directory: folder.url, onHTMLCopied: {
+                pendingHTMLCopyConfirmation = true
+            })
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !copyStatusMessage.isEmpty {
+                Text(copyStatusMessage)
+                    .font(.footnote)
+                    .foregroundStyle(Color.ghostMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.panelBackground)
+            }
         }
         .onAppear {
             if settings.renderSoundEnabled {
@@ -438,6 +453,22 @@ struct LibraryView: View {
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    private func finishCompilationPresentation() {
+        guard pendingHTMLCopyConfirmation else { return }
+        pendingHTMLCopyConfirmation = false
+        let message = String(localized: "HTML copied to clipboard.")
+        copyStatusTask?.cancel()
+        copyStatusMessage = message
+        AccessibilityNotification.Announcement(NSAttributedString(
+            string: message, attributes: [.accessibilitySpeechQueueAnnouncement: true]
+        )).post()
+        copyStatusTask = Task {
+            do { try await Task.sleep(for: .seconds(4)) }
+            catch { return }
+            copyStatusMessage = ""
+        }
     }
 
     /// Two clearly separated groups under their own headings, rather than two

@@ -66,6 +66,8 @@ struct EditorView: View {
     @State private var pendingExternalCheck = false
     @State private var externalConflict: ExternalConflict?
     @State private var statusMessage = ""
+    @State private var statusMessageTask: Task<Void, Never>?
+    @State private var pendingHTMLCopyConfirmation = false
     // Observes native focus only; never assigns a VoiceOver focus destination.
     @AccessibilityFocusState private var focusedElement: EditorFocus?
     @AccessibilityFocusState(for: .voiceOver) private var editorHasVoiceOverFocus: Bool
@@ -272,7 +274,7 @@ struct EditorView: View {
                 onCancel: { showingDocumentLanguage = false }
             )
         }
-        .sheet(item: $sharingFormat) { format in
+        .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
             EditorShareView(
                 format: format,
                 title: displayTitle,
@@ -280,7 +282,8 @@ struct EditorView: View {
                 markdown: text,
                 sourceDirectory: fileURL?.deletingLastPathComponent(),
                 documentLanguage: resolvedDocumentLanguage,
-                onClose: { sharingFormat = nil }
+                onClose: { sharingFormat = nil },
+                onHTMLCopied: { pendingHTMLCopyConfirmation = true }
             )
         }
         .sheet(isPresented: $showingInsertActions, onDismiss: finishInsertionPresentation) {
@@ -1126,11 +1129,25 @@ struct EditorView: View {
         UIAccessibility.post(notification: .announcement, argument: confirmation)
     }
 
-    private func announce(_ message: String) {
+    private func finishSharePresentation() {
+        guard pendingHTMLCopyConfirmation else { return }
+        pendingHTMLCopyConfirmation = false
+        announce(String(localized: "HTML copied to clipboard."), queued: true)
+    }
+
+    private func announce(_ message: String, queued: Bool = false) {
+        statusMessageTask?.cancel()
         statusMessage = message
-        UIAccessibility.post(notification: .announcement, argument: message)
-        Task {
-            try? await Task.sleep(for: .seconds(4))
+        if queued {
+            AccessibilityNotification.Announcement(NSAttributedString(
+                string: message, attributes: [.accessibilitySpeechQueueAnnouncement: true]
+            )).post()
+        } else {
+            UIAccessibility.post(notification: .announcement, argument: message)
+        }
+        statusMessageTask = Task {
+            do { try await Task.sleep(for: .seconds(4)) }
+            catch { return }
             if statusMessage == message { statusMessage = "" }
         }
     }
