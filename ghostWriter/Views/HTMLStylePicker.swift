@@ -26,3 +26,26 @@ struct HTMLStylePicker: View {
         }
     }
 }
+
+nonisolated enum HTMLExportOutput: String, CaseIterable, Identifiable, Sendable {
+    case completeDocument
+    case contentOnly
+
+    var id: Self { self }
+}
+
+struct HTMLExportOptions: View {
+    @Binding var output: HTMLExportOutput
+    @Binding var style: HTMLExportStyle
+
+    var body: some View {
+        Picker("HTML output", selection: $output) {
+            Text("Complete document").tag(HTMLExportOutput.completeDocument)
+            Text("Content only").tag(HTMLExportOutput.contentOnly)
+        }
+        .pickerStyle(.menu)
+        if output == .completeDocument {
+            HTMLStylePicker(selection: $style)
+        }
+    }
+}

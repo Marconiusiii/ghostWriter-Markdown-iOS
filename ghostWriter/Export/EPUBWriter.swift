@@ -16,12 +16,14 @@ import Foundation
 
 nonisolated enum EPUBWriter {
 
-    static func compilationHTML(title: String, document: ExportDocument, sourceDirectory: URL, language: String, includesTableOfContents: Bool = false, htmlStyle: HTMLExportStyle = .standard) -> String {
+    static func compilationHTML(title: String, document: ExportDocument, sourceDirectory: URL, language: String, includesTableOfContents: Bool = false, htmlStyle: HTMLExportStyle = .standard, htmlOutput: HTMLExportOutput = .completeDocument) -> String {
+        let htmlStyle: HTMLExportStyle = htmlOutput == .contentOnly ? .none : htmlStyle
         let resources = collectImageResources(document, sourceDirectory: sourceDirectory)
-        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents, epub: false, includesInlineStyles: htmlStyle != .none)
+        var output = contentDocument(title: title, language: language, document: document, includeTitleHeading: false, imageResources: resources, includesTableOfContents: includesTableOfContents, epub: false, includesInlineStyles: htmlStyle != .none, contentOnly: htmlOutput == .contentOnly)
         for image in resources.images {
             output = output.replacingOccurrences(of: "src=\"\(image.href)\"", with: "src=\"data:\(image.mediaType);base64,\(image.data.base64EncodedString())\"")
         }
+        if htmlOutput == .contentOnly { return output }
         if htmlStyle == .ghostWriter {
             output = output.replacingOccurrences(of: "<table>", with: "<div class=\"table-scroll\" tabindex=\"0\"><table>")
                 .replacingOccurrences(of: "</table>", with: "</table></div>")
@@ -285,9 +287,9 @@ nonisolated enum EPUBWriter {
         includeTitleHeading: Bool,
         imageResources: ImageResources,
         includesTableOfContents: Bool = false, epub: Bool = true,
-        includesInlineStyles: Bool = true
+        includesInlineStyles: Bool = true, contentOnly: Bool = false
     ) -> String {
-        var builder = ContentBuilder(epub: epub, referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: includesTableOfContents, includesInlineStyles: includesInlineStyles)
+        var builder = ContentBuilder(epub: epub, referenceCounts: FootnoteMark.referenceCounts(in: document), imageResources: imageResources, localTargets: compilationLinkTargets(document), skipsEmptyHeadingIdentifiers: !epub || includesTableOfContents, includesInlineStyles: includesInlineStyles)
         var body = ""
 
         if includeTitleHeading {
@@ -302,7 +304,8 @@ nonisolated enum EPUBWriter {
             body += builder.render(Array(document.blocks.dropFirst(opening)))
         } else {
             for (index, section) in document.compilationSections.enumerated() {
-                body += "<section id=\"document-\(index + 1)\" epub:type=\"chapter\" lang=\"\(escape(section.language))\" xml:lang=\"\(escape(section.language))\">\n"
+                let epubAttributes = epub ? " epub:type=\"chapter\" xml:lang=\"\(escape(section.language))\"" : ""
+                body += "<section id=\"document-\(index + 1)\" lang=\"\(escape(section.language))\"\(epubAttributes)>\n"
                 if index == 0 && includesTableOfContents {
                     body += builder.render(Array(document.blocks[section.start..<(section.start + opening)])) + contents
                     body += builder.render(Array(document.blocks[(section.start + opening)..<section.end]))
@@ -312,6 +315,8 @@ nonisolated enum EPUBWriter {
                 body += "</section>\n"
             }
         }
+
+        if contentOnly { return body }
 
         return """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -494,7 +499,8 @@ nonisolated enum EPUBWriter {
         }
 
         func renderImage(_ image: ExportImage) -> String {
-            guard let href = imageResources.hrefBySource[image.source] else {
+            guard let href = imageResources.hrefBySource[image.source]
+                ?? (epub ? nil : MarkdownRenderer.safeRemoteImageSource(image.source)) else {
                 guard !image.isDecorative else { return "" }
                 return "<span class=\"image-description\">Image: \(escape(image.alternativeText ?? ""))</span>"
             }

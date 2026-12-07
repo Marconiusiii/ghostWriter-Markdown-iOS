@@ -1,6 +1,102 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Content only": {
+      "comment": "HTML export output options. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nur Inhalt"
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nur Inhalt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Solo contenido"
+          }
+        }
+      }
+    },
+    "HTML output": {
+      "comment": "HTML export output options. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML-Ausgabe"
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "HTML-Ausgabe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salida HTML"
+          }
+        }
+      }
+    },
+    "In HTML output, choose Complete document for a standalone web page or Content only to paste into an existing page. Content only omits the document wrapper and styles. Both Copy HTML Source and Export and share… use this choice. Web image links remain linked to their original URLs. Heading links work with or without a Table of Contents.": {
+      "comment": "HTML export output options. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle unter HTML-Ausgabe Vollständiges Dokument für eine eigenständige Webseite oder Nur Inhalt zum Einfügen in eine vorhandene Seite. Nur Inhalt enthält weder den Dokumentrahmen noch Stile. HTML-Quelltext kopieren und Exportieren und teilen… verwenden beide diese Auswahl. Bilder aus dem Web bleiben mit ihren ursprünglichen URLs verknüpft. Überschriftenlinks funktionieren mit und ohne Inhaltsverzeichnis."
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle unter HTML-Ausgabe Vollständiges Dokument für eine eigenständige Webseite oder Nur Inhalt zum Einfügen in eine vorhandene Seite. Nur Inhalt enthält weder den Dokumentrahmen noch Stile. HTML-Quelltext kopieren und Exportieren und teilen… verwenden beide diese Auswahl. Bilder aus dem Web bleiben mit ihren ursprünglichen URLs verknüpft. Überschriftenlinks funktionieren mit und ohne Inhaltsverzeichnis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En Salida HTML, elige Documento completo para una página web independiente o Solo contenido para pegarlo en una página existente. Solo contenido omite la estructura exterior del documento y los estilos. Tanto Copiar código HTML como Exportar y compartir… utilizan esta selección. Las imágenes web conservan sus enlaces a las URL originales. Los enlaces a encabezados funcionan con o sin índice."
+          }
+        }
+      }
+    },
+    "Choose Copy HTML Source to copy the selected HTML output as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.": {
+      "comment": "HTML export output options. Draft translations need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle HTML-Quelltext kopieren, um die gewählte HTML-Ausgabe einschließlich seiner Tags als reinen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge es in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle Exportieren und teilen…, um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst."
+          }
+        },
+        "de-CH": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle HTML-Quelltext kopieren, um die gewählte HTML-Ausgabe einschliesslich seiner Tags als reinen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge es in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle Exportieren und teilen…, um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige Copiar código HTML para copiar la salida HTML seleccionada como texto sin formato, incluidas sus etiquetas, con el estilo y las opciones de índice seleccionados. Pégalo en un editor de código o en un campo de código HTML. Elige Exportar y compartir… para guardar o compartir el archivo HTML. La copia incluye las imágenes incrustadas, pero no los archivos adjuntos enlazados por separado; utiliza los archivos exportados cuando necesites esos adjuntos."
+          }
+        }
+      }
+    },
     "Could not copy HTML. Try Copy HTML Source again. %@": {
       "comment": "HTML export and source copying. Draft translations need review.",
       "extractionState": "manual",

@@ -5,6 +5,7 @@ nonisolated struct CompilationExportSettings: Sendable {
     var usesSmartPunctuation = false
     var format = CompilationFormat.word
     var htmlStyle = HTMLExportStyle.standard
+    var htmlOutput = HTMLExportOutput.completeDocument
     var word = WordExportOptions()
     var powerPointTheme = PowerPointTheme.warmPaper
     var powerPointFont = PowerPointFont.arial

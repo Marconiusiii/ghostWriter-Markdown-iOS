@@ -15,7 +15,8 @@ nonisolated enum MarkdownRenderer {
         title: String? = nil,
         sourceDirectory: URL? = nil,
         embedLocalImages: Bool = false,
-        includesTableOfContents: Bool = false
+        includesTableOfContents: Bool = false,
+        identifiesHeadings: Bool = false
     ) -> String {
         let document = MarkdownDocumentParser.parse(markdown)
         var blocks = document.blocks
@@ -27,7 +28,7 @@ nonisolated enum MarkdownRenderer {
         }
 
         var renderer = Renderer(referenceCounts: FootnoteMark.referenceCounts(in: document), sourceDirectory: sourceDirectory, embedLocalImages: embedLocalImages,
-                                identifiesHeadings: includesTableOfContents)
+                                identifiesHeadings: identifiesHeadings || includesTableOfContents)
         var output: String
         if includesTableOfContents {
             let opening = ExportTableOfContents.hasOpeningTitle(blocks) ? 1 : 0
@@ -94,6 +95,16 @@ nonisolated enum MarkdownRenderer {
         return ["https", "http", "mailto", "tel", "sms"].contains(scheme)
             ? trimmed
             : nil
+    }
+
+    static func safeRemoteImageSource(_ source: String) -> String? {
+        let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http" else {
+            return nil
+        }
+        return trimmed
     }
 
     private struct Renderer {
@@ -243,7 +254,7 @@ nonisolated enum MarkdownRenderer {
                     ? "data:\(resource.mediaType);base64,\(resource.data.base64EncodedString())"
                     : image.source
             } else {
-                source = safeRemoteImageSource(image.source)
+                source = MarkdownRenderer.safeRemoteImageSource(image.source)
             }
 
             if image.isTactile {
@@ -277,16 +288,6 @@ nonisolated enum MarkdownRenderer {
             return "<figure class=\"tactile-graphic\">"
                 + "<img src=\"\(MarkdownRenderer.escape(source))\" alt=\"\"\(title)>"
                 + "<figcaption>\(escapedCaption)</figcaption></figure>"
-        }
-
-        private func safeRemoteImageSource(_ source: String) -> String? {
-            let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let url = URL(string: trimmed),
-                  let scheme = url.scheme?.lowercased(),
-                  scheme == "https" || scheme == "http" else {
-                return nil
-            }
-            return trimmed
         }
 
         private func imageFallback(_ image: ExportImage) -> String {

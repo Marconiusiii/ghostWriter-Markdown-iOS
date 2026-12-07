@@ -198,7 +198,9 @@ When exporting HTML or PDF, turn on Table of Contents before choosing Export and
 
 HTML preserves document structure, embeds supported attached images, and retains image descriptions. In the HTML style picker, choose None for HTML without styles, Standard for a simple theme, or ghostWriter for the app theme. The ghostWriter style follows the reader's light or dark appearance. Standard and ghostWriter include their styles in the exported file and work offline. Text size follows the app used to open it.
 
-Choose Copy HTML Source to copy the complete HTML document as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.
+In HTML output, choose Complete document for a standalone web page or Content only to paste into an existing page. Content only omits the document wrapper and styles. Both Copy HTML Source and Export and share… use this choice. Web image links remain linked to their original URLs. Heading links work with or without a Table of Contents.
+
+Choose Copy HTML Source to copy the selected HTML output as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.
 
 PDF produces tagged, fixed pages with headings, lists, tables, and image descriptions. Pages use US Letter with one-inch margins. Headings stay with the following text, and table rows stay together.
 

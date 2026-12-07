@@ -56,8 +56,10 @@ nonisolated enum HTMLTemplate {
         title: String,
         language: String = DocumentLanguage.resolvedTag(""),
         style: HTMLExportStyle = .standard,
+        output: HTMLExportOutput = .completeDocument,
         body: String
     ) -> String {
+        if output == .contentOnly { return body }
         let exportBody = style == .ghostWriter
             ? body.replacingOccurrences(of: "<div class=\"table-scroll\">", with: "<div class=\"table-scroll\" tabindex=\"0\">")
             : body

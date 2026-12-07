@@ -5,6 +5,64 @@ import UniformTypeIdentifiers
 @testable import ghostWriter
 
 struct HTMLExportStyleTests {
+    @Test func contentOnlyHasNoDocumentWrapperOrStylesInEitherExportPath() async throws {
+        let markdown = "# Title\n\n## Chapter\n\n| A | B |\n| :--- | ---: |\n| One | Two |\n\nText[^1].\n\n[^1]: A note."
+        for style in HTMLExportStyle.allCases {
+            let single = try await EditorShareFileWriter.write(
+                format: .html, title: "Title", fileName: "Title", markdown: markdown,
+                sourceDirectory: nil, includesTableOfContents: true, htmlStyle: style, htmlOutput: .contentOnly
+            )
+            var settings = CompilationExportSettings()
+            settings.format = .html
+            settings.htmlStyle = style
+            settings.htmlOutput = .contentOnly
+            settings.includesTableOfContents = true
+            let compilation = try await CompilationFileWriter.write(title: "Title", sources: [WordCompilationSource(title: "Title", markdown: markdown, language: "de")], settings: settings)
+            defer { TemporaryExportFiles.finish([single, compilation]) }
+            for url in [single, compilation] {
+                let html = try String(contentsOf: url, encoding: .utf8)
+                for forbidden in ["<!DOCTYPE", "<?xml", "<html", "<head>", "<body>", "<main>", "<style", " style=", "rel=\"stylesheet\"", "epub:"] {
+                    #expect(!html.contains(forbidden))
+                }
+                #expect(html.contains("id=\"heading-2\""))
+                #expect(html.contains("href=\"#heading-2\""))
+                #expect(html.contains("scope=\"col\""))
+                #expect(html.contains("A note."))
+            }
+            #expect(try String(contentsOf: compilation, encoding: .utf8).contains("lang=\"de\""))
+        }
+        #expect(CompilationExportSettings().htmlOutput == .completeDocument)
+    }
+
+    @Test func headingTargetsStayStableWhenContentsIsToggled() {
+        let markdown = "# Title\n\n##\n\n## Chapter\n\n[Jump](#heading-2)"
+        for output in HTMLExportOutput.allCases {
+            for contents in [false, true] {
+                let html = ShareItemBuilder.contents(title: "Title", markdown: markdown, format: .html, includesTableOfContents: contents, htmlOutput: output)
+                #expect(html.contains("<h2 id=\"heading-2\">Chapter</h2>"))
+                #expect(html.contains("href=\"#heading-2\""))
+                #expect(html.contains("<details>") == contents)
+            }
+        }
+    }
+
+    @Test func compilationHTMLKeepsWebImagesWithoutChangingEPUB() throws {
+        let markdown = "# Title\n\n![Map](https://example.com/map.png?a=1&b=2)\n\n![](http://example.com/decoration.png)\n\n![Blocked](file:///private/image.png)"
+        let document = MarkdownDocumentParser.parse(markdown)
+        for output in HTMLExportOutput.allCases {
+            let html = EPUBWriter.compilationHTML(title: "Title", document: document, sourceDirectory: .temporaryDirectory, language: "en", htmlOutput: output)
+            #expect(html.contains("src=\"https://example.com/map.png?a=1&amp;b=2\" alt=\"Map\""))
+            #expect(html.contains("src=\"http://example.com/decoration.png\" alt=\"\""))
+            #expect(!html.contains("file:///"))
+        }
+        let epub = try EPUBWriter.write(title: "Title", markdown: markdown)
+        let entries = try WordPackage.entries(from: epub, paths: ["OEBPS/content.xhtml"])
+        let content = String(decoding: try #require(entries["OEBPS/content.xhtml"]), as: UTF8.self)
+        #expect(!content.contains("src=\"https://"))
+        #expect(!content.contains("src=\"http://"))
+        #expect(content.contains("Image: Map"))
+    }
+
     @Test func unstyledExportsPreserveStructureWithoutCSS() async throws {
         let markdown = """
         # Title
@@ -60,11 +118,13 @@ struct HTMLExportStyleTests {
         let board = UIPasteboard.withUniqueName()
         defer { UIPasteboard.remove(withName: board.name) }
         board.setData(Data("<b>Old content</b>".utf8), forPasteboardType: UTType.html.identifier)
-        let source = HTMLTemplate.exportDocument(title: "Title", style: .none, body: "<h1>Title</h1><p>A &amp; B</p>")
-        HTMLSourceClipboard.copy(source, to: board)
-        #expect(board.string == source)
-        #expect(board.data(forPasteboardType: UTType.html.identifier) == nil)
-        #expect(board.data(forPasteboardType: UTType.rtf.identifier) == nil)
+        for output in HTMLExportOutput.allCases {
+            let source = HTMLTemplate.exportDocument(title: "Title", style: .none, output: output, body: "<h1>Title</h1><p>A &amp; B</p>")
+            HTMLSourceClipboard.copy(source, to: board)
+            #expect(board.string == source)
+            #expect(board.data(forPasteboardType: UTType.html.identifier) == nil)
+            #expect(board.data(forPasteboardType: UTType.rtf.identifier) == nil)
+        }
     }
 
     @Test func compilationCopyPreparesHTMLInsteadOfAttachmentArchive() async throws {

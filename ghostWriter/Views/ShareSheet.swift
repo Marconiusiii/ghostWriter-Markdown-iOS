@@ -134,6 +134,7 @@ struct EditorShareView: View {
     @State private var contentsConfirmed = false
     @State private var includesTableOfContents = false
     @State private var htmlStyle = HTMLExportStyle.standard
+    @State private var htmlOutput = HTMLExportOutput.completeDocument
     @State private var copiesHTMLSource = false
     @State private var wordConfirmed = false
     @State private var wordStylesheet = ""
@@ -165,7 +166,7 @@ struct EditorShareView: View {
             } else if (format == .html || format == .pdf), !contentsConfirmed {
                 NavigationStack {
                     Form {
-                        if format == .html { HTMLStylePicker(selection: $htmlStyle) }
+                        if format == .html { HTMLExportOptions(output: $htmlOutput, style: $htmlStyle) }
                         Toggle("Table of Contents", isOn: $includesTableOfContents)
                         Button("Export and share…") { contentsConfirmed = true }
                         if format == .html {
@@ -270,6 +271,7 @@ struct EditorShareView: View {
         let thematicSeparator = settings.thematicSeparator
         let includesTableOfContents = includesTableOfContents
         let htmlStyle = htmlStyle
+        let htmlOutput = htmlOutput
 
         let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
             do {
@@ -290,7 +292,8 @@ struct EditorShareView: View {
                         usesSmartPunctuation: usesSmartPunctuation,
                         thematicSeparator: thematicSeparator,
                         includesTableOfContents: includesTableOfContents,
-                        htmlStyle: htmlStyle
+                        htmlStyle: htmlStyle,
+                        htmlOutput: htmlOutput
                     )
                 )
             } catch {
@@ -336,7 +339,8 @@ nonisolated enum EditorShareFileWriter {
         usesSmartPunctuation: Bool = false,
         thematicSeparator: ThematicSeparator = .none,
         includesTableOfContents: Bool = false,
-        htmlStyle: HTMLExportStyle = .standard
+        htmlStyle: HTMLExportStyle = .standard,
+        htmlOutput: HTMLExportOutput = .completeDocument
     ) async throws -> URL {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(
@@ -386,7 +390,8 @@ nonisolated enum EditorShareFileWriter {
                 sourceDirectory: sourceDirectory,
                 documentLanguage: documentLanguage,
                 includesTableOfContents: includesTableOfContents,
-                htmlStyle: htmlStyle
+                htmlStyle: htmlStyle,
+                htmlOutput: htmlOutput
             )
             try contents.write(to: url, atomically: true, encoding: .utf8)
             return url
@@ -561,7 +566,8 @@ enum ShareItemBuilder {
         documentLanguage: String = DocumentLanguage.resolvedTag(""),
         thematicSeparator: ThematicSeparator = .none,
         includesTableOfContents: Bool = false,
-        htmlStyle: HTMLExportStyle = .standard
+        htmlStyle: HTMLExportStyle = .standard,
+        htmlOutput: HTMLExportOutput = .completeDocument
     ) -> String {
         switch format {
         case .markdown:
@@ -573,12 +579,14 @@ enum ShareItemBuilder {
                 title: title,
                 language: documentLanguage,
                 style: htmlStyle,
+                output: htmlOutput,
                 body: MarkdownRenderer.html(
                     from: markdown,
                     title: title,
                     sourceDirectory: sourceDirectory,
                     embedLocalImages: true,
-                    includesTableOfContents: includesTableOfContents
+                    includesTableOfContents: includesTableOfContents,
+                    identifiesHeadings: true
                 )
             )
         }
