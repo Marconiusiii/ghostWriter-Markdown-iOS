@@ -66,6 +66,29 @@ Outline lists the headings you’ve written, in document order, along with their
 
 Choose Render when you’d like to read the formatted document. You can navigate its headings, read a table, or follow a footnote and return to the sentence it came from.
 
+### HTML and CSS in your document
+
+Write HTML alongside Markdown, then choose Render to review it. You can use headings, paragraphs, emphasis, links, images, lists, tables, subscript, superscript, and details disclosures. Put HTML examples inside backticks or a fenced code block to display the code instead.
+
+Add a style block to write CSS, or use a style attribute on an HTML element:
+
+```html
+<style>
+h2 { color: navy; }
+</style>
+
+<h2>My heading</h2>
+<p style="font-style: italic;">A styled paragraph.</p>
+```
+
+In File Actions, choose Base Style. Standard supplies a neutral stylesheet, ghostWriter supplies the app's document theme, and None starts with browser defaults. Authored CSS applies after the selected stylesheet, following normal CSS precedence. Save the choice, then choose Render to review it. This choice also sets the initial style for HTML export.
+
+Style blocks do not appear as document text or headings. A Markdown level-one heading or an HTML h1 supplies the document's visible title; when neither exists, the document name supplies it. Outline includes authored HTML headings.
+
+Use <details> with a <summary> to create an expandable section. The summary names the section; the remaining content appears when you expand it in Render.
+
+Scripts, event handlers, embedded pages, and form controls are not supported in rendered documents. Use native document HTML for structure and CSS for presentation.
+
 ### Images and descriptions
 
 Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.
@@ -200,6 +223,8 @@ HTML preserves document structure, embeds supported attached images, and retains
 
 In HTML output, choose Complete document for a standalone web page or Content only to paste into an existing page. Content only omits the document wrapper and app stylesheet. Authored style blocks and inline styles are retained. Both Copy HTML Source and Export and share… use this choice. Web image links remain linked to their original URLs. Heading links work with or without a Table of Contents.
 
+Complete HTML exports place authored style blocks in the head, after any selected app stylesheet. Choosing None preserves your CSS while omitting the app stylesheet. EPUB also retains supported HTML and authored CSS; its appearance depends on the reading app. In compilations, authored styles apply to the combined document.
+
 Choose Copy HTML Source to copy the selected HTML output as plain text, including its tags, with your selected style and Table of Contents options. Paste it into a code editor or an HTML source field. Choose Export and share… to save or share the HTML file. Copying includes embedded images, but does not copy separate linked attachments; use the exported files when you need those attachments.
 
 PDF produces tagged, fixed pages with headings, lists, tables, and image descriptions. Pages use US Letter with one-inch margins. Headings stay with the following text, and table rows stay together.
@@ -207,6 +232,8 @@ PDF produces tagged, fixed pages with headings, lists, tables, and image descrip
 When using VoiceOver on macOS with a one-page PDF, activating a footnote link or its return link may leave the reading cursor on the source link or move it near the target. Navigation to the exact note or reference is unreliable.
 
 EPUB produces a reflowable ebook with heading navigation and active links. For braille publications, see Braille exports.
+
+Word, PDF, PowerPoint, plain text, and braille exports use document structure rather than CSS layout. They preserve supported headings, paragraphs, emphasis, links, lists, tables, and image descriptions. Details disclosures become ordinary sections: the summary becomes a heading and all enclosed content is included, even when the disclosure is collapsed in Render. Nested disclosures become deeper subsections, up to heading level six. CSS colors, positioning, and other visual rules are not translated into these formats.
 
 ## Word and PowerPoint
 
@@ -331,31 +358,6 @@ PowerPoint includes attached images from Files or the Photo Library and PNG, JPE
 PowerPoint allows up to four included images per slide. If a slide contains too much text, too many images, or a table that is too wide or tall, divide the content with another level 2 heading.
 
 Choose Presentation theme and Font family to set the presentation’s appearance. These choices are remembered for future exports. Themes affect slide backgrounds, text, and links; image colors are unchanged.
-
-## HTML and CSS in your document
-
-Write HTML alongside Markdown, then choose Render to review it. You can use headings, paragraphs, emphasis, links, images, lists, tables, subscript, superscript, and details disclosures. Put HTML examples inside backticks or a fenced code block to display the code instead.
-
-Add a style block to write CSS, or use a style attribute on an HTML element:
-
-```html
-<style>
-h2 { color: navy; }
-</style>
-
-<h2>My heading</h2>
-<p style="font-style: italic;">A styled paragraph.</p>
-```
-
-In File Actions, choose Base Style. Standard supplies a neutral stylesheet, ghostWriter supplies the app's document theme, and None starts with browser defaults. Authored CSS applies after the selected stylesheet, following normal CSS precedence. Save the choice, then choose Render to review it. This choice also sets the initial style for HTML export.
-
-Style blocks do not appear as document text or headings. A Markdown level-one heading or an HTML h1 supplies the document's visible title; when neither exists, the document name supplies it. Outline includes authored HTML headings.
-
-Complete HTML exports place authored style blocks in the head, after any selected app stylesheet. Choosing None preserves your CSS while omitting the app stylesheet. EPUB also retains supported HTML and authored CSS; its appearance depends on the reading app. In compilations, authored styles apply to the combined document.
-
-Word, PDF, PowerPoint, plain text, and braille exports use document structure rather than CSS layout. They preserve supported headings, paragraphs, emphasis, links, lists, tables, and image descriptions. Details disclosures become ordinary sections: the summary becomes a heading and all enclosed content is included, even when the disclosure is collapsed in Render. Nested disclosures become deeper subsections, up to heading level six. CSS colors, positioning, and other visual rules are not translated into these formats.
-
-Scripts, event handlers, embedded pages, and form controls are not supported in rendered documents. Use native document HTML for structure and CSS for presentation.
 
 ## Braille exports
 
