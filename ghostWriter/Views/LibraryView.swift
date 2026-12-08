@@ -570,7 +570,7 @@ struct LibraryView: View {
         searchText = ""
         searchFocused = true
 
-        announceCount(prefix: "Showing")
+        announceCount()
     }
 
     /// Waits for typing to settle, then says how many documents match. Firing
@@ -581,7 +581,7 @@ struct LibraryView: View {
         searchAnnounceTask = Task {
             try? await Task.sleep(for: .milliseconds(900))
             guard !Task.isCancelled, libraryIsActive else { return }
-            announceCount(prefix: "Showing")
+            announceCount()
         }
     }
 
@@ -590,10 +590,9 @@ struct LibraryView: View {
         UIAccessibility.post(notification: .announcement, argument: confirmation)
     }
 
-    private func announceCount(prefix: String) {
+    private func announceCount() {
         let count = visibleDocuments.count + visibleFolders.count
-        let noun = count == 1 ? "item" : "items"
-        UIAccessibility.post(notification: .announcement, argument: "\(prefix) \(count) \(noun)")
+        UIAccessibility.post(notification: .announcement, argument: LibraryLocalizedText.showingItems(count))
     }
 
     // MARK: - List
@@ -1105,28 +1104,27 @@ struct LibraryView: View {
     }
 
     private var currentFolderHeading: String {
-        currentFolderURL?.lastPathComponent ?? "Documents"
+        currentFolderURL?.lastPathComponent ?? String(localized: "Documents")
     }
 
     private var parentFolderName: String {
         guard let currentFolderURL else { return String(localized: "Documents") }
         let parent = currentFolderURL.deletingLastPathComponent()
         return parent.standardizedFileURL == store.directory.standardizedFileURL
-            ? "Documents"
+            ? String(localized: "Documents")
             : parent.lastPathComponent
     }
 
     private var countDescription: String {
         let count = visibleDocuments.count + visibleFolders.count
-        let noun = count == 1 ? "item" : "items"
-        return trimmedSearch.isEmpty ? "\(count) \(noun)" : "Showing \(count) \(noun)"
+        return trimmedSearch.isEmpty
+            ? LibraryLocalizedText.itemCount(count)
+            : LibraryLocalizedText.showingItems(count)
     }
 
     private var recentlyDeletedCountDescription: String {
         let count = store.recentlyDeletedItems.count
-        return count == 1
-            ? String(localized: "1 item")
-            : String(localized: "\(count) items")
+        return LibraryLocalizedText.itemCount(count)
     }
 
     // MARK: - Actions

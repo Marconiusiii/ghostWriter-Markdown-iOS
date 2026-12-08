@@ -36,6 +36,8 @@ To bring in an existing file, open the folder where you’d like to keep it and 
 
 Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.
 
+To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number.
+
 ### Writing and editing
 
 You can use Insert as you write or select words you’ve already written and apply formatting to them. For example, to link the words “meeting agenda” to a website, select those words and choose Insert > Link. They’ll be filled in as the link text. Enter the web address as the destination.

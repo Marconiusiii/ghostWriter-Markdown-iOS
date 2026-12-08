@@ -15,13 +15,13 @@ struct FolderRow: View {
                     .foregroundStyle(Color.ghostMuted)
                     .accessibilityHidden(true)
             }
-            Text("\(itemCount) \(itemCount == 1 ? "item" : "items")")
+            Text(LibraryLocalizedText.itemCount(itemCount))
                 .font(.caption)
                 .foregroundStyle(Color.ghostMuted)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(folder.displayName), folder, \(itemCount) \(itemCount == 1 ? "item" : "items")"
+            LibraryLocalizedText.folderDescription(name: folder.displayName, count: itemCount)
                 + (compilationStatus.map { ", " + $0.label } ?? "")
         )
     }

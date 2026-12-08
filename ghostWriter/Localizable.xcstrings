@@ -1,6 +1,176 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@, folder, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, Ordner, %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, Ordner, %@"
+          }
+        }
+      }
+    },
+    "Added to Library:\n%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Bibliothek hinzugefügt:\n%@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Bibliothek hinzugefügt:\n%@"
+          }
+        }
+      }
+    },
+    "Check document storage in Settings and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Could not find the bundled document %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Could not read the bundled document %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Documents restored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumente wiederhergestellt"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumente wiederhergestellt"
+          }
+        }
+      }
+    },
+    "Restore bundled documents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitgelieferte Dokumente wiederherstellen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitgelieferte Dokumente wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederherstellen fehlgeschlagen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederherstellen fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Showing %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Angezeigt: %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Angezeigt: %@"
+          }
+        }
+      }
+    },
+    "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
+          }
+        }
+      }
+    },
     "" : {
 
     },

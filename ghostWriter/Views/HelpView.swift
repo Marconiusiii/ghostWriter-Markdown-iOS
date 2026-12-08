@@ -4,6 +4,10 @@ import UIKit
 struct HelpView: View {
     var onOpenHelpManual: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
+    @Environment(DocumentStore.self) private var store
+    @State private var restoringDocuments = false
+    @State private var restorationResult: BundledDocumentRestoration.Result?
+    @State private var showingRestorationResult = false
 
     var body: some View {
         NavigationStack {
@@ -13,12 +17,32 @@ struct HelpView: View {
                     dismiss()
                 }
                     .accessibilityLabel("ghostWriter Help Manual")
+                Button("Restore bundled documents") {
+                    restoringDocuments = true
+                    Task {
+                        restorationResult = await BundledDocumentRestoration.restore(in: store)
+                        restoringDocuments = false
+                        showingRestorationResult = true
+                    }
+                }
+                .disabled(restoringDocuments)
                 ForEach(HelpCategory.all) { category in
                     NavigationLink {
                         HelpCategoryView(category: category)
                     } label: {
                         Text(String(localized: String.LocalizationValue(category.title)))
                     }
+                }
+            }
+            .alert(restorationResult?.error == nil ? String(localized: "Documents restored") : String(localized: "Restore failed"), isPresented: $showingRestorationResult) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                if let result = restorationResult {
+                    if !result.added.isEmpty {
+                        let names = result.added.map(\.lastPathComponent).joined(separator: "\n")
+                        Text("Added to Library:\n\(names)")
+                    }
+                    if let error = result.error { Text(error) }
                 }
             }
             .navigationTitle("Help")
@@ -126,7 +150,8 @@ struct HelpCategory: Identifiable {
                         "“Use today’s date” names each new document in this folder with the current date.",
                         "You can change this at any time. Open the folder’s actions and choose “New document settings.”",
                         "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.",
-                        "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing."
+                        "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
+                        "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number."
                     ]
                 ),
                 HelpTopic(

@@ -36,6 +36,8 @@ Um eine vorhandene Datei zu übernehmen, öffne den gewünschten Zielordner und 
 
 Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf.
 
+Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer.
+
 ### Schreiben und Bearbeiten
 
 Du kannst beim Schreiben «Einfügen» verwenden oder bereits geschriebene Wörter auswählen und formatieren. Um etwa «Tagesordnung» mit einer Website zu verlinken, wähle das Wort und dann «Einfügen» > «Link». Es wird als Linktext übernommen. Gib die Webadresse als Ziel ein.
