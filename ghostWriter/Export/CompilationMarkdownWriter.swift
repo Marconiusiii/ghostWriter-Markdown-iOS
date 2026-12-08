@@ -18,6 +18,7 @@ nonisolated enum CompilationMarkdownWriter {
     static func inline(_ values: [ExportInline]) -> String {
         values.map { value in
             switch value {
+            case .html(let html, _): return html
             case .text(let text): return escape(text)
             case .emphasis(let c): return "*" + inline(c) + "*"
             case .strong(let c): return "**" + inline(c) + "**"
@@ -38,6 +39,7 @@ nonisolated enum CompilationMarkdownWriter {
     static func blocks(_ values: [ExportBlock], headingCounter: inout Int, includesHeadingAnchors: Bool = true) -> String {
         FootnoteMark.listBlocks(values).map { value in
             switch value {
+            case .html(let html, _): return html
             case .heading(let level, let c):
                 headingCounter += 1
                 return (includesHeadingAnchors ? "<a id=\"heading-\(headingCounter)\"></a>\n\n" : "") + String(repeating: "#", count: level) + " " + inline(c)

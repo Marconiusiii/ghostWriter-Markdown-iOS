@@ -29,6 +29,7 @@ nonisolated struct ExportDocument: Equatable, Sendable {
     var firstTitleHeadingIndex: Int? {
         blocks.firstIndex { block in
             if case .heading(1, _) = block { return true }
+            if case .html(_, let fallback) = block { return ExportDocument(blocks: fallback).firstTitleHeadingIndex != nil }
             return false
         }
     }
@@ -54,6 +55,7 @@ nonisolated struct ExportDocument: Equatable, Sendable {
     ) {
         for block in blocks {
             switch block {
+            case .html(let html, _): headings += AuthoredHTML.headings(html)
             case .heading(let level, let content):
                 let text = content.plainText.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { continue }
@@ -78,6 +80,7 @@ nonisolated struct ExportHeading: Equatable, Sendable {
 }
 
 nonisolated indirect enum ExportBlock: Equatable, Sendable {
+    case html(String, fallback: [ExportBlock])
     case heading(level: Int, content: [ExportInline])
     case paragraph([ExportInline])
     case list(ExportList)
@@ -159,6 +162,7 @@ nonisolated enum ExportAlignment: Equatable, Sendable {
 /// A span of inline content. Formatting nests, so emphasis inside a link inside
 /// a heading survives to every output format.
 nonisolated indirect enum ExportInline: Equatable, Sendable {
+    case html(String, fallback: [ExportInline])
     case footnote(FootnoteMark)
     case text(String)
     case emphasis([ExportInline])
@@ -206,6 +210,7 @@ extension ExportDocument {
         func collect(inline: [ExportInline]) {
             for span in inline {
                 switch span {
+                case .html(_, let fallback): collect(inline: fallback)
                 case .image(let image):
                     result.append(image)
                 case .emphasis(let children), .strong(let children),
@@ -221,6 +226,7 @@ extension ExportDocument {
         func collect(blocks: [ExportBlock]) {
             for block in blocks {
                 switch block {
+                case .html(_, let fallback): collect(blocks: fallback)
                 case .heading(_, let content), .paragraph(let content):
                     collect(inline: content)
                 case .list(let list):
@@ -254,6 +260,7 @@ extension ExportInline {
     /// needed.
     nonisolated var plainText: String {
         switch self {
+        case .html(_, let fallback): return fallback.plainText
         case .footnote(let mark): return mark.text
         case .text(let value):
             return value

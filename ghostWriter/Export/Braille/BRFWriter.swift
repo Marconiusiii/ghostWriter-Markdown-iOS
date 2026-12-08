@@ -150,6 +150,10 @@ nonisolated enum BRFWriter {
         let width = pageSetup.cellsPerLine
 
         switch block {
+        case .html(_, let fallback):
+            var result: [String] = []
+            for child in fallback { result += try await render(block: child, grade: grade, pageSetup: pageSetup, translator: translator, listDepth: listDepth, listRunover: listRunover) }
+            return result
         case .heading(let level, let content):
             let text = try await translate(
                 content,

@@ -22,10 +22,20 @@ nonisolated enum ExportTableOfContents {
         return level(parent: 0)
     }
 
-    static func hasOpeningTitle(_ blocks: [ExportBlock]) -> Bool {
-        if case .heading(1, let content)? = blocks.first { return !content.isEffectivelyEmpty }
-        return false
+    static func openingTitleBlockCount(_ blocks: [ExportBlock]) -> Int {
+        for (index, block) in blocks.enumerated() {
+            if case .heading(1, let content) = block { return content.isEffectivelyEmpty ? 0 : index + 1 }
+            if case .html(let html, _) = block {
+                let visible = AuthoredHTML.nodes(html).filter { $0.tag != "style" && !($0.tag == "#text" && $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
+                if visible.isEmpty { continue }
+                return visible.first?.tag == "h1" ? index + 1 : 0
+            }
+            return 0
+        }
+        return 0
     }
+
+    static func hasOpeningTitle(_ blocks: [ExportBlock]) -> Bool { openingTitleBlockCount(blocks) > 0 }
 
     static func html(_ headings: [ExportHeading]) -> String {
         guard !headings.isEmpty else { return "" }

@@ -18,8 +18,17 @@ nonisolated enum MarkdownRenderer {
         includesTableOfContents: Bool = false,
         identifiesHeadings: Bool = false
     ) -> String {
-        let document = MarkdownDocumentParser.parse(markdown)
-        var blocks = document.blocks
+        let document = MarkdownDocumentParser.parse(markdown, preservingHTML: true)
+        var styles = ""
+        var blocks = document.blocks.compactMap { block -> ExportBlock? in
+            if case .html(let html, let fallback) = block {
+                let extracted = HTMLPresentation.extractStyles(html)
+                styles += extracted.styles
+                if extracted.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
+                return .html(extracted.body, fallback: fallback)
+            }
+            return block
+        }
         let trimmedTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
         if !trimmedTitle.isEmpty,
@@ -31,8 +40,8 @@ nonisolated enum MarkdownRenderer {
                                 identifiesHeadings: identifiesHeadings || includesTableOfContents)
         var output: String
         if includesTableOfContents {
-            let opening = ExportTableOfContents.hasOpeningTitle(blocks) ? 1 : 0
-            let headings = Array(ExportDocument(blocks: blocks).headings().dropFirst(opening))
+            let opening = ExportTableOfContents.openingTitleBlockCount(blocks)
+            let headings = Array(ExportDocument(blocks: blocks).headings().dropFirst(opening > 0 ? 1 : 0))
             output = renderer.render(Array(blocks.prefix(opening)))
                 + ExportTableOfContents.html(headings)
                 + renderer.render(Array(blocks.dropFirst(opening)))
@@ -43,12 +52,13 @@ nonisolated enum MarkdownRenderer {
         if document.blocks.isEmpty {
             output += "<p class=\"empty-state\">This document is empty.</p>"
         }
-        return output
+        return styles + output
     }
 
     private static func containsLevelOneHeading(_ blocks: [ExportBlock]) -> Bool {
         blocks.contains { block in
             switch block {
+            case .html(_, let fallback): return containsLevelOneHeading(fallback)
             case .heading(let level, _):
                 return level == 1
             case .blockQuote(let children):
@@ -122,6 +132,16 @@ nonisolated enum MarkdownRenderer {
 
         private mutating func render(_ block: ExportBlock) -> String {
             switch block {
+            case .html(let html, _):
+                var counter = headingCounter
+                let result = AuthoredHTML.rendered(html, headingCounter: &counter, identifiesHeadings: identifiesHeadings, imageSource: { source in
+                    if let resource = ExportImageResource.resolveManagedAsset(source: source, sourceDirectory: sourceDirectory, budget: imageBudget) {
+                        return embedLocalImages ? "data:\(resource.mediaType);base64,\(resource.data.base64EncodedString())" : source
+                    }
+                    return MarkdownRenderer.safeRemoteImageSource(source)
+                })
+                headingCounter = counter
+                return result
             case .heading(let level, let content):
                 if !content.isEffectivelyEmpty { headingCounter += 1 }
                 let id = identifiesHeadings && !content.isEffectivelyEmpty ? " id=\"heading-\(headingCounter)\"" : ""
@@ -217,6 +237,14 @@ nonisolated enum MarkdownRenderer {
         private func inline(_ spans: [ExportInline]) -> String {
             spans.map { span in
                 switch span {
+                case .html(let html, _):
+                    var count = 0
+                    return AuthoredHTML.rendered(html, headingCounter: &count, identifiesHeadings: false, imageSource: { source in
+                        if let resource = ExportImageResource.resolveManagedAsset(source: source, sourceDirectory: sourceDirectory, budget: imageBudget) {
+                            return embedLocalImages ? "data:\(resource.mediaType);base64,\(resource.data.base64EncodedString())" : source
+                        }
+                        return MarkdownRenderer.safeRemoteImageSource(source)
+                    })
                 case .text(let value):
                     return MarkdownRenderer.escape(value)
                 case .emphasis(let children):

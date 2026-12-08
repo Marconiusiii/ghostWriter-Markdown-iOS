@@ -23,8 +23,11 @@ nonisolated enum HTMLTemplate {
         title: String,
         language: String = DocumentLanguage.resolvedTag(""),
         body: String,
-        baseFontPointSize: CGFloat
+        baseFontPointSize: CGFloat,
+        baseStyle: HTMLExportStyle = .ghostWriter
     ) -> String {
+        let authored = HTMLPresentation.extractStyles(body)
+        let body = authored.body
         let content = body.isEmpty
             ? "<p class=\"empty-state\">This document is empty.</p>"
             : body
@@ -36,10 +39,8 @@ nonisolated enum HTMLTemplate {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>\(MarkdownRenderer.escape(title))</title>
-        <style>
-        \(stylesheet(baseFontPointSize: baseFontPointSize))
-        \(noteLinkStyles)
-        </style>
+        \(baseStyle == .none ? "" : "<style>" + (baseStyle == .ghostWriter ? stylesheet(baseFontPointSize: baseFontPointSize) + noteLinkStyles : exportStylesheet(for: baseStyle) + "\nhtml { font-size: \(String(format: "%.1f", max(12, baseFontPointSize)))px; }") + "</style>")
+        \(authored.styles)
         </head>
         <body>
         <main>
@@ -60,6 +61,8 @@ nonisolated enum HTMLTemplate {
         body: String
     ) -> String {
         if output == .contentOnly { return body }
+        let authored = HTMLPresentation.extractStyles(body)
+        let body = authored.body
         let exportBody = style == .ghostWriter
             ? body.replacingOccurrences(of: "<div class=\"table-scroll\">", with: "<div class=\"table-scroll\" tabindex=\"0\">")
             : body
@@ -75,6 +78,7 @@ nonisolated enum HTMLTemplate {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>\(MarkdownRenderer.escape(title))</title>
         \(style == .none ? "" : "<style>\n" + exportStylesheet(for: style) + "\n</style>")
+        \(authored.styles)
         </head>
         <body>
         <main>

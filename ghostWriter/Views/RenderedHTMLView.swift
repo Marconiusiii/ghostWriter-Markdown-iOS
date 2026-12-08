@@ -19,6 +19,7 @@ struct RenderedHTMLView: View {
     let title: String
     let markdown: String
     var documentURL: URL?
+    var baseStyle: HTMLExportStyle? = nil
     var presentation: Presentation = .standalone
     /// Supplied only by the development preview so expansion reuses the same
     /// native document instead of loading a second copy of its HTML.
@@ -30,6 +31,7 @@ struct RenderedHTMLView: View {
         case embedded
     }
 
+    @Environment(DocumentLibraryMetadataStore.self) private var libraryMetadata
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -71,7 +73,8 @@ struct RenderedHTMLView: View {
                 sourceDirectory: documentURL?.deletingLastPathComponent(),
                 embedLocalImages: true
             ),
-            baseFontPointSize: baseFontPointSize
+            baseFontPointSize: baseFontPointSize,
+            baseStyle: baseStyle ?? documentURL.map { libraryMetadata.baseStyle(for: $0) } ?? .ghostWriter
         )
     }
 

@@ -45,6 +45,7 @@ struct EditorView: View {
     @FocusState private var jumpLineFieldFocused: Bool
     @State private var showingJumpToLine = false
     @State private var showingDocumentLanguage = false
+    @State private var showingBaseStyle = false
     @State private var showingInsertActions = false
     @State private var showingFileActions = false
     @State private var selectedFileCommand: EditorFileCommand?
@@ -251,7 +252,8 @@ struct EditorView: View {
             RenderedHTMLView(
                 title: renderSnapshot?.title ?? displayTitle,
                 markdown: renderSnapshot?.markdown ?? text,
-                documentURL: renderSnapshot?.documentURL ?? fileURL
+                documentURL: renderSnapshot?.documentURL ?? fileURL,
+                baseStyle: renderSnapshot?.baseStyle ?? currentBaseStyle
             )
         }
         .sheet(isPresented: $showingOutline, onDismiss: finishCursorNavigation) {
@@ -261,6 +263,12 @@ struct EditorView: View {
         }
         .sheet(isPresented: $showingReference) {
             MarkdownReferenceView()
+        }
+        .sheet(isPresented: $showingBaseStyle) {
+            DocumentBaseStyleView(initialStyle: currentBaseStyle) { style in
+                if let url = fileURL ?? saveController.currentURL { libraryMetadata.setBaseStyle(style, for: url) }
+                showingBaseStyle = false
+            }
         }
         .sheet(isPresented: $showingDocumentLanguage) {
             DocumentLanguageView(
@@ -282,6 +290,7 @@ struct EditorView: View {
                 markdown: text,
                 sourceDirectory: fileURL?.deletingLastPathComponent(),
                 documentLanguage: resolvedDocumentLanguage,
+                initialHTMLStyle: currentBaseStyle,
                 onClose: { sharingFormat = nil },
                 onHTMLCopied: { pendingHTMLCopyConfirmation = true }
             )
@@ -540,6 +549,8 @@ struct EditorView: View {
             jumpLineError = nil
             navigationCursorOffset = nil
             showingJumpToLine = true
+        case .baseStyle:
+            showingBaseStyle = true
         case .language:
             showingDocumentLanguage = true
         case .save:
@@ -670,7 +681,7 @@ struct EditorView: View {
         requestSave(announce: false)
         editorSession.endTextEntry()
         if usesSplitPreview {
-            renderSnapshot = EditorRenderSnapshot(title: displayTitle, markdown: text, documentURL: fileURL)
+            renderSnapshot = EditorRenderSnapshot(title: displayTitle, markdown: text, documentURL: fileURL, baseStyle: currentBaseStyle)
             return
         }
         renderSnapshot = nil
@@ -1150,6 +1161,11 @@ struct EditorView: View {
             catch { return }
             if statusMessage == message { statusMessage = "" }
         }
+    }
+
+    private var currentBaseStyle: HTMLExportStyle {
+        guard let url = fileURL ?? saveController.currentURL else { return .ghostWriter }
+        return libraryMetadata.baseStyle(for: url)
     }
 
     private var currentDocumentLanguage: String {

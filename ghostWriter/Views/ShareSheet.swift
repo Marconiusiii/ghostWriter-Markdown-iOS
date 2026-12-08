@@ -113,6 +113,7 @@ struct EditorShareView: View {
     let markdown: String
     let sourceDirectory: URL?
     let documentLanguage: String
+    var initialHTMLStyle: HTMLExportStyle = .standard
     let onClose: () -> Void
     let onHTMLCopied: () -> Void
 
@@ -233,6 +234,7 @@ struct EditorShareView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .onAppear { if !contentsConfirmed { htmlStyle = initialHTMLStyle } }
         .task(id: isReadyToPrepare) {
             await prepareFile()
         }
@@ -360,7 +362,7 @@ nonisolated enum EditorShareFileWriter {
         let title = usesSmartPunctuation ? SmartPunctuation.convert([.init(text: title)])[0] : title
         var preparedDocument: ExportDocument?
         if usesSmartPunctuation && format != .word {
-            var document = MarkdownDocumentParser.parse(markdown)
+            var document = MarkdownDocumentParser.parse(markdown, preservingHTML: format == .epub)
             document.blocks = try SmartPunctuation.blocks(document.blocks)
             preparedDocument = document
         }

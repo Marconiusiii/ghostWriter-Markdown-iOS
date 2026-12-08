@@ -4,7 +4,7 @@ import Foundation
 /// supply context without being edited. Quote state is local to one paragraph.
 nonisolated enum SmartPunctuation {
     static func markdown(_ source: String) throws -> String {
-        let document = MarkdownDocumentParser.parse(source)
+        let document = MarkdownDocumentParser.parse(source, preservingHTML: true)
         var counter = 0
         return CompilationMarkdownWriter.blocks(try blocks(document.blocks), headingCounter: &counter, includesHeadingAnchors: false) + "\n"
     }
@@ -88,6 +88,7 @@ nonisolated enum SmartPunctuation {
             for value in values {
                 switch value {
                 case .text(let text): chunks.append(Chunk(text: text))
+                case .html(let html, _): chunks.append(Chunk(text: html, protected: true))
                 case .code(let text): chunks.append(Chunk(text: text, protected: true))
                 case .emphasis(let c), .strong(let c), .strikethrough(let c), .underline(let c), .link(_, let c): collect(c)
                 case .image: chunks.append(Chunk(text: "\u{FFFC}", protected: true))
@@ -104,7 +105,7 @@ nonisolated enum SmartPunctuation {
                 switch value {
                 case .text:
                     defer { index += 1 }; return .text(converted[index])
-                case .footnote, .code, .image, .lineBreak: index += 1; return value
+                case .html, .footnote, .code, .image, .lineBreak: index += 1; return value
                 case .emphasis(let c): return .emphasis(rebuild(c))
                 case .strong(let c): return .strong(rebuild(c))
                 case .strikethrough(let c): return .strikethrough(rebuild(c))
@@ -135,7 +136,7 @@ nonisolated enum SmartPunctuation {
                 table.headers = table.headers.map(inlines)
                 table.rows = table.rows.map { $0.map(inlines) }
                 return .table(table)
-            case .codeBlock, .thematicBreak: return value
+            case .html, .codeBlock, .thematicBreak: return value
             }
         }
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum EditorFileCommand {
-    case rename, reference, find, jump, language, save, inclusion, duplicate
+    case rename, reference, find, jump, language, baseStyle, save, inclusion, duplicate
     case share(EditorView.EditorShareFormat)
 }
 
@@ -23,6 +23,7 @@ struct EditorFileActionsView: View {
                 Button("Jump to Line…") { onSelect(.jump) }
                 if !isHelpManual {
                     Button("Document Language…") { onSelect(.language) }
+                    Button("Base Style…") { onSelect(.baseStyle) }
                 }
                 Button("Save Now") { onSelect(.save) }
                     .disabled(saving)

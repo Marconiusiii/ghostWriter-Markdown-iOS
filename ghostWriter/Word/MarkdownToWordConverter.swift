@@ -31,6 +31,7 @@ nonisolated enum MarkdownToWordConverter {
 
     static func document(from markdown: String, thematicSeparator: ThematicSeparator = .none, checkCancellation: () throws -> Void) rethrows -> WordDocumentModel {
         try checkCancellation()
+        let markdown = AuthoredHTML.semanticMarkdown(markdown)
         var lines = markdown.components(separatedBy: "\n")
         let notes = MarkdownFootnotes(lines: &lines)
         if let heading = notes.headingLineInBody,
@@ -282,6 +283,7 @@ nonisolated enum MarkdownToWordConverter {
         var runs: [WordRun] = []
         for span in spans {
             switch span {
+            case .html(_, let fallback): runs += wordRuns(from: fallback, inherited: inherited)
             case .text(let text):
                 var run = inherited
                 run.text = text

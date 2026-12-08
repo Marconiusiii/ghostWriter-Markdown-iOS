@@ -487,6 +487,7 @@ nonisolated enum PowerPointWriter {
         var result: [Paragraph] = []
         for block in blocks {
             switch block {
+            case .html(_, let fallback): result += paragraphs(from: fallback, language: language, level: level)
             case .heading(let headingLevel, let content):
                 result.append(Paragraph(
                     runs: textRuns(content),
@@ -590,6 +591,7 @@ nonisolated enum PowerPointWriter {
     ) {
         for item in content {
             switch item {
+            case .html(_, let fallback): appendTextRuns(fallback, bold: bold, italic: italic, underline: underline, strikethrough: strikethrough, hyperlink: hyperlink, to: &result)
             case .text(let text):
                 result.append(TextRun(
                     text: text,
@@ -635,7 +637,7 @@ nonisolated enum PowerPointWriter {
             for inline in inlines {
                 switch inline {
                 case .image(let image): images.append(image)
-                case .emphasis(let children), .strong(let children),
+                case .html(_, let children), .emphasis(let children), .strong(let children),
                      .strikethrough(let children), .underline(let children),
                      .link(_, let children): collect(children)
                 case .text, .code, .footnote, .lineBreak: break
@@ -653,7 +655,7 @@ nonisolated enum PowerPointWriter {
             case .table(let table):
                 for cell in table.headers { collect(cell) }
                 for row in table.rows { for cell in row { collect(cell) } }
-            case .blockQuote(let children): images.append(contentsOf: collectImages(in: children))
+            case .html(_, let children), .blockQuote(let children): images.append(contentsOf: collectImages(in: children))
             case .codeBlock, .thematicBreak: break
             }
         }

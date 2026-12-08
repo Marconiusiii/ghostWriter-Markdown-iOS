@@ -43,7 +43,7 @@ nonisolated enum EPUBWriter {
         documentLanguage: String = DocumentLanguage.resolvedTag(""),
         preparedDocument: ExportDocument? = nil
     ) throws -> Data {
-        let document = preparedDocument ?? MarkdownDocumentParser.parse(markdown)
+        let document = preparedDocument ?? MarkdownDocumentParser.parse(markdown, preservingHTML: true)
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let bookTitle = trimmedTitle.isEmpty ? "Document" : trimmedTitle
 
@@ -297,8 +297,8 @@ nonisolated enum EPUBWriter {
             body += "<h1 id=\"heading-\(builder.headingCounter)\">\(escape(title))</h1>\n"
         }
 
-        let opening = ExportTableOfContents.hasOpeningTitle(document.blocks) ? 1 : 0
-        let contents = includesTableOfContents ? ExportTableOfContents.html(Array(document.headings().dropFirst(opening))) : ""
+        let opening = ExportTableOfContents.openingTitleBlockCount(document.blocks)
+        let contents = includesTableOfContents ? ExportTableOfContents.html(Array(document.headings().dropFirst(opening > 0 ? 1 : 0))) : ""
         if document.compilationSections.isEmpty {
             body += builder.render(Array(document.blocks.prefix(opening))) + contents
             body += builder.render(Array(document.blocks.dropFirst(opening)))
@@ -317,6 +317,8 @@ nonisolated enum EPUBWriter {
         }
 
         if contentOnly { return body }
+        let authored = HTMLPresentation.extractStyles(body)
+        body = authored.body
 
         return """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -326,6 +328,7 @@ nonisolated enum EPUBWriter {
         <meta charset="utf-8"/>
         <title>\(escape(title))</title>
         <link rel="stylesheet" type="text/css" href="style.css"/>
+        \(authored.styles)
         </head>
         <body>
         \(body)
@@ -360,6 +363,12 @@ nonisolated enum EPUBWriter {
                     inEndnotes = true
                 }
                 switch block {
+                case .html(let html, _):
+                    var counter = headingCounter
+                    output += AuthoredHTML.rendered(html, headingCounter: &counter, identifiesHeadings: true, xhtml: epub, imageSource: { source in
+                        imageResources.hrefBySource[source] ?? (epub ? nil : MarkdownRenderer.safeRemoteImageSource(source))
+                    })
+                    headingCounter = counter
                 case .heading(let level, let content):
                     let identifies = !skipsEmptyHeadingIdentifiers || !content.isEffectivelyEmpty
                     if identifies { headingCounter += 1 }
@@ -468,6 +477,11 @@ nonisolated enum EPUBWriter {
 
             for span in spans {
                 switch span {
+                case .html(let html, _):
+                    var counter = 0
+                    output += AuthoredHTML.rendered(html, headingCounter: &counter, identifiesHeadings: false, xhtml: epub, imageSource: { source in
+                        imageResources.hrefBySource[source] ?? (epub ? nil : MarkdownRenderer.safeRemoteImageSource(source))
+                    })
                 case .text(let value):
                     output += escape(value)
                 case .emphasis(let children):
@@ -513,7 +527,7 @@ nonisolated enum EPUBWriter {
                 switch span {
                 case .image:
                     return true
-                case .emphasis(let children),
+                case .html(_, let children), .emphasis(let children),
                      .strong(let children),
                      .strikethrough(let children),
                      .underline(let children),
@@ -628,7 +642,7 @@ nonisolated enum EPUBWriter {
                         collectImageSources(inline: cell, into: &sources)
                     }
                 }
-            case .blockQuote(let children):
+            case .html(_, let children), .blockQuote(let children):
                 collectImageSources(children, into: &sources)
             case .codeBlock, .thematicBreak:
                 continue
@@ -644,7 +658,7 @@ nonisolated enum EPUBWriter {
                 switch span {
                 case .image(let image):
                     images.append(image)
-                case .emphasis(let children),
+                case .html(_, let children), .emphasis(let children),
                      .strong(let children),
                      .strikethrough(let children),
                      .underline(let children),
@@ -669,7 +683,7 @@ nonisolated enum EPUBWriter {
                 case .table(let table):
                     table.headers.forEach(collect)
                     table.rows.flatMap { $0 }.forEach(collect)
-                case .blockQuote(let children):
+                case .html(_, let children), .blockQuote(let children):
                     collect(children)
                 case .codeBlock, .thematicBreak:
                     continue
@@ -689,7 +703,7 @@ nonisolated enum EPUBWriter {
             switch span {
             case .image(let image):
                 sources.append(image.source)
-            case .emphasis(let children),
+            case .html(_, let children), .emphasis(let children),
                  .strong(let children),
                  .strikethrough(let children),
                  .underline(let children),

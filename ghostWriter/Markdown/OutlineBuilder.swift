@@ -9,7 +9,7 @@
 
 import Foundation
 
-struct OutlineEntry: Identifiable, Hashable {
+nonisolated struct OutlineEntry: Identifiable, Hashable {
     let id = UUID()
     let title: String
     let level: Int
@@ -26,21 +26,35 @@ struct OutlineEntry: Identifiable, Hashable {
     }
 }
 
-enum HeadingNavigationDirection {
+nonisolated enum HeadingNavigationDirection {
     case next
     case previous
 }
 
-enum OutlineBuilder {
+nonisolated enum OutlineBuilder {
     /// Walks the text line by line, collecting headings. Lines inside fenced
     /// code blocks are skipped, since a "#" there is literal text rather than a
     /// heading.
     static func build(from text: String) -> [OutlineEntry] {
         var entries: [OutlineEntry] = []
+        var masked = text
+        let htmlFragments = AuthoredHTML.fragments(in: text)
+        for item in htmlFragments.reversed() {
+            masked.replaceSubrange(item.range, with: item.fragment.source.map { $0 == "\n" ? "\n" : " " }.joined())
+        }
+        let headings = try! NSRegularExpression(pattern: "<h([1-6])(?:\\s[^>]*)?>.*?</h[1-6]\\s*>", options: [.caseInsensitive, .dotMatchesLineSeparators])
+        for item in htmlFragments where item.fragment.tag != "!--" && item.fragment.tag != "style" && item.fragment.tag != "pre" && item.fragment.tag != "code" && !AuthoredHTML.discarded.contains(item.fragment.tag) {
+            let source = item.fragment.source
+            for match in headings.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                guard let range = Range(match.range, in: source), let levelRange = Range(match.range(at: 1), in: source), let level = Int(source[levelRange]) else { continue }
+                let before = String(text[..<item.range.lowerBound]) + source[..<range.lowerBound]
+                entries.append(OutlineEntry(title: AuthoredHTML.nodes(String(source[range])).map(\.plainText).joined(), level: level, characterOffset: before.count, lineNumber: before.filter { $0 == "\n" }.count))
+            }
+        }
         var offset = 0
         var insideCodeBlock = false
 
-        for (lineNumber, line) in text.components(separatedBy: "\n").enumerated() {
+        for (lineNumber, line) in masked.components(separatedBy: "\n").enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
@@ -71,7 +85,7 @@ enum OutlineBuilder {
             offset += line.count + 1
         }
 
-        return entries
+        return entries.sorted { $0.characterOffset < $1.characterOffset }
     }
 
     /// Finds the heading reached by moving from the insertion point. A heading

@@ -43,7 +43,7 @@ nonisolated struct ExportCompilationSection: Equatable, Sendable {
 /// Prepares independent source documents before combining their block streams.
 /// Images and local linked assets receive unique relative paths in the export.
 nonisolated enum CompilationDocument {
-    static func prepare(sources: [WordCompilationSource], preservesHeadings: Bool, assetDirectory: URL, includesImages: Bool = true, usesSmartPunctuation: Bool = false) throws -> ExportDocument {
+    static func prepare(sources: [WordCompilationSource], preservesHeadings: Bool, assetDirectory: URL, includesImages: Bool = true, usesSmartPunctuation: Bool = false, preservingHTML: Bool = false) throws -> ExportDocument {
         var output = ExportDocument()
         let sourceURLs = sources.enumerated().compactMap { index, source -> (String, String)? in
             guard let directory = source.sourceDirectory else { return nil }
@@ -57,7 +57,7 @@ nonisolated enum CompilationDocument {
         var noteCount = 0
         for (sourceIndex, source) in sources.enumerated() {
             try Task.checkCancellation()
-            var document = MarkdownDocumentParser.parse(source.markdown, footnoteOffset: noteCount, footnotePrefix: "doc\(sourceIndex + 1)-")
+            var document = MarkdownDocumentParser.parse(source.markdown, footnoteOffset: noteCount, footnotePrefix: "doc\(sourceIndex + 1)-", preservingHTML: preservingHTML)
             noteCount += document.footnoteCount
             if document.firstTitleHeadingIndex != nil { titleInsertions.append(0) }
             else {
@@ -120,6 +120,8 @@ nonisolated enum CompilationDocument {
                 try values.map { value in
                     try Task.checkCancellation()
                     switch value {
+                    case .html(let html, let fallback):
+                        return .html(try AuthoredHTML.rewriting(html) { try destination($0, isImage: $1) }, fallback: try spans(fallback))
                     case .emphasis(let c): return .emphasis(try spans(c))
                     case .strong(let c): return .strong(try spans(c))
                     case .strikethrough(let c): return .strikethrough(try spans(c))
@@ -134,6 +136,9 @@ nonisolated enum CompilationDocument {
                 try values.enumerated().map { offset, value in
                     try Task.checkCancellation()
                     switch value {
+                    case .html(let html, let fallback):
+                        let keep = preservesHeadings || (index == 0 && topLevel && offset == titleIndex)
+                        return .html(try AuthoredHTML.rewriting(html, headingShift: keep ? 0 : 1) { try destination($0, isImage: $1) }, fallback: try blocks(fallback, topLevel: false))
                     case .heading(let level, let content):
                         let keep = preservesHeadings || (index == 0 && topLevel && offset == titleIndex)
                         return .heading(level: keep ? level : min(6, level + 1), content: try spans(content))

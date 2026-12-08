@@ -50,6 +50,7 @@ nonisolated enum PlainTextWriter {
 
         for block in blocks {
             switch block {
+            case .html(_, let fallback): output += render(fallback, indent: indent, thematicSeparator: thematicSeparator)
             case .heading(let level, let content):
                 let text = inline(content)
                 guard !text.isEmpty else { continue }
@@ -198,6 +199,7 @@ nonisolated enum PlainTextWriter {
 
         for span in spans {
             switch span {
+            case .html(_, let fallback): result += inline(fallback)
             case .text(let value):
                 result += value
             case .emphasis(let children),

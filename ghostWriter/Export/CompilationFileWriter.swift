@@ -20,7 +20,7 @@ nonisolated enum CompilationFileWriter {
                 data = try WordCompilation.write(title: title, sources: sources, options: wordOptions)
             } else {
                 let preserve = settings.format.supportsHeadingOptions ? settings.preservesHeadings : true
-                let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: preserve, assetDirectory: root, includesImages: ![.plainText, .brf].contains(settings.format), usesSmartPunctuation: settings.usesSmartPunctuation)
+                let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: preserve, assetDirectory: root, includesImages: ![.plainText, .brf].contains(settings.format), usesSmartPunctuation: settings.usesSmartPunctuation, preservingHTML: [.html, .epub, .markdown].contains(settings.format))
                 linkedAssets = document.compilationLinkedAssets
                 switch settings.format {
                 case .word: throw WordThemeError.invalid("Invalid export format.")

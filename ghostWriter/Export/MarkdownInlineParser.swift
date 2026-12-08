@@ -108,14 +108,20 @@ nonisolated enum MarkdownInlineParser {
                 }
             }
 
-            if remainder.hasPrefix("<u>"),
-               let close = remainder.dropFirst(3).range(of: "</u>") {
-                let afterOpen = remainder.dropFirst(3)
+            if remainder.hasPrefix("<u>"), let close = remainder.dropFirst(3).range(of: "</u>") {
+                let content = remainder.dropFirst(3)
                 flushLiteral()
-                result.append(.underline(
-                    parseSpans(afterOpen[..<close.lowerBound], definitions: definitions)
-                ))
-                remainder = afterOpen[close.upperBound...]
+                result.append(.underline(parseSpans(content[..<close.lowerBound], definitions: definitions)))
+                remainder = content[close.upperBound...]
+                continue
+            }
+            if let fragment = AuthoredHTML.fragment(at: remainder) {
+                flushLiteral()
+                let nodes = AuthoredHTML.nodes(fragment.source)
+                if fragment.tag == "!--" { }
+                else if nodes.isEmpty { result.append(.text(fragment.source)) }
+                else { result.append(.html(nodes.map(\.html).joined(), fallback: AuthoredHTML.inline(nodes))) }
+                remainder = remainder.dropFirst(fragment.length)
                 continue
             }
 

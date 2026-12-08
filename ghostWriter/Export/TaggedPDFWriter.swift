@@ -316,6 +316,7 @@ nonisolated enum TaggedPDFWriter {
     private static func draw(_ blocks: [ExportBlock], state: inout RenderState) {
         for block in FootnoteMark.listBlocks(blocks) {
             switch block {
+            case .html(_, let fallback): draw(fallback, state: &state)
             case .heading(let level, let content):
                 drawHeading(level: level, content: content, state: &state)
 

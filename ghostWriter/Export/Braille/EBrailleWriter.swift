@@ -249,7 +249,7 @@ nonisolated enum EBrailleWriter {
                     for row in table.rows {
                         for cell in row { collect(inline: cell, language: language, into: &inputs) }
                     }
-                case .blockQuote(let children):
+                case .html(_, let children), .blockQuote(let children):
                     collect(children, language: language, into: &inputs)
                 case .codeBlock(_, let code):
                     inputs.insert(styledInput(code, adding: .noContract))
@@ -345,6 +345,7 @@ nonisolated enum EBrailleWriter {
             func visit(_ children: [ExportInline], using typeform: BrailleTypeform) {
                 for child in children {
                     switch child {
+                    case .html(_, let fallback): visit(fallback, using: typeform)
                     case .text(let value): append(value, using: typeform)
                     case .emphasis(let nested): visit(nested, using: typeform.union(.italic))
                     case .strong(let nested): visit(nested, using: typeform.union(.bold))
@@ -697,7 +698,7 @@ nonisolated enum EBrailleWriter {
                 case .table(let table):
                     output += renderTable(table)
 
-                case .blockQuote(let children):
+                case .html(_, let children), .blockQuote(let children):
                     output += "<blockquote>\n" + render(children) + "</blockquote>\n"
 
                 case .codeBlock(_, let code):

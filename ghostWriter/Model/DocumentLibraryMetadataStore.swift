@@ -61,6 +61,18 @@ final class DocumentLibraryMetadataStore {
         }
     }
 
+    private(set) var documentBaseStyles: [String: String] {
+        didSet { defaults.set(documentBaseStyles, forKey: "documentHTMLBaseStyles") }
+    }
+
+    func baseStyle(for url: URL) -> HTMLExportStyle {
+        documentBaseStyles[key(for: url)].flatMap(HTMLExportStyle.init(rawValue:)) ?? .ghostWriter
+    }
+
+    func setBaseStyle(_ style: HTMLExportStyle, for url: URL) {
+        documentBaseStyles[key(for: url)] = style.rawValue
+    }
+
     private(set) var documentLanguageTags: [String: String] {
         didSet {
             defaults.set(documentLanguageTags, forKey: languageStorageKey)
@@ -208,6 +220,7 @@ final class DocumentLibraryMetadataStore {
                     result[item.key] = number.doubleValue
                 }
             } ?? [:]
+        self.documentBaseStyles = defaults.dictionary(forKey: "documentHTMLBaseStyles") as? [String: String] ?? [:]
         self.documentLanguageTags = defaults.dictionary(forKey: languageStorageKey) as? [String: String] ?? [:]
     }
 
@@ -266,6 +279,7 @@ final class DocumentLibraryMetadataStore {
     }
 
     func copyMetadata(from sourceURL: URL, to destinationURL: URL) {
+        documentBaseStyles[key(for: destinationURL)] = documentBaseStyles[key(for: sourceURL)]
         if !isIncludedByDefault(sourceURL) { excludedCompilationKeys.insert(manualKey(for: destinationURL)) }
         if isPinned(sourceURL) { pinnedKeys.insert(key(for: destinationURL)) }
         if let opened = lastOpened(sourceURL) {
@@ -306,6 +320,7 @@ final class DocumentLibraryMetadataStore {
         let oldKey = key(for: oldURL, relativeTo: oldRoot)
         let newKey = key(for: newURL, relativeTo: newRoot)
         let oldLegacyKey = legacyKey(for: oldURL)
+        if let style = documentBaseStyles.removeValue(forKey: oldKey) { documentBaseStyles[newKey] = style }
         if excludedCompilationKeys.remove(oldKey) != nil { excludedCompilationKeys.insert(newKey) }
 
         let removedStablePin = pinnedKeys.remove(oldKey)
@@ -338,6 +353,7 @@ final class DocumentLibraryMetadataStore {
     }
 
     func removeMetadata(for url: URL) {
+        documentBaseStyles.removeValue(forKey: key(for: url))
         let documentKey = key(for: url)
         excludedCompilationKeys.remove(manualKey(for: url))
         pinnedKeys.remove(documentKey)

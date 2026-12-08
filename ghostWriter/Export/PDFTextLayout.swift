@@ -145,6 +145,7 @@ nonisolated enum PDFTextLayout {
     ) {
         for span in spans {
             switch span {
+            case .html(_, let fallback): append(fallback, to: result, style: style)
             case .text(let value):
                 result.append(NSAttributedString(string: value, attributes: attributes(for: style)))
 

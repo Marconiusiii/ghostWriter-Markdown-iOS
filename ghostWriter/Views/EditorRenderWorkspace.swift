@@ -11,6 +11,7 @@ struct EditorRenderSnapshot: Identifiable {
     let title: String
     let markdown: String
     let documentURL: URL?
+    var baseStyle: HTMLExportStyle = .ghostWriter
 }
 
 /// Composition of Apple's arrangement and ordinary controls, not a custom layout.
@@ -70,7 +71,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     }
                     .padding()
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
-                                     documentURL: snapshot.documentURL, presentation: .embedded,
+                                     documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
                                      webViewStorage: webViewStorage)
                 }
                 .background(Color.pageBackground)
@@ -136,7 +137,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     }
                     .padding()
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
-                                     documentURL: snapshot.documentURL, presentation: .embedded,
+                                     documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
                                      webViewStorage: webViewStorage)
                 }
                 .background(Color.pageBackground)

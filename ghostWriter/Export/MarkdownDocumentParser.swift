@@ -13,12 +13,14 @@ import Foundation
 
 nonisolated enum MarkdownDocumentParser {
 
-    static func parse(_ markdown: String, footnoteOffset: Int = 0, footnotePrefix: String = "") -> ExportDocument {
+    static func parse(_ markdown: String, footnoteOffset: Int = 0, footnotePrefix: String = "", preservingHTML: Bool = false) -> ExportDocument {
         var lines = markdown.components(separatedBy: "\n")
         let notes = MarkdownFootnotes(lines: &lines)
         let links = extractLinkDefinitions(&lines)
         let blocks = parseBlocks(lines, baseIndent: 0, definitions: notes.registering(in: links))
-        return notes.document(blocks, links: links, offset: footnoteOffset, prefix: footnotePrefix)
+        var document = notes.document(blocks, links: links, offset: footnoteOffset, prefix: footnotePrefix)
+        if !preservingHTML { document.blocks = HTMLFallback.blocks(document.blocks) }
+        return document
     }
 
     // MARK: - Reference link definitions
@@ -31,7 +33,9 @@ nonisolated enum MarkdownDocumentParser {
         var remaining: [String] = []
         var insideCodeBlock = false
 
-        for line in lines {
+        let htmlLines = AuthoredHTML.protectedLines(lines)
+        for (lineIndex, line) in lines.enumerated() {
+            if htmlLines.contains(lineIndex) { remaining.append(line); continue }
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
@@ -58,7 +62,8 @@ nonisolated enum MarkdownDocumentParser {
     static func parseBlocks(
         _ lines: [String],
         baseIndent: Int,
-        definitions: [String: String]
+        definitions: [String: String],
+        headingLevel: Int = 1
     ) -> [ExportBlock] {
         var blocks: [ExportBlock] = []
         var index = 0
@@ -80,6 +85,29 @@ nonisolated enum MarkdownDocumentParser {
                 let (block, next) = parseFencedCode(lines, from: index)
                 blocks.append(block)
                 index = next
+                continue
+            }
+
+            if trimmed.hasPrefix("<"),
+               let fragment = AuthoredHTML.fragment(at: Substring(lines[index...].joined(separator: "\n").trimmingCharacters(in: .whitespaces))),
+               AuthoredHTML.blockTags.contains(fragment.tag) {
+                let nodes = AuthoredHTML.nodes(fragment.source)
+                let level = blocks.reversed().compactMap { block -> Int? in
+                    if case .heading(let level, _) = block { return level }
+                    if case .html(let html, _) = block { return AuthoredHTML.headings(html).last?.level }
+                    return nil
+                }.first ?? headingLevel
+                if fragment.tag == "!--" { }
+                else if nodes.isEmpty { blocks.append(.paragraph([.text(fragment.source)])) }
+                else { blocks.append(.html(nodes.map(\.html).joined(), fallback: AuthoredHTML.blocks(nodes, headingLevel: level))) }
+                let count = fragment.source.components(separatedBy: "\n").count
+                let finalLine = lines[index + count - 1]
+                let consumed = fragment.source.components(separatedBy: "\n").last!.count
+                let tail = String((count == 1 ? String(finalLine.drop(while: { $0 == " " || $0 == "\t" })) : finalLine).dropFirst(consumed))
+                if !tail.trimmingCharacters(in: .whitespaces).isEmpty {
+                    blocks += parseBlocks([tail], baseIndent: 0, definitions: definitions, headingLevel: AuthoredHTML.headings(nodes.map(\.html).joined()).last?.level ?? level)
+                }
+                index += count
                 continue
             }
 
@@ -383,7 +411,8 @@ nonisolated enum MarkdownDocumentParser {
                     || trimmed.hasPrefix("```")
                     || trimmed.hasPrefix("~~~")
                     || ListMarker(line: line) != nil
-                    || isTableStart(lines, at: index) {
+                    || isTableStart(lines, at: index)
+                    || (trimmed.hasPrefix("<") && (AuthoredHTML.fragment(at: Substring(lines[index...].joined(separator: "\n").trimmingCharacters(in: .whitespaces))).map { AuthoredHTML.blockTags.contains($0.tag) } ?? false)) {
                     break
                 }
             }
@@ -426,6 +455,7 @@ nonisolated enum MarkdownDocumentParser {
     private static func restoringHardBreaks(in spans: [ExportInline]) -> [ExportInline] {
         spans.flatMap { span -> [ExportInline] in
             switch span {
+            case .html: return [span]
             case .text(let value):
                 let parts = value.split(separator: "\n", omittingEmptySubsequences: false)
                 var restored: [ExportInline] = []

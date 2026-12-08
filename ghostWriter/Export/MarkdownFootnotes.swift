@@ -153,6 +153,7 @@ nonisolated struct MarkdownFootnotes {
     private(set) var headingLineInBody: Int?
 
     init(lines: inout [String]) {
+        let htmlLines = AuthoredHTML.protectedLines(lines)
         var kept: [String] = []
         var fence: (Character, Int)?
         var index = 0
@@ -160,6 +161,7 @@ nonisolated struct MarkdownFootnotes {
             let sourceIndex = index
             let line = lines[index]
             index += 1
+            if htmlLines.contains(sourceIndex) { kept.append(line); continue }
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if let first = trimmed.first, first == "`" || first == "~" {
                 let count = trimmed.prefix { $0 == first }.count
