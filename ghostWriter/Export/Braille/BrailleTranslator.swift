@@ -22,6 +22,8 @@ import Foundation
 nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     case grade1 = "en-ueb-g1.ctb"
     case grade2 = "en-ueb-g2.ctb"
+    case usGrade1 = "en-us-g1.ctb"
+    case usGrade2 = "en-us-g2.ctb"
     case spanishGrade1 = "es-g1.ctb"
     case spanishGrade2 = "es-g2.ctb"
     case germanGrade0 = "de-g0.utb"
@@ -48,6 +50,8 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .grade1: return "ueb grade1"
         case .grade2: return "ueb grade2"
+        case .usGrade1: return "EBAE grade1"
+        case .usGrade2: return "EBAE grade2"
         case .spanishGrade1: return "Spanish grade1"
         case .spanishGrade2: return "Spanish grade2"
         case .germanGrade0: return "German grade0"
@@ -63,7 +67,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     /// not in.
     var languageTag: String {
         switch self {
-        case .grade1, .grade2: return "en"
+        case .grade1, .grade2, .usGrade1, .usGrade2: return "en"
         case .spanishGrade1, .spanishGrade2: return "es"
         case .germanGrade0, .germanGrade1, .germanGrade2: return "de"
         }
@@ -74,6 +78,8 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .grade1: return String(localized: "Unified English Braille, grade 1 (uncontracted)")
         case .grade2: return String(localized: "Unified English Braille, grade 2 (contracted)")
+        case .usGrade1: return String(localized: "US English braille (EBAE), grade 1 (uncontracted)")
+        case .usGrade2: return String(localized: "US English braille (EBAE), grade 2 (contracted)")
         case .spanishGrade1: return String(localized: "Spanish braille, grade 1 (uncontracted)")
         case .spanishGrade2: return String(localized: "Spanish braille, grade 2 (contracted)")
         case .germanGrade0: return String(localized: "German braille, grade 0 (Basisschrift)")

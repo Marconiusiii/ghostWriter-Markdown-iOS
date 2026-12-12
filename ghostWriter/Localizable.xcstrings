@@ -3678,26 +3678,26 @@
         }
       }
     },
-    "Choose English or Spanish grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Code blocks keep their line breaks and spacing and use uncontracted braille." : {
+    "Choose Unified English Braille, US English braille (EBAE), or Spanish braille in grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Code blocks keep their line breaks and spacing and use uncontracted braille." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle Englisch oder Spanisch in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
+            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle Englisch oder Spanisch in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
+            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elige braille inglés o español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones."
+            "value" : "Elige braille inglés unificado, braille estadounidense (EBAE) o braille español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones."
           }
         }
       }
@@ -19823,6 +19823,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Braille inglés unificado, grado 2 (contraído)"
+          }
+        }
+      }
+    },
+    "US English braille (EBAE), grade 1 (uncontracted)" : {
+      "comment" : "BrailleTranslator.swift:68",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift (EBAE), Grad 1 (ungekürzt)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift (EBAE), Grad 1 (ungekürzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braille estadounidense (EBAE), grado 1 (sin contracciones)"
+          }
+        }
+      }
+    },
+    "US English braille (EBAE), grade 2 (contracted)" : {
+      "comment" : "BrailleTranslator.swift:69",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift (EBAE), Grad 2 (gekürzt)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift (EBAE), Grad 2 (gekürzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braille estadounidense (EBAE), grado 2 (contraído)"
           }
         }
       }
