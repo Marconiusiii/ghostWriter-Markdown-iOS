@@ -36,7 +36,7 @@ Um eine vorhandene Datei zu übernehmen, öffne den gewünschten Zielordner und 
 
 Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf.
 
-Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer.
+Wähle in der Hilfe «Hilfedateien wiederherstellen» und dann «Wiederherstellen», um deiner Bibliothek neue Kopien der Hilfe- und Willkommensdateien in der aktuellen App-Sprache hinzuzufügen. Ist ein Dateiname schon vergeben, erhält die neue Kopie eine Nummer.
 
 ### Schreiben und Bearbeiten
 

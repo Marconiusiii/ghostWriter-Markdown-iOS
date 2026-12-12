@@ -36,7 +36,7 @@ To bring in an existing file, open the folder where you’d like to keep it and 
 
 Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.
 
-To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number.
+In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number.
 
 ### Writing and editing
 

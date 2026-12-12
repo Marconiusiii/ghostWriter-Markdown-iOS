@@ -2,7 +2,8 @@ import Foundation
 
 @MainActor
 enum BundledDocumentRestoration {
-    struct Result {
+    struct Result: Identifiable {
+        let id = UUID()
         var added: [URL] = []
         var error: String?
     }
@@ -18,12 +19,12 @@ enum BundledDocumentRestoration {
         for name in names {
             do {
                 guard let url = LocalizedBundledDocument.url(named: name, in: bundle, preferredLanguages: preferredLanguages) else {
-                    result.error = String(localized: "Could not find the bundled document \(name). Update ghostWriter in the App Store and try again.")
+                    result.error = String(localized: "Could not find the helper file \(name). Update ghostWriter in the App Store and try again.")
                     return result
                 }
                 documents.append((name, try String(contentsOf: url, encoding: .utf8)))
             } catch {
-                result.error = String(localized: "Could not read the bundled document \(name). Update ghostWriter in the App Store and try again.")
+                result.error = String(localized: "Could not read the helper file \(name). Update ghostWriter in the App Store and try again.")
                 return result
             }
         }

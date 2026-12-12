@@ -21,6 +21,71 @@
     "ghostWriter has no ads or subscriptions. If it helps you write, you can support future updates with one of these optional friendly hauntings. Every option offers the same heartfelt thank-you.": {
       "value": "ghostWriter no tiene anuncios ni suscripciones. Si te ayuda a escribir, puedes apoyar futuras actualizaciones con estas compras opcionales, llamadas «apariciones amistosas». No desbloquean ninguna función. Todas las opciones reciben el mismo agradecimiento.",
       "reviewed": false
+    },
+    "Helper Files": {
+      "value": "Archivos de ayuda",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Restore Helper Files": {
+      "value": "Restaurar archivos de ayuda",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Restores Help and Welcome files to the Library": {
+      "value": "Restaura los archivos de ayuda y bienvenida en la biblioteca",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Restore Helper Files?": {
+      "value": "¿Restaurar los archivos de ayuda?",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved.": {
+      "value": "Se añadirán copias nuevas de los archivos de ayuda y bienvenida a tu biblioteca. Se conservarán los archivos existentes y tus cambios.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Helper Files Restored": {
+      "value": "Archivos de ayuda restaurados",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Some Helper Files Restored": {
+      "value": "Se han restaurado algunos archivos de ayuda",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Unable to Restore Helper Files": {
+      "value": "No se pudieron restaurar los archivos de ayuda",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "The following files were added to your Library.": {
+      "value": "Se añadieron los siguientes archivos a tu biblioteca.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Could not find the helper file %@. Update ghostWriter in the App Store and try again.": {
+      "value": "No se encontró el archivo de ayuda %@. Actualiza ghostWriter en el App Store e inténtalo de nuevo.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Could not read the helper file %@. Update ghostWriter in the App Store and try again.": {
+      "value": "No se pudo leer el archivo de ayuda %@. Actualiza ghostWriter en el App Store e inténtalo de nuevo.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "Check document storage in Settings and try again.": {
+      "value": "Comprueba el almacenamiento de documentos en Ajustes e inténtalo de nuevo.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
+    },
+    "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number.": {
+      "value": "En Ayuda, elige «Restaurar archivos de ayuda» y luego «Restaurar» para añadir a tu biblioteca copias nuevas de los archivos de ayuda y bienvenida en el idioma actual de la app. Si un nombre de archivo ya está en uso, se añade un número al de la copia.",
+      "reviewed": true,
+      "source": "App-approved translation. No external review requested."
     }
   },
   "terminology": {

@@ -11559,5 +11559,148 @@
     "context" : "Help and manual: Sharing and compilations > Text, PDF, and ebook formats. Review this complete current paragraph; older versions are omitted.",
     "status" : "Approved",
     "notes" : ""
+  },
+  "DE-03402a0879260a0d" : {
+    "id" : "DE-03402a0879260a0d",
+    "kind" : "catalog",
+    "key" : "Helper Files",
+    "sheet" : "Interface",
+    "english" : "Helper Files",
+    "german" : "Hilfedateien",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-353f7502efbfa066" : {
+    "id" : "DE-353f7502efbfa066",
+    "kind" : "catalog",
+    "key" : "Restore Helper Files",
+    "sheet" : "Interface",
+    "english" : "Restore Helper Files",
+    "german" : "Hilfedateien wiederherstellen",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-7ccb72c93bd9f70b" : {
+    "id" : "DE-7ccb72c93bd9f70b",
+    "kind" : "catalog",
+    "key" : "Restores Help and Welcome files to the Library",
+    "sheet" : "Interface",
+    "english" : "Restores Help and Welcome files to the Library",
+    "german" : "Stellt die Hilfe- und Willkommensdateien in der Bibliothek wieder her",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-37a9b383e298d877" : {
+    "id" : "DE-37a9b383e298d877",
+    "kind" : "catalog",
+    "key" : "Restore Helper Files?",
+    "sheet" : "Interface",
+    "english" : "Restore Helper Files?",
+    "german" : "Hilfedateien wiederherstellen?",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-4dce57e886c65557" : {
+    "id" : "DE-4dce57e886c65557",
+    "kind" : "catalog",
+    "key" : "Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved.",
+    "sheet" : "Interface",
+    "english" : "Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved.",
+    "german" : "Neue Kopien der Hilfe- und Willkommensdateien werden deiner Bibliothek hinzugefügt. Vorhandene Dateien und deine Änderungen bleiben erhalten.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-7260ea3f277fbf33" : {
+    "id" : "DE-7260ea3f277fbf33",
+    "kind" : "catalog",
+    "key" : "Helper Files Restored",
+    "sheet" : "Interface",
+    "english" : "Helper Files Restored",
+    "german" : "Hilfedateien wiederhergestellt",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-120db2d17beda883" : {
+    "id" : "DE-120db2d17beda883",
+    "kind" : "catalog",
+    "key" : "Some Helper Files Restored",
+    "sheet" : "Interface",
+    "english" : "Some Helper Files Restored",
+    "german" : "Einige Hilfedateien wiederhergestellt",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-76caa8b45282fd30" : {
+    "id" : "DE-76caa8b45282fd30",
+    "kind" : "catalog",
+    "key" : "Unable to Restore Helper Files",
+    "sheet" : "Interface",
+    "english" : "Unable to Restore Helper Files",
+    "german" : "Hilfedateien konnten nicht wiederhergestellt werden",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-09c1c2022be3d12f" : {
+    "id" : "DE-09c1c2022be3d12f",
+    "kind" : "catalog",
+    "key" : "The following files were added to your Library.",
+    "sheet" : "Interface",
+    "english" : "The following files were added to your Library.",
+    "german" : "Die folgenden Dateien wurden deiner Bibliothek hinzugefügt.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-692b66d46cd7f84a" : {
+    "id" : "DE-692b66d46cd7f84a",
+    "kind" : "catalog",
+    "key" : "Could not find the helper file %@. Update ghostWriter in the App Store and try again.",
+    "sheet" : "Interface",
+    "english" : "Could not find the helper file %@. Update ghostWriter in the App Store and try again.",
+    "german" : "Die Hilfedatei %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-5632edf48fdb34ee" : {
+    "id" : "DE-5632edf48fdb34ee",
+    "kind" : "catalog",
+    "key" : "Could not read the helper file %@. Update ghostWriter in the App Store and try again.",
+    "sheet" : "Interface",
+    "english" : "Could not read the helper file %@. Update ghostWriter in the App Store and try again.",
+    "german" : "Die Hilfedatei %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-0992112c58390712" : {
+    "id" : "DE-0992112c58390712",
+    "kind" : "catalog",
+    "key" : "Check document storage in Settings and try again.",
+    "sheet" : "Interface",
+    "english" : "Check document storage in Settings and try again.",
+    "german" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
+  },
+  "DE-5a1dd50d9b70d508" : {
+    "id" : "DE-5a1dd50d9b70d508",
+    "kind" : "catalog",
+    "key" : "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number.",
+    "sheet" : "Help",
+    "english" : "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number.",
+    "german" : "Wähle in der Hilfe „Hilfedateien wiederherstellen“ und dann „Wiederherstellen“, um deiner Bibliothek neue Kopien der Hilfe- und Willkommensdateien in der aktuellen App-Sprache hinzuzufügen. Ist ein Dateiname schon vergeben, erhält die neue Kopie eine Nummer.",
+    "context" : "Helper file restoration",
+    "status" : "Approved",
+    "notes" : "App-approved translation. No external review requested."
   }
 }

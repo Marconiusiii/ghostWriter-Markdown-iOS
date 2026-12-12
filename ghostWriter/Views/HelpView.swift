@@ -7,7 +7,7 @@ struct HelpView: View {
     @Environment(DocumentStore.self) private var store
     @State private var restoringDocuments = false
     @State private var restorationResult: BundledDocumentRestoration.Result?
-    @State private var showingRestorationResult = false
+    @State private var confirmingRestoration = false
 
     var body: some View {
         NavigationStack {
@@ -17,15 +17,6 @@ struct HelpView: View {
                     dismiss()
                 }
                     .accessibilityLabel("ghostWriter Help Manual")
-                Button("Restore bundled documents") {
-                    restoringDocuments = true
-                    Task {
-                        restorationResult = await BundledDocumentRestoration.restore(in: store)
-                        restoringDocuments = false
-                        showingRestorationResult = true
-                    }
-                }
-                .disabled(restoringDocuments)
                 ForEach(HelpCategory.all) { category in
                     NavigationLink {
                         HelpCategoryView(category: category)
@@ -33,17 +24,29 @@ struct HelpView: View {
                         Text(String(localized: String.LocalizationValue(category.title)))
                     }
                 }
-            }
-            .alert(restorationResult?.error == nil ? String(localized: "Documents restored") : String(localized: "Restore failed"), isPresented: $showingRestorationResult) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                if let result = restorationResult {
-                    if !result.added.isEmpty {
-                        let names = result.added.map(\.lastPathComponent).joined(separator: "\n")
-                        Text("Added to Library:\n\(names)")
+                Section("Helper Files") {
+                    Button("Restore Helper Files") {
+                        confirmingRestoration = true
                     }
-                    if let error = result.error { Text(error) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityHint("Restores Help and Welcome files to the Library")
+                    .disabled(restoringDocuments)
                 }
+            }
+            .alert("Restore Helper Files?", isPresented: $confirmingRestoration) {
+                Button("Restore") {
+                    restoringDocuments = true
+                    Task {
+                        restorationResult = await BundledDocumentRestoration.restore(in: store)
+                        restoringDocuments = false
+                    }
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved.")
+            }
+            .sheet(item: $restorationResult) { result in
+                HelperFileResultView(result: result)
             }
             .navigationTitle("Help")
             .navigationBarTitleDisplayMode(.inline)
@@ -52,6 +55,39 @@ struct HelpView: View {
                     Button("Back") { dismiss() }
                 }
             }
+        }
+    }
+}
+
+private struct HelperFileResultView: View {
+    let result: BundledDocumentRestoration.Result
+    @Environment(\.dismiss) private var dismiss
+
+    private var heading: LocalizedStringKey {
+        if result.error == nil { return "Helper Files Restored" }
+        return result.added.isEmpty ? "Unable to Restore Helper Files" : "Some Helper Files Restored"
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(heading)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                if !result.added.isEmpty {
+                    Text("The following files were added to your Library.")
+                    ForEach(result.added, id: \.self) { url in
+                        Text(verbatim: url.lastPathComponent)
+                    }
+                }
+                if let error = result.error {
+                    Text(error)
+                }
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
         }
     }
 }
@@ -151,7 +187,7 @@ struct HelpCategory: Identifiable {
                         "You can change this at any time. Open the folder’s actions and choose “New document settings.”",
                         "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.",
                         "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
-                        "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number."
+                        "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number."
                     ]
                 ),
                 HelpTopic(

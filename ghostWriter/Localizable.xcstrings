@@ -1908,23 +1908,6 @@
         }
       }
     },
-    "Added to Library:\n%@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zur Bibliothek hinzugefügt:\n%@"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zur Bibliothek hinzugefügt:\n%@"
-          }
-        }
-      }
-    },
     "Additional eBraille details include source work, publisher, rights, subject, description, and education level." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3304,14 +3287,20 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
           }
         },
         "de-CH" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba el almacenamiento de documentos en Ajustes e inténtalo de nuevo."
           }
         }
       }
@@ -5233,23 +5222,6 @@
         }
       }
     },
-    "Could not find the bundled document %@. Update ghostWriter in the App Store and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        }
-      }
-    },
     "Could not import %@. %@" : {
       "comment" : "DocumentStore.swift:1461",
       "localizations" : {
@@ -5476,23 +5448,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo preparar %@ para compartirlo. %@"
-          }
-        }
-      }
-    },
-    "Could not read the bundled document %@. Update ghostWriter in the App Store and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
           }
         }
       }
@@ -6703,23 +6658,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documentos contados"
-          }
-        }
-      }
-    },
-    "Documents restored" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dokumente wiederhergestellt"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dokumente wiederhergestellt"
           }
         }
       }
@@ -15099,40 +15037,6 @@
         }
       }
     },
-    "Restore bundled documents" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mitgelieferte Dokumente wiederherstellen"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mitgelieferte Dokumente wiederherstellen"
-          }
-        }
-      }
-    },
-    "Restore failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wiederherstellen fehlgeschlagen"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wiederherstellen fehlgeschlagen"
-          }
-        }
-      }
-    },
     "Restores this item" : {
       "comment" : "RecentlyDeletedView.swift:460",
       "localizations" : {
@@ -19344,23 +19248,6 @@
         }
       }
     },
-    "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
-          }
-        }
-      }
-    },
     "To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -21903,6 +21790,294 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporte als Word, PDF, PowerPoint, einfacher Text und Braille verwenden die Dokumentstruktur anstelle des CSS-Layouts. Sie erhalten unterstützte Überschriften, Absätze, Hervorhebungen, Links, Listen, Tabellen und Bildbeschreibungen. Aufklappbare Details-Abschnitte werden zu gewöhnlichen Abschnitten: Der Titel des Abschnitts wird zur Überschrift, und der gesamte Inhalt wird übernommen, auch wenn der Abschnitt in der gerenderten Ansicht zugeklappt ist. Verschachtelte Details-Abschnitte werden zu tieferen Unterabschnitten, bis zur Überschriftenebene 6. CSS-Farben, Positionierungen und andere visuelle Regeln werden nicht in diese Formate übertragen."
+          }
+        }
+      }
+    },
+    "Helper Files" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de ayuda"
+          }
+        }
+      }
+    },
+    "Restore Helper Files" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederherstellen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederherstellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar archivos de ayuda"
+          }
+        }
+      }
+    },
+    "Restores Help and Welcome files to the Library" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Hilfe- und Willkommensdateien in der Bibliothek wieder her"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Hilfe- und Willkommensdateien in der Bibliothek wieder her"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaura los archivos de ayuda y bienvenida en la biblioteca"
+          }
+        }
+      }
+    },
+    "Restore Helper Files?" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederherstellen?"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederherstellen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restaurar los archivos de ayuda?"
+          }
+        }
+      }
+    },
+    "Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Kopien der Hilfe- und Willkommensdateien werden deiner Bibliothek hinzugefügt. Vorhandene Dateien und deine Änderungen bleiben erhalten."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Kopien der Hilfe- und Willkommensdateien werden deiner Bibliothek hinzugefügt. Vorhandene Dateien und deine Änderungen bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadirán copias nuevas de los archivos de ayuda y bienvenida a tu biblioteca. Se conservarán los archivos existentes y tus cambios."
+          }
+        }
+      }
+    },
+    "Helper Files Restored" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederhergestellt"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien wiederhergestellt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de ayuda restaurados"
+          }
+        }
+      }
+    },
+    "Some Helper Files Restored" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Hilfedateien wiederhergestellt"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Hilfedateien wiederhergestellt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se han restaurado algunos archivos de ayuda"
+          }
+        }
+      }
+    },
+    "Unable to Restore Helper Files" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien konnten nicht wiederhergestellt werden"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfedateien konnten nicht wiederhergestellt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron restaurar los archivos de ayuda"
+          }
+        }
+      }
+    },
+    "The following files were added to your Library." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die folgenden Dateien wurden deiner Bibliothek hinzugefügt."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die folgenden Dateien wurden deiner Bibliothek hinzugefügt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadieron los siguientes archivos a tu biblioteca."
+          }
+        }
+      }
+    },
+    "Could not find the helper file %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hilfedatei %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hilfedatei %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró el archivo de ayuda %@. Actualiza ghostWriter en el App Store e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Could not read the helper file %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hilfedatei %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hilfedatei %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer el archivo de ayuda %@. Actualiza ghostWriter en el App Store e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle in der Hilfe „Hilfedateien wiederherstellen“ und dann „Wiederherstellen“, um deiner Bibliothek neue Kopien der Hilfe- und Willkommensdateien in der aktuellen App-Sprache hinzuzufügen. Ist ein Dateiname schon vergeben, erhält die neue Kopie eine Nummer."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle in der Hilfe «Hilfedateien wiederherstellen» und dann «Wiederherstellen», um deiner Bibliothek neue Kopien der Hilfe- und Willkommensdateien in der aktuellen App-Sprache hinzuzufügen. Ist ein Dateiname schon vergeben, erhält die neue Kopie eine Nummer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ayuda, elige «Restaurar archivos de ayuda» y luego «Restaurar» para añadir a tu biblioteca copias nuevas de los archivos de ayuda y bienvenida en el idioma actual de la app. Si un nombre de archivo ya está en uso, se añade un número al de la copia."
           }
         }
       }
