@@ -83,19 +83,6 @@ struct EBrailleOptionsView: View {
         case educationLevel
     }
 
-    /// What the copyright date will actually become in the file.
-    ///
-    /// The spec allows only `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`, so a typed
-    private var copyrightNote: String? {
-        let trimmed = copyrightYear.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        guard let normalized = EBrailleMetadata.normalizedCopyrightDate(trimmed) else {
-            return String(localized: "Enter a year, a year and month, or a full date.")
-        }
-        guard normalized != trimmed else { return nil }
-        return String(localized: "The file will record this as \(normalized).")
-    }
-
     init(
         settings: AppSettings,
         documentTitle: String,
@@ -130,25 +117,10 @@ struct EBrailleOptionsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Creates a reflowable braille document using the eBraille 1.0 format.")
-                }
-
-                // The title is not editable here — it comes from the document
-                // and is what every other export uses — but it is written to
-                // the file as dc:title, so it is shown rather than left as a
-                // silent decision.
-                Section {
                     LabeledContent("Title", value: documentTitle)
-                } footer: {
-                    Text("Taken from your document. Rename the document to change it.")
-                }
-
-                Section {
                     NativeMenuPicker(title: "Braille code", selection: $grade,
                                      options: BrailleGrade.allCases, optionLabel: \.displayName)
-                }
 
-                Section {
                     LabeledContent("Author") {
                         TextField("", text: $creator)
                             .focused($focusedField, equals: .creator)
@@ -156,11 +128,10 @@ struct EBrailleOptionsView: View {
                             .autocorrectionDisabled()
                             .multilineTextAlignment(fieldAlignment)
                     }
-                } footer: {
-                    Text("Who wrote the original work. If the author is not known, enter Unknown.")
-                }
+                    if metadata.effectiveCreator.isEmpty {
+                        Text("Enter the author or enter Unknown when the author is not known.")
+                    }
 
-                Section {
                     LabeledContent("Produced by") {
                         TextField("", text: $transcriber)
                             .focused($focusedField, equals: .transcriber)
@@ -168,11 +139,10 @@ struct EBrailleOptionsView: View {
                             .autocorrectionDisabled()
                             .multilineTextAlignment(fieldAlignment)
                     }
-                } footer: {
-                    Text("The person or organization creating and sharing this braille edition.")
-                }
+                    if metadata.effectiveProducers.isEmpty {
+                        Text("Enter the person or organization producing this braille edition.")
+                    }
 
-                Section {
                     LabeledContent("Copyright date") {
                         TextField("", text: $copyrightYear)
                             .focused($focusedField, equals: .copyrightYear)
@@ -180,83 +150,64 @@ struct EBrailleOptionsView: View {
                             .autocorrectionDisabled()
                             .multilineTextAlignment(fieldAlignment)
                     }
-                } footer: {
-                    // The note replaces the general guidance once there is
-                    // something specific to say, rather than adding a second
-                    // paragraph to read past.
-                    if let copyrightNote {
-                        Text(copyrightNote)
-                    } else {
-                        Text("Required. Enter a year, a year and month, or a full date, such as 2026, 2026-04, or 2026-04-17.")
+                    if metadata.effectiveCopyrightYear == nil {
+                        Text("Enter a copyright date as a year, year and month, or full date.")
                     }
-                }
 
-                Section {
-                    // A switch is a fixed width no matter the type size, so at
-                    // accessibility sizes it leaves the label a sliver of the
-                    // row. The style below gives the label the full width.
                     LabeledContent("Complete document") {
                         Toggle(isOn: $isCompleteTranscription) {
                             EmptyView()
                         }
                     }
-                } footer: {
-                    Text("Turn this off if the document is only part of a larger work, such as a single chapter.")
                 }
 
                 Section {
-                    LabeledContent("Source work") {
-                        TextField("", text: $source)
-                            .focused($focusedField, equals: .source)
-                            .autocorrectionDisabled()
-                            .multilineTextAlignment(fieldAlignment)
-                    }
+                    DisclosureGroup("Additional publication metadata") {
+                        LabeledContent("Source work") {
+                            TextField("", text: $source)
+                                .focused($focusedField, equals: .source)
+                                .autocorrectionDisabled()
+                                .multilineTextAlignment(fieldAlignment)
+                        }
 
-                    LabeledContent("Publisher") {
-                        TextField("", text: $publisher)
-                            .focused($focusedField, equals: .publisher)
-                            .textInputAutocapitalization(.words)
-                            .multilineTextAlignment(fieldAlignment)
-                    }
+                        LabeledContent("Publisher") {
+                            TextField("", text: $publisher)
+                                .focused($focusedField, equals: .publisher)
+                                .textInputAutocapitalization(.words)
+                                .multilineTextAlignment(fieldAlignment)
+                        }
 
-                    LabeledContent("Rights") {
-                        TextField("", text: $rights)
-                            .focused($focusedField, equals: .rights)
-                            .multilineTextAlignment(fieldAlignment)
-                    }
+                        LabeledContent("Rights") {
+                            TextField("", text: $rights)
+                                .focused($focusedField, equals: .rights)
+                                .multilineTextAlignment(fieldAlignment)
+                        }
 
-                    LabeledContent("Subject") {
-                        TextField("", text: $subject)
-                            .focused($focusedField, equals: .subject)
-                            .multilineTextAlignment(fieldAlignment)
-                    }
+                        LabeledContent("Subject") {
+                            TextField("", text: $subject)
+                                .focused($focusedField, equals: .subject)
+                                .multilineTextAlignment(fieldAlignment)
+                        }
 
-                    LabeledContent("Description") {
-                        TextField("", text: $descriptionText, axis: .vertical)
-                            .focused($focusedField, equals: .descriptionText)
-                            .lineLimit(1...4)
-                            .multilineTextAlignment(fieldAlignment)
-                    }
+                        LabeledContent("Description") {
+                            TextField("", text: $descriptionText, axis: .vertical)
+                                .focused($focusedField, equals: .descriptionText)
+                                .lineLimit(1...4)
+                                .multilineTextAlignment(fieldAlignment)
+                        }
 
-                    LabeledContent("Education level") {
-                        TextField("", text: $educationLevel)
-                            .focused($focusedField, equals: .educationLevel)
-                            .multilineTextAlignment(fieldAlignment)
+                        LabeledContent("Education level") {
+                            TextField("", text: $educationLevel)
+                                .focused($focusedField, equals: .educationLevel)
+                                .multilineTextAlignment(fieldAlignment)
+                        }
                     }
-                } header: {
-                    Text("Recommended details")
-                } footer: {
-                    Text("The standard recommends these. Any you leave empty are left out of the file. Source Work identifies an original publication when this document comes from one. Publisher identifies who publishes this eBraille edition.")
                 }
 
                 Section {
                     Button("Export and share…", action: export)
                         .disabled(metadata.validationMessage != nil)
                     Button("Cancel", role: .cancel, action: onCancel)
-                } footer: {
-                    if let message = metadata.validationMessage {
-                        Text(message)
-                    }
                 }
             }
             .labeledContentStyle(ReflowingLabeledContentStyle())
