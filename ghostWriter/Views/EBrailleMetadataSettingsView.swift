@@ -49,16 +49,8 @@ struct EBrailleMetadataSettingsView: View {
 
         Form {
             Section {
-                LabeledContent("Preferred braille code") {
-                    Picker(selection: $settings.eBrailleGrade) {
-                        ForEach(BrailleGrade.allCases) { grade in
-                            Text(grade.displayName).tag(grade)
-                        }
-                    } label: {
-                        EmptyView()
-                    }
-                    .pickerStyle(.menu)
-                }
+                NativeMenuPicker(title: "Preferred braille code", selection: $settings.eBrailleGrade,
+                                 options: BrailleGrade.allCases, optionLabel: \.displayName)
             }
 
             Section {

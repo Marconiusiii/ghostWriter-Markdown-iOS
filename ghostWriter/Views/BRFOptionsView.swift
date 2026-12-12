@@ -27,7 +27,6 @@ struct BRFOptionsView: View {
     @State private var layout: Layout
     @State private var cellsPerLine: Int
     @State private var linesPerPage: Int
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Layout: String, CaseIterable, Identifiable {
         case standard
@@ -70,29 +69,22 @@ struct BRFOptionsView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Braille code") {
-                        Picker(selection: $grade) {
-                            ForEach(BrailleGrade.allCases) { grade in
-                                Text(grade.displayName).tag(grade)
-                            }
-                        } label: {
-                            EmptyView()
-                        }
-                        .pickerStyle(.menu)
-                    }
+                    NativeMenuPicker(title: "Braille code", selection: $grade,
+                                     options: BrailleGrade.allCases, optionLabel: \.displayName)
                 }
 
                 Section {
-                    LabeledContent("Use") {
-                        Picker(selection: $outputPurpose) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Use").accessibilityHidden(true)
+                        Picker("Use", selection: $outputPurpose) {
                             Text("Braille display")
                                 .tag(BRFWriter.OutputPurpose.brailleDisplay)
                             Text("Embossed Output")
                                 .tag(BRFWriter.OutputPurpose.embossedPages)
-                        } label: {
-                            EmptyView()
                         }
-                        .pickerStyle(.menu)
+                        .pickerStyle(.wheel)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Use")
                     }
                 } footer: {
                     Text("Embossed pages use the selected number of cells and lines. Paper and margins are set in your embossing software.")
@@ -110,41 +102,26 @@ struct BRFOptionsView: View {
                 }
 
                 Section {
-                    LabeledContent("Layout") {
-                        Picker(selection: $layout) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Layout").accessibilityHidden(true)
+                        Picker("Layout", selection: $layout) {
                             ForEach(Layout.allCases) { layout in
                                 Text(layout.label).tag(layout)
                             }
-                        } label: {
-                            EmptyView()
                         }
-                        .pickerStyle(.menu)
+                        .pickerStyle(.wheel)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Layout")
                     }
                 }
 
                 if layout == .custom {
                     Section {
-                    LabeledContent("Cells per line") {
-                        Picker(selection: $cellsPerLine) {
-                            ForEach(Self.cellChoices, id: \.self) { value in
-                                Text("\(value)").tag(value)
-                            }
-                        } label: {
-                            EmptyView()
-                        }
-                        .pickerStyle(.menu)
-                    }
+                        NativeMenuPicker(title: "Cells per line", selection: $cellsPerLine,
+                                         options: Self.cellChoices, optionLabel: { String($0) })
 
-                    LabeledContent("Lines per page") {
-                        Picker(selection: $linesPerPage) {
-                            ForEach(Self.lineChoices, id: \.self) { value in
-                                Text("\(value)").tag(value)
-                            }
-                        } label: {
-                            EmptyView()
-                        }
-                        .pickerStyle(.menu)
-                    }
+                        NativeMenuPicker(title: "Lines per page", selection: $linesPerPage,
+                                         options: Self.lineChoices, optionLabel: { String($0) })
                     } footer: {
                         if outputPurpose == .brailleDisplay {
                             Text("Match these dimensions to your braille display.")
@@ -159,7 +136,6 @@ struct BRFOptionsView: View {
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
             }
-            .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("Braille Ready Format")
             .navigationBarTitleDisplayMode(.inline)
         }

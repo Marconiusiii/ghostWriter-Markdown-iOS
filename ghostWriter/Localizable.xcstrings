@@ -1,176 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@, folder, %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, Ordner, %@"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@, Ordner, %@"
-          }
-        }
-      }
-    },
-    "Added to Library:\n%@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zur Bibliothek hinzugefügt:\n%@"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Zur Bibliothek hinzugefügt:\n%@"
-          }
-        }
-      }
-    },
-    "Check document storage in Settings and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
-          }
-        }
-      }
-    },
-    "Could not find the bundled document %@. Update ghostWriter in the App Store and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        }
-      }
-    },
-    "Could not read the bundled document %@. Update ghostWriter in the App Store and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
-          }
-        }
-      }
-    },
-    "Documents restored" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dokumente wiederhergestellt"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dokumente wiederhergestellt"
-          }
-        }
-      }
-    },
-    "Restore bundled documents" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mitgelieferte Dokumente wiederherstellen"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mitgelieferte Dokumente wiederherstellen"
-          }
-        }
-      }
-    },
-    "Restore failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wiederherstellen fehlgeschlagen"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wiederherstellen fehlgeschlagen"
-          }
-        }
-      }
-    },
-    "Showing %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Angezeigt: %@"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Angezeigt: %@"
-          }
-        }
-      }
-    },
-    "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
-          }
-        }
-      }
-    },
     "" : {
 
     },
@@ -825,6 +655,23 @@
         }
       }
     },
+    "%@, folder, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, Ordner, %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, Ordner, %@"
+          }
+        }
+      }
+    },
     "%@, folder, %lld %@" : {
       "comment" : "FolderRow.swift:18",
       "extractionState" : "stale",
@@ -1082,6 +929,7 @@
     },
     "%lld %@" : {
       "comment" : "FolderRow.swift:12",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2056,6 +1904,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir un encabezado comenzando una línea con una almohadilla, como # Introducción."
+          }
+        }
+      }
+    },
+    "Added to Library:\n%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Bibliothek hinzugefügt:\n%@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zur Bibliothek hinzugefügt:\n%@"
           }
         }
       }
@@ -3408,6 +3273,23 @@
         }
       }
     },
+    "Check document storage in Settings and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prüfe den Dokumentspeicher in den Einstellungen und versuche es erneut."
+          }
+        }
+      }
+    },
     "Check the stylesheet field values and version." : {
       "localizations" : {
         "de" : {
@@ -3674,30 +3556,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige eBraille para una publicación braille con redistribución del contenido, navegación por encabezados y enlaces activos, o Formato Braille Ready para braille con una distribución fija. Los nombres de archivo resultantes terminan en .ebrl y .brf, respectivamente."
-          }
-        }
-      }
-    },
-    "Choose Unified English Braille, US English braille (EBAE), or Spanish braille in grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Code blocks keep their line breaks and spacing and use uncontracted braille." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Elige braille inglés unificado, braille estadounidense (EBAE) o braille español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones."
           }
         }
       }
@@ -4146,6 +4004,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige las opciones del formato y, después, Exportar y compartir…. El progreso de preparación identifica el documento actual y cuántos documentos se han preparado, incluidas las descargas necesarias de iCloud. A continuación, la app crea el archivo y abre la hoja para compartir. Cancelar detiene la exportación. Si no se puede leer un documento o un archivo enlazado, la app informa de un error."
+          }
+        }
+      }
+    },
+    "Choose Unified English Braille, US English braille (EBAE), or Spanish braille in grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Code blocks keep their line breaks and spacing and use uncontracted braille." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Unified English Braille, US-englische Brailleschrift (EBAE) oder spanische Brailleschrift in Grad 1 oder 2 oder Deutsch als Basisschrift (Grad 0), Vollschrift (Grad 1) oder Kurzschrift (Grad 2). Die Basisschrift ist ungekürzt, die Vollschrift verwendet Teilkürzungen und die Kurzschrift weitere Kürzungen. Für deutsche Dokumente wird zunächst die Vollschrift vorgeschlagen. Codeblöcke behalten ihre Zeilenumbrüche und Abstände und verwenden ungekürzte Brailleschrift."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elige braille inglés unificado, braille estadounidense (EBAE) o braille español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones."
           }
         }
       }
@@ -5325,6 +5207,23 @@
         }
       }
     },
+    "Could not find the bundled document %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ wurde nicht gefunden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        }
+      }
+    },
     "Could not import %@. %@" : {
       "comment" : "DocumentStore.swift:1461",
       "localizations" : {
@@ -5551,6 +5450,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo preparar %@ para compartirlo. %@"
+          }
+        }
+      }
+    },
+    "Could not read the bundled document %@. Update ghostWriter in the App Store and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das mitgelieferte Dokument %@ konnte nicht gelesen werden. Aktualisiere ghostWriter im App Store und versuche es erneut."
           }
         }
       }
@@ -6760,6 +6676,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documentos contados"
+          }
+        }
+      }
+    },
+    "Documents restored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumente wiederhergestellt"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumente wiederhergestellt"
           }
         }
       }
@@ -15136,6 +15069,40 @@
         }
       }
     },
+    "Restore bundled documents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitgelieferte Dokumente wiederherstellen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mitgelieferte Dokumente wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederherstellen fehlgeschlagen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederherstellen fehlgeschlagen"
+          }
+        }
+      }
+    },
     "Restores this item" : {
       "comment" : "RecentlyDeletedView.swift:460",
       "localizations" : {
@@ -16121,6 +16088,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar biblioteca"
+          }
+        }
+      }
+    },
+    "Showing %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Angezeigt: %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Angezeigt: %@"
           }
         }
       }
@@ -19303,6 +19287,23 @@
         }
       }
     },
+    "To add fresh copies of the Welcome document and Help Manual in the current app language, open Help and choose Restore bundled documents. The copies appear in the Library. If a filename is already in use, the new copy gets a number." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um neue Kopien des Willkommensdokuments und des Hilfehandbuchs in der aktuellen App-Sprache hinzuzufügen, öffne die Hilfe und wähle Mitgelieferte Dokumente wiederherstellen. Die Kopien erscheinen in der Bibliothek. Wenn ein Dateiname bereits verwendet wird, erhält die neue Kopie eine Nummer."
+          }
+        }
+      }
+    },
     "To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -19827,52 +19828,6 @@
         }
       }
     },
-    "US English braille (EBAE), grade 1 (uncontracted)" : {
-      "comment" : "BrailleTranslator.swift:68",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US-englische Brailleschrift (EBAE), Grad 1 (ungekürzt)"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US-englische Brailleschrift (EBAE), Grad 1 (ungekürzt)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braille estadounidense (EBAE), grado 1 (sin contracciones)"
-          }
-        }
-      }
-    },
-    "US English braille (EBAE), grade 2 (contracted)" : {
-      "comment" : "BrailleTranslator.swift:69",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US-englische Brailleschrift (EBAE), Grad 2 (gekürzt)"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "US-englische Brailleschrift (EBAE), Grad 2 (gekürzt)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braille estadounidense (EBAE), grado 2 (contraído)"
-          }
-        }
-      }
-    },
     "Unknown setting: %@.%@." : {
       "localizations" : {
         "de" : {
@@ -20055,6 +20010,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subiendo a iCloud, %lld por ciento"
+          }
+        }
+      }
+    },
+    "US English braille, grade 1 (uncontracted)" : {
+      "comment" : "BrailleTranslator.swift:68",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift, Grad 1 (ungekürzt)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift, Grad 1 (ungekürzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braille estadounidense, grado 1 (sin contracciones)"
+          }
+        }
+      }
+    },
+    "US English braille, grade 2 (contracted)" : {
+      "comment" : "BrailleTranslator.swift:69",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift, Grad 2 (gekürzt)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US-englische Brailleschrift, Grad 2 (gekürzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braille estadounidense, grado 2 (contraído)"
           }
         }
       }

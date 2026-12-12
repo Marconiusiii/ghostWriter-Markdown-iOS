@@ -43,9 +43,8 @@ struct CompilationFormatOptions: View {
             }
         case .eBraille:
             Section("Braille options") {
-                Picker("Braille code", selection: $options.eBraille.grade) {
-                    ForEach(BrailleGrade.allCases) { Text($0.displayName).tag($0) }
-                }.pickerStyle(.menu)
+                NativeMenuPicker(title: "Braille code", selection: $options.eBraille.grade,
+                                 options: BrailleGrade.allCases, optionLabel: \.displayName)
                 Text("The selected braille code applies to the whole compilation.")
                 field("Author", text: $options.eBraille.creator, id: .author)
                 field("Produced by", text: $options.eBraille.transcriber, id: .producer)
@@ -64,28 +63,37 @@ struct CompilationFormatOptions: View {
             }
         case .brf:
             Section("Braille options") {
-                Picker("Braille code", selection: $options.brfGrade) {
-                    ForEach(BrailleGrade.allCases) { Text($0.displayName).tag($0) }
-                }.pickerStyle(.menu)
+                NativeMenuPicker(title: "Braille code", selection: $options.brfGrade,
+                                 options: BrailleGrade.allCases, optionLabel: \.displayName)
                 Text("The selected braille code applies to the whole compilation.")
-                Picker("Use", selection: $options.brfPurpose) {
-                    Text("Braille display").tag(BRFWriter.OutputPurpose.brailleDisplay)
-                    Text("Embossed Output").tag(BRFWriter.OutputPurpose.embossedPages)
-                }.pickerStyle(.menu)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Use").accessibilityHidden(true)
+                    Picker("Use", selection: $options.brfPurpose) {
+                        Text("Braille display").tag(BRFWriter.OutputPurpose.brailleDisplay)
+                        Text("Embossed Output").tag(BRFWriter.OutputPurpose.embossedPages)
+                    }
+                    .pickerStyle(.wheel)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Use")
+                }
                 if options.brfPurpose == .embossedPages {
                     Toggle("Include braille page numbers", isOn: $options.brfPageNumbers)
                 }
-                Picker("Layout", selection: $options.brfCustomLayout) {
-                    Text("Common page, 40 cells by 25 lines").tag(false)
-                    Text("Custom braille page").tag(true)
-                }.pickerStyle(.menu)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Layout").accessibilityHidden(true)
+                    Picker("Layout", selection: $options.brfCustomLayout) {
+                        Text("Common page, 40 cells by 25 lines").tag(false)
+                        Text("Custom braille page").tag(true)
+                    }
+                    .pickerStyle(.wheel)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Layout")
+                }
                 if options.brfCustomLayout {
-                    Picker("Cells per line", selection: $options.brfCells) {
-                        ForEach([20, 24, 27, 30, 32, 34, 38, 40, 42], id: \.self) { Text("\($0)").tag($0) }
-                    }.pickerStyle(.menu)
-                    Picker("Lines per page", selection: $options.brfLines) {
-                        ForEach([6, 8, 10, 20, 24, 25, 26, 28, 30], id: \.self) { Text("\($0)").tag($0) }
-                    }.pickerStyle(.menu)
+                    NativeMenuPicker(title: "Cells per line", selection: $options.brfCells,
+                                     options: [20, 24, 27, 30, 32, 34, 38, 40, 42], optionLabel: { String($0) })
+                    NativeMenuPicker(title: "Lines per page", selection: $options.brfLines,
+                                     options: [6, 8, 10, 20, 24, 25, 26, 28, 30], optionLabel: { String($0) })
                 }
                 Text("Match the page dimensions to your display or embossing setup. Set paper and margins in your embossing software.")
             }

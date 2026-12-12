@@ -144,21 +144,8 @@ struct EBrailleOptionsView: View {
                 }
 
                 Section {
-                    // The grade names are long enough that label and value
-                    // cannot share a row at accessibility sizes without the
-                    // value truncating — and "(contracted)" versus
-                    // "(uncontracted)" is the entire distinction being made,
-                    // so it is the one word that must not be cut off.
-                    LabeledContent("Braille code") {
-                        Picker(selection: $grade) {
-                            ForEach(BrailleGrade.allCases) { grade in
-                                Text(grade.displayName).tag(grade)
-                            }
-                        } label: {
-                            EmptyView()
-                        }
-                        .pickerStyle(.menu)
-                    }
+                    NativeMenuPicker(title: "Braille code", selection: $grade,
+                                     options: BrailleGrade.allCases, optionLabel: \.displayName)
                 }
 
                 Section {

@@ -78,8 +78,8 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .grade1: return String(localized: "Unified English Braille, grade 1 (uncontracted)")
         case .grade2: return String(localized: "Unified English Braille, grade 2 (contracted)")
-        case .usGrade1: return String(localized: "US English braille (EBAE), grade 1 (uncontracted)")
-        case .usGrade2: return String(localized: "US English braille (EBAE), grade 2 (contracted)")
+        case .usGrade1: return String(localized: "US English braille, grade 1 (uncontracted)")
+        case .usGrade2: return String(localized: "US English braille, grade 2 (contracted)")
         case .spanishGrade1: return String(localized: "Spanish braille, grade 1 (uncontracted)")
         case .spanishGrade2: return String(localized: "Spanish braille, grade 2 (contracted)")
         case .germanGrade0: return String(localized: "German braille, grade 0 (Basisschrift)")
