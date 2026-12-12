@@ -107,16 +107,17 @@ struct FolderCreationPicker: View {
     @Binding var selection: NewDocumentCreationMode?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("New documents").accessibilityHidden(true)
-            Picker("New documents", selection: $selection) {
-                Text("Use app setting").tag(NewDocumentCreationMode?.none)
-                Text("Ask for a name").tag(Optional(NewDocumentCreationMode.askForTitle))
-                Text("Use today’s date").tag(Optional(NewDocumentCreationMode.useTodaysDate))
+        NativeMenuPicker(
+            title: "New documents",
+            selection: $selection,
+            options: [nil, .askForTitle, .useTodaysDate],
+            optionLabel: { mode in
+                switch mode {
+                case nil: return String(localized: "Use app setting")
+                case .askForTitle: return String(localized: "Ask for a name")
+                case .useTodaysDate: return String(localized: "Use today’s date")
+                }
             }
-            .pickerStyle(.wheel)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("New documents")
-        }
+        )
     }
 }

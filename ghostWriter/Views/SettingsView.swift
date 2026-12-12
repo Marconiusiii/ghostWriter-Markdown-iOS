@@ -88,77 +88,47 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("When App Opens")
-                            .accessibilityHidden(true)
-                        Picker(
-                            "When App Opens",
-                            selection: $settings.appLaunchBehavior
-                        ) {
-                            ForEach(AppLaunchBehavior.allCases) { behavior in
-                                Text(behavior.label).tag(behavior)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("When App Opens")
-                    }
+                    NativeMenuPicker(
+                        title: "When App Opens",
+                        selection: $settings.appLaunchBehavior,
+                        options: AppLaunchBehavior.allCases,
+                        optionLabel: \.label
+                    )
                 } header: {
                     Text("App Launch")
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("When Starting a New Document")
-                            .accessibilityHidden(true)
-                        Picker(
-                            "When Starting a New Document",
-                            selection: $settings.newDocumentCreationMode
-                        ) {
-                            ForEach(NewDocumentCreationMode.allCases) { mode in
-                                Text(mode.label).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("When Starting a New Document")
-                    }
+                    NativeMenuPicker(
+                        title: "When Starting a New Document",
+                        selection: $settings.newDocumentCreationMode,
+                        options: NewDocumentCreationMode.allCases,
+                        optionLabel: \.label
+                    )
                 } header: {
                     Text("New Documents")
                 }
 
                 Section {
                     Toggle("Use smart punctuation", isOn: $settings.usesSmartPunctuation)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Thematic separator")
-                            .accessibilityHidden(true)
-                        Picker("Thematic separator", selection: $settings.thematicSeparator) {
-                            ForEach(ThematicSeparator.allCases) { separator in
-                                Text(separator.label).tag(separator)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Thematic separator")
-                    }
+                    NativeMenuPicker(
+                        title: "Thematic separator",
+                        selection: $settings.thematicSeparator,
+                        options: ThematicSeparator.allCases,
+                        optionLabel: \.label
+                    )
                     WordStylesheetPicker(selection: $settings.wordStylesheetFilename)
                 } header: {
                     Text("Export")
                 }
 
                 Section("Editing") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Indentation")
-                            .accessibilityHidden(true)
-                        Picker("Indentation", selection: $settings.indentUnit) {
-                            ForEach(IndentUnit.allCases) { unit in
-                                Text(unit.label).tag(unit)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Indentation")
-                    }
+                    NativeMenuPicker(
+                        title: "Indentation",
+                        selection: $settings.indentUnit,
+                        options: IndentUnit.allCases,
+                        optionLabel: \.label
+                    )
 
                     Toggle("Automatic Lists", isOn: $settings.smartListsEnabled)
                         .ghostFilledControlTint()
@@ -198,31 +168,19 @@ struct SettingsView: View {
                 }
 
                 Section("Appearance") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Theme")
-                            .accessibilityHidden(true)
-                        Picker("Theme", selection: $settings.appearance) {
-                            ForEach(AppearanceMode.allCases) { mode in
-                                Text(mode.label).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Theme")
-                    }
+                    NativeMenuPicker(
+                        title: "Theme",
+                        selection: $settings.appearance,
+                        options: AppearanceMode.allCases,
+                        optionLabel: \.label
+                    )
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Editor Font")
-                            .accessibilityHidden(true)
-                        Picker("Editor Font", selection: $settings.editorFontDesign) {
-                            ForEach(EditorFontDesign.allCases) { design in
-                                Text(design.label).tag(design)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Editor Font")
-                    }
+                    NativeMenuPicker(
+                        title: "Editor Font",
+                        selection: $settings.editorFontDesign,
+                        options: EditorFontDesign.allCases,
+                        optionLabel: \.label
+                    )
                 }
 
                 Section {

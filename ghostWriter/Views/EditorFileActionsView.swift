@@ -3,7 +3,7 @@ import UIKit
 
 enum EditorFileCommand {
     case rename, reference, find, jump, language, baseStyle, save, inclusion, duplicate
-    case share(EditorView.EditorShareFormat)
+    case share
 }
 
 struct EditorFileActionsView: UIViewRepresentable {
@@ -67,10 +67,7 @@ struct EditorFileActionsView: UIViewRepresentable {
         if !isHelpManual, let inclusionLabel {
             commands.append(coordinator.action(inclusionLabel, .inclusion))
         }
-        let formats = EditorView.EditorShareFormat.allCases.map { format in
-            coordinator.action(format.label, .share(format))
-        }
-        commands.append(UIMenu(title: String(localized: "Share"), children: formats))
+        commands.append(coordinator.action(String(localized: "Share…"), .share))
         if !isHelpManual {
             commands.append(coordinator.action(String(localized: "Duplicate"), .duplicate))
         }

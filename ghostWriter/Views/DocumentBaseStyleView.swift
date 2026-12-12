@@ -13,12 +13,12 @@ struct DocumentBaseStyleView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Base style", selection: $selection) {
-                    Text("Standard").tag(HTMLExportStyle.standard)
-                    Text(verbatim: "ghostWriter").tag(HTMLExportStyle.ghostWriter)
-                    Text("None").tag(HTMLExportStyle.none)
-                }
-                .pickerStyle(.wheel)
+                NativeMenuPicker(
+                    title: "Base style",
+                    selection: $selection,
+                    options: [.standard, .ghostWriter, .none],
+                    optionLabel: \.label
+                )
                 Button("Save") { onSave(selection) }
             }
             .navigationTitle("Base style")

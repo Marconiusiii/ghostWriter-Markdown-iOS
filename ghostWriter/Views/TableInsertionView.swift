@@ -29,21 +29,19 @@ struct TableInsertionView: View {
                 }
 
                 Section {
-                    Picker("Columns", selection: $columns) {
-                        ForEach(1...12, id: \.self) { value in
-                            Text(value == 1 ? "1 column" : "\(value) columns")
-                                .tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
+                    NativeMenuPicker(
+                        title: "Columns",
+                        selection: $columns,
+                        options: Array(1...12),
+                        optionLabel: { $0 == 1 ? String(localized: "1 column") : String(localized: "\($0) columns") }
+                    )
 
-                    Picker("Rows", selection: $rows) {
-                        ForEach(2...20, id: \.self) { value in
-                            Text("\(value) rows")
-                                .tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
+                    NativeMenuPicker(
+                        title: "Rows",
+                        selection: $rows,
+                        options: Array(2...20),
+                        optionLabel: { String(localized: "\($0) rows") }
+                    )
                 }
 
                 Section {

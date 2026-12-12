@@ -8,11 +8,26 @@ struct NativeMenuPicker<Selection: Hashable>: View {
     let optionLabel: (Selection) -> String
 
     var body: some View {
-        Picker(title, selection: $selection) {
-            ForEach(options, id: \.self) { option in
-                Text(verbatim: optionLabel(option)).tag(option)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .accessibilityHidden(true)
+            // The menu reports a single-line height even when its selection wraps.
+            // Measure the current value with space for the menu indicator and insets.
+            Text(verbatim: optionLabel(selection))
+                .padding(.horizontal, 42)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .hidden()
+                .overlay(alignment: .leading) {
+                    Picker(title, selection: $selection) {
+                        ForEach(options, id: \.self) { option in
+                            Text(verbatim: optionLabel(option)).tag(option)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(maxHeight: .infinity)
+                }
         }
-        .pickerStyle(.menu)
     }
 }

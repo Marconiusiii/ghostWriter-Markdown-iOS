@@ -48,6 +48,7 @@ struct EditorView: View {
     @State private var showingBaseStyle = false
     @State private var showingInsertActions = false
     @State private var fileShortcutRequest = EditorFileShortcutRequest.idle
+    @State private var showingShare = false
     @State private var sharingFormat: EditorShareFormat?
     @State private var insertionSelection = TextSelection(location: 0, length: 0)
     @State private var insertionInitialText = ""
@@ -495,18 +496,32 @@ struct EditorView: View {
             onSelect: performFileCommand
         )
         .frame(width: 44, height: 44)
-        .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
-            EditorShareView(
-                format: format,
-                title: displayTitle,
-                fileName: shareFileName,
-                markdown: text,
-                sourceDirectory: fileURL?.deletingLastPathComponent(),
-                documentLanguage: resolvedDocumentLanguage,
-                initialHTMLStyle: currentBaseStyle,
-                onClose: { sharingFormat = nil },
-                onHTMLCopied: { pendingHTMLCopyConfirmation = true }
-            )
+        .sheet(isPresented: $showingShare) {
+            NavigationStack {
+                List(EditorShareFormat.allCases) { format in
+                    Button(format.label) { sharingFormat = format }
+                }
+                .navigationTitle("Share")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { showingShare = false }
+                    }
+                }
+            }
+            .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
+                EditorShareView(
+                    format: format,
+                    title: displayTitle,
+                    fileName: shareFileName,
+                    markdown: text,
+                    sourceDirectory: fileURL?.deletingLastPathComponent(),
+                    documentLanguage: resolvedDocumentLanguage,
+                    initialHTMLStyle: currentBaseStyle,
+                    onClose: { sharingFormat = nil },
+                    onHTMLCopied: { pendingHTMLCopyConfirmation = true }
+                )
+            }
         }
     }
 
@@ -535,8 +550,8 @@ struct EditorView: View {
             if let url = fileURL ?? saveController.currentURL {
                 toggleCompilationInclusion(for: url)
             }
-        case .share(let format):
-            sharingFormat = format
+        case .share:
+            showingShare = true
         case .duplicate:
             duplicate()
         }

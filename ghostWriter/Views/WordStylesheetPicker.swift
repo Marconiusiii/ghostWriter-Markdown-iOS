@@ -7,24 +7,28 @@ struct WordStylesheetPicker: View {
     @State private var loading = true
     @State private var failure: String?
 
+    private var filenames: [String] {
+        var names = [""] + choices.filter { $0.error == nil }.map(\.filename)
+        if !names.contains(selection) { names.append(selection) }
+        return names
+    }
+
+    private func stylesheetName(_ filename: String) -> String {
+        if filename.isEmpty { return String(localized: "Standard Word output") }
+        if let choice = choices.first(where: { $0.filename == filename && $0.error == nil }) {
+            return choice.name
+        }
+        return String(localized: "\(filename) — unavailable")
+    }
+
     var body: some View {
         Group {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Word stylesheet")
-                    .accessibilityHidden(true)
-                Picker("Word stylesheet", selection: $selection) {
-                    Text("Standard Word output").tag("")
-                    ForEach(choices.filter { $0.error == nil }) { choice in
-                        Text(choice.name).tag(choice.filename)
-                    }
-                    if !selection.isEmpty, !choices.contains(where: { $0.filename == selection && $0.error == nil }) {
-                        Text("\(selection) — unavailable").tag(selection)
-                    }
-                }
-                .pickerStyle(.wheel)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Word stylesheet")
-            }
+            NativeMenuPicker(
+                title: "Word stylesheet",
+                selection: $selection,
+                options: filenames,
+                optionLabel: stylesheetName
+            )
             .task {
                 do {
                     let root = store.directory

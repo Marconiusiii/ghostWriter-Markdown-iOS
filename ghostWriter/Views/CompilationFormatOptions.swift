@@ -72,29 +72,18 @@ struct CompilationFormatOptions: View {
                 NativeMenuPicker(title: "Braille code", selection: $options.brfGrade,
                                  options: BrailleGrade.allCases, optionLabel: \.displayName)
                 Text("The selected braille code applies to the whole compilation.")
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Use").accessibilityHidden(true)
-                    Picker("Use", selection: $options.brfPurpose) {
-                        Text("Braille display").tag(BRFWriter.OutputPurpose.brailleDisplay)
-                        Text("Embossed Output").tag(BRFWriter.OutputPurpose.embossedPages)
-                    }
-                    .pickerStyle(.wheel)
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Use")
-                }
+                BRFPurposePicker(selection: $options.brfPurpose)
                 if options.brfPurpose == .embossedPages {
                     Toggle("Include braille page numbers", isOn: $options.brfPageNumbers)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Layout").accessibilityHidden(true)
-                    Picker("Layout", selection: $options.brfCustomLayout) {
-                        Text("Common page, 40 cells by 25 lines").tag(false)
-                        Text("Custom braille page").tag(true)
+                NativeMenuPicker(
+                    title: "Layout",
+                    selection: $options.brfCustomLayout,
+                    options: [false, true],
+                    optionLabel: { custom in
+                        custom ? BRFOptionsView.Layout.custom.label : BRFOptionsView.Layout.standard.label
                     }
-                    .pickerStyle(.wheel)
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Layout")
-                }
+                )
                 if options.brfCustomLayout {
                     NativeMenuPicker(title: "Cells per line", selection: $options.brfCells,
                                      options: [20, 24, 27, 30, 32, 34, 38, 40, 42], optionLabel: { String($0) })

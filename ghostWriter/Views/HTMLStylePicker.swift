@@ -6,24 +6,26 @@ nonisolated enum HTMLExportStyle: String, CaseIterable, Identifiable, Sendable {
     case ghostWriter
 
     var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .none: return String(localized: "None")
+        case .standard: return String(localized: "Standard")
+        case .ghostWriter: return "ghostWriter"
+        }
+    }
 }
 
 struct HTMLStylePicker: View {
     @Binding var selection: HTMLExportStyle
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("HTML style")
-                .accessibilityHidden(true)
-            Picker("HTML style", selection: $selection) {
-                Text("None").tag(HTMLExportStyle.none)
-                Text("Standard").tag(HTMLExportStyle.standard)
-                Text(verbatim: "ghostWriter").tag(HTMLExportStyle.ghostWriter)
-            }
-            .pickerStyle(.wheel)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("HTML style")
-        }
+        NativeMenuPicker(
+            title: "HTML style",
+            selection: $selection,
+            options: HTMLExportStyle.allCases,
+            optionLabel: \.label
+        )
     }
 }
 
@@ -39,17 +41,14 @@ struct HTMLExportOptions: View {
     @Binding var style: HTMLExportStyle
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("HTML output")
-                .accessibilityHidden(true)
-            Picker("HTML output", selection: $output) {
-                Text("Complete document").tag(HTMLExportOutput.completeDocument)
-                Text("Content only").tag(HTMLExportOutput.contentOnly)
+        NativeMenuPicker(
+            title: "HTML output",
+            selection: $output,
+            options: HTMLExportOutput.allCases,
+            optionLabel: { output in
+                output == .completeDocument ? String(localized: "Complete document") : String(localized: "Content only")
             }
-            .pickerStyle(.wheel)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("HTML output")
-        }
+        )
         if output == .completeDocument {
             HTMLStylePicker(selection: $style)
         }

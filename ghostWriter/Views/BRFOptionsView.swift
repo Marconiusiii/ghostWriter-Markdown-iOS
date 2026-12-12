@@ -28,7 +28,7 @@ struct BRFOptionsView: View {
     @State private var cellsPerLine: Int
     @State private var linesPerPage: Int
 
-    private enum Layout: String, CaseIterable, Identifiable {
+    enum Layout: String, CaseIterable, Identifiable {
         case standard
         case custom
 
@@ -74,18 +74,7 @@ struct BRFOptionsView: View {
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Use").accessibilityHidden(true)
-                        Picker("Use", selection: $outputPurpose) {
-                            Text("Braille display")
-                                .tag(BRFWriter.OutputPurpose.brailleDisplay)
-                            Text("Embossed Output")
-                                .tag(BRFWriter.OutputPurpose.embossedPages)
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Use")
-                    }
+                    BRFPurposePicker(selection: $outputPurpose)
                 } footer: {
                     Text("Embossed pages use the selected number of cells and lines. Paper and margins are set in your embossing software.")
                 }
@@ -102,17 +91,12 @@ struct BRFOptionsView: View {
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Layout").accessibilityHidden(true)
-                        Picker("Layout", selection: $layout) {
-                            ForEach(Layout.allCases) { layout in
-                                Text(layout.label).tag(layout)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Layout")
-                    }
+                    NativeMenuPicker(
+                        title: "Layout",
+                        selection: $layout,
+                        options: Layout.allCases,
+                        optionLabel: \.label
+                    )
                 }
 
                 if layout == .custom {
@@ -169,4 +153,22 @@ nonisolated struct BRFExportOptions: Equatable, Sendable {
     let pageSetup: BRFWriter.PageSetup
     let outputPurpose: BRFWriter.OutputPurpose
     let includeBraillePageNumbers: Bool
+}
+
+struct BRFPurposePicker: View {
+    @Binding var selection: BRFWriter.OutputPurpose
+
+    var body: some View {
+        NativeMenuPicker(
+            title: "Use",
+            selection: $selection,
+            options: [.brailleDisplay, .embossedPages],
+            optionLabel: { purpose in
+                switch purpose {
+                case .brailleDisplay: return String(localized: "Braille display")
+                case .embossedPages: return String(localized: "Embossed Output")
+                }
+            }
+        )
+    }
 }
