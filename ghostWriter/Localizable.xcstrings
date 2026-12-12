@@ -5726,6 +5726,7 @@
     },
     "Creates a reflowable braille document using the eBraille 1.0 format." : {
       "comment" : "EBrailleOptionsView.swift:138",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14817,6 +14818,7 @@
     },
     "Recommended details" : {
       "comment" : "EBrailleOptionsView.swift:269",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15025,6 +15027,7 @@
     },
     "Required. Enter a year, a year and month, or a full date, such as 2026, 2026-04, or 2026-04-17." : {
       "comment" : "EBrailleOptionsView.swift:212",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17296,6 +17299,7 @@
     },
     "Taken from your document. Rename the document to change it." : {
       "comment" : "EBrailleOptionsView.swift:148",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17898,6 +17902,7 @@
     },
     "The file will record this as %@." : {
       "comment" : "EBrailleOptionsView.swift:101",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18113,6 +18118,7 @@
     },
     "The person or organization creating and sharing this braille edition." : {
       "comment" : "EBrailleOptionsView.swift:194",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18480,6 +18486,7 @@
     },
     "The standard recommends these. Any you leave empty are left out of the file. Source Work identifies an original publication when this document comes from one. Publisher identifies who publishes this eBraille edition." : {
       "comment" : "EBrailleOptionsView.swift:271",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19663,6 +19670,7 @@
     },
     "Turn this off if the document is only part of a larger work, such as a single chapter." : {
       "comment" : "EBrailleOptionsView.swift:226",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20856,6 +20864,7 @@
     },
     "Who wrote the original work. If the author is not known, enter Unknown." : {
       "comment" : "EBrailleOptionsView.swift:182",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

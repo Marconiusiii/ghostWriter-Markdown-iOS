@@ -170,30 +170,34 @@ struct EditorShareView: View {
                     Form {
                         if format == .html { HTMLExportOptions(output: $htmlOutput, style: $htmlStyle) }
                         Toggle("Table of Contents", isOn: $includesTableOfContents)
-                        Button("Export and share…") { contentsConfirmed = true }
-                        if format == .html {
-                            Button("Copy HTML Source") {
-                                copiesHTMLSource = true
-                                contentsConfirmed = true
+                        Section {
+                            Button("Export and share…") { contentsConfirmed = true }
+                            if format == .html {
+                                Button("Copy HTML Source") {
+                                    copiesHTMLSource = true
+                                    contentsConfirmed = true
+                                }
                             }
+                            Button("Cancel", role: .cancel, action: onClose)
                         }
                     }
                     .navigationTitle(format == .html ? String(localized: "HTML export") : String(localized: "PDF export"))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onClose) } }
                 }
             } else if format == .word, !wordConfirmed {
                 NavigationStack {
                     Form {
                         WordStylesheetPicker(selection: $wordStylesheet)
-                        Button("Export and share…") {
-                            settings.wordStylesheetFilename = wordStylesheet
-                            wordConfirmed = true
+                        Section {
+                            Button("Export and share…") {
+                                settings.wordStylesheetFilename = wordStylesheet
+                                wordConfirmed = true
+                            }
+                            Button("Cancel", role: .cancel, action: onClose)
                         }
                     }
                     .navigationTitle("Word export")
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onClose) } }
                     .onAppear { wordStylesheet = settings.wordStylesheetFilename }
                 }
             } else if format == .eBraille, eBrailleMetadata == nil {

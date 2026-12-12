@@ -282,19 +282,6 @@ struct EditorView: View {
                 onCancel: { showingDocumentLanguage = false }
             )
         }
-        .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
-            EditorShareView(
-                format: format,
-                title: displayTitle,
-                fileName: shareFileName,
-                markdown: text,
-                sourceDirectory: fileURL?.deletingLastPathComponent(),
-                documentLanguage: resolvedDocumentLanguage,
-                initialHTMLStyle: currentBaseStyle,
-                onClose: { sharingFormat = nil },
-                onHTMLCopied: { pendingHTMLCopyConfirmation = true }
-            )
-        }
         .sheet(isPresented: $showingInsertActions, onDismiss: finishInsertionPresentation) {
             if let documentURL = fileURL ?? saveController.currentURL {
                 InsertActionsView(
@@ -522,6 +509,19 @@ struct EditorView: View {
                 selectedFileCommand = command
                 showingFileActions = false
             }
+        }
+        .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
+            EditorShareView(
+                format: format,
+                title: displayTitle,
+                fileName: shareFileName,
+                markdown: text,
+                sourceDirectory: fileURL?.deletingLastPathComponent(),
+                documentLanguage: resolvedDocumentLanguage,
+                initialHTMLStyle: currentBaseStyle,
+                onClose: { sharingFormat = nil },
+                onHTMLCopied: { pendingHTMLCopyConfirmation = true }
+            )
         }
     }
 
