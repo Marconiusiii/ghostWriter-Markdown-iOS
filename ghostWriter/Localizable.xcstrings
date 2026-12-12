@@ -8195,6 +8195,7 @@
     },
     "File actions" : {
       "comment" : "EditorView.swift:537",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -1,54 +1,80 @@
 import SwiftUI
+import UIKit
 
 enum EditorFileCommand {
     case rename, reference, find, jump, language, baseStyle, save, inclusion, duplicate
     case share(EditorView.EditorShareFormat)
 }
 
-struct EditorFileActionsView: View {
+struct EditorFileActionsView: UIViewRepresentable {
     let isHelpManual: Bool
     let saving: Bool
     let inclusionLabel: String?
+    let onOpen: () -> Void
     let onSelect: (EditorFileCommand) -> Void
-    @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
-        NavigationStack {
-            List {
-                if !isHelpManual {
-                    Button("Rename Document") { onSelect(.rename) }
-                }
-                Button("Markdown Reference") { onSelect(.reference) }
-                Button("Find and Replace") { onSelect(.find) }
-                Button("Jump to Line…") { onSelect(.jump) }
-                if !isHelpManual {
-                    Button("Document Language…") { onSelect(.language) }
-                    Button("Base Style…") { onSelect(.baseStyle) }
-                }
-                Button("Save Now") { onSelect(.save) }
-                    .disabled(saving)
-                if !isHelpManual, let inclusionLabel {
-                    Button(inclusionLabel) { onSelect(.inclusion) }
-                }
-                NavigationLink("Share") {
-                    List(EditorView.EditorShareFormat.allCases) { format in
-                        Button(format.label) { onSelect(.share(format)) }
-                    }
-                    .navigationTitle("Share")
-                    .navigationBarTitleDisplayMode(.inline)
-                }
-                if !isHelpManual {
-                    Button("Duplicate") { onSelect(.duplicate) }
-                }
-            }
-            .navigationTitle("File Actions")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
-                }
-            }
+    final class Coordinator {
+        var view: EditorFileActionsView
+
+        init(_ view: EditorFileActionsView) {
+            self.view = view
         }
+
+        func action(_ title: String, _ command: EditorFileCommand) -> UIAction {
+            UIAction(title: title) { [weak self] _ in self?.view.onSelect(command) }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIButton {
+        var appearance = UIButton.Configuration.gray()
+        appearance.image = UIImage(systemName: "ellipsis.circle")
+        let button = UIButton(configuration: appearance)
+        button.accessibilityLabel = String(localized: "File Actions")
+        button.showsMenuAsPrimaryAction = true
+        button.addAction(UIAction { [weak coordinator = context.coordinator] _ in
+            coordinator?.view.onOpen()
+        }, for: .menuActionTriggered)
+        button.menu = makeMenu(context.coordinator)
+        return button
+    }
+
+    func updateUIView(_ button: UIButton, context: Context) {
+        let previous = context.coordinator.view
+        context.coordinator.view = self
+        if previous.isHelpManual != isHelpManual || previous.saving != saving ||
+            previous.inclusionLabel != inclusionLabel {
+            button.menu = makeMenu(context.coordinator)
+        }
+    }
+
+    private func makeMenu(_ coordinator: Coordinator) -> UIMenu {
+        var commands: [UIMenuElement] = []
+        if !isHelpManual {
+            commands.append(coordinator.action(String(localized: "Rename Document"), .rename))
+        }
+        commands.append(coordinator.action(String(localized: "Markdown Reference"), .reference))
+        commands.append(coordinator.action(String(localized: "Find and Replace"), .find))
+        commands.append(coordinator.action(String(localized: "Jump to Line…"), .jump))
+        if !isHelpManual {
+            commands.append(coordinator.action(String(localized: "Document Language…"), .language))
+            commands.append(coordinator.action(String(localized: "Base Style…"), .baseStyle))
+        }
+        let save = coordinator.action(String(localized: "Save Now"), .save)
+        if saving { save.attributes = .disabled }
+        commands.append(save)
+        if !isHelpManual, let inclusionLabel {
+            commands.append(coordinator.action(inclusionLabel, .inclusion))
+        }
+        let formats = EditorView.EditorShareFormat.allCases.map { format in
+            coordinator.action(format.label, .share(format))
+        }
+        commands.append(UIMenu(title: String(localized: "Share"), children: formats))
+        if !isHelpManual {
+            commands.append(coordinator.action(String(localized: "Duplicate"), .duplicate))
+        }
+        return UIMenu(children: commands)
     }
 }
 

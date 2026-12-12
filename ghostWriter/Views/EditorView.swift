@@ -47,10 +47,7 @@ struct EditorView: View {
     @State private var showingDocumentLanguage = false
     @State private var showingBaseStyle = false
     @State private var showingInsertActions = false
-    @State private var showingFileActions = false
-    @State private var selectedFileCommand: EditorFileCommand?
     @State private var fileShortcutRequest = EditorFileShortcutRequest.idle
-    @AccessibilityFocusState(for: .voiceOver) private var fileActionsHasFocus: Bool
     @State private var sharingFormat: EditorShareFormat?
     @State private var insertionSelection = TextSelection(location: 0, length: 0)
     @State private var insertionInitialText = ""
@@ -196,7 +193,7 @@ struct EditorView: View {
             Text("Your changes are still open. Try Save again, or go Back and choose Don’t Save.")
         }
         .focusedSceneValue(\.editorFileShortcuts, settings.keyboardShortcutsEnabled
-            && !showingFileActions && !manualSaveInProgress
+            && !manualSaveInProgress
             ? $fileShortcutRequest : nil)
         .onChange(of: fileShortcutRequest) { _, request in
             guard let command = request.command else { return }
@@ -485,31 +482,19 @@ struct EditorView: View {
     }
 
     private var fileActionsMenu: some View {
-        Button {
-            editorSession.endTextEntry()
-            captureCurrentEditorState()
-            selectedFileCommand = nil
-            showingFileActions = true
-        } label: {
-            Label("File Actions", systemImage: "ellipsis.circle")
-                .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityLabel("File actions")
-        .accessibilityFocused($fileActionsHasFocus)
-        .sheet(isPresented: $showingFileActions, onDismiss: finishFileActions) {
-            EditorFileActionsView(
-                isHelpManual: isHelpManual,
-                saving: manualSaveInProgress,
-                inclusionLabel: (fileURL ?? saveController.currentURL).map {
-                    libraryMetadata.inclusionActionLabel(for: $0)
-                }
-            ) { command in
-                selectedFileCommand = command
-                showingFileActions = false
-            }
-        }
+        EditorFileActionsView(
+            isHelpManual: isHelpManual,
+            saving: manualSaveInProgress,
+            inclusionLabel: (fileURL ?? saveController.currentURL).map {
+                libraryMetadata.inclusionActionLabel(for: $0)
+            },
+            onOpen: {
+                captureCurrentEditorState()
+                editorSession.endTextEntry()
+            },
+            onSelect: performFileCommand
+        )
+        .frame(width: 44, height: 44)
         .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
             EditorShareView(
                 format: format,
@@ -523,15 +508,6 @@ struct EditorView: View {
                 onHTMLCopied: { pendingHTMLCopyConfirmation = true }
             )
         }
-    }
-
-    private func finishFileActions() {
-        guard let command = selectedFileCommand else {
-            fileActionsHasFocus = true
-            return
-        }
-        selectedFileCommand = nil
-        performFileCommand(command)
     }
 
     private func performFileCommand(_ command: EditorFileCommand) {
