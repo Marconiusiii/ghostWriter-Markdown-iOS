@@ -17,7 +17,13 @@ var manual = "# ghostWriter Help Manual\n\n"
 manual += "You can read this manual in the Library or open it from the ghostWriter Help Manual button in Help. Your Library copy is editable, so you can try a Markdown example right here or add a note of your own.\n\nWhen you choose Back after editing, choose Save to keep your changes, Don’t Save to discard them, or Cancel to keep reading and editing. You can also save as you go with File Actions > Save Now.\n\n"
 func appendTopic(_ topic: HelpTopic, level: Int) {
     manual += String(repeating: "#", count: level) + " " + topic.title + "\n\n"
-    manual += topic.paragraphs.joined(separator: "\n\n") + "\n\n"
+    for paragraph in topic.paragraphs {
+        if paragraph.hasPrefix("<style>") {
+            manual += "```html\n" + paragraph + "\n```\n\n"
+        } else {
+            manual += paragraph + "\n\n"
+        }
+    }
     if topic.offersStylesheetCopy {
         manual += "Default stylesheet example:\n\n```json\n" + WordExportHelp.example + "\n```\n\n"
     }
@@ -50,18 +56,22 @@ sync_resources(root)
 catalog = json.loads((root / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
 for language in ('de', 'de-CH'):
     localized = []
-    in_code = False
-    for block in output['manual'].strip().split('\n\n'):
-        if block.startswith('```') or in_code:
-            localized.append(block)
-            if block.count('```') % 2: in_code = not in_code
-            continue
-        match = re.match(r'^(#+ )?(.*)$', block, re.S)
-        prefix, key = match.group(1) or '', match.group(2)
+    # Keep fenced examples together even when they contain blank lines.
+    blocks = re.findall(r'^```[^\n]*\n.*?^```$|^[^\n].*?(?=\n\n|\Z)', output['manual'].strip(), re.M | re.S)
+    for block in blocks:
+        if block.startswith('```'):
+            fence, _, example = block.partition('\n')
+            if fence != '```html':
+                localized.append(block)
+                continue
+            prefix, key, suffix = fence + '\n', example.removesuffix('\n```'), '\n```'
+        else:
+            match = re.match(r'^(#+ )?(.*)$', block, re.S)
+            prefix, key, suffix = match.group(1) or '', match.group(2), ''
         unit = catalog.get(key, {}).get('localizations', {}).get(language, {}).get('stringUnit')
         if not unit:
             raise ValueError(f'Missing {language} Help translation: ' + key)
-        localized.append(prefix + unit['value'])
+        localized.append(prefix + unit['value'] + suffix)
     folder = root / f'ghostWriter/{language}.lproj'
     folder.mkdir(exist_ok=True)
     (folder / 'ghostWriter Help Manual.md').write_text('\n\n'.join(localized) + '\n')

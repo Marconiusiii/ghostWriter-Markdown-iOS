@@ -68,6 +68,29 @@ Die Gliederung zeigt deine Überschriften in Dokumentreihenfolge mit ihren Ebene
 
 Wähle «Rendern», um das formatierte Dokument zu lesen. Du kannst durch Überschriften navigieren, Tabellen lesen oder einer Fussnote folgen und zum ursprünglichen Satz zurückkehren.
 
+### HTML und CSS in deinem Dokument
+
+Schreibe HTML zusammen mit Markdown und wähle dann «Rendern», um das Ergebnis zu prüfen. Du kannst Überschriften, Absätze, Hervorhebungen, Links, Bilder, Listen, Tabellen, tiefgestellten und hochgestellten Text sowie aufklappbare Details-Abschnitte verwenden. Setze HTML-Beispiele zwischen Gravis oder in einen Codeblock zwischen drei Gravis, damit der Code selbst angezeigt wird.
+
+Füge einen style-Block für CSS hinzu oder verwende ein style-Attribut an einem HTML-Element:
+
+```html
+<style>
+h2 { color: navy; }
+</style>
+
+<h2>Meine Überschrift</h2>
+<p style="font-style: italic;">Ein gestalteter Absatz.</p>
+```
+
+Wähle unter «Dateiaktionen» den «Grundstil». «Standard» verwendet eine neutrale Gestaltung, «ghostWriter» die Dokumentgestaltung der App und «Keine» die Standardeinstellungen des Browsers. Dein eigenes CSS wird nach dem gewählten Stylesheet angewendet, wobei die üblichen CSS-Vorrangregeln gelten. Speichere die Auswahl und wähle dann «Rendern», um das Ergebnis zu prüfen. Diese Auswahl legt auch den voreingestellten Stil für den HTML-Export fest.
+
+Style-Blöcke erscheinen weder als Dokumenttext noch als Überschriften. Eine Markdown-Überschrift der Ebene 1 oder eine h1-Überschrift in HTML liefert den sichtbaren Dokumenttitel. Wenn beides fehlt, wird der Dokumentname verwendet. Die Gliederung enthält auch deine HTML-Überschriften.
+
+Verwende <details> mit einem <summary>-Element, um einen aufklappbaren Abschnitt zu erstellen. Das <summary>-Element enthält den Titel des Abschnitts. Der übrige Inhalt erscheint, wenn du den Abschnitt in der gerenderten Ansicht aufklappst.
+
+Skripte, Event-Handler, eingebettete Webseiten und Formularsteuerelemente werden in gerenderten Dokumenten nicht unterstützt. Verwende gewöhnliche HTML-Elemente für die Struktur und CSS für die Gestaltung.
+
 ### Bilder und Beschreibungen
 
 Wähle «Einfügen» und dann «Bild aus Dateien» oder «Bild aus der Fotomediathek», um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt. Das Bild wird beim Dokument gespeichert und in dessen Markdown referenziert.
@@ -198,17 +221,21 @@ Einfacher Text entfernt die Markdown-Syntax und erhält eine lesbare Struktur. �
 
 Aktiviere beim HTML- oder PDF-Export «Inhaltsverzeichnis», bevor du «Exportieren und teilen …» wählst. Der Schalter ist standardmässig ausgeschaltet und steht auch für Zusammenstellungen bereit. Das Verzeichnis verwendet alle nicht leeren Überschriftenebenen in ihrer endgültigen Exportreihenfolge. Der einleitende Titel wird ausgelassen. Bleiben keine Einträge übrig, entfällt das Verzeichnis. HTML setzt nach dem einleitenden Titel ein zugeklapptes Inhaltsverzeichnis ein. Aktiviere seine Titelzeile, um die verschachtelten Überschriftenlinks ein- oder auszublenden. PDF ergänzt verlinkte Einträge mit endgültigen Seitenzahlen und beginnt den übrigen Inhalt nach dem Verzeichnis auf einer neuen Seite. Eine folgende Überschrift der Ebene 2 ist in diesen Formaten ein gewöhnlicher Verzeichniseintrag.
 
-HTML erhält die Dokumentstruktur, bettet unterstützte angehängte Bilder ein und behält Bildbeschreibungen bei. Wähle im HTML-Stilwähler Keine für HTML ohne Gestaltung, Standard für eine einfache Gestaltung oder ghostWriter für die Gestaltung der App. Der ghostWriter-Stil folgt der hellen oder dunklen Darstellung des Lesegeräts. Standard und ghostWriter enthalten ihre Gestaltung in der Exportdatei und funktionieren offline. Die Textgrösse richtet sich nach der App, in der die Datei geöffnet wird.
+HTML erhält die Dokumentstruktur, bettet unterstützte angehängte Bilder ein und behält Bildbeschreibungen bei. Wähle im HTML-Stilwähler «Keine», um das Stylesheet der App wegzulassen, «Standard» für eine einfache Gestaltung oder «ghostWriter» für die Gestaltung der App. Der ghostWriter-Stil folgt der hellen oder dunklen Darstellung des Lesegeräts. «Standard» und «ghostWriter» enthalten ihre Gestaltung in der Exportdatei und funktionieren offline. Die Textgrösse richtet sich nach der App, in der die Datei geöffnet wird.
 
-Wähle unter HTML-Ausgabe Vollständiges Dokument für eine eigenständige Webseite oder Nur Inhalt zum Einfügen in eine vorhandene Seite. Nur Inhalt enthält weder den Dokumentrahmen noch Stile. HTML-Quelltext kopieren und Exportieren und teilen… verwenden beide diese Auswahl. Bilder aus dem Web bleiben mit ihren ursprünglichen URLs verknüpft. Überschriftenlinks funktionieren mit und ohne Inhaltsverzeichnis.
+Wähle unter «HTML-Ausgabe» die Option «Vollständiges Dokument» für eine eigenständige Webseite oder «Nur Inhalt» zum Einfügen in eine vorhandene Seite. «Nur Inhalt» lässt den Dokumentrahmen und das Stylesheet der App weg. Deine style-Blöcke und Inline-Stile bleiben erhalten. «HTML-Quelltext kopieren» und «Exportieren und teilen …» verwenden beide diese Auswahl. Bilder aus dem Web bleiben mit ihren ursprünglichen Adressen verknüpft. Überschriftenlinks funktionieren mit und ohne Inhaltsverzeichnis.
 
-Wähle HTML-Quelltext kopieren, um die gewählte HTML-Ausgabe einschliesslich seiner Tags als reinen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge es in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle Exportieren und teilen…, um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst.
+Vollständige HTML-Exporte platzieren deine style-Blöcke im head-Bereich nach einem gegebenenfalls gewählten App-Stylesheet. «Keine» behält dein CSS bei und lässt das Stylesheet der App weg. EPUB behält unterstütztes HTML und dein CSS ebenfalls bei. Die Darstellung hängt von der Lese-App ab. Bei Zusammenstellungen gelten deine Stile für das gesamte zusammengeführte Dokument.
+
+Wähle «HTML-Quelltext kopieren», um die gewählte HTML-Ausgabe einschliesslich ihrer Tags als einfachen Text zu kopieren. Dabei werden der gewählte Stil und die Einstellung für das Inhaltsverzeichnis berücksichtigt. Füge den Text in einen Code-Editor oder ein Feld für HTML-Quelltext ein. Wähle «Exportieren und teilen …», um die HTML-Datei zu speichern oder zu teilen. Eingebettete Bilder werden mitkopiert, separate verlinkte Anhänge jedoch nicht. Verwende die exportierten Dateien, wenn du diese Anhänge benötigst.
 
 PDF erstellt getaggte, feste Seiten mit Überschriften, Listen, Tabellen und Bildbeschreibungen. Die Seiten verwenden das Format US Letter mit Rändern von einem Zoll. Überschriften bleiben beim folgenden Text, und Tabellenzeilen werden nicht getrennt.
 
 Bei einseitigen PDFs unter macOS kann VoiceOver nach dem Aktivieren eines Fussnotenlinks oder Rücklinks auf dem Ausgangslink bleiben oder in die Nähe des Ziels springen. Die Navigation zur genauen Fussnote oder Verweisstelle ist unzuverlässig.
 
 EPUB erstellt ein E-Book mit anpassbarem Layout, Überschriftennavigation und aktiven Links. Informationen zu Braille-Publikationen findest du unter «Braille-Exporte».
+
+Exporte als Word, PDF, PowerPoint, einfacher Text und Braille verwenden die Dokumentstruktur anstelle des CSS-Layouts. Sie erhalten unterstützte Überschriften, Absätze, Hervorhebungen, Links, Listen, Tabellen und Bildbeschreibungen. Aufklappbare Details-Abschnitte werden zu gewöhnlichen Abschnitten: Der Titel des Abschnitts wird zur Überschrift, und der gesamte Inhalt wird übernommen, auch wenn der Abschnitt in der gerenderten Ansicht zugeklappt ist. Verschachtelte Details-Abschnitte werden zu tieferen Unterabschnitten, bis zur Überschriftenebene 6. CSS-Farben, Positionierungen und andere visuelle Regeln werden nicht in diese Formate übertragen.
 
 ## Word und PowerPoint
 
