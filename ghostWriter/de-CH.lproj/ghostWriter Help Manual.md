@@ -48,14 +48,6 @@ Um Informationen in einer Tabelle anzuordnen, wähle unter «Einfügen» die Opt
 
 Wenn dir jemand eine Zeilennummer zum Prüfen nennt, wähle «Dateiaktionen» > «Zu Zeile springen». Gib die Nummer ein und wähle «Springen», um den Cursor in diese Zeile zu setzen.
 
-### Fussnoten
-
-Eine Fussnote bietet Platz für eine Quelle oder eine Randbemerkung, während der Satz gut lesbar bleibt. Setze den Cursor an die gewünschte Verweisstelle, wähle «Einfügen» > «Fussnote», gib den Text ein und wähle «Einfügen». Die erste Fussnote fügt am Dokumentende die Überschrift «Fussnoten» hinzu. Du kannst sie umbenennen und die Definitionen darunter bearbeiten. Der Cursor bleibt direkt hinter dem Verweis, damit du weiterschreiben kannst.
-
-Du kannst Fussnoten auch selbst eingeben. Ergänze etwa [^map] nach einer Wegbeschreibung. Schreibe auf einer eigenen Zeile [^map]: Route anhand des städtischen Wanderplans geprüft. Der Bezeichner verbindet die Wegbeschreibung mit ihrer Quelle. Für längere Fussnoten rückst du jede Folgezeile um vier Leerzeichen oder einen Tabulator ein.
-
-In der gerenderten Ansicht, in HTML und in EPUB führt ein Verweis zum Eintrag in der nummerierten Fussnotenliste. Wird die erste Fussnote zweimal zitiert, heissen ihre Verweise 1a und 1b. Um beim zweiten Verweis weiterzulesen, wähle den Rückpfeil mit der Beschriftung 1b. Sein Linkname lautet «Zurück zu 1b». PDF sammelt Fussnoten am Ende jedes Quelldokuments. Word setzt bearbeitbare Fussnoten auf die Seite mit dem ersten Verweis. Beim Zusammenführen mehrerer Dokumente beziehen sich die Bezeichner jeweils auf die Fussnoten ihres eigenen Dokuments.
-
 ### Listen und Einzüge
 
 Wenn automatische Listen aktiviert sind, setzt die Eingabetaste nach einem Aufzählungspunkt, einer Nummer oder einer Aufgabe die Liste fort. Drücke die Eingabetaste auf einem leeren Listeneintrag, um die Liste zu beenden.
@@ -100,6 +92,14 @@ Wähle «Einfügen» und dann «Bild aus Dateien» oder «Bild aus der Fotomedia
 Wähle «Taktile Grafik» für eine SVG-, PNG- oder JPG-Datei, die für die taktile Darstellung vorbereitet wurde. Füge eine Beschreibung hinzu, damit die Bedeutung der Grafik verständlich ist.
 
 Angehängte Bilder dürfen jeweils bis zu 10 MiB gross sein und bis zu 40 Megapixel haben. Verkleinere grössere Bilder vor dem Einfügen.
+
+### Fussnoten
+
+Eine Fussnote bietet Platz für eine Quelle oder eine Randbemerkung, während der Satz gut lesbar bleibt. Setze den Cursor an die gewünschte Verweisstelle, wähle «Einfügen» > «Fussnote», gib den Text ein und wähle «Einfügen». Die erste Fussnote fügt am Dokumentende die Überschrift «Fussnoten» hinzu. Du kannst sie umbenennen und die Definitionen darunter bearbeiten. Der Cursor bleibt direkt hinter dem Verweis, damit du weiterschreiben kannst.
+
+Du kannst Fussnoten auch selbst eingeben. Ergänze etwa [^map] nach einer Wegbeschreibung. Schreibe auf einer eigenen Zeile [^map]: Route anhand des städtischen Wanderplans geprüft. Der Bezeichner verbindet die Wegbeschreibung mit ihrer Quelle. Für längere Fussnoten rückst du jede Folgezeile um vier Leerzeichen oder einen Tabulator ein.
+
+In der gerenderten Ansicht, in HTML und in EPUB führt ein Verweis zum Eintrag in der nummerierten Fussnotenliste. Wird die erste Fussnote zweimal zitiert, heissen ihre Verweise 1a und 1b. Um beim zweiten Verweis weiterzulesen, wähle den Rückpfeil mit der Beschriftung 1b. Sein Linkname lautet «Zurück zu 1b». PDF sammelt Fussnoten am Ende jedes Quelldokuments. Word setzt bearbeitbare Fussnoten auf die Seite mit dem ersten Verweis. Beim Zusammenführen mehrerer Dokumente beziehen sich die Bezeichner jeweils auf die Fussnoten ihres eigenen Dokuments.
 
 ## Bibliothek und Speicher
 

@@ -200,14 +200,6 @@ struct HelpCategory: Identifiable {
                     ]
                 ),
                 HelpTopic(
-                    title: "Footnotes",
-                    paragraphs: [
-                        "A footnote gives you a place for a source or a side comment while keeping the sentence easy to follow. Place the cursor where you want the reference, choose Insert > Footnote, enter the note, and choose Insert. The first note adds a Footnotes heading at the end of your document. You can rename that heading and edit the definitions beneath it. Your cursor stays just after the reference so you can keep writing.",
-                        "You can also type a footnote yourself. For example, add [^map] after a walking direction. On a separate line, type [^map]: Route checked against the city trail map. The label connects the direction to its source. For a longer note, indent each continuation line by four spaces or a tab.",
-                        "In Render, HTML, and EPUB, follow a reference to its entry in the numbered list of notes. If the first note is cited twice, its references are 1a and 1b. To resume at the second reference, choose the return arrow labeled 1b. Its link name is “Return to 1b.” PDF collects notes at the end of each source document. Word places editable footnotes on the page containing the first reference. When combining documents, each document’s labels refer to its own notes."
-                    ]
-                ),
-                HelpTopic(
                     title: "Lists and indentation",
                     paragraphs: [
                         "When Automatic Lists is enabled, pressing Return after a bullet, numbered item, or task continues that list. Press Return on an empty list item to end the list.",
@@ -240,6 +232,14 @@ struct HelpCategory: Identifiable {
                         "Image from Web inserts a link to an image at an http:// or https:// address. Rendering may contact that website to load the image, and the image remains dependent on its availability.",
                         "Choose Tactile Graphic for an SVG, PNG, or JPG prepared for tactile presentation. Supply a description so readers can understand its purpose.",
                         "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them."
+                    ]
+                ),
+                HelpTopic(
+                    title: "Footnotes",
+                    paragraphs: [
+                        "A footnote gives you a place for a source or a side comment while keeping the sentence easy to follow. Place the cursor where you want the reference, choose Insert > Footnote, enter the note, and choose Insert. The first note adds a Footnotes heading at the end of your document. You can rename that heading and edit the definitions beneath it. Your cursor stays just after the reference so you can keep writing.",
+                        "You can also type a footnote yourself. For example, add [^map] after a walking direction. On a separate line, type [^map]: Route checked against the city trail map. The label connects the direction to its source. For a longer note, indent each continuation line by four spaces or a tab.",
+                        "In Render, HTML, and EPUB, follow a reference to its entry in the numbered list of notes. If the first note is cited twice, its references are 1a and 1b. To resume at the second reference, choose the return arrow labeled 1b. Its link name is “Return to 1b.” PDF collects notes at the end of each source document. Word places editable footnotes on the page containing the first reference. When combining documents, each document’s labels refer to its own notes."
                     ]
                 )
             ]
