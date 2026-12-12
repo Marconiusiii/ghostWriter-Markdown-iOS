@@ -76,15 +76,12 @@ struct SettingsView: View {
         return NavigationStack {
             Form {
                 Section {
-                    Picker(
-                        "Document Storage",
-                        selection: documentStorageBinding
-                    ) {
-                        ForEach(DocumentStorageChoice.allCases) { location in
-                            Text(location.label).tag(location)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    NativeMenuPicker(
+                        title: "Document Storage",
+                        selection: documentStorageBinding,
+                        options: DocumentStorageChoice.allCases,
+                        optionLabel: \.label
+                    )
                     if storage.activeDirectory == nil { Text(storage.statusDescription) }
                 } header: {
                     Text("Files")

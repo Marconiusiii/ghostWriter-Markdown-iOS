@@ -31,19 +31,19 @@ struct PowerPointOptionsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Presentation theme", selection: $theme) {
-                        ForEach(PowerPointTheme.allCases) { theme in
-                            Text(theme.label).tag(theme)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    NativeMenuPicker(
+                        title: "Presentation theme",
+                        selection: $theme,
+                        options: PowerPointTheme.allCases,
+                        optionLabel: \.label
+                    )
 
-                    Picker("Font family", selection: $font) {
-                        ForEach(PowerPointFont.allCases) { font in
-                            Text(verbatim: font.rawValue).tag(font)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    NativeMenuPicker(
+                        title: "Font family",
+                        selection: $font,
+                        options: PowerPointFont.allCases,
+                        optionLabel: \.rawValue
+                    )
                 }
 
                 Section {

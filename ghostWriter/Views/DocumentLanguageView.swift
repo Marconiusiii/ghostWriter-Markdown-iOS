@@ -20,6 +20,16 @@ struct DocumentLanguageView: View {
         case automatic
         case common(String)
         case custom
+
+        static let options: [Self] = [.automatic] + DocumentLanguage.commonTags.map(Self.common) + [.custom]
+
+        var label: String {
+            switch self {
+            case .automatic: String(localized: "Automatic (device language)")
+            case .common(let tag): DocumentLanguage.localizedName(for: tag)
+            case .custom: String(localized: "Other language tag…")
+            }
+        }
     }
 
     init(
@@ -47,21 +57,12 @@ struct DocumentLanguageView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Document language") {
-                        Picker(selection: $selection) {
-                            Text("Automatic (device language)")
-                                .tag(Selection.automatic)
-                            ForEach(DocumentLanguage.commonTags, id: \.self) { tag in
-                                Text(DocumentLanguage.localizedName(for: tag))
-                                    .tag(Selection.common(tag))
-                            }
-                            Text("Other language tag…")
-                                .tag(Selection.custom)
-                        } label: {
-                            EmptyView()
-                        }
-                        .pickerStyle(.menu)
-                    }
+                    NativeMenuPicker(
+                        title: "Document language",
+                        selection: $selection,
+                        options: Selection.options,
+                        optionLabel: \.label
+                    )
 
                     if selection == .custom {
                         LabeledContent("Language tag") {

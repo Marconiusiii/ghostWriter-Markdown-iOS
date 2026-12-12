@@ -39,12 +39,12 @@ struct CompilationExportView: View {
                             .textInputAutocapitalization(.words)
                             .accessibilityLabel("Document name")
                     }
-                    Picker("Export format", selection: $options.format) {
-                        ForEach(CompilationFormat.allCases) { format in
-                            Text(format.label).tag(format)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    NativeMenuPicker(
+                        title: "Export format",
+                        selection: $options.format,
+                        options: CompilationFormat.allCases,
+                        optionLabel: \.label
+                    )
                 }
                 .disabled(exporting)
                 CompilationFormatOptions(options: $options, focusedField: $focusedField)

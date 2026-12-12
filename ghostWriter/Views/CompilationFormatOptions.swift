@@ -33,12 +33,18 @@ struct CompilationFormatOptions: View {
         case .word: EmptyView()
         case .powerPoint:
             Section("Presentation options") {
-                Picker("Presentation theme", selection: $options.powerPointTheme) {
-                    ForEach(PowerPointTheme.allCases) { Text($0.label).tag($0) }
-                }.pickerStyle(.menu)
-                Picker("Font family", selection: $options.powerPointFont) {
-                    ForEach(PowerPointFont.allCases) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.menu)
+                NativeMenuPicker(
+                    title: "Presentation theme",
+                    selection: $options.powerPointTheme,
+                    options: PowerPointTheme.allCases,
+                    optionLabel: \.label
+                )
+                NativeMenuPicker(
+                    title: "Font family",
+                    selection: $options.powerPointFont,
+                    options: PowerPointFont.allCases,
+                    optionLabel: \.rawValue
+                )
                 Text("Each document starts a new slide. Heading 2 starts additional slides within that document, following the standard PowerPoint export rules.")
             }
         case .eBraille:
