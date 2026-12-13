@@ -82,14 +82,15 @@ struct EBrailleMetadataSettingsView: View {
                         .multilineTextAlignment(fieldAlignment)
                 }
 
+                Text(copyrightNote)
+                    .font(.footnote)
+                    .foregroundStyle(Color.ghostMuted)
+
                 Toggle(
                     "Complete document",
                     isOn: $settings.eBrailleIsCompleteDocument
                 )
                 .ghostFilledControlTint()
-            } footer: {
-                Text(copyrightNote)
-                    .foregroundStyle(Color.ghostMuted)
             }
             .ghostControlRows()
 
