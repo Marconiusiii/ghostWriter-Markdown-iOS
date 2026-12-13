@@ -164,7 +164,7 @@ struct EBrailleOptionsView: View {
                         .ghostFilledControlTint()
                     }
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     DisclosureGroup("Additional publication metadata") {
@@ -214,18 +214,20 @@ struct EBrailleOptionsView: View {
                         }
                     }
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
-                    Button("Export and share…", action: export)
-                        .ghostProminentButtonStyle()
-                        .disabled(metadata.validationMessage != nil)
+                    Button(action: export) {
+                        Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
+                    .disabled(metadata.validationMessage != nil)
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("eBraille export")
             .navigationBarTitleDisplayMode(.inline)

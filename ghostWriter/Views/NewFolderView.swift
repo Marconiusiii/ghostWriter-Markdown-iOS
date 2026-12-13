@@ -4,16 +4,6 @@
 //
 //  Names a new folder.
 //
-//  Not a Form, so the field is labelled by a Text above it rather than by
-//  LabeledContent. A placeholder is not a label: it vanishes as soon as there
-//  is a value, leaving a field no one can identify afterwards.
-//
-//  The visible label is hidden from VoiceOver and its text given to the field
-//  as the field's own name. Combining the two into one element would risk
-//  VoiceOver losing the ability to activate and edit the field, and leaving
-//  the label visible to VoiceOver would put a dead stop in front of it. This
-//  way there is one element, it is editable, and it is named.
-//
 
 import SwiftUI
 
@@ -28,48 +18,44 @@ struct NewFolderView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("New Folder")
-                        .font(.title.bold())
-                        .foregroundStyle(Color.ghostAccent)
-                        .accessibilityAddTraits(.isHeader)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(fieldLabel)
-                            .font(.subheadline)
-                            .accessibilityHidden(true)
-
+            Form {
+                Section {
+                    LabeledContent(fieldLabel) {
                         TextField("", text: $name)
                             .ghostField()
                             .focused($nameFieldFocused)
                             .textInputAutocapitalization(.words)
                             .autocorrectionDisabled()
-                            .accessibilityLabel(fieldLabel)
                     }
+                    .labeledContentStyle(ReflowingLabeledContentStyle())
 
                     FolderCreationPicker(selection: $creationMode)
-
-                    // A row of buttons at an accessibility text size runs out of width
-                    // and truncates, so the two stack instead.
-                    buttonLayout {
-                        Button("Cancel") { dismiss() }
-                            .ghostSecondaryButtonStyle()
-
-                        Button("Create") {
-                            onCreate(name, creationMode)
-                            dismiss()
-                        }
-                        .ghostProminentButtonStyle()
-                        .disabled(trimmedName.isEmpty)
-                    }
-
-                    Spacer(minLength: 0)
+                } header: {
+                    Text("New Folder")
+                        .font(.title.bold())
+                        .foregroundStyle(Color.ghostAccent)
+                        .accessibilityAddTraits(.isHeader)
+                        .textCase(nil)
                 }
-                .ghostColumn(maxWidth: 560)
-                .padding(20)
+                .ghostControlRows()
+
+                buttonLayout {
+                    Button { dismiss() } label: {
+                        Text("Cancel").ghostActionLabel(surface: .panelBackground)
+                    }
+                    Button {
+                        onCreate(name, creationMode)
+                        dismiss()
+                    } label: {
+                        Text("Create").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .disabled(trimmedName.isEmpty)
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets())
+                .ghostRows()
             }
-            .ghostScreen()
+            .ghostControlList()
             .onAppear { nameFieldFocused = true }
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -81,8 +67,6 @@ struct NewFolderView: View {
         }
     }
 
-    /// One string for both the visible label and the field's accessible name,
-    /// so the two can never drift apart.
     private let fieldLabel = String(localized: "Folder Name")
 
     private var trimmedName: String {
@@ -96,8 +80,8 @@ struct NewFolderView: View {
         @ViewBuilder _ content: () -> some View
     ) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 0))
 
         layout {
             content()

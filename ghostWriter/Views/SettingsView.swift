@@ -60,10 +60,10 @@ struct SettingsView: View {
                     Text(confirmation.message)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Button("Done") {
-                        dismiss()
+                    Button { dismiss() } label: {
+                        Text("Done").ghostActionLabel(primary: true)
                     }
-                    .ghostProminentButtonStyle()
+                    .buttonStyle(.plain)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -89,7 +89,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Files").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     NativeMenuPicker(
@@ -101,7 +101,7 @@ struct SettingsView: View {
                 } header: {
                     Text("App Launch").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     NativeMenuPicker(
@@ -113,7 +113,7 @@ struct SettingsView: View {
                 } header: {
                     Text("New Documents").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     Toggle("Use smart punctuation", isOn: $settings.usesSmartPunctuation)
@@ -128,7 +128,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Export").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     NativeMenuPicker(
@@ -153,12 +153,12 @@ struct SettingsView: View {
                 } header: {
                     Text("Editing").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     Button("File List Verbosity") { showingFileListVerbosity = true }
                         .accessibilityHint("Changes the file list information")
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("Editor Verbosity")
                             .font(.subheadline.weight(.semibold))
                             .accessibilityHidden(true)
@@ -180,7 +180,7 @@ struct SettingsView: View {
                 } header: {
                     Text("VoiceOver Settings").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     NativeMenuPicker(
@@ -199,7 +199,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Appearance").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     Toggle("Status Bar", isOn: $settings.statusBarEnabled)
@@ -214,7 +214,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Editor Status").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     Toggle("Render Sound", isOn: $settings.renderSoundEnabled)
@@ -222,7 +222,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sound").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     NavigationLink("Set eBraille Defaults") {
@@ -231,7 +231,7 @@ struct SettingsView: View {
                 } header: {
                     Text("eBraille metadata").ghostHeading()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 supportSection
 
@@ -260,12 +260,10 @@ struct SettingsView: View {
                     Text(aboutFooter)
                         .foregroundStyle(Color.ghostMuted)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
             .textCase(nil)
-            .listSectionSpacing(.compact)
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -400,7 +398,7 @@ struct SettingsView: View {
         } header: {
             Text("Support ghostWriter Markdown").ghostHeading()
         }
-        .ghostRows()
+        .ghostControlRows()
         .alert(
             supportAlert?.title ?? "",
             isPresented: $showingSupportAlert,
@@ -540,16 +538,15 @@ private struct StatusBarSettingsView: View {
                     )
                     .ghostFilledControlTint()
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section("Sample Status") {
                     Text(sampleStatus)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("Customize Status Bar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -592,16 +589,15 @@ private struct FileListVerbosityView: View {
             Form {
                 Toggle("Creation Dates", isOn: $settings.fileListShowsCreationDates)
                     .ghostFilledControlTint()
-                    .ghostRows()
+                    .ghostControlRows()
                 Toggle("Modified Dates", isOn: $settings.fileListShowsModifiedDates)
                     .ghostFilledControlTint()
-                    .ghostRows()
+                    .ghostControlRows()
                 Toggle("Compilation Status", isOn: $settings.fileListShowsCompilationStatus)
                     .ghostFilledControlTint()
-                    .ghostRows()
+                    .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("File List Verbosity")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

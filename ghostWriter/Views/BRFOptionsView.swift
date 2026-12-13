@@ -72,7 +72,7 @@ struct BRFOptionsView: View {
                     NativeMenuPicker(title: "Braille code", selection: $grade,
                                      options: BrailleGrade.allCases, optionLabel: \.displayName)
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
                     BRFPurposePicker(selection: $outputPurpose)
@@ -80,7 +80,7 @@ struct BRFOptionsView: View {
                     Text("Embossed pages use the selected number of cells and lines. Paper and margins are set in your embossing software.")
                         .foregroundStyle(Color.ghostMuted)
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 if outputPurpose == .embossedPages {
                     Section {
@@ -93,7 +93,7 @@ struct BRFOptionsView: View {
                         Text("Page numbers appear at the bottom right.")
                             .foregroundStyle(Color.ghostMuted)
                     }
-                    .ghostRows()
+                    .ghostControlRows()
                 }
 
                 Section {
@@ -104,7 +104,7 @@ struct BRFOptionsView: View {
                         optionLabel: \.label
                     )
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 if layout == .custom {
                     Section {
@@ -122,18 +122,20 @@ struct BRFOptionsView: View {
                                 .foregroundStyle(Color.ghostMuted)
                         }
                     }
-                    .ghostRows()
+                    .ghostControlRows()
                 }
 
                 Section {
-                    Button("Export and share…", action: export)
-                        .ghostProminentButtonStyle()
+                    Button(action: export) {
+                        Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("Braille Ready Format")
             .navigationBarTitleDisplayMode(.inline)
         }

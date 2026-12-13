@@ -538,10 +538,9 @@ struct EditorView: View {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in
                     Button(format.label) { sharingFormat = format }
-                        .ghostRows()
+                        .ghostControlRows()
                 }
-                .ghostColumn()
-                .ghostScreen()
+                .ghostControlList()
                 .navigationTitle("Share")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

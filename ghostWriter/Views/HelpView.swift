@@ -17,29 +17,29 @@ struct HelpView: View {
                     dismiss()
                 }
                 .accessibilityLabel("ghostWriter Help Manual")
-                .ghostRows()
+                .ghostControlRows()
                 ForEach(HelpCategory.all) { category in
                     NavigationLink {
                         HelpCategoryView(category: category)
                     } label: {
                         Text(String(localized: String.LocalizationValue(category.title)))
                             .ghostHeading()
-                            .padding(.vertical, 4)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                 }
-                .ghostRows()
+                .ghostControlRows()
                 Section("Helper Files") {
-                    Button("Restore Helper Files") {
-                        confirmingRestoration = true
+                    Button { confirmingRestoration = true } label: {
+                        Text("Restore Helper Files").ghostActionLabel(primary: true, surface: .panelBackground)
                     }
-                    .ghostProminentButtonStyle()
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
                     .accessibilityHint("Restores Help and Welcome files to the Library")
                     .disabled(restoringDocuments)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .alert("Restore Helper Files?", isPresented: $confirmingRestoration) {
                 Button("Restore") {
                     restoringDocuments = true
@@ -92,8 +92,10 @@ private struct HelperFileResultView: View {
                 if let error = result.error {
                     Text(error)
                 }
-                Button("Done") { dismiss() }
-                    .ghostProminentButtonStyle()
+                Button { dismiss() } label: {
+                    Text("Done").ghostActionLabel(primary: true)
+                }
+                .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
@@ -110,20 +112,19 @@ private struct HelpCategoryView: View {
         List(category.topics) { topic in
             if category.topics.count == 1 {
                 topicContent(topic)
-                    .ghostRows()
+                    .ghostControlRows()
             } else {
                 DisclosureGroup {
                     topicContent(topic)
                 } label: {
                     Text(String(localized: String.LocalizationValue(topic.title)))
                         .ghostHeading()
-                        .padding(.vertical, 4)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
         }
-        .ghostColumn()
-        .ghostScreen()
+        .ghostControlList()
         .navigationTitle(String(localized: String.LocalizationValue(category.title)))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -150,17 +151,20 @@ private struct HelpCategoryView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if subtopic.offersStylesheetCopy {
-                            Button("Copy JSON to Clipboard") {
+                            Button {
                                 UIPasteboard.general.string = WordExportHelp.example
                                 UIAccessibility.post(notification: .announcement, argument: String(localized: "JSON copied to clipboard."))
+                            } label: {
+                                Text("Copy JSON to Clipboard").ghostActionLabel(surface: .panelBackground)
                             }
-                            .ghostSecondaryButtonStyle()
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
                     Text(String(localized: String.LocalizationValue(subtopic.title)))
                         .ghostHeading()
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
             }
         }

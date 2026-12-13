@@ -45,17 +45,19 @@ struct PowerPointOptionsView: View {
                         optionLabel: \.rawValue
                     )
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
-                    Button("Export and share…", action: export)
-                        .ghostProminentButtonStyle()
+                    Button(action: export) {
+                        Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("PowerPoint export")
             .navigationBarTitleDisplayMode(.inline)
         }

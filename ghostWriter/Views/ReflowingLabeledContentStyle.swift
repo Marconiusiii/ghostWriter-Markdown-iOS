@@ -31,7 +31,7 @@ struct ReflowingLabeledContentStyle: LabeledContentStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(spacing: 8))
 
         layout {
@@ -52,7 +52,7 @@ struct ReflowingLabeledContentStyle: LabeledContentStyle {
                 // content the width directly keeps the field a real target
                 // even when it is empty.
                 .frame(
-                    maxWidth: .infinity,
+                    maxWidth: .infinity, minHeight: 44,
                     alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing
                 )
         }

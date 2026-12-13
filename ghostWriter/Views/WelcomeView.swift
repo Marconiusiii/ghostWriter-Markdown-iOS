@@ -36,20 +36,18 @@ struct WelcomeView: View {
                     Text("The Welcome document could not be prepared right now. You can continue to the Library, and ghostWriter will try again on a later launch.")
                 }
 
-                Button(action: onExplore) {
-                    Text("Explore Welcome Document")
-                        .frame(maxWidth: .infinity)
-                }
-                    .ghostProminentButtonStyle()
-                    .controlSize(.large)
+                VStack(spacing: 0) {
+                    Button(action: onExplore) {
+                        Text("Explore Welcome Document")
+                            .ghostActionLabel(primary: true)
+                    }
                     .disabled(!documentReady)
 
-                Button(action: onContinue) {
-                    Text("Continue to Library")
-                        .frame(maxWidth: .infinity)
+                    Button(action: onContinue) {
+                        Text("Continue to Library").ghostActionLabel()
+                    }
                 }
-                    .ghostSecondaryButtonStyle()
-                    .controlSize(.large)
+                .buttonStyle(.plain)
             }
             .font(.body)
             .foregroundStyle(Color.ghostText)

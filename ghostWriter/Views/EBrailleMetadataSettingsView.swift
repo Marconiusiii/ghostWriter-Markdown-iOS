@@ -52,7 +52,7 @@ struct EBrailleMetadataSettingsView: View {
                 NativeMenuPicker(title: "Preferred braille code", selection: $settings.eBrailleGrade,
                                  options: BrailleGrade.allCases, optionLabel: \.displayName)
             }
-            .ghostRows()
+            .ghostControlRows()
 
             Section {
                 LabeledContent("Author") {
@@ -91,7 +91,7 @@ struct EBrailleMetadataSettingsView: View {
                 Text(copyrightNote)
                     .foregroundStyle(Color.ghostMuted)
             }
-            .ghostRows()
+            .ghostControlRows()
 
             Section {
                 LabeledContent("Source work") {
@@ -143,10 +143,9 @@ struct EBrailleMetadataSettingsView: View {
                         .multilineTextAlignment(fieldAlignment)
                 }
             }
-            .ghostRows()
+            .ghostControlRows()
         }
-        .ghostColumn()
-        .ghostScreen()
+        .ghostControlList()
         .labeledContentStyle(ReflowingLabeledContentStyle())
         .navigationTitle("eBraille metadata")
         .navigationBarTitleDisplayMode(.inline)

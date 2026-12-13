@@ -28,17 +28,14 @@ struct CompilationExportView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Document name")
-                            .font(.subheadline)
-                            .accessibilityHidden(true)
+                    LabeledContent("Document name") {
                         TextField("", text: $title)
                             .ghostField()
                             .focused($focusedField, equals: .outputName)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.words)
-                            .accessibilityLabel("Document name")
                     }
+                    .labeledContentStyle(ReflowingLabeledContentStyle())
                     NativeMenuPicker(
                         title: "Export format",
                         selection: $options.format,
@@ -46,7 +43,7 @@ struct CompilationExportView: View {
                         optionLabel: \.label
                     )
                 }
-                .ghostRows()
+                .ghostControlRows()
                 .disabled(exporting)
                 CompilationFormatOptions(options: $options, focusedField: $focusedField)
                     .disabled(exporting)
@@ -64,7 +61,7 @@ struct CompilationExportView: View {
                     )
                 }
                 .lineLimit(nil)
-                .ghostRows()
+                .ghostControlRows()
                 .disabled(exporting)
                 Section {
                     if exporting {
@@ -79,18 +76,20 @@ struct CompilationExportView: View {
                             .accessibilityValue("\(preparedDocumentCount) of \(documentTotal) documents prepared")
                         }
                     }
-                    Button("Export and share…") { export() }
-                        .ghostProminentButtonStyle()
-                        .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting || (options.format == .eBraille && options.eBraille.validationMessage != nil))
+                    Button { export() } label: {
+                        Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
+                    .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting || (options.format == .eBraille && options.eBraille.validationMessage != nil))
                     if options.format == .html {
                         Button("Copy HTML Source") { export(copyHTMLSource: true) }
                             .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting)
                     }
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .environment(\.editMode, $editMode)
             .navigationTitle("Export Compilation")
             .navigationBarTitleDisplayMode(.inline)

@@ -77,18 +77,20 @@ struct DocumentLanguageView: View {
                     Text("This setting describes the document, not the app interface. It is added to exports that support language metadata. Enter a BCP 47 tag, such as es-MX, for a language or regional form not listed.")
                         .foregroundStyle(Color.ghostMuted)
                 }
-                .ghostRows()
+                .ghostControlRows()
 
                 Section {
-                    Button("Save", action: save)
-                        .ghostProminentButtonStyle()
-                        .disabled(selection == .custom && normalizedCustomTag.isEmpty)
+                    Button(action: save) {
+                        Text("Save").ghostActionLabel(primary: true, surface: .panelBackground)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets())
+                    .disabled(selection == .custom && normalizedCustomTag.isEmpty)
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
-                .ghostRows()
+                .ghostControlRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("Document language")
             .navigationBarTitleDisplayMode(.inline)

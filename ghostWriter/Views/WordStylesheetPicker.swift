@@ -29,7 +29,6 @@ struct WordStylesheetPicker: View {
                 options: filenames,
                 optionLabel: stylesheetName
             )
-            .ghostRows()
             .task {
                 do {
                     let root = store.directory

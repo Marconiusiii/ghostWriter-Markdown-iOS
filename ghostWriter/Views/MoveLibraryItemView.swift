@@ -10,40 +10,41 @@ struct MoveLibraryItemView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            List {
-                Text("Move \(itemName)")
-                    .font(.title.bold())
-                    .foregroundStyle(Color.ghostAccent)
-                    .accessibilityAddTraits(.isHeader)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+        List {
+            Text("Move \(itemName)")
+                .font(.title.bold())
+                .foregroundStyle(Color.ghostAccent)
+                .accessibilityAddTraits(.isHeader)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
 
-                Button("Documents") {
-                    onMove(rootDirectory)
-                    dismiss()
-                }
-                .ghostRows()
-                .disabled(excludedURLs.contains(rootDirectory.standardizedFileURL))
-
-                ForEach(validFolders) { folder in
-                    Button {
-                        onMove(folder.url)
-                        dismiss()
-                    } label: {
-                        Label(relativeName(for: folder.url), systemImage: "folder")
-                    }
-                }
-                .ghostRows()
+            Button("Documents") {
+                onMove(rootDirectory)
+                dismiss()
             }
-            .listStyle(.plain)
+            .ghostControlRows()
+            .disabled(excludedURLs.contains(rootDirectory.standardizedFileURL))
 
-            Button("Cancel") { dismiss() }
-                .ghostSecondaryButtonStyle()
+            ForEach(validFolders) { folder in
+                Button {
+                    onMove(folder.url)
+                    dismiss()
+                } label: {
+                    Label(relativeName(for: folder.url), systemImage: "folder")
+                }
+            }
+            .ghostControlRows()
+
+            Button { dismiss() } label: {
+                Text("Cancel").ghostActionLabel()
+            }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
-        .ghostColumn()
-        .padding(16)
-        .ghostScreen()
+        .listStyle(.plain)
+        .ghostControlList()
     }
 
     private var validFolders: [LibraryFolder] {

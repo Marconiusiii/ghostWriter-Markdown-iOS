@@ -24,7 +24,7 @@ struct CompilationFormatOptions: View {
                     }
                 }
             }
-            .ghostRows()
+            .ghostControlRows()
         }
         if options.format == .html || options.format == .pdf {
             Section {
@@ -32,7 +32,7 @@ struct CompilationFormatOptions: View {
                 Toggle("Table of Contents", isOn: $options.includesTableOfContents)
                     .ghostFilledControlTint()
             }
-            .ghostRows()
+            .ghostControlRows()
         }
         switch options.format {
         case .word: EmptyView()
@@ -52,7 +52,7 @@ struct CompilationFormatOptions: View {
                 )
                 Text("Each document starts a new slide. Heading 2 starts additional slides within that document, following the standard PowerPoint export rules.")
             }
-            .ghostRows()
+            .ghostControlRows()
         case .eBraille:
             Section("Braille options") {
                 NativeMenuPicker(title: "Braille code", selection: $options.eBraille.grade,
@@ -74,7 +74,7 @@ struct CompilationFormatOptions: View {
                 }
                 if let message = options.eBraille.validationMessage { Text(message) }
             }
-            .ghostRows()
+            .ghostControlRows()
         case .brf:
             Section("Braille options") {
                 NativeMenuPicker(title: "Braille code", selection: $options.brfGrade,
@@ -101,12 +101,12 @@ struct CompilationFormatOptions: View {
                 }
                 Text("Match the page dimensions to your display or embossing setup. Set paper and margins in your embossing software.")
             }
-            .ghostRows()
+            .ghostControlRows()
         case .markdown:
             Section {
                 Text("Local images and linked files are included in a ZIP with the Markdown document. Extract the ZIP before opening the Markdown file.")
             }
-            .ghostRows()
+            .ghostControlRows()
         default: EmptyView()
         }
     }
@@ -118,5 +118,6 @@ struct CompilationFormatOptions: View {
                 .focused(focusedField, equals: id)
                 .autocorrectionDisabled()
         }
+        .labeledContentStyle(ReflowingLabeledContentStyle())
     }
 }

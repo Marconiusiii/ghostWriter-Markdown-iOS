@@ -18,6 +18,23 @@ extension View {
             .listRowSeparatorTint(Color.ghostBorder)
     }
 
+    // Scope these defaults to screens with consecutive controls. Keep the
+    // normal row insets for prose, library rows and unrelated forms.
+    func ghostControlList() -> some View {
+        self
+            .environment(\.defaultMinListRowHeight, 44)
+            .listRowSpacing(0)
+            .listSectionSpacing(0)
+            .ghostColumn()
+            .ghostScreen()
+    }
+
+    func ghostControlRows() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+            .ghostRows()
+    }
+
     func ghostField() -> some View {
         modifier(GhostField())
     }

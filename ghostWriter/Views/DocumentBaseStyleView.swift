@@ -19,13 +19,15 @@ struct DocumentBaseStyleView: View {
                     options: [.standard, .ghostWriter, .none],
                     optionLabel: \.label
                 )
+                .ghostControlRows()
+                Button { onSave(selection) } label: {
+                    Text("Save").ghostActionLabel(primary: true, surface: .panelBackground)
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets())
                 .ghostRows()
-                Button("Save") { onSave(selection) }
-                    .ghostProminentButtonStyle()
-                    .ghostRows()
             }
-            .ghostColumn()
-            .ghostScreen()
+            .ghostControlList()
             .navigationTitle("Base style")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

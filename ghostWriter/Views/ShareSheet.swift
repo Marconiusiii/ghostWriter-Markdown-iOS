@@ -174,10 +174,13 @@ struct EditorShareView: View {
                         if format == .html { HTMLExportOptions(output: $htmlOutput, style: $htmlStyle) }
                         Toggle("Table of Contents", isOn: $includesTableOfContents)
                             .ghostFilledControlTint()
-                            .ghostRows()
+                            .ghostControlRows()
                         Section {
-                            Button("Export and share…") { contentsConfirmed = true }
-                                .ghostProminentButtonStyle()
+                            Button { contentsConfirmed = true } label: {
+                                Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
+                            }
+                            .buttonStyle(.plain)
+                            .listRowInsets(EdgeInsets())
                             if format == .html {
                                 Button("Copy HTML Source") {
                                     copiesHTMLSource = true
@@ -186,10 +189,9 @@ struct EditorShareView: View {
                             }
                             Button("Cancel", role: .cancel, action: onClose)
                         }
-                        .ghostRows()
+                        .ghostControlRows()
                     }
-                    .ghostColumn()
-                    .ghostScreen()
+                    .ghostControlList()
                     .navigationTitle(format == .html ? String(localized: "HTML export") : String(localized: "PDF export"))
                     .navigationBarTitleDisplayMode(.inline)
                 }
@@ -198,17 +200,19 @@ struct EditorShareView: View {
                     Form {
                         WordStylesheetPicker(selection: $wordStylesheet)
                         Section {
-                            Button("Export and share…") {
+                            Button {
                                 settings.wordStylesheetFilename = wordStylesheet
                                 wordConfirmed = true
+                            } label: {
+                                Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
                             }
-                            .ghostProminentButtonStyle()
+                            .buttonStyle(.plain)
+                            .listRowInsets(EdgeInsets())
                             Button("Cancel", role: .cancel, action: onClose)
                         }
-                        .ghostRows()
+                        .ghostControlRows()
                     }
-                    .ghostColumn()
-                    .ghostScreen()
+                    .ghostControlList()
                     .navigationTitle("Word export")
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear { wordStylesheet = settings.wordStylesheetFilename }
