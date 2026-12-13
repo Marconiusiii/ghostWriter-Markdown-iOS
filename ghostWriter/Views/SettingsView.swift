@@ -517,7 +517,7 @@ private struct StatusBarSettingsView: View {
 
         return NavigationStack {
             Form {
-                Section("Status Information") {
+                Section {
                     Toggle("Current Line and Column", isOn: $settings.statusShowsLineAndColumn)
                         .ghostFilledControlTint()
                     Toggle("Line Count", isOn: $settings.statusShowsLineCount)
