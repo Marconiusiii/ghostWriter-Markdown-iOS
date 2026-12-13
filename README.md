@@ -34,7 +34,7 @@ remain a separate first group; unpinned documents and folders can be mixed.
 Clear Search to reorder. Manual positions, Sort By, and Sort Order are saved
 separately for the main Library and each folder on this device. Changing a
 folder’s sorting does not change its parent, and preferences survive restarts,
-folder renaming, folder moves, and restoration from Recently Deleted. Permanent
+folder renaming, folder moves, and restoration from Deleted. Permanent
 deletion removes the deleted folder’s preferences.
 
 Compilation displays the selected project’s children directly, with inclusion
@@ -73,7 +73,7 @@ explain the supported settings and field behavior.
 ## Features
 
 - Create, open, rename, duplicate, import, share, and recover Markdown documents
-- Restore deleted documents or remove them permanently through Recently Deleted
+- Restore deleted documents or remove them permanently through Deleted
 - Store documents as ordinary files that are visible in the Files app
 - Automatically save changes while protecting against external file conflicts
 - Search document names and contents

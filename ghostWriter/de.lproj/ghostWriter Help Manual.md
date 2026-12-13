@@ -121,7 +121,7 @@ Wähle die manuelle Sortierung, um Objekte selbst anzuordnen. Wenn die Suche lee
 
 Halte eine Datei oder einen Ordner gedrückt, um die Aktionen zu öffnen, oder verwende die VoiceOver-Aktionen. Dazu gehören Umbenennen, Verschieben und Löschen. Dateien bieten außerdem Aktionen wie Duplizieren und Teilen.
 
-„Löschen“ verschiebt ein Objekt nach „Zuletzt gelöscht“. „Wiederherstellen“ bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach „Dokumente“. Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen.
+„Löschen“ verschiebt ein Objekt nach „Gelöscht“. „Wiederherstellen“ bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach „Dokumente“. Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen.
 
 ### Wortanzahl der Datei
 

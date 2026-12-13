@@ -34,6 +34,7 @@ struct EditorFileActionsView: UIViewRepresentable {
         appearance.cornerStyle = .capsule
         appearance.background.strokeColor = UIColor(resource: .ghostBorder)
         appearance.background.strokeWidth = 1
+        appearance.background.backgroundInsets = NSDirectionalEdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 2)
         appearance.contentInsets = .zero
         appearance.preferredSymbolConfigurationForImage = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
         appearance.image = UIImage(systemName: "ellipsis.circle")
@@ -45,6 +46,12 @@ struct EditorFileActionsView: UIViewRepresentable {
         }, for: .menuActionTriggered)
         button.menu = makeMenu(context.coordinator)
         return button
+    }
+
+    // The native menu button fills the column offered by the editor toolbar.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite else { return nil }
+        return CGSize(width: max(44, width), height: 44)
     }
 
     private static func symbolConfiguration(for size: DynamicTypeSize) -> UIImage.SymbolConfiguration {

@@ -49,21 +49,19 @@ struct EditorRenderWorkspace<Editor: View>: View {
             if let snapshot, splitEnabled, !previewIsExpanded, !(isCalendarLayout && keyboardIsVisible) {
                 VStack(spacing: 0) {
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 16) {
-                            closeButton.fixedSize()
+                        HStack(spacing: 0) {
+                            closeButton
                             previewHeading.fixedSize()
-                            Spacer(minLength: 0)
-                            expandButton.fixedSize()
+                            expandButton
                         }
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 0) {
                             closeButton
                             ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 16) {
+                                HStack(spacing: 0) {
                                     previewHeading.fixedSize()
-                                    Spacer(minLength: 0)
-                                    expandButton.fixedSize()
+                                    expandButton
                                 }
-                                VStack(alignment: .leading, spacing: 8) {
+                                VStack(alignment: .leading, spacing: 0) {
                                     previewHeading
                                     expandButton
                                 }
@@ -71,7 +69,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding()
+                    .padding(.horizontal, 12)
                     .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
@@ -130,19 +128,23 @@ struct EditorRenderWorkspace<Editor: View>: View {
             if let snapshot {
                 VStack(spacing: 0) {
                     let layout = dynamicTypeSize.isAccessibilitySize || horizontalSizeClass == .compact
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                        : AnyLayout(HStackLayout(spacing: 12))
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                        : AnyLayout(HStackLayout(spacing: 0))
                     layout {
                         if splitEnabled {
-                            Button("Return to Split View") { showingExpandedPreview = false }
-                                .ghostSecondaryButtonStyle()
+                            Button { showingExpandedPreview = false } label: {
+                                Text("Return to Split View").ghostActionLabel(surface: .panelBackground)
+                            }
+                            .buttonStyle(.plain)
                         } else {
-                            Button("Back") { showingExpandedPreview = false }
-                                .ghostSecondaryButtonStyle()
+                            Button { showingExpandedPreview = false } label: {
+                                Text("Back").ghostActionLabel(surface: .panelBackground)
+                            }
+                            .buttonStyle(.plain)
                         }
                         previewHeading.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding()
+                    .padding(.horizontal, 12)
                     .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
@@ -154,12 +156,15 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var previewHeading: some View {
-        Text("Rendered").ghostHeading().accessibilityAddTraits(.isHeader)
+        Text("Rendered").ghostHeading().padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
     }
 
     private var expandButton: some View {
-        Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right", action: expandPreview)
-            .ghostSecondaryButtonStyle()
+        Button(action: expandPreview) {
+            Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
+                .ghostActionLabel(surface: .panelBackground)
+        }
+        .buttonStyle(.plain)
     }
 
     private func expandPreview() {
@@ -169,7 +174,9 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var closeButton: some View {
-        Button("Close Preview") { snapshot = nil }
-            .ghostSecondaryButtonStyle()
+        Button { snapshot = nil } label: {
+            Text("Close Preview").ghostActionLabel(surface: .panelBackground)
+        }
+        .buttonStyle(.plain)
     }
 }

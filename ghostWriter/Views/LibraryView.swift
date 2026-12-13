@@ -336,7 +336,7 @@ struct LibraryView: View {
         } message: {
             Text(
                 pendingDeletion.map {
-                    "\($0.displayName) will move to Recently Deleted, where it can be restored or deleted permanently."
+                    "\($0.displayName) will move to Deleted, where it can be restored or deleted permanently."
                 } ?? ""
             )
         }
@@ -351,7 +351,7 @@ struct LibraryView: View {
         } message: {
             Text(
                 pendingFolderDeletion.map {
-                    "\($0.displayName) and everything inside it will move to Recently Deleted."
+                    "\($0.displayName) and everything inside it will move to Deleted."
                 } ?? ""
             )
         }
@@ -370,35 +370,29 @@ struct LibraryView: View {
     // MARK: - Header
 
     /// The screen's reading order, written in the order it should be heard:
-    /// app heading, Settings, New Document, New Folder, Import, Recently Deleted,
+    /// app heading, Settings, New Document, New Folder, Import, Deleted,
     /// then the Documents heading and its list controls.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            let titleLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(spacing: 8))
-            titleLayout {
-                Text("ghostWriter Markdown")
-                    .font(.title.bold())
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(Color.ghostAccent)
-                    .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        let deletedCount = store.recentlyDeletedItems.count
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("ghostWriter Markdown")
+                .font(.title.bold())
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.ghostAccent)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
+            HStack(spacing: 0) {
                 Button {
                     showingSettings = true
                 } label: {
                     Label("Settings", systemImage: "gearshape")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 36, minHeight: 36)
+                        .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
-                .ghostSecondaryButtonStyle()
-                .fixedSize()
                 .keyboardShortcut(shortcut(",", modifiers: .command))
-            }
 
-            HStack(spacing: 12) {
                 // New Document is the primary action, so it comes straight after
                 // Settings rather than being buried among the list filters.
                 Button {
@@ -406,10 +400,8 @@ struct LibraryView: View {
                 } label: {
                     Label("New", systemImage: "square.and.pencil")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 36, minHeight: 36)
+                        .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, primary: true)
                 }
-                .ghostProminentButtonStyle()
-                .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("New document")
 
@@ -418,10 +410,8 @@ struct LibraryView: View {
                 } label: {
                     Label("New Folder", systemImage: "folder.badge.plus")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 36, minHeight: 36)
+                        .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
-                .ghostSecondaryButtonStyle()
-                .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
 
                 Button {
@@ -429,10 +419,8 @@ struct LibraryView: View {
                 } label: {
                     Label("Import", systemImage: "square.and.arrow.down")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 36, minHeight: 36)
+                        .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
-                .ghostSecondaryButtonStyle()
-                .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("Import document")
                 .disabled(isImporting)
@@ -444,32 +432,29 @@ struct LibraryView: View {
             Button {
                 showingRecentlyDeleted = true
             } label: {
-                Group {
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(spacing: 4) {
-                            Text("Recently Deleted")
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text("\(store.recentlyDeletedItems.count)")
-                        }
-                    } else {
-                        HStack {
-                            Label("Recently Deleted", systemImage: "trash")
-                            Spacer()
-                            Text("\(store.recentlyDeletedItems.count)")
-                        }
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Label("Deleted", systemImage: "trash")
+                        Spacer(minLength: 4)
+                        Text("\(deletedCount)")
+                    }
+                    HStack {
+                        Text("Deleted")
+                        Spacer(minLength: 4)
+                        Text("\(deletedCount)")
+                    }
+                    VStack(spacing: 0) {
+                        Text("Deleted").fixedSize(horizontal: false, vertical: true)
+                        Text("\(deletedCount)")
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 32)
+                .ghostActionLabel()
             }
-            .ghostSecondaryButtonStyle()
             .font(.subheadline)
             .disabled(!store.storageAvailable)
-            .accessibilityLabel(
-                "Recently Deleted, \(recentlyDeletedCountDescription)"
-            )
+            .accessibilityLabel("Deleted, \(LibraryLocalizedText.itemCount(deletedCount))")
         }
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -518,8 +503,9 @@ struct LibraryView: View {
             }
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down")
+                .ghostActionLabel()
         }
-        .ghostSecondaryButtonStyle()
+        .buttonStyle(.plain)
         .accessibilityValue(currentSort.spokenDescription)
     }
 
@@ -527,7 +513,7 @@ struct LibraryView: View {
     /// written. VoiceOver reaches exactly one element here: the field itself,
     /// labelled "Search". The visible label beside it is decoration.
     private var searchField: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             searchControlLayout {
                 // Visible for sighted users only. It is hidden from VoiceOver
                 // because the field below already carries "Search" as its
@@ -561,8 +547,9 @@ struct LibraryView: View {
                     clearSearch()
                 } label: {
                     Label("Clear Search", systemImage: "xmark.circle.fill")
+                        .ghostActionLabel()
                 }
-                .ghostSecondaryButtonStyle()
+                .buttonStyle(.plain)
                 .accessibilityHint("Clears the search and shows all items")
             }
         }
@@ -641,10 +628,10 @@ struct LibraryView: View {
                 }
 
             if currentFolderURL != nil {
-                Button("Back to \(parentFolderName)") {
-                    navigateBack()
+                Button(action: navigateBack) {
+                    Text("Back to \(parentFolderName)").ghostActionLabel()
                 }
-                .ghostSecondaryButtonStyle()
+                .buttonStyle(.plain)
             }
 
             sortMenu
@@ -685,17 +672,13 @@ struct LibraryView: View {
             // the same thing.
             ForEach(libraryPresentation.folders) { presentation in
                 libraryFolderRow(presentation)
-                .listRowInsets(
-                    EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
-                )
+                .listRowInsets(EdgeInsets())
                 .ghostRows()
             }
 
             ForEach(libraryPresentation.documents) { presentation in
                 libraryDocumentRow(presentation)
-                .listRowInsets(
-                    EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
-                )
+                .listRowInsets(EdgeInsets())
                 .ghostRows()
             }
         }
@@ -736,7 +719,7 @@ struct LibraryView: View {
                 }
             }
             .moveDisabled(!canReorder)
-            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowInsets(EdgeInsets())
             .ghostRows()
         }
         .onMove { offsets, destination in
@@ -765,7 +748,7 @@ struct LibraryView: View {
             )
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .ghostLibraryRowLabel()
         }
         .buttonStyle(.plain)
 
@@ -849,7 +832,7 @@ struct LibraryView: View {
             DocumentRow(presentation: presentation)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .ghostLibraryRowLabel()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(presentation.accessibilityLabel)
@@ -1136,11 +1119,6 @@ struct LibraryView: View {
         return trimmedSearch.isEmpty
             ? LibraryLocalizedText.itemCount(count)
             : LibraryLocalizedText.showingItems(count)
-    }
-
-    private var recentlyDeletedCountDescription: String {
-        let count = store.recentlyDeletedItems.count
-        return LibraryLocalizedText.itemCount(count)
     }
 
     // MARK: - Actions

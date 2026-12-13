@@ -440,25 +440,25 @@
         }
       }
     },
-    "%@ and everything inside it will move to Recently Deleted." : {
+    "%@ and everything inside it will move to Deleted." : {
       "comment" : "LibraryView.swift:352",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wird mit dem gesamten Inhalt nach „Zuletzt gelöscht“ verschoben."
+            "value" : "%@ wird mit dem gesamten Inhalt nach „Gelöscht“ verschoben."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wird mit dem gesamten Inhalt nach «Zuletzt gelöscht» verschoben."
+            "value" : "%@ wird mit dem gesamten Inhalt nach «Gelöscht» verschoben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ y todo su contenido se moverá a Eliminados recientemente."
+            "value" : "%@ y todo su contenido se moverá a Eliminados."
           }
         }
       }
@@ -609,25 +609,25 @@
         }
       }
     },
-    "%@ will move to Recently Deleted, where it can be restored or deleted permanently." : {
+    "%@ will move to Deleted, where it can be restored or deleted permanently." : {
       "comment" : "LibraryView.swift:334",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wird nach „Zuletzt gelöscht“ verschoben und kann dort wiederhergestellt oder endgültig gelöscht werden."
+            "value" : "%@ wird nach „Gelöscht“ verschoben und kann dort wiederhergestellt oder endgültig gelöscht werden."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wird nach «Zuletzt gelöscht» verschoben und kann dort wiederhergestellt oder endgültig gelöscht werden."
+            "value" : "%@ wird nach «Gelöscht» verschoben und kann dort wiederhergestellt oder endgültig gelöscht werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se moverá a Eliminados recientemente, donde se podrá restaurar o eliminar permanentemente."
+            "value" : "%@ se moverá a Eliminados, donde se podrá restaurar o eliminar permanentemente."
           }
         }
       }
@@ -5498,25 +5498,25 @@
         }
       }
     },
-    "Could not refresh Recently Deleted. %@" : {
+    "Could not refresh Deleted. %@" : {
       "comment" : "DocumentStore.swift:298",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Zuletzt gelöscht“ konnte nicht aktualisiert werden. %@"
+            "value" : "„Gelöscht“ konnte nicht aktualisiert werden. %@"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Zuletzt gelöscht» konnte nicht aktualisiert werden. %@"
+            "value" : "«Gelöscht» konnte nicht aktualisiert werden. %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo actualizar Eliminados recientemente. %@"
+            "value" : "No se pudo actualizar Eliminados. %@"
           }
         }
       }
@@ -6157,49 +6157,25 @@
       }
     },
     "Delete moves an item to Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone." : {
-      "extractionState" : "stale",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "\"Löschen\" verschiebt ein Objekt nach \"Gelöscht\". \"Wiederherstellen\" bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach \"Dokumente\". Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültiges Löschen kann nicht rückgängig gemacht werden."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "\"Löschen\" verschiebt ein Objekt nach \"Gelöscht\". \"Wiederherstellen\" bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach \"Dokumente\". Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültiges Löschen kann nicht rückgängig gemacht werden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar mueve un elemento a Eliminados. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
-          }
-        }
-      }
-    },
-    "Delete moves an item to Recently Deleted. Restore returns it to its previous folder if that folder still exists, or to Documents otherwise. Deleting and restoring a folder keeps its contents together. Permanent deletion cannot be undone." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Löschen“ verschiebt ein Objekt nach „Zuletzt gelöscht“. „Wiederherstellen“ bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach „Dokumente“. Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen."
+            "value" : "„Löschen“ verschiebt ein Objekt nach „Gelöscht“. „Wiederherstellen“ bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach „Dokumente“. Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Löschen» verschiebt ein Objekt nach «Zuletzt gelöscht». «Wiederherstellen» bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach «Dokumente». Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen."
+            "value" : "«Löschen» verschiebt ein Objekt nach «Gelöscht». «Wiederherstellen» bringt es in seinen vorherigen Ordner zurück, sofern dieser noch existiert, andernfalls nach «Dokumente». Beim Löschen und Wiederherstellen eines Ordners bleibt sein Inhalt zusammen. Endgültig gelöschte Objekte lassen sich nicht wiederherstellen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eliminar mueve un elemento a Eliminados recientemente. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
+            "value" : "Eliminar mueve un elemento a Eliminados. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
           }
         }
       }
@@ -6252,7 +6228,6 @@
     },
     "Deleted" : {
       "comment" : "LibraryView.swift:440",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6269,14 +6244,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminado"
+            "value" : "Eliminados"
           }
         }
       }
     },
     "Deleted, %@" : {
       "comment" : "LibraryView.swift:450",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6293,7 +6267,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminado, %@"
+            "value" : "Eliminados, %@"
           }
         }
       }
@@ -7438,48 +7412,48 @@
         }
       }
     },
-    "Empty Recently Deleted" : {
+    "Empty Deleted" : {
       "comment" : "RecentlyDeletedView.swift:70",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Zuletzt gelöscht“ leeren"
+            "value" : "„Gelöscht“ leeren"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Zuletzt gelöscht» leeren"
+            "value" : "«Gelöscht» leeren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaciar Eliminados recientemente"
+            "value" : "Vaciar Eliminados"
           }
         }
       }
     },
-    "Empty Recently Deleted?" : {
+    "Empty Deleted?" : {
       "comment" : "RecentlyDeletedView.swift:113",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Zuletzt gelöscht“ leeren?"
+            "value" : "„Gelöscht“ leeren?"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Zuletzt gelöscht» leeren?"
+            "value" : "«Gelöscht» leeren?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Vaciar Eliminados recientemente?"
+            "value" : "¿Vaciar Eliminados?"
           }
         }
       }
@@ -7900,25 +7874,25 @@
         }
       }
     },
-    "Every item in Recently Deleted will be permanently deleted. This cannot be undone." : {
+    "Every item in Deleted will be permanently deleted. This cannot be undone." : {
       "comment" : "RecentlyDeletedView.swift:121",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Objekte in „Zuletzt gelöscht“ werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+            "value" : "Alle Objekte in „Gelöscht“ werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Objekte in «Zuletzt gelöscht» werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+            "value" : "Alle Objekte in «Gelöscht» werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los elementos de Eliminados recientemente se borrarán permanentemente. Esta acción no se puede deshacer."
+            "value" : "Todos los elementos de Eliminados se borrarán permanentemente. Esta acción no se puede deshacer."
           }
         }
       }
@@ -14753,53 +14727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zitate und horizontale Linien"
-          }
-        }
-      }
-    },
-    "Recently Deleted" : {
-      "comment" : "RecentlyDeletedView.swift:41",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt gelöscht"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt gelöscht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminados recientemente"
-          }
-        }
-      }
-    },
-    "Recently Deleted, %@" : {
-      "comment" : "Library shortcut announcement. Placeholder: localized deleted-item count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt gelöscht, %@"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt gelöscht, %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Eliminados recientemente, %@"
           }
         }
       }

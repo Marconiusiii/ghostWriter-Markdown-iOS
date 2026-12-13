@@ -25,13 +25,13 @@ struct RecentlyDeletedView: View {
 
     var body: some View {
         List {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 // Back comes first in both code and screen order, so it is the
                 // first thing reached when swiping into the screen.
                 Button("Back") { dismiss() }
                     .ghostSecondaryButtonStyle()
 
-                Text("Recently Deleted")
+                Text("Deleted")
                     .font(.title.bold())
                     .foregroundStyle(Color.ghostAccent)
                     .accessibilityAddTraits(.isHeader)
@@ -59,12 +59,16 @@ struct RecentlyDeletedView: View {
 
             ForEach(deletedItems) { item in
                 deletedRow(item)
+                    .listRowInsets(EdgeInsets())
                     .ghostRows()
             }
 
-            Button("Empty Recently Deleted", role: .destructive) {
+            Button(role: .destructive) {
                 showingEmptyConfirmation = true
+            } label: {
+                Text("Empty Deleted").frame(maxWidth: .infinity, minHeight: 44)
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             .buttonStyle(.bordered)
             .disabled(deletedItems.isEmpty)
             .listRowBackground(Color.clear)
@@ -99,13 +103,13 @@ struct RecentlyDeletedView: View {
                 } ?? ""
             )
         }
-        .alert("Empty Recently Deleted?", isPresented: $showingEmptyConfirmation) {
+        .alert("Empty Deleted?", isPresented: $showingEmptyConfirmation) {
             Button("Cancel", role: .cancel) { }
             Button("Empty", role: .destructive) {
                 emptyRecentlyDeleted()
             }
         } message: {
-            Text("Every item in Recently Deleted will be permanently deleted. This cannot be undone.")
+            Text("Every item in Deleted will be permanently deleted. This cannot be undone.")
         }
         .alert("ghostWriter Error", isPresented: errorBinding) {
             Button("OK") {
@@ -131,7 +135,7 @@ struct RecentlyDeletedView: View {
             restore(item)
         } label: {
             DeletedItemRow(item: item)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .ghostLibraryRowLabel()
         }
         .buttonStyle(.plain)
 
@@ -170,7 +174,7 @@ struct RecentlyDeletedView: View {
     }
 
     /// Rebuilds the cached rows. Called on appear and whenever the store
-    /// reports the Recently Deleted contents changed.
+    /// reports the Deleted contents changed.
     private func rebuildDeletedItems() {
         deletedItems = store.recentlyDeletedItems.sorted {
             $0.displayName.localizedStandardCompare($1.displayName)

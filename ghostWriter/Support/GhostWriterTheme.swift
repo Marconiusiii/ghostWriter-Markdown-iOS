@@ -32,6 +32,34 @@ extension View {
             }
     }
 
+    // Keep the visual inset inside each native button's label.
+    func ghostActionLabel(
+        primary: Bool = false, fillsWidth: Bool = true, surface: Color = .pageBackground
+    ) -> some View {
+        self
+            .padding(.horizontal, 8)
+            .frame(minWidth: 40, maxWidth: fillsWidth ? .infinity : nil, minHeight: 40)
+            .foregroundStyle(primary ? Color.white : Color.ghostAccent)
+            .background(primary ? Color.controlFill : Color.accentSoft, in: Capsule())
+            .overlay { Capsule().strokeBorder(Color.ghostBorder) }
+            .padding(2)
+            .background(surface)
+    }
+
+    func ghostActionIcon(accessibilitySize: Bool, primary: Bool = false, surface: Color = .pageBackground) -> some View {
+        self
+            .font(.system(size: accessibilitySize ? 30 : 22, weight: .medium))
+            .frame(height: 40)
+            .ghostActionLabel(primary: primary, surface: surface)
+    }
+
+    func ghostLibraryRowLabel() -> some View {
+        self
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 16)
+            .background(Color.panelBackground)
+    }
+
     func ghostHeading() -> some View {
         font(.headline)
             .foregroundStyle(Color.ghostAccent)

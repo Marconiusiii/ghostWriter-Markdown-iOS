@@ -412,30 +412,37 @@ struct EditorView: View {
         let compact = height < 300
         let singleRow = width >= (compact ? 520 : 680)
         let layout = singleRow
-            ? AnyLayout(HStackLayout(spacing: 12))
-            : AnyLayout(VStackLayout(spacing: 6))
+            ? AnyLayout(HStackLayout(spacing: 0))
+            : AnyLayout(VStackLayout(spacing: 0))
 
         return VStack(alignment: .leading, spacing: 4) {
             layout {
-                HStack(spacing: 10) {
+                HStack(spacing: 0) {
                     Button {
                         closeEditor()
                     } label: {
                         if compact || dynamicTypeSize >= .xxLarge || width < 460 {
                             Label("Documents", systemImage: "chevron.left")
                                 .labelStyle(.iconOnly)
-                                .frame(minWidth: 24, minHeight: 30)
+                                .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, surface: .panelBackground)
                         } else {
                             Label("Documents", systemImage: "chevron.left")
-                                .frame(minHeight: 30)
+                                .ghostActionLabel(fillsWidth: false, surface: .panelBackground)
                         }
                     }
-                    .ghostSecondaryButtonStyle()
+                    .buttonStyle(.plain)
                     .fixedSize()
                     .accessibilityLabel("Back")
                     .keyboardShortcut(shortcut("w", modifiers: .command))
 
                     Text(displayTitle)
+                        .font(compact ? .headline : .title3.bold())
+                        .lineLimit(compact ? 1 : 2)
+                        .truncationMode(.middle)
+                        .foregroundStyle(Color.ghostAccent)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .background(Color.panelBackground)
                         .contextMenu {
                             if !isHelpManual, let url = fileURL ?? saveController.currentURL {
                                 Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
@@ -446,21 +453,16 @@ struct EditorView: View {
                                 Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
                             }
                         }
-                        .font(compact ? .headline : .title3.bold())
-                        .lineLimit(compact ? 1 : 2)
-                        .truncationMode(.middle)
-                        .foregroundStyle(Color.ghostAccent)
                         .accessibilityAddTraits(.isHeader)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     renderButton.fixedSize()
                 }
 
-                HStack(spacing: 12) {
-                    outlineButton.frame(maxWidth: .infinity)
-                    insertButton.frame(maxWidth: .infinity)
-                    fileActionsMenu.frame(maxWidth: .infinity)
+                HStack(spacing: 0) {
+                    outlineButton
+                    insertButton
+                    fileActionsMenu
                 }
-                .frame(maxWidth: singleRow ? 240 : 400)
+                .frame(maxWidth: singleRow ? 240 : .infinity)
             }
             if !statusMessage.isEmpty {
                 Text(statusMessage)
@@ -470,7 +472,6 @@ struct EditorView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, compact ? 3 : 6)
         .background(Color.panelBackground)
     }
 
@@ -480,9 +481,9 @@ struct EditorView: View {
         } label: {
             Label("Render", systemImage: "doc.richtext")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 36, minHeight: 32)
+                .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, primary: true, surface: .panelBackground)
         }
-        .ghostProminentButtonStyle()
+        .buttonStyle(.plain)
         .accessibilityHint("Shows this document as formatted HTML")
         .keyboardShortcut(shortcut("r", modifiers: .command))
     }
@@ -494,9 +495,9 @@ struct EditorView: View {
         } label: {
             Label("Outline", systemImage: "list.bullet.indent")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 36, minHeight: 32)
+                .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, surface: .panelBackground)
         }
-        .ghostSecondaryButtonStyle()
+        .buttonStyle(.plain)
         .accessibilityHint("Shows a list of document headings")
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
@@ -509,9 +510,9 @@ struct EditorView: View {
         } label: {
             Label("Insert…", systemImage: "plus")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 36, minHeight: 32)
+                .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, surface: .panelBackground)
         }
-        .ghostSecondaryButtonStyle()
+        .buttonStyle(.plain)
         .accessibilityHint("Opens list of insertable Markdown elements")
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
@@ -531,7 +532,8 @@ struct EditorView: View {
             },
             onSelect: performFileCommand
         )
-        .frame(width: 60, height: 46)
+        .frame(minWidth: 44, maxWidth: .infinity)
+        .frame(height: 44)
         .sheet(isPresented: $showingShare) {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in

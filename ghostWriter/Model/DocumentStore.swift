@@ -295,7 +295,7 @@ final class DocumentStore {
                 recentlyDeletedDocuments = refreshedDeletedDocuments
             }
         } catch {
-            lastError = String(localized: "Could not refresh Recently Deleted. \(error.localizedDescription)")
+            lastError = String(localized: "Could not refresh Deleted. \(error.localizedDescription)")
         }
 
 
@@ -443,7 +443,7 @@ final class DocumentStore {
         } catch {
             deletedDocuments = nil
             errors.append(
-                "Could not refresh Recently Deleted. \(error.localizedDescription)"
+                String(localized: "Could not refresh Deleted. \(error.localizedDescription)")
             )
         }
 
