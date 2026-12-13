@@ -86,6 +86,12 @@ struct LibraryView: View {
         [URL: Task<Void, Never>] = [:]
     @FocusState private var searchFocused: Bool
     @AccessibilityFocusState(for: .voiceOver) private var focusedLibraryDocument: URL?
+    @AccessibilityFocusState(for: .voiceOver) private var focusedLibraryButton: LibraryButton?
+    @State private var submittedDocumentName = false
+
+    private enum LibraryButton: Hashable {
+        case settings, newDocument, newFolder, importDocument, deleted
+    }
 
     private enum PendingDocumentAction {
         case open
@@ -280,15 +286,24 @@ struct LibraryView: View {
                 onContinue: continueFromWelcome
             )
         }
-        .sheet(isPresented: $showingRecentlyDeleted) {
+        .sheet(isPresented: $showingRecentlyDeleted, onDismiss: {
+            restoreLibraryButton(.deleted)
+        }) {
             RecentlyDeletedView()
         }
-        .sheet(isPresented: $showingNewDocument) {
+        .sheet(isPresented: $showingNewDocument, onDismiss: {
+            // Creation opens the editor asynchronously, possibly after dismissal.
+            if !submittedDocumentName { restoreLibraryButton(.newDocument) }
+            submittedDocumentName = false
+        }) {
             NewDocumentView { name in
+                submittedDocumentName = true
                 createDocument(named: name)
             }
         }
-        .sheet(isPresented: $showingNewFolder) {
+        .sheet(isPresented: $showingNewFolder, onDismiss: {
+            restoreLibraryButton(.newFolder)
+        }) {
             NewFolderView { name, mode in
                 if let folder = store.createFolder(named: name, in: currentDirectory) {
                     libraryMetadata.setCreationMode(mode, in: folder.url)
@@ -310,10 +325,10 @@ struct LibraryView: View {
         .fileImporter(
             isPresented: $showingImporter,
             allowedContentTypes: importContentTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            handleImport(result)
-        }
+            allowsMultipleSelection: true,
+            onCompletion: handleImport,
+            onCancellation: { restoreLibraryButton(.importDocument) }
+        )
         .sheet(isPresented: $showingPowerPointImportOptions, onDismiss: finishPowerPointImportOptions) {
             PowerPointImportOptionsView(options: settings.powerPointImportOptions) { options in
                 settings.powerPointImportOptions = options
@@ -394,10 +409,13 @@ struct LibraryView: View {
                         .ghostHeaderCell(.trailing, inset: 16, alignment: .top)
                 }
                 .keyboardShortcut(shortcut(",", modifiers: .command))
+                .accessibilityFocused($focusedLibraryButton, equals: .settings)
                 .sheet(isPresented: $showingSettings, onDismiss: {
                     if pendingHelpManual {
                         pendingHelpManual = false
                         openHelpManualFromLibrary()
+                    } else {
+                        restoreLibraryButton(.settings)
                     }
                 }) {
                     SettingsView(onOpenHelpManual: { pendingHelpManual = true })
@@ -418,6 +436,7 @@ struct LibraryView: View {
                 }
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("New document")
+                .accessibilityFocused($focusedLibraryButton, equals: .newDocument)
 
                 Button {
                     showingNewFolder = true
@@ -428,6 +447,7 @@ struct LibraryView: View {
                         .ghostHeaderCell()
                 }
                 .disabled(!store.storageAvailable)
+                .accessibilityFocused($focusedLibraryButton, equals: .newFolder)
 
                 Button {
                     showingImporter = true
@@ -439,6 +459,7 @@ struct LibraryView: View {
                 }
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("Import document")
+                .accessibilityFocused($focusedLibraryButton, equals: .importDocument)
                 .disabled(isImporting)
                 .accessibilityHint("Copies Markdown, plain-text, Word, or PowerPoint documents into ghostWriter")
                 // Command-Shift-I belongs to Insert while the editor is open.
@@ -463,6 +484,7 @@ struct LibraryView: View {
                 }
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("Deleted, \(LibraryLocalizedText.itemCount(deletedCount))")
+                .accessibilityFocused($focusedLibraryButton, equals: .deleted)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -470,6 +492,11 @@ struct LibraryView: View {
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    private func restoreLibraryButton(_ button: LibraryButton) {
+        guard voiceOverEnabled, libraryIsActive else { return }
+        focusedLibraryButton = button
     }
 
     private func deletedBadge(_ count: Int) -> some View {
