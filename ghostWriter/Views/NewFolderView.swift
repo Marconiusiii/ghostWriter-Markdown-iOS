@@ -14,6 +14,7 @@ struct NewFolderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var name = ""
+    @State private var showingNameRequired = false
     @FocusState private var nameFieldFocused: Bool
 
     var body: some View {
@@ -44,18 +45,26 @@ struct NewFolderView: View {
                         Text("Cancel").ghostActionLabel(surface: .panelBackground)
                     }
                     Button {
+                        guard !trimmedName.isEmpty else {
+                            showingNameRequired = true
+                            return
+                        }
                         onCreate(name, creationMode)
                         dismiss()
                     } label: {
                         Text("Create").ghostActionLabel(primary: true, surface: .panelBackground)
                     }
-                    .disabled(trimmedName.isEmpty)
                 }
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
                 .ghostRows()
             }
             .ghostControlList()
+            .alert("Folder Name Required", isPresented: $showingNameRequired) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Enter a name for the new folder.")
+            }
             .onAppear { nameFieldFocused = true }
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {

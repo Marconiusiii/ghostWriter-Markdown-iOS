@@ -538,6 +538,7 @@ struct LibraryView: View {
         LabeledContent {
             TextField("", text: $searchText)
                 .ghostField()
+                .accessibilityLabel("Search")
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .focused($searchFocused)
@@ -552,6 +553,7 @@ struct LibraryView: View {
             Text("Search")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.ghostText)
+                .accessibilityHidden(true)
         }
         .labeledContentStyle(ReflowingLabeledContentStyle())
         .ghostLibraryTextRow()

@@ -906,6 +906,7 @@
     },
     "%lld" : {
       "comment" : "BRFOptionsView.swift:115",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7694,6 +7695,28 @@
         }
       }
     },
+    "Enter a name for the new folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Namen für den neuen Ordner ein."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Namen für den neuen Ordner ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un nombre para la nueva carpeta."
+          }
+        }
+      }
+    },
     "Enter a new name for this document." : {
       "comment" : "EditorView.swift:296",
       "extractionState" : "stale",
@@ -8556,6 +8579,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordnername"
+          }
+        }
+      }
+    },
+    "Folder Name Required" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnername erforderlich"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnername erforderlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita un nombre de carpeta"
           }
         }
       }
