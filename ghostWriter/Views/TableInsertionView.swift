@@ -23,10 +23,7 @@ struct TableInsertionView: View {
                         .foregroundStyle(Color.ghostAccent)
                         .accessibilityAddTraits(.isHeader)
 
-                    Text(
-                        "Choose how many columns and rows you want. "
-                        + "The first row will name the columns."
-                    )
+                    Text("Choose how many columns and rows you want. The first row will name the columns.")
                 }
                 .ghostRows()
 

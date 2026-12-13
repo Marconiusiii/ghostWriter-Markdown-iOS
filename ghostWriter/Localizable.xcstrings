@@ -3598,6 +3598,29 @@
         }
       }
     },
+    "Choose how many columns and rows you want. The first row will name the columns." : {
+      "comment" : "Insert Table instructions above the column and row pickers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Spalten- und Zeilenanzahl. Die erste Zeile enthält die Spaltenüberschriften."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Spalten- und Zeilenanzahl. Die erste Zeile enthält die Spaltenüberschriften."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el número de columnas y filas. La primera fila contiene los encabezados de columna."
+          }
+        }
+      }
+    },
     "Choose Import and select one or more .pptx presentations from Files. Choose the content to include, then activate Import as Markdown. Each presentation becomes a separate document in the current folder. The original files are unchanged." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
