@@ -126,10 +126,10 @@ struct EditorFileCommands: Commands {
         }
         CommandGroup(after: .textEditing) {
             Button("Find and Replace") { shortcutRequest = .find }
-                .keyboardShortcut("f", modifiers: .command)
+                .keyboardShortcut("f", modifiers: [.command, .shift])
                 .disabled(shortcutRequest == nil)
             Button("Jump to Line…") { shortcutRequest = .jump }
-                .keyboardShortcut("j", modifiers: .command)
+                .keyboardShortcut("j", modifiers: [.command, .shift])
                 .disabled(shortcutRequest == nil)
         }
     }

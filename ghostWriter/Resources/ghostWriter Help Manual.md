@@ -155,9 +155,9 @@ Open VoiceOver Actions on a file, folder, or open folder’s heading for its com
 
 Enable Keyboard Shortcuts under Editing in Settings to use the app’s hardware keyboard commands.
 
-In the Library, Command-N creates a document, Command-O imports files, and Command-comma opens Settings.
+In the Library, Command-N creates a document, Command-Shift-I imports files, and Command-comma opens Settings.
 
-In the editor, use Command-S for Save Now, Command-F for Find and Replace, Command-R for Render, Command-Shift-O for Outline, Command-Shift-I for Insert, Command-J for Jump to Line, and Command-W to close the editor.
+In the editor, use Command-S for Save Now, Command-Shift-F for Find and Replace, Command-R for Render, Command-Shift-O for Outline, Command-Shift-I for Insert, Command-Shift-J for Jump to Line, and Command-W to close the editor.
 
 Press Escape to dismiss the editor keyboard.
 

@@ -10707,50 +10707,50 @@
         }
       }
     },
-    "In the editor, use Command-S for Save Now, Command-F for Find and Replace, Command-R for Render, Command-Shift-O for Outline, Command-Shift-I for Insert, Command-J for Jump to Line, and Command-W to close the editor." : {
+    "In the editor, use Command-S for Save Now, Command-Shift-F for Find and Replace, Command-R for Render, Command-Shift-O for Outline, Command-Shift-I for Insert, Command-Shift-J for Jump to Line, and Command-W to close the editor." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwende im Editor Befehlstaste-S für „Jetzt speichern“, Befehlstaste-F für „Suchen und Ersetzen“, Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-J für „Zu Zeile springen“ und Befehlstaste-W zum Schließen des Editors."
+            "value" : "Verwende im Editor Befehlstaste-S für „Jetzt speichern“, Befehlstaste-Umschalttaste-F für „Suchen und Ersetzen“, Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-Umschalttaste-J für „Zu Zeile springen“ und Befehlstaste-W zum Schließen des Editors."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwende im Editor Befehlstaste-S für «Jetzt speichern», Befehlstaste-F für «Suchen und Ersetzen», Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-J für «Zu Zeile springen» und Befehlstaste-W zum Schliessen des Editors."
+            "value" : "Verwende im Editor Befehlstaste-S für «Jetzt speichern», Befehlstaste-Umschalttaste-F für «Suchen und Ersetzen», Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-Umschalttaste-J für «Zu Zeile springen» und Befehlstaste-W zum Schliessen des Editors."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En el editor, usa Comando-S para Guardar ahora, Comando-F para Buscar y reemplazar, Comando-R para Renderizar, Comando-Mayúsculas-O para Esquema, Comando-Mayúsculas-I para Insertar, Comando-J para Ir a la línea y Comando-W para cerrar el editor."
+            "value" : "En el editor, usa Comando-S para Guardar ahora, Comando-Mayúsculas-F para Buscar y reemplazar, Comando-R para Renderizar, Comando-Mayúsculas-O para Esquema, Comando-Mayúsculas-I para Insertar, Comando-Mayúsculas-J para Ir a la línea y Comando-W para cerrar el editor."
           }
         }
       }
     },
-    "In the Library, Command-N creates a document, Command-O imports files, and Command-comma opens Settings." : {
+    "In the Library, Command-N creates a document, Command-Shift-I imports files, and Command-comma opens Settings." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-O importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen."
+            "value" : "In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-Umschalttaste-I importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-O importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen."
+            "value" : "In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-Umschalttaste-I importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la biblioteca, Comando-N crea un documento, Comando-O importa archivos y Comando-coma abre Ajustes."
+            "value" : "En la biblioteca, Comando-N crea un documento, Comando-Mayúsculas-I importa archivos y Comando-coma abre Ajustes."
           }
         }
       }

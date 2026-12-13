@@ -165,7 +165,7 @@ struct LibraryView: View {
         }
         .onChange(of: currentDirectory) { _, _ in libraryEditMode = .inactive }
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
-        .focusedSceneValue(\.newLibraryDocument, canCreateUsingCommand ? { newDocument() } : nil)
+        .focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
         .sheet(item: $creationSettingsFolder) { folder in
             NavigationStack {
                 Form {
@@ -437,7 +437,8 @@ struct LibraryView: View {
                 .accessibilityLabel("Import document")
                 .disabled(isImporting)
                 .accessibilityHint("Copies Markdown, plain-text, Word, or PowerPoint documents into ghostWriter")
-                .keyboardShortcut(shortcut("o", modifiers: .command))
+                // Command-Shift-I belongs to Insert while the editor is open.
+                .keyboardShortcut(canUseLibraryCommands ? KeyboardShortcut("i", modifiers: [.command, .shift]) : nil)
             }
 
             Button {
@@ -1222,10 +1223,7 @@ struct LibraryView: View {
         }
     }
 
-    /// Uses the writer's selected New Document flow. Asking for a title remains
-    /// the default; the date option skips the naming sheet and uses the same
-    /// safe creation path directly.
-    private var canCreateUsingCommand: Bool {
+    private var canUseLibraryCommands: Bool {
         settings.keyboardShortcutsEnabled && store.storageAvailable && libraryIsActive
             && !showingNewDocument && !showingNewFolder && !showingSettings
             && !showingRecentlyDeleted && !showingImporter && !showingPowerPointImportOptions
@@ -1235,6 +1233,9 @@ struct LibraryView: View {
             && pendingDeletion == nil && pendingFolderDeletion == nil
     }
 
+    /// Uses the writer's selected New Document flow. Asking for a title remains
+    /// the default; the date option skips the naming sheet and uses the same
+    /// safe creation path directly.
     private func newDocument() {
         switch libraryMetadata.creationMode(in: currentDirectory) ?? settings.newDocumentCreationMode {
         case .askForTitle:

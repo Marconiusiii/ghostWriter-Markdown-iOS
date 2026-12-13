@@ -33,6 +33,13 @@
 - If SpringBoard crashes, the app quits unexpectedly, or the simulator host becomes unavailable, immediately stop the active run and cancel queued runs. Stop only processes and simulators started for this task. Verify that they stopped.
 - Report the failure and inspect existing logs and crash reports before proposing another run. Never repeatedly relaunch a failing simulator. Wait for explicit authorization before resuming.
 
+## Keyboard shortcuts
+
+- Preserve keyboard access to established actions. Check Apple's standard shortcuts and the active native controls before adding or changing a binding. Leave system shortcuts and native editing commands available.
+- Evaluate conflicts in each context and propose a replacement for every affected action. Get approval before removing or reassigning a shortcut. Only reuse a shortcut across mutually exclusive contexts.
+- Limit the Keyboard Shortcuts setting to app-defined commands. Investigate duplicate keyboard command warnings.
+- Keep Help edits limited to affected shortcuts. Reuse existing localized key names for straightforward substitutions without requesting a new translation review.
+
 ## Accessibility Implementation Rules
 - Use native SwiftUI components first for standard interface patterns.
 - Do not custom-build accordions, disclosure controls, menus, pickers, toggles, sheets, navigation controls, or focus behavior when a native SwiftUI component exists.

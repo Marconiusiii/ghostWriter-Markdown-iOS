@@ -155,9 +155,9 @@ Aktiviere «Überschriftennavigation durch Wischen», um im Editor zwischen Übe
 
 Aktiviere unter «Bearbeitung» in den Einstellungen die Tastaturkurzbefehle, um die Befehle der App mit einer Hardwaretastatur zu verwenden.
 
-In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-O importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen.
+In der Bibliothek erstellt Befehlstaste-N ein Dokument, Befehlstaste-Umschalttaste-I importiert Dateien und Befehlstaste-Komma öffnet die Einstellungen.
 
-Verwende im Editor Befehlstaste-S für «Jetzt speichern», Befehlstaste-F für «Suchen und Ersetzen», Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-J für «Zu Zeile springen» und Befehlstaste-W zum Schliessen des Editors.
+Verwende im Editor Befehlstaste-S für «Jetzt speichern», Befehlstaste-Umschalttaste-F für «Suchen und Ersetzen», Befehlstaste-R zum Rendern, Befehlstaste-Umschalttaste-O für die Gliederung, Befehlstaste-Umschalttaste-I zum Einfügen, Befehlstaste-Umschalttaste-J für «Zu Zeile springen» und Befehlstaste-W zum Schliessen des Editors.
 
 Drücke Escape, um die Editor-Tastatur auszublenden.
 
