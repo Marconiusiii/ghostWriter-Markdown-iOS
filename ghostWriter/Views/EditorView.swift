@@ -52,6 +52,12 @@ struct EditorView: View {
     @State private var showingInsertActions = false
     @State private var fileShortcutRequest = EditorFileShortcutRequest.idle
     @State private var showingShare = false
+    private enum EditorButton: Hashable {
+        case render, outline, insert, fileActions
+    }
+    @AccessibilityFocusState(for: .voiceOver) private var focusedButton: EditorButton?
+    @AccessibilityFocusState(for: .voiceOver) private var focusedFormat: EditorShareFormat?
+    @State private var shareOrigin: EditorShareFormat?
     @State private var sharingFormat: EditorShareFormat?
     @State private var insertionSelection = TextSelection(location: 0, length: 0)
     @State private var insertionInitialText = ""
@@ -250,7 +256,7 @@ struct EditorView: View {
             requestSave(announce: false)
             RenderSound.shared.stop()
         }
-        .fullScreenCover(isPresented: $showingRendered) {
+        .fullScreenCover(isPresented: $showingRendered, onDismiss: { focusedButton = .render }) {
             RenderedHTMLView(
                 title: renderSnapshot?.title ?? displayTitle,
                 markdown: renderSnapshot?.markdown ?? text,
@@ -258,21 +264,21 @@ struct EditorView: View {
                 baseStyle: renderSnapshot?.baseStyle ?? currentBaseStyle
             )
         }
-        .sheet(isPresented: $showingOutline, onDismiss: finishCursorNavigation) {
+        .sheet(isPresented: $showingOutline, onDismiss: { finishCursorNavigation(from: .outline) }) {
             OutlineView(entries: OutlineBuilder.build(from: text)) { offset in
                 navigationCursorOffset = offset
             }
         }
-        .sheet(isPresented: $showingReference) {
+        .sheet(isPresented: $showingReference, onDismiss: { focusedButton = .fileActions }) {
             MarkdownReferenceView()
         }
-        .sheet(isPresented: $showingBaseStyle) {
+        .sheet(isPresented: $showingBaseStyle, onDismiss: { focusedButton = .fileActions }) {
             DocumentBaseStyleView(initialStyle: currentBaseStyle) { style in
                 if let url = fileURL ?? saveController.currentURL { libraryMetadata.setBaseStyle(style, for: url) }
                 showingBaseStyle = false
             }
         }
-        .sheet(isPresented: $showingDocumentLanguage) {
+        .sheet(isPresented: $showingDocumentLanguage, onDismiss: { focusedButton = .fileActions }) {
             DocumentLanguageView(
                 initialTag: currentDocumentLanguage,
                 onSave: { tag in
@@ -306,13 +312,15 @@ struct EditorView: View {
             if renameSubmitted {
                 renameSubmitted = false
                 commitRename()
+            } else {
+                focusedButton = .fileActions
             }
         }) {
             RenameItemView(title: "Rename Document", fieldLabel: "Document name", name: $renameText,
                 onCancel: { showingRename = false },
                 onRename: { renameSubmitted = true; showingRename = false })
         }
-        .sheet(isPresented: $showingJumpToLine, onDismiss: finishCursorNavigation) {
+        .sheet(isPresented: $showingJumpToLine, onDismiss: { finishCursorNavigation(from: .fileActions) }) {
             jumpToLineSheet
         }
         .alert("ghostWriter Error", isPresented: errorBinding) {
@@ -403,7 +411,11 @@ struct EditorView: View {
 
     @ViewBuilder private var renderWorkspace: some View {
         if #available(iOS 27.1, *) {
-            EditorRenderWorkspace(snapshot: $renderSnapshot, splitEnabled: usesSplitPreview) { editingContent }
+            EditorRenderWorkspace(
+                snapshot: $renderSnapshot,
+                splitEnabled: usesSplitPreview,
+                onClosePreview: { focusedButton = .render }
+            ) { editingContent }
                 .background {
                     Color.clear
                         .onGeometryChange(for: Bool.self) { geometry in
@@ -508,6 +520,7 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows this document as formatted HTML")
+        .accessibilityFocused($focusedButton, equals: .render)
         .keyboardShortcut(shortcut("r", modifiers: .command))
     }
 
@@ -523,6 +536,7 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows a list of document headings")
+        .accessibilityFocused($focusedButton, equals: .outline)
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
         )
@@ -539,6 +553,7 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens list of insertable Markdown elements")
+        .accessibilityFocused($focusedButton, equals: .insert)
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
         )
@@ -555,14 +570,20 @@ struct EditorView: View {
                 captureCurrentEditorState()
                 editorSession.endTextEntry()
             },
-            onSelect: performFileCommand
+            onSelect: performFileCommand,
+            onMenuReturn: { focusedButton = .fileActions }
         )
+        .accessibilityFocused($focusedButton, equals: .fileActions)
         .frame(minWidth: 56, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
-        .sheet(isPresented: $showingShare) {
+        .sheet(isPresented: $showingShare, onDismiss: { focusedButton = .fileActions }) {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in
-                    Button(format.label) { sharingFormat = format }
-                        .ghostControlRows()
+                    Button(format.label) {
+                        shareOrigin = format
+                        sharingFormat = format
+                    }
+                    .accessibilityFocused($focusedFormat, equals: format)
+                    .ghostControlRows()
                 }
                 .ghostControlList()
                 .navigationTitle("Share")
@@ -776,6 +797,7 @@ struct EditorView: View {
 
     private func finishInsertionPresentation() {
         guard let insertion = pendingInsertion else {
+            focusedButton = .insert
             return
         }
 
@@ -845,8 +867,12 @@ struct EditorView: View {
     }
 
     /// The native sheet has finished dismissing before a requested jump is applied.
-    private func finishCursorNavigation() {
-        if let offset = navigationCursorOffset { pendingCursorOffset = offset }
+    private func finishCursorNavigation(from origin: EditorButton) {
+        if let offset = navigationCursorOffset {
+            pendingCursorOffset = offset
+        } else {
+            focusedButton = origin
+        }
         navigationCursorOffset = nil
         jumpLineError = nil
     }
@@ -1203,6 +1229,8 @@ struct EditorView: View {
     }
 
     private func finishSharePresentation() {
+        if showingShare, let shareOrigin { focusedFormat = shareOrigin }
+        shareOrigin = nil
         guard pendingHTMLCopyConfirmation else { return }
         pendingHTMLCopyConfirmation = false
         announce(String(localized: "HTML copied to clipboard."), queued: true)

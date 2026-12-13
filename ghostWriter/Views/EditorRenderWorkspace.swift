@@ -19,6 +19,9 @@ struct EditorRenderSnapshot: Identifiable {
 struct EditorRenderWorkspace<Editor: View>: View {
     @Binding var snapshot: EditorRenderSnapshot?
     var splitEnabled = true
+    var onClosePreview: () -> Void = {}
+    @AccessibilityFocusState(for: .voiceOver) private var expandFocused: Bool
+    @State private var expandedByUser = false
     @ViewBuilder var editor: () -> Editor
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var webViewStorage = HTMLWebView.Storage()
@@ -123,7 +126,13 @@ struct EditorRenderWorkspace<Editor: View>: View {
         .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
             keyboardIsVisible = false
             previewIsExpanded = false
-            if !splitSpaceIsAvailable { snapshot = nil }
+            if !splitSpaceIsAvailable {
+                snapshot = nil
+                onClosePreview()
+            } else if expandedByUser, snapshot != nil {
+                expandFocused = true
+            }
+            expandedByUser = false
         }) {
             if let snapshot {
                 VStack(spacing: 0) {
@@ -167,12 +176,16 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var expandButton: some View {
-        Button(action: expandPreview) {
+        Button {
+            expandedByUser = true
+            expandPreview()
+        } label: {
             Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
                 .ghostActionLabel(surface: .panelBackground)
                 .ghostHeaderCell(.trailing)
         }
         .buttonStyle(.plain)
+        .accessibilityFocused($expandFocused)
     }
 
     private func expandPreview() {
@@ -182,7 +195,10 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var closeButton: some View {
-        Button { snapshot = nil } label: {
+        Button {
+            snapshot = nil
+            onClosePreview()
+        } label: {
             Text("Close Preview").ghostActionLabel(surface: .panelBackground)
                 .ghostHeaderCell(.leading)
         }

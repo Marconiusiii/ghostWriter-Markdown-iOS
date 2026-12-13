@@ -33,7 +33,7 @@ struct LibraryView: View {
     @State private var creationSettingsFolder: LibraryFolder?
     @State private var countFolder: LibraryFolder?
     @State private var countDocument: Document?
-    @State private var wordCountReturnURL: URL?
+    @State private var itemOrigin: URL?
     @State private var compilationFolder: LibraryFolder?
     @State private var pendingHTMLCopyConfirmation = false
     @State private var copyStatusMessage = ""
@@ -85,7 +85,7 @@ struct LibraryView: View {
     @State private var downloadTasks:
         [URL: Task<Void, Never>] = [:]
     @FocusState private var searchFocused: Bool
-    @AccessibilityFocusState(for: .voiceOver) private var focusedLibraryDocument: URL?
+    @AccessibilityFocusState(for: .voiceOver) private var focusedLibraryItem: URL?
     @AccessibilityFocusState(for: .voiceOver) private var focusedLibraryButton: LibraryButton?
     @State private var submittedDocumentName = false
 
@@ -177,7 +177,7 @@ struct LibraryView: View {
         .onChange(of: currentDirectory) { _, _ in libraryEditMode = .inactive }
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
         .focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
-        .sheet(item: $creationSettingsFolder) { folder in
+        .sheet(item: $creationSettingsFolder, onDismiss: restoreItemFocus) { folder in
             NavigationStack {
                 Form {
                     FolderCreationPicker(selection: Binding(
@@ -195,8 +195,8 @@ struct LibraryView: View {
                 }
             }
         }
-        .sheet(item: $countFolder) { folder in FolderCountView(folder: folder) }
-        .sheet(item: $countDocument, onDismiss: finishWordCountPresentation) { document in
+        .sheet(item: $countFolder, onDismiss: restoreItemFocus) { folder in FolderCountView(folder: folder) }
+        .sheet(item: $countDocument, onDismiss: restoreItemFocus) { document in
             DocumentCountView(document: document)
         }
         .sheet(item: $compilationFolder, onDismiss: finishCompilationPresentation) { folder in
@@ -310,7 +310,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .sheet(item: $movingItem) { item in
+        .sheet(item: $movingItem, onDismiss: restoreItemFocus) { item in
             MoveLibraryItemView(
                 itemName: item.displayName,
                 rootDirectory: store.directory,
@@ -319,7 +319,7 @@ struct LibraryView: View {
                 onMove: { destination in move(item, to: destination) }
             )
         }
-        .sheet(isPresented: $showingShare) {
+        .sheet(isPresented: $showingShare, onDismiss: restoreItemFocus) {
             ShareSheet(items: shareItems)
         }
         .fileImporter(
@@ -512,6 +512,7 @@ struct LibraryView: View {
     }
 
     private func finishCompilationPresentation() {
+        restoreItemFocus()
         guard pendingHTMLCopyConfirmation else { return }
         pendingHTMLCopyConfirmation = false
         let message = String(localized: "HTML copied to clipboard.")
@@ -644,23 +645,24 @@ struct LibraryView: View {
                 .foregroundStyle(Color.ghostAccent)
                 .ghostLibraryTextRow()
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($focusedLibraryItem, equals: currentDirectory)
                 .contextMenu {
                     if let currentFolderURL {
-                        Button("New document settings") { creationSettingsFolder = LibraryFolder(url: currentFolderURL) }
-                        Button("Total Word Count") { countFolder = LibraryFolder(url: currentFolderURL) }
+                        Button("New document settings") { presentFolderAction(.settings, for: LibraryFolder(url: currentFolderURL)) }
+                        Button("Total Word Count") { presentFolderAction(.count, for: LibraryFolder(url: currentFolderURL)) }
                         Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
-                            compilationFolder = LibraryFolder(url: currentFolderURL)
+                            presentFolderAction(.compile, for: LibraryFolder(url: currentFolderURL))
                         }
                     }
                 }
                 .accessibilityActions {
                     if let currentFolderURL {
-                        Button("New document settings") { creationSettingsFolder = LibraryFolder(url: currentFolderURL) }
-                        Button("Total Word Count") { countFolder = LibraryFolder(url: currentFolderURL) }
+                        Button("New document settings") { presentFolderAction(.settings, for: LibraryFolder(url: currentFolderURL)) }
+                        Button("Total Word Count") { presentFolderAction(.count, for: LibraryFolder(url: currentFolderURL)) }
                         Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
-                            compilationFolder = LibraryFolder(url: currentFolderURL)
+                            presentFolderAction(.compile, for: LibraryFolder(url: currentFolderURL))
                         }
                     }
                 }
@@ -795,11 +797,12 @@ struct LibraryView: View {
         .buttonStyle(.plain)
 
         let accessibleRow = primaryRow
-            .accessibilityAction(named: "New document settings") { creationSettingsFolder = folder }
-            .accessibilityAction(named: "Total Word Count") { countFolder = folder }
+            .accessibilityFocused($focusedLibraryItem, equals: folder.url)
+            .accessibilityAction(named: "New document settings") { presentFolderAction(.settings, for: folder) }
+            .accessibilityAction(named: "Total Word Count") { presentFolderAction(.count, for: folder) }
             .accessibilityAction(named: libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
             .accessibilityAction(named: "Export Compilation…") {
-                compilationFolder = folder
+                presentFolderAction(.compile, for: folder)
             }
             .accessibilityAction(named: "Rename") {
                 beginRename(folder)
@@ -842,10 +845,10 @@ struct LibraryView: View {
             }
 
         return swipeRow.contextMenu {
-            Button("New document settings") { creationSettingsFolder = folder }
-            Button("Total Word Count") { countFolder = folder }
+            Button("New document settings") { presentFolderAction(.settings, for: folder) }
+            Button("Total Word Count") { presentFolderAction(.count, for: folder) }
             Button(libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
-            Button("Export Compilation…") { compilationFolder = folder }
+            Button("Export Compilation…") { presentFolderAction(.compile, for: folder) }
             Button {
                 beginRename(folder)
             } label: {
@@ -879,7 +882,7 @@ struct LibraryView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(presentation.accessibilityLabel)
         .accessibilityHint(presentation.accessibilityHint)
-        .accessibilityFocused($focusedLibraryDocument, equals: document.url)
+        .accessibilityFocused($focusedLibraryItem, equals: document.url)
 
         let commonActions = primaryRow
             .accessibilityActions {
@@ -1037,20 +1040,32 @@ struct LibraryView: View {
         }
     }
 
+    private enum FolderAction { case settings, count, compile }
+
+    private func presentFolderAction(_ action: FolderAction, for folder: LibraryFolder) {
+        itemOrigin = folder.url
+        switch action {
+        case .settings: creationSettingsFolder = folder
+        case .count: countFolder = folder
+        case .compile: compilationFolder = folder
+        }
+    }
+
     private func showWordCount(_ document: Document) {
-        guard libraryIsActive, wordCountReturnURL == nil else { return }
-        // Capture the action's document independently of navigation and focus
-        // state. Keep it through dismissal, after SwiftUI clears countDocument.
-        wordCountReturnURL = document.url
+        guard libraryIsActive, itemOrigin == nil else { return }
+        itemOrigin = document.url
         countDocument = document
     }
 
-    private func finishWordCountPresentation() {
-        guard let returnURL = wordCountReturnURL else { return }
-        defer { wordCountReturnURL = nil }
+    // Sheet item bindings clear before dismissal. Keep the originating URL
+    // separately and only restore a heading or row still in this Library.
+    private func restoreItemFocus() {
+        guard let url = itemOrigin else { return }
+        itemOrigin = nil
         guard voiceOverEnabled, libraryIsActive,
-              visibleDocuments.contains(where: { $0.url == returnURL }) else { return }
-        focusedLibraryDocument = returnURL
+              currentFolderURL == url || visibleFolders.contains(where: { $0.url == url })
+                || visibleDocuments.contains(where: { $0.url == url }) else { return }
+        focusedLibraryItem = url
     }
 
     private var libraryIsActive: Bool {
@@ -1248,7 +1263,7 @@ struct LibraryView: View {
             && !showingNewDocument && !showingNewFolder && !showingSettings
             && !showingRecentlyDeleted && !showingImporter && !showingPowerPointImportOptions
             && !showingWelcome && !preparingHelpManual && !showingShare && !isImporting
-            && creationSettingsFolder == nil && countFolder == nil && wordCountReturnURL == nil && compilationFolder == nil && renderingSession == nil
+            && creationSettingsFolder == nil && countFolder == nil && itemOrigin == nil && compilationFolder == nil && renderingSession == nil
             && renamingDocument == nil && renamingFolder == nil && movingItem == nil
             && pendingDeletion == nil && pendingFolderDeletion == nil
     }
@@ -1299,6 +1314,7 @@ struct LibraryView: View {
 
     private func beginRename(_ folder: LibraryFolder) {
         newName = folder.displayName
+        itemOrigin = folder.url
         renamingFolder = folder
     }
 
@@ -1322,15 +1338,18 @@ struct LibraryView: View {
     }
 
     private func beginDelete(_ folder: LibraryFolder) {
+        itemOrigin = folder.url
         pendingFolderDeletion = folder
     }
 
     private func cancelFolderDelete() {
         pendingFolderDeletion = nil
+        restoreItemFocus()
     }
 
     private func commitFolderDelete() {
         guard let folder = pendingFolderDeletion else { return }
+        itemOrigin = nil
         let proposedDeletedURL = store.recentlyDeletedDirectory
             .appendingPathComponent(folder.displayName, isDirectory: true)
         let metadataPairs = store.documentMovePairs(
@@ -1351,6 +1370,7 @@ struct LibraryView: View {
     }
 
     private func move(_ item: LibraryItem, to destination: URL) {
+        itemOrigin = nil
         let oldURL = item.url
         let proposedFolderURL = destination.appendingPathComponent(
             item.displayName,
@@ -1381,6 +1401,7 @@ struct LibraryView: View {
     }
 
     private func beginMove(_ item: LibraryItem) {
+        itemOrigin = item.url
         movingItem = item
     }
 
@@ -1421,6 +1442,7 @@ struct LibraryView: View {
 
     private func beginRename(_ document: Document) {
         newName = document.displayName
+        itemOrigin = document.url
         renamingDocument = document
     }
 
@@ -1463,6 +1485,7 @@ struct LibraryView: View {
                 usesSmartPunctuation: settings.usesSmartPunctuation,
                 thematicSeparator: settings.thematicSeparator
             )
+            itemOrigin = document.url
             shareItems = [url]
 
             showingShare = true
@@ -1473,14 +1496,17 @@ struct LibraryView: View {
 
     private func cancelDelete() {
         pendingDeletion = nil
+        restoreItemFocus()
     }
 
     private func beginDelete(_ document: Document) {
+        itemOrigin = document.url
         pendingDeletion = document
     }
 
     private func commitDelete() {
         guard let document = pendingDeletion else { return }
+        itemOrigin = nil
         guard let deletedURL = store.moveToRecentlyDeleted(document) else {
             pendingDeletion = nil
             return
@@ -1497,7 +1523,11 @@ struct LibraryView: View {
     }
 
     private func finishRenamePresentation() {
-        guard let item = pendingRename else { return }
+        guard let item = pendingRename else {
+            restoreItemFocus()
+            return
+        }
+        itemOrigin = nil
         pendingRename = nil
         switch item {
         case .document(let document): commitRename(document)

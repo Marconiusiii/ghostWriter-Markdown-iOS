@@ -22,6 +22,7 @@ struct CompilationExportView: View {
     @State private var exportStatus = "Preparing documents…"
     @State private var exportTask: Task<Void, Never>?
     @State private var errorMessage: String?
+    @AccessibilityFocusState(for: .voiceOver) private var exportFocused: Bool
     @State private var sharedFile: CompilationSharedFile?
 
     var body: some View {
@@ -80,6 +81,7 @@ struct CompilationExportView: View {
                         Text("Export and share…").ghostActionLabel(primary: true, surface: .panelBackground)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityFocused($exportFocused)
                     .listRowInsets(EdgeInsets())
                     .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting || (options.format == .eBraille && options.eBraille.validationMessage != nil))
                     if options.format == .html {
@@ -104,7 +106,9 @@ struct CompilationExportView: View {
                         .accessibilityLabel("Dismiss keyboard")
                 }
             }
-            .sheet(item: $sharedFile) { file in ShareSheet(items: [file.url]) }
+            .sheet(item: $sharedFile, onDismiss: { exportFocused = true }) { file in
+                ShareSheet(items: [file.url])
+            }
             .alert("Compilation could not be exported", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) { errorMessage = nil }
             } message: { Text(errorMessage ?? "") }

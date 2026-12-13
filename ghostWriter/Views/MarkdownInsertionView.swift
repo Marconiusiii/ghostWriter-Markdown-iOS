@@ -45,6 +45,7 @@ struct ImageAttachmentInsertionView: View {
     @State private var isDecorative = false
     @State private var selectedFile: URL?
     @State private var selectedPhoto: PhotosPickerItem?
+    @AccessibilityFocusState(for: .voiceOver) private var chooseFileFocused: Bool
     @State private var showingFileImporter = false
     @State private var isImporting = false
     @State private var failureMessage: String?
@@ -99,13 +100,17 @@ struct ImageAttachmentInsertionView: View {
         .fileImporter(
             isPresented: $showingFileImporter,
             allowedContentTypes: [.svg, .png, .jpeg],
-            allowsMultipleSelection: false
-        ) { result in
-            switch result {
-            case .success(let urls): selectedFile = urls.first
-            case .failure(let error): failureMessage = error.localizedDescription
-            }
-        }
+            allowsMultipleSelection: false,
+            onCompletion: { result in
+                switch result {
+                case .success(let urls):
+                    selectedFile = urls.first
+                    chooseFileFocused = true
+                case .failure(let error): failureMessage = error.localizedDescription
+                }
+            },
+            onCancellation: { chooseFileFocused = true }
+        )
         .alert("Could Not Attach Image", isPresented: failureBinding) {
             Button("OK") { failureMessage = nil }
         } message: {
@@ -124,6 +129,7 @@ struct ImageAttachmentInsertionView: View {
             Button(selectedFile == nil ? "Choose file…" : "Choose another file…") {
                 showingFileImporter = true
             }
+            .accessibilityFocused($chooseFileFocused)
         case .photoLibrary:
             LabeledContent("Photo", value: selectedPhoto == nil ? String(localized: "None selected") : String(localized: "Selected"))
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
@@ -213,6 +219,7 @@ struct TactileGraphicInsertionView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var descriptionText = ""
     @State private var selectedFile: URL?
+    @AccessibilityFocusState(for: .voiceOver) private var chooseFileFocused: Bool
     @State private var showingImporter = false
     @State private var isImporting = false
     @State private var failureMessage: String?
@@ -238,6 +245,7 @@ struct TactileGraphicInsertionView: View {
                     Button(selectedFile == nil ? "Choose file…" : "Choose another file…") {
                         showingImporter = true
                     }
+                    .accessibilityFocused($chooseFileFocused)
                 } footer: {
                     Text("Choose an SVG, PNG, or JPG file that was prepared for tactile presentation.")
                         .foregroundStyle(Color.ghostMuted)
@@ -270,13 +278,17 @@ struct TactileGraphicInsertionView: View {
         .fileImporter(
             isPresented: $showingImporter,
             allowedContentTypes: [.svg, .png, .jpeg],
-            allowsMultipleSelection: false
-        ) { result in
-            switch result {
-            case .success(let urls): selectedFile = urls.first
-            case .failure(let error): failureMessage = error.localizedDescription
-            }
-        }
+            allowsMultipleSelection: false,
+            onCompletion: { result in
+                switch result {
+                case .success(let urls):
+                    selectedFile = urls.first
+                    chooseFileFocused = true
+                case .failure(let error): failureMessage = error.localizedDescription
+                }
+            },
+            onCancellation: { chooseFileFocused = true }
+        )
         .alert("Could Not Attach Tactile Graphic", isPresented: failureBinding) {
             Button("OK") { failureMessage = nil }
         } message: {

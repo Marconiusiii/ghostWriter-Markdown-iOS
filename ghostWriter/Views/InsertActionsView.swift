@@ -14,6 +14,8 @@ struct InsertActionsView: View {
     let onInsert: (MarkdownInsertionCommand) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @AccessibilityFocusState(for: .voiceOver) private var focusedCategory: InsertCategory?
+    @State private var categoryOrigin: InsertCategory?
     @State private var presentedCategory: InsertCategory?
     @State private var pendingCommand: MarkdownInsertionCommand?
 
@@ -56,9 +58,10 @@ struct InsertActionsView: View {
     ) -> some View {
         Button(title) {
             pendingCommand = nil
-
+            categoryOrigin = category
             presentedCategory = category
         }
+        .accessibilityFocused($focusedCategory, equals: category)
         .ghostRows()
     }
 
@@ -154,11 +157,13 @@ struct InsertActionsView: View {
     }
 
     private func finishCategoryPresentation() {
+        defer { categoryOrigin = nil }
         if let command = pendingCommand {
             pendingCommand = nil
             onInsert(command)
             dismiss()
-            return
+        } else if let categoryOrigin {
+            focusedCategory = categoryOrigin
         }
     }
 }

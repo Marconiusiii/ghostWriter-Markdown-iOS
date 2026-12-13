@@ -13,7 +13,13 @@ struct EditorFileActionsView: UIViewRepresentable {
     let onOpen: () -> Void
     let onSelect: (EditorFileCommand) -> Void
 
+    let onMenuReturn: () -> Void
+
+    // Only a dismissal that stays in the editor should return to this button.
+    // Commands opening another screen leave focus to that presentation.
+    @MainActor
     final class Coordinator {
+        var returnsToButton = false
         var view: EditorFileActionsView
 
         init(_ view: EditorFileActionsView) {
@@ -21,7 +27,31 @@ struct EditorFileActionsView: UIViewRepresentable {
         }
 
         func action(_ title: String, _ command: EditorFileCommand) -> UIAction {
-            UIAction(title: title) { [weak self] _ in self?.view.onSelect(command) }
+            UIAction(title: title) { [weak self] _ in
+                guard let self else { return }
+                switch command {
+                case .save, .inclusion: returnsToButton = true
+                default: returnsToButton = false
+                }
+                view.onSelect(command)
+            }
+        }
+    }
+
+    private final class MenuButton: UIButton {
+        var onMenuEnd: (() -> Void)?
+
+        override func contextMenuInteraction(
+            _ interaction: UIContextMenuInteraction,
+            willEndFor configuration: UIContextMenuConfiguration,
+            animator: UIContextMenuInteractionAnimating?
+        ) {
+            super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+            if let animator {
+                animator.addCompletion { [weak self] in self?.onMenuEnd?() }
+            } else {
+                onMenuEnd?()
+            }
         }
     }
 
@@ -38,10 +68,16 @@ struct EditorFileActionsView: UIViewRepresentable {
         appearance.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 12)
         appearance.preferredSymbolConfigurationForImage = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
         appearance.image = UIImage(systemName: "ellipsis.circle")
-        let button = UIButton(configuration: appearance)
+        let button = MenuButton(configuration: appearance)
+        button.onMenuEnd = { [weak coordinator = context.coordinator] in
+            guard let coordinator, coordinator.returnsToButton else { return }
+            coordinator.returnsToButton = false
+            coordinator.view.onMenuReturn()
+        }
         button.accessibilityLabel = String(localized: "File Actions")
         button.showsMenuAsPrimaryAction = true
         button.addAction(UIAction { [weak coordinator = context.coordinator] _ in
+            coordinator?.returnsToButton = true
             coordinator?.view.onOpen()
         }, for: .menuActionTriggered)
         button.menu = makeMenu(context.coordinator)

@@ -20,6 +20,12 @@ struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(SupportStore.self) private var supportStore
     @Environment(\.dismiss) private var dismiss
+    private enum Destination: Hashable {
+        case help, storage, verbosity, status, braille, story, credits, feedback, support(String)
+    }
+    @AccessibilityFocusState(for: .voiceOver) private var focusedSetting: Destination?
+    @State private var supportTrigger: String?
+    @State private var settingsPath: [Destination] = []
     @State private var showingHelp = false
     @State private var openingHelpManual = false
     @State private var showingWhyGhostWriter = false
@@ -76,7 +82,7 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settings
 
-        return NavigationStack {
+        return NavigationStack(path: $settingsPath) {
             Form {
                 Section {
                     NativeMenuPicker(
@@ -85,6 +91,7 @@ struct SettingsView: View {
                         options: DocumentStorageChoice.allCases,
                         optionLabel: \.label
                     )
+                    .accessibilityFocused($focusedSetting, equals: .storage)
                     if storage.activeDirectory == nil { Text(storage.statusDescription) }
                 } header: {
                     Text("Files").ghostHeading()
@@ -157,6 +164,7 @@ struct SettingsView: View {
 
                 Section {
                     Button("File List Verbosity") { showingFileListVerbosity = true }
+                        .accessibilityFocused($focusedSetting, equals: .verbosity)
                         .accessibilityHint("Changes the file list information")
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Editor Verbosity")
@@ -210,6 +218,7 @@ struct SettingsView: View {
                         Button("Customize Status Bar") {
                             showingStatusBarSettings = true
                         }
+                        .accessibilityFocused($focusedSetting, equals: .status)
                     }
                 } header: {
                     Text("Editor Status").ghostHeading()
@@ -225,9 +234,8 @@ struct SettingsView: View {
                 .ghostControlRows()
 
                 Section {
-                    NavigationLink("Set eBraille Defaults") {
-                        EBrailleMetadataSettingsView()
-                    }
+                    NavigationLink("Set eBraille Defaults", value: Destination.braille)
+                        .accessibilityFocused($focusedSetting, equals: .braille)
                 } header: {
                     Text("eBraille metadata").ghostHeading()
                 }
@@ -240,10 +248,12 @@ struct SettingsView: View {
                         showingWhyGhostWriter = true
                     }
                     .accessibilityHint("Opens the lore of ghostWriter")
+                    .accessibilityFocused($focusedSetting, equals: .story)
                     Button("Acknowledgements") {
                         showingAcknowledgements = true
                     }
                     .accessibilityHint("Opens software acknowledgements and licenses")
+                    .accessibilityFocused($focusedSetting, equals: .credits)
                     externalLink(
                         title: "ghostWriter on the web",
                         url: "https://marconius.com/fun/ghostWriter/"
@@ -253,6 +263,7 @@ struct SettingsView: View {
                         url: "https://marconius.com/gwPrivacy/"
                     )
                     Button("Send Feedback", action: sendFeedback)
+                        .accessibilityFocused($focusedSetting, equals: .feedback)
                         .accessibilityHint("Opens an in-app email with app and system information included")
                 } header: {
                     Text("About").ghostHeading()
@@ -264,11 +275,15 @@ struct SettingsView: View {
             }
             .textCase(nil)
             .ghostControlList()
+            .navigationDestination(for: Destination.self) { destination in
+                if destination == .braille { EBrailleMetadataSettingsView() }
+            }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Help") { showingHelp = true }
+                        .accessibilityFocused($focusedSetting, equals: .help)
                 }
                 .ghostToolbarItem()
                 ToolbarItem(placement: .cancellationAction) {
@@ -283,7 +298,10 @@ struct SettingsView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingSupportConfirmation) {
+        .onChange(of: settingsPath) { previous, current in
+            if current.isEmpty, previous.last == .braille { focusedSetting = .braille }
+        }
+        .sheet(isPresented: $showingSupportConfirmation, onDismiss: restoreSupportFocus) {
             if let supportConfirmation {
                 SupportConfirmationSheet(
                     confirmation: supportConfirmation
@@ -295,11 +313,13 @@ struct SettingsView: View {
                 openingHelpManual = false
                 onOpenHelpManual()
                 dismiss()
+            } else {
+                focusedSetting = .help
             }
         }) {
             HelpView(onOpenHelpManual: { openingHelpManual = true })
         }
-        .sheet(item: $requestedStorageLocation) { destination in
+        .sheet(item: $requestedStorageLocation, onDismiss: { focusedSetting = .storage }) { destination in
             ICloudMigrationView(
                 destination: destination,
                 onCompletion: {}
@@ -308,26 +328,29 @@ struct SettingsView: View {
             .environment(store)
             .environment(libraryMetadata)
         }
-        .sheet(isPresented: $showingWhyGhostWriter) {
+        .sheet(isPresented: $showingWhyGhostWriter, onDismiss: { focusedSetting = .story }) {
             WhyGhostWriterView()
                 .presentationDragIndicator(.hidden)
         }
-        .sheet(isPresented: $showingAcknowledgements) {
+        .sheet(isPresented: $showingAcknowledgements, onDismiss: { focusedSetting = .credits }) {
             AcknowledgementsView()
         }
-        .sheet(isPresented: $showingFileListVerbosity) {
+        .sheet(isPresented: $showingFileListVerbosity, onDismiss: { focusedSetting = .verbosity }) {
             FileListVerbosityView()
         }
-        .sheet(isPresented: $showingStatusBarSettings) {
+        .sheet(isPresented: $showingStatusBarSettings, onDismiss: { focusedSetting = .status }) {
             StatusBarSettingsView()
         }
-        .sheet(isPresented: $showingMailComposer) {
+        .sheet(isPresented: $showingMailComposer, onDismiss: { focusedSetting = .feedback }) {
             MailComposerView(
                 recipient: FeedbackMailDraft.recipient,
                 subject: FeedbackMailDraft.subject,
                 body: FeedbackMailDraft.currentBody,
                 onFinish: { _ in }
             )
+        }
+        .onChange(of: showingMailUnavailable) { _, presented in
+            if !presented { focusedSetting = .feedback }
         }
         .alert("Mail Is Not Available", isPresented: $showingMailUnavailable) {
             Button("Copy Email Address") {
@@ -367,6 +390,7 @@ struct SettingsView: View {
 
             ForEach(SupportStore.supportOptions) { option in
                 Button {
+                    supportTrigger = option.id
                     Task {
                         await supportStore.purchase(option)
                         if case .success(let thankYou) = supportStore.status {
@@ -380,6 +404,8 @@ struct SettingsView: View {
                         } else if let alert = supportAlertContent {
                             supportAlert = alert
                             showingSupportAlert = true
+                        } else {
+                            restoreSupportFocus()
                         }
                     }
                 } label: {
@@ -390,6 +416,7 @@ struct SettingsView: View {
                             .foregroundStyle(Color.ghostMuted)
                     }
                 }
+                .accessibilityFocused($focusedSetting, equals: .support(option.id))
                 .disabled(
                     !supportStore.isAvailable(option)
                         || supportStore.isPurchasing
@@ -404,7 +431,7 @@ struct SettingsView: View {
             isPresented: $showingSupportAlert,
             presenting: supportAlert
         ) { _ in
-            Button("Done") { }
+            Button("Done", action: restoreSupportFocus)
         } message: { alert in
             Text(alert.message)
         }
@@ -489,6 +516,12 @@ struct SettingsView: View {
                 requestedStorageLocation = location
             }
         )
+    }
+
+    private func restoreSupportFocus() {
+        guard let id = supportTrigger else { return }
+        supportTrigger = nil
+        focusedSetting = .support(id)
     }
 
     private func sendFeedback() {

@@ -5,12 +5,17 @@ struct HelpView: View {
     var onOpenHelpManual: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @Environment(DocumentStore.self) private var store
+    private enum Destination: Hashable {
+        case category(String), restore
+    }
+    @State private var categoryPath: [String] = []
+    @AccessibilityFocusState(for: .voiceOver) private var focusedTopic: Destination?
     @State private var restoringDocuments = false
     @State private var restorationResult: BundledDocumentRestoration.Result?
     @State private var confirmingRestoration = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $categoryPath) {
             List {
                 Button("ghostWriter Help Manual") {
                     onOpenHelpManual()
@@ -19,13 +24,12 @@ struct HelpView: View {
                 .accessibilityLabel("ghostWriter Help Manual")
                 .ghostControlRows()
                 ForEach(HelpCategory.all) { category in
-                    NavigationLink {
-                        HelpCategoryView(category: category)
-                    } label: {
+                    NavigationLink(value: category.id) {
                         Text(String(localized: String.LocalizationValue(category.title)))
                             .ghostHeading()
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
+                    .accessibilityFocused($focusedTopic, equals: .category(category.id))
                 }
                 .ghostControlRows()
                 Section("Helper Files") {
@@ -36,10 +40,16 @@ struct HelpView: View {
                     .listRowInsets(EdgeInsets())
                     .accessibilityHint("Restores Help and Welcome files to the Library")
                     .disabled(restoringDocuments)
+                    .accessibilityFocused($focusedTopic, equals: .restore)
                 }
                 .ghostControlRows()
             }
             .ghostControlList()
+            .navigationDestination(for: String.self) { id in
+                if let category = HelpCategory.all.first(where: { $0.id == id }) {
+                    HelpCategoryView(category: category)
+                }
+            }
             .alert("Restore Helper Files?", isPresented: $confirmingRestoration) {
                 Button("Restore") {
                     restoringDocuments = true
@@ -48,11 +58,11 @@ struct HelpView: View {
                         restoringDocuments = false
                     }
                 }
-                Button("Cancel", role: .cancel) { }
+                Button("Cancel", role: .cancel) { focusedTopic = .restore }
             } message: {
                 Text("Fresh copies of the Help and Welcome files will be added to your Library. Existing files and edits will be preserved.")
             }
-            .sheet(item: $restorationResult) { result in
+            .sheet(item: $restorationResult, onDismiss: { focusedTopic = .restore }) { result in
                 HelperFileResultView(result: result)
             }
             .navigationTitle("Help")
@@ -63,6 +73,9 @@ struct HelpView: View {
                 }
                 .ghostToolbarItem()
             }
+        }
+        .onChange(of: categoryPath) { previous, current in
+            if current.isEmpty, let id = previous.last { focusedTopic = .category(id) }
         }
     }
 }
