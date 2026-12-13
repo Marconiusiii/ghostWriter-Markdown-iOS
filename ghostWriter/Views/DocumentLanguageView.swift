@@ -67,6 +67,7 @@ struct DocumentLanguageView: View {
                     if selection == .custom {
                         LabeledContent("Language tag") {
                             TextField("", text: $customTag)
+                                .ghostField()
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .focused($customFieldFocused)
@@ -74,14 +75,19 @@ struct DocumentLanguageView: View {
                     }
                 } footer: {
                     Text("This setting describes the document, not the app interface. It is added to exports that support language metadata. Enter a BCP 47 tag, such as es-MX, for a language or regional form not listed.")
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 Section {
                     Button("Save", action: save)
+                        .ghostProminentButtonStyle()
                         .disabled(selection == .custom && normalizedCustomTag.isEmpty)
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("Document language")
             .navigationBarTitleDisplayMode(.inline)

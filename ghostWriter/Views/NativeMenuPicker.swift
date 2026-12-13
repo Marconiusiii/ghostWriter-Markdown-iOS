@@ -10,6 +10,7 @@ struct NativeMenuPicker<Selection: Hashable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
+                .foregroundStyle(Color.ghostText)
                 .accessibilityHidden(true)
             // The menu reports a single-line height even when its selection wraps.
             // Measure the current value with space for the menu indicator and insets.
@@ -25,9 +26,11 @@ struct NativeMenuPicker<Selection: Hashable>: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .tint(Color.ghostAccent)
                     .labelsHidden()
                     .frame(maxHeight: .infinity)
                 }
         }
+        .ghostRows()
     }
 }

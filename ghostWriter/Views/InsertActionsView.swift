@@ -33,12 +33,14 @@ struct InsertActionsView: View {
                 categoryButton("Table…", category: .table)
                 categoryButton("Blocks…", category: .blocks)
             }
+            .ghostScreen()
             .navigationTitle("Insert Actions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
         .sheet(item: $presentedCategory, onDismiss: finishCategoryPresentation) { category in
@@ -56,6 +58,7 @@ struct InsertActionsView: View {
 
             presentedCategory = category
         }
+        .ghostRows()
     }
 
     @ViewBuilder
@@ -197,13 +200,16 @@ private struct InsertChoiceView: View {
                     onChoose(choice.command)
                     dismiss()
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle(String(localized: String.LocalizationValue(title)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }
@@ -220,16 +226,21 @@ private struct FootnoteInsertionSheet: View {
                 VStack(alignment: .leading) {
                     Text("Footnote text").accessibilityHidden(true)
                     TextField("Footnote text", text: $text, axis: .vertical)
+                        .ghostField()
                         .lineLimit(2...10)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Footnote")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                .ghostToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Insert") { onInsert(text); dismiss() }
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                .ghostToolbarItem()
             }
         }
     }

@@ -20,6 +20,7 @@ struct TableInsertionView: View {
                 Section {
                     Text("Insert Table")
                         .font(.title)
+                        .foregroundStyle(Color.ghostAccent)
                         .accessibilityAddTraits(.isHeader)
 
                     Text(
@@ -27,6 +28,7 @@ struct TableInsertionView: View {
                         + "The first row will name the columns."
                     )
                 }
+                .ghostRows()
 
                 Section {
                     NativeMenuPicker(
@@ -43,18 +45,22 @@ struct TableInsertionView: View {
                         optionLabel: { String(localized: "\($0) rows") }
                     )
                 }
+                .ghostRows()
 
                 Section {
                     Button("Insert Table") {
                         onInsert(columns, rows)
                         dismiss()
                     }
+                    .ghostProminentButtonStyle()
 
                     Button("Cancel", role: .cancel) {
                         dismiss()
                     }
                 }
+                .ghostRows()
             }
+            .ghostScreen()
         }
     }
 }

@@ -31,16 +31,19 @@ struct MarkdownReferenceView: View {
                         }
                     } label: {
                         Text(section.title)
-                            .font(.headline)
+                            .ghostHeading()
                     }
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Markdown Reference")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }

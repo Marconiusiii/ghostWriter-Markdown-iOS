@@ -174,6 +174,7 @@ struct EditorView: View {
         renderWorkspace
         .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
         .background(Color.editorBackground)
+        .tint(Color.ghostAccent)
         .navigationBarHidden(true)
         .navigationBarBackButtonHidden(isHelpManual)
         .interactiveDismissDisabled(isHelpManual)
@@ -388,7 +389,7 @@ struct EditorView: View {
             } label: {
                 Label("Documents", systemImage: "chevron.left")
             }
-            .buttonStyle(.bordered)
+            .ghostSecondaryButtonStyle()
             .accessibilityLabel("Back")
             .keyboardShortcut(shortcut("w", modifiers: .command))
 
@@ -460,7 +461,7 @@ struct EditorView: View {
                 .labelStyle(.iconOnly)
                 .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(.bordered)
+        .ghostSecondaryButtonStyle()
         .accessibilityHint("Shows a list of document headings")
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
@@ -475,7 +476,7 @@ struct EditorView: View {
                 .labelStyle(.iconOnly)
                 .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(.bordered)
+        .ghostSecondaryButtonStyle()
         .accessibilityHint("Opens list of insertable Markdown elements")
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
@@ -495,18 +496,21 @@ struct EditorView: View {
             },
             onSelect: performFileCommand
         )
-        .frame(width: 44, height: 44)
+        .frame(width: 68, height: 58)
         .sheet(isPresented: $showingShare) {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in
                     Button(format.label) { sharingFormat = format }
+                        .ghostRows()
                 }
+                .ghostScreen()
                 .navigationTitle("Share")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Close") { showingShare = false }
                     }
+                    .ghostToolbarItem()
                 }
             }
             .sheet(item: $sharingFormat, onDismiss: finishSharePresentation) { format in
@@ -737,7 +741,7 @@ struct EditorView: View {
                             .font(.subheadline)
                             .accessibilityHidden(true)
                         TextField("", text: $jumpLineText)
-                            .textFieldStyle(.roundedBorder)
+                            .ghostField()
                             .keyboardType(.numberPad)
                             .focused($jumpLineFieldFocused)
                             .accessibilityLabel("Line number")
@@ -745,14 +749,18 @@ struct EditorView: View {
                     Text("Enter a line number from 1 through \(LineNavigation.lineCount(in: text)).")
                     if let jumpLineError { Text(jumpLineError.message) }
                     Button("Jump", action: jumpToLine)
+                        .ghostProminentButtonStyle()
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Jump to Line")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { showingJumpToLine = false }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { jumpLineFieldFocused = false }

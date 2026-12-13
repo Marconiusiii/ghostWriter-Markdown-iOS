@@ -48,7 +48,7 @@ struct WelcomeView: View {
                     Text("Continue to Library")
                         .frame(maxWidth: .infinity)
                 }
-                    .buttonStyle(.bordered)
+                    .ghostSecondaryButtonStyle()
                     .controlSize(.large)
             }
             .font(.body)
@@ -56,7 +56,7 @@ struct WelcomeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
         }
-        .background(Color.pageBackground)
+        .ghostScreen()
         .interactiveDismissDisabled()
     }
 }

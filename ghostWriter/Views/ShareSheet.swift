@@ -156,12 +156,14 @@ struct EditorShareView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(16)
+                    .ghostScreen()
                     .navigationTitle(copiesHTMLSource ? String(localized: "Copy Failed") : String(localized: "Share Failed"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Close", action: onClose)
                         }
+                        .ghostToolbarItem()
                     }
                 }
 
@@ -170,8 +172,11 @@ struct EditorShareView: View {
                     Form {
                         if format == .html { HTMLExportOptions(output: $htmlOutput, style: $htmlStyle) }
                         Toggle("Table of Contents", isOn: $includesTableOfContents)
+                            .ghostFilledControlTint()
+                            .ghostRows()
                         Section {
                             Button("Export and share…") { contentsConfirmed = true }
+                                .ghostProminentButtonStyle()
                             if format == .html {
                                 Button("Copy HTML Source") {
                                     copiesHTMLSource = true
@@ -180,7 +185,9 @@ struct EditorShareView: View {
                             }
                             Button("Cancel", role: .cancel, action: onClose)
                         }
+                        .ghostRows()
                     }
+                    .ghostScreen()
                     .navigationTitle(format == .html ? String(localized: "HTML export") : String(localized: "PDF export"))
                     .navigationBarTitleDisplayMode(.inline)
                 }
@@ -193,9 +200,12 @@ struct EditorShareView: View {
                                 settings.wordStylesheetFilename = wordStylesheet
                                 wordConfirmed = true
                             }
+                            .ghostProminentButtonStyle()
                             Button("Cancel", role: .cancel, action: onClose)
                         }
+                        .ghostRows()
                     }
+                    .ghostScreen()
                     .navigationTitle("Word export")
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear { wordStylesheet = settings.wordStylesheetFilename }
@@ -236,6 +246,7 @@ struct EditorShareView: View {
             } else {
                 ProgressView("Preparing \(format.label)…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .ghostScreen()
             }
         }
         .onAppear { if !contentsConfirmed { htmlStyle = initialHTMLStyle } }

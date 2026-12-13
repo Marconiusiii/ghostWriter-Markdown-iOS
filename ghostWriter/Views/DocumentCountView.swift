@@ -14,24 +14,30 @@ struct DocumentCountView: View {
         NavigationStack {
             List {
                 Section { Text(document.displayName) }
+                .ghostRows()
                 if let result {
                     Section {
                         LabeledContent("Words", value: result.words.formatted())
                         LabeledContent("Sentences", value: result.sentences.formatted())
                         LabeledContent("Characters", value: result.characters.formatted())
                     }
+                    .ghostRows()
                 } else if let failure {
                     Section("Unable to count document") { Text(failure) }
+                    .ghostRows()
                 } else {
                     ProgressView(status)
+                        .ghostRows()
                 }
             }
+            .ghostScreen()
             .navigationTitle("Word Count")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(finished ? "Done" : "Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
             .task(id: document.url) { await count() }
         }

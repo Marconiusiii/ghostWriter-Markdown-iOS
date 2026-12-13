@@ -54,6 +54,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(confirmation.title)
                         .font(.title2)
+                        .foregroundStyle(Color.ghostAccent)
                         .accessibilityAddTraits(.isHeader)
 
                     Text(confirmation.message)
@@ -62,11 +63,12 @@ struct SettingsView: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .ghostProminentButtonStyle()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
+            .ghostScreen()
         }
     }
 
@@ -86,6 +88,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Files")
                 }
+                .ghostRows()
 
                 Section {
                     NativeMenuPicker(
@@ -97,6 +100,7 @@ struct SettingsView: View {
                 } header: {
                     Text("App Launch")
                 }
+                .ghostRows()
 
                 Section {
                     NativeMenuPicker(
@@ -108,9 +112,11 @@ struct SettingsView: View {
                 } header: {
                     Text("New Documents")
                 }
+                .ghostRows()
 
                 Section {
                     Toggle("Use smart punctuation", isOn: $settings.usesSmartPunctuation)
+                        .ghostFilledControlTint()
                     NativeMenuPicker(
                         title: "Thematic separator",
                         selection: $settings.thematicSeparator,
@@ -121,6 +127,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Export")
                 }
+                .ghostRows()
 
                 Section("Editing") {
                     NativeMenuPicker(
@@ -143,6 +150,7 @@ struct SettingsView: View {
                         "Enables ghostWriter commands for a hardware keyboard"
                     )
                 }
+                .ghostRows()
 
                 Section("VoiceOver Settings") {
                     Button("File List Verbosity") { showingFileListVerbosity = true }
@@ -166,6 +174,7 @@ struct SettingsView: View {
                     Toggle("Heading Swipe Navigation", isOn: $settings.headingSwipeNavigationEnabled)
                         .ghostFilledControlTint()
                 }
+                .ghostRows()
 
                 Section("Appearance") {
                     NativeMenuPicker(
@@ -182,6 +191,7 @@ struct SettingsView: View {
                         optionLabel: \.label
                     )
                 }
+                .ghostRows()
 
                 Section {
                     Toggle("Status Bar", isOn: $settings.statusBarEnabled)
@@ -196,6 +206,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Editor Status")
                 }
+                .ghostRows()
 
                 Section {
                     Toggle("Render Sound", isOn: $settings.renderSoundEnabled)
@@ -203,6 +214,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sound")
                 }
+                .ghostRows()
 
                 Section {
                     NavigationLink("Set eBraille Defaults") {
@@ -211,6 +223,7 @@ struct SettingsView: View {
                 } header: {
                     Text("eBraille metadata")
                 }
+                .ghostRows()
 
                 supportSection
 
@@ -237,17 +250,22 @@ struct SettingsView: View {
                     Text("About")
                 } footer: {
                     Text(aboutFooter)
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Help") { showingHelp = true }
                 }
+                .ghostToolbarItem()
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
             .task {
                 if supportStore.products.count
@@ -328,7 +346,7 @@ struct SettingsView: View {
 
             if let statusText = supportStatusText {
                 Text(statusText)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.ghostMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -360,7 +378,7 @@ struct SettingsView: View {
                         Text(supportStore.displayName(for: option))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(supportPrice(for: option))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.ghostMuted)
                     }
                 }
                 .disabled(
@@ -369,6 +387,7 @@ struct SettingsView: View {
                 )
             }
         }
+        .ghostRows()
         .alert(
             supportAlert?.title ?? "",
             isPresented: $showingSupportAlert,
@@ -471,6 +490,7 @@ struct SettingsView: View {
 
     private func externalLink(title: String, url: String) -> some View {
         Link(title, destination: URL(string: url)!)
+            .tint(Color.ghostLink)
             .accessibilityAddTraits(.isLink)
             .accessibilityRemoveTraits(.isButton)
             .accessibilityHint("Opens in external browser")
@@ -507,18 +527,22 @@ private struct StatusBarSettingsView: View {
                     )
                     .ghostFilledControlTint()
                 }
+                .ghostRows()
 
                 Section("Sample Status") {
                     Text(sampleStatus)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Customize Status Bar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }
@@ -554,17 +578,22 @@ private struct FileListVerbosityView: View {
             Form {
                 Toggle("Creation Dates", isOn: $settings.fileListShowsCreationDates)
                     .ghostFilledControlTint()
+                    .ghostRows()
                 Toggle("Modified Dates", isOn: $settings.fileListShowsModifiedDates)
                     .ghostFilledControlTint()
+                    .ghostRows()
                 Toggle("Compilation Status", isOn: $settings.fileListShowsCompilationStatus)
                     .ghostFilledControlTint()
+                    .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("File List Verbosity")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }

@@ -19,14 +19,19 @@ struct DocumentBaseStyleView: View {
                     options: [.standard, .ghostWriter, .none],
                     optionLabel: \.label
                 )
+                .ghostRows()
                 Button("Save") { onSave(selection) }
+                    .ghostProminentButtonStyle()
+                    .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Base style")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }

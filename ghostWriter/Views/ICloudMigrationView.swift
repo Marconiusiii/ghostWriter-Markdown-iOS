@@ -36,31 +36,38 @@ struct ICloudMigrationView: View {
                     )
                     LabeledContent("New", value: destination.label)
                 }
+                .ghostRows()
 
                 Section {
                     Text(explanation)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .ghostRows()
 
                 if isMigrating {
                     Section {
                         ProgressView("Moving and verifying documents")
                     }
+                    .ghostRows()
                 }
 
                 if let errorMessage {
                     Section("Could Not Change Storage") {
                         Text(errorMessage)
                     }
+                    .ghostRows()
                 }
 
                 Section {
                     Button(actionLabel) {
                         beginMigration()
                     }
+                    .ghostProminentButtonStyle()
                     .disabled(isMigrating)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Change Document Storage")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -68,6 +75,7 @@ struct ICloudMigrationView: View {
                     Button("Cancel") { dismiss() }
                         .disabled(isMigrating)
                 }
+                .ghostToolbarItem()
             }
         }
         .interactiveDismissDisabled(isMigrating)

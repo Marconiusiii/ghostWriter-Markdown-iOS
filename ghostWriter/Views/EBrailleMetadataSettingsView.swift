@@ -52,10 +52,12 @@ struct EBrailleMetadataSettingsView: View {
                 NativeMenuPicker(title: "Preferred braille code", selection: $settings.eBrailleGrade,
                                  options: BrailleGrade.allCases, optionLabel: \.displayName)
             }
+            .ghostRows()
 
             Section {
                 LabeledContent("Author") {
                     TextField("", text: $settings.eBrailleCreator)
+                        .ghostField()
                         .focused($focusedField, equals: .creator)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -64,6 +66,7 @@ struct EBrailleMetadataSettingsView: View {
 
                 LabeledContent("Produced by") {
                     TextField("", text: $settings.eBrailleTranscriber)
+                        .ghostField()
                         .focused($focusedField, equals: .transcriber)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -72,6 +75,7 @@ struct EBrailleMetadataSettingsView: View {
 
                 LabeledContent("Copyright date") {
                     TextField("", text: $settings.eBrailleCopyrightDate)
+                        .ghostField()
                         .focused($focusedField, equals: .copyrightDate)
                         .keyboardType(.numbersAndPunctuation)
                         .autocorrectionDisabled()
@@ -85,11 +89,14 @@ struct EBrailleMetadataSettingsView: View {
                 .ghostFilledControlTint()
             } footer: {
                 Text(copyrightNote)
+                    .foregroundStyle(Color.ghostMuted)
             }
+            .ghostRows()
 
             Section {
                 LabeledContent("Source work") {
                     TextField("", text: $settings.eBrailleSource)
+                        .ghostField()
                         .focused($focusedField, equals: .source)
                         .autocorrectionDisabled()
                         .multilineTextAlignment(fieldAlignment)
@@ -97,6 +104,7 @@ struct EBrailleMetadataSettingsView: View {
 
                 LabeledContent("Publisher") {
                     TextField("", text: $settings.eBraillePublisher)
+                        .ghostField()
                         .focused($focusedField, equals: .publisher)
                         .textInputAutocapitalization(.words)
                         .multilineTextAlignment(fieldAlignment)
@@ -104,12 +112,14 @@ struct EBrailleMetadataSettingsView: View {
 
                 LabeledContent("Rights") {
                     TextField("", text: $settings.eBrailleRights)
+                        .ghostField()
                         .focused($focusedField, equals: .rights)
                         .multilineTextAlignment(fieldAlignment)
                 }
 
                 LabeledContent("Subject") {
                     TextField("", text: $settings.eBrailleSubject)
+                        .ghostField()
                         .focused($focusedField, equals: .subject)
                         .multilineTextAlignment(fieldAlignment)
                 }
@@ -120,6 +130,7 @@ struct EBrailleMetadataSettingsView: View {
                         text: $settings.eBrailleDescription,
                         axis: .vertical
                     )
+                    .ghostField()
                     .focused($focusedField, equals: .description)
                     .lineLimit(1...4)
                     .multilineTextAlignment(fieldAlignment)
@@ -127,11 +138,14 @@ struct EBrailleMetadataSettingsView: View {
 
                 LabeledContent("Education level") {
                     TextField("", text: $settings.eBrailleEducationLevel)
+                        .ghostField()
                         .focused($focusedField, equals: .educationLevel)
                         .multilineTextAlignment(fieldAlignment)
                 }
             }
+            .ghostRows()
         }
+        .ghostScreen()
         .labeledContentStyle(ReflowingLabeledContentStyle())
         .navigationTitle("eBraille metadata")
         .navigationBarTitleDisplayMode(.inline)

@@ -16,15 +16,19 @@ struct RenameItemView: View {
                         .font(.subheadline)
                         .accessibilityHidden(true)
                     TextField("", text: $name)
-                        .textFieldStyle(.roundedBorder)
+                        .ghostField()
                         .focused($nameFieldFocused)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.words)
                         .accessibilityLabel(fieldLabel)
                 }
+                .ghostRows()
                 Button("Rename", action: onRename)
+                    .ghostProminentButtonStyle()
+                    .ghostRows()
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .ghostScreen()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { nameFieldFocused = true }
@@ -32,6 +36,7 @@ struct RenameItemView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: onCancel)
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { nameFieldFocused = false }

@@ -39,13 +39,14 @@ struct WhyGhostWriterView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
             }
-            .background(Color.pageBackground)
+            .ghostScreen()
             .navigationTitle("Why ghostWriter?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }
@@ -55,6 +56,7 @@ struct WhyGhostWriterView: View {
         destination: String
     ) -> some View {
         Link(title, destination: URL(string: destination)!)
+            .tint(Color.ghostLink)
             .accessibilityAddTraits(.isLink)
             .accessibilityRemoveTraits(.isButton)
             .accessibilityHint("Opens in external browser")

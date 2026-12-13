@@ -49,6 +49,7 @@ struct RenderedHTMLView: View {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Back") { dismiss() }
                         }
+                        .ghostToolbarItem()
                     }
             }
         }
@@ -60,6 +61,7 @@ struct RenderedHTMLView: View {
             baseURL: documentURL?.deletingLastPathComponent()
         )
         .ignoresSafeArea(edges: .bottom)
+        .ghostScreen()
         .navigationTitle("Rendered")
         .navigationBarTitleDisplayMode(.inline)
     }

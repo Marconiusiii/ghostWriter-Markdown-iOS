@@ -33,7 +33,7 @@ struct NewDocumentView: View {
                             .accessibilityHidden(true)
 
                         TextField("", text: $name)
-                            .textFieldStyle(.roundedBorder)
+                            .ghostField()
                             .focused($nameFieldFocused)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.words)
@@ -48,13 +48,18 @@ struct NewDocumentView: View {
                     }
                 } footer: {
                     Text("The .md filename extension is added automatically.")
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 Section {
                     Button("Create", action: create)
+                        .ghostProminentButtonStyle()
                         .disabled(!validation.isValid)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("New Document")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { nameFieldFocused = true }
@@ -62,6 +67,7 @@ struct NewDocumentView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { nameFieldFocused = false }

@@ -28,7 +28,13 @@ struct EditorFileActionsView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UIButton {
-        var appearance = UIButton.Configuration.gray()
+        var appearance = UIButton.Configuration.filled()
+        appearance.baseBackgroundColor = UIColor(resource: .accentSoft)
+        appearance.baseForegroundColor = UIColor(resource: .ghostAccent)
+        appearance.cornerStyle = .capsule
+        appearance.background.strokeColor = UIColor(resource: .ghostBorder)
+        appearance.background.strokeWidth = 1
+        appearance.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .body)
         appearance.image = UIImage(systemName: "ellipsis.circle")
         let button = UIButton(configuration: appearance)
         button.accessibilityLabel = String(localized: "File Actions")

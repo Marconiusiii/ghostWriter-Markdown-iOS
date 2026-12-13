@@ -9,19 +9,23 @@ struct AcknowledgementsView: View {
                 Section("Spanish translation") {
                     Text("Thank you to Jose María Ortiz and Mónica Montes for helping with the Spanish translation.")
                 }
+                .ghostRows()
 
                 Section("German and Swiss German translations") {
                     Text("Thank you to Jonas Pauchard for helping with the German and Swiss German translations.")
                 }
+                .ghostRows()
 
                 Section("ZIPFoundation") {
                     Link(
                         "Project website",
                         destination: URL(string: "https://github.com/weichsel/ZIPFoundation")!
                     )
+                    .tint(Color.ghostLink)
                     Text(license(named: "ZIPFoundation", fallback: zipFoundationFallback))
                         .textSelection(.enabled)
                 }
+                .ghostRows()
 
                 Section("liblouis") {
                     Text("Braille translation for eBraille and Braille Ready Format export. Version 3.39.0, built from the upstream release source for iOS.")
@@ -29,18 +33,22 @@ struct AcknowledgementsView: View {
                         "Project website",
                         destination: URL(string: "https://github.com/liblouis/liblouis")!
                     )
+                    .tint(Color.ghostLink)
                     Text("liblouis is free software licensed under the GNU Lesser General Public License, version 2.1 or later. The project website provides the corresponding upstream source. Distribution of an app that statically links this library may require additional materials or permissions; this acknowledgement is not a claim that every distribution obligation is satisfied.")
                         .textSelection(.enabled)
                     Text(license(named: "liblouis", fallback: liblouisFallback))
                         .textSelection(.enabled)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Acknowledgements")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }

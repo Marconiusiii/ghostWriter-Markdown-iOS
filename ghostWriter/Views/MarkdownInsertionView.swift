@@ -55,24 +55,31 @@ struct ImageAttachmentInsertionView: View {
             Form {
                 Section {
                     Toggle("Decorative image", isOn: $isDecorative)
+                        .ghostFilledControlTint()
                     LabeledContent("Alternative text") {
                         TextField("", text: $alternativeText, axis: .vertical)
+                            .ghostField()
                             .focused($alternativeTextFocused)
                             .disabled(isDecorative)
                     }
                 }
+                .ghostRows()
 
                 Section {
                     sourcePicker
                 }
+                .ghostRows()
 
                 Section {
                     Button(isImporting ? "Attaching…" : "Attach and insert") {
                         attachAndInsert()
                     }
+                    .ghostProminentButtonStyle()
                     .disabled(!canInsert || isImporting)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle(source.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -80,6 +87,7 @@ struct ImageAttachmentInsertionView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { alternativeTextFocused = false }
@@ -215,11 +223,14 @@ struct TactileGraphicInsertionView: View {
                 Section {
                     LabeledContent("Description") {
                         TextField("", text: $descriptionText, axis: .vertical)
+                            .ghostField()
                             .focused($descriptionFocused)
                     }
                 } footer: {
                     Text("Briefly identify the tactile graphic and the information it presents. This description is used when the graphic cannot be displayed.")
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 Section {
                     LabeledContent("File", value: selectedFile?.lastPathComponent ?? String(localized: "None selected"))
@@ -228,19 +239,25 @@ struct TactileGraphicInsertionView: View {
                     }
                 } footer: {
                     Text("Choose an SVG, PNG, or JPG file that was prepared for tactile presentation.")
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 Section {
                     Button(isImporting ? "Attaching…" : "Attach and insert", action: insert)
+                        .ghostProminentButtonStyle()
                         .disabled(!canInsert || isImporting)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Tactile Graphic")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { descriptionFocused = false }
@@ -358,12 +375,14 @@ struct MarkdownInsertionView: View {
                     // fields themselves pass no label of their own.
                     LabeledContent(descriptiveTextLabel) {
                         TextField("", text: $descriptiveText, axis: .vertical)
+                            .ghostField()
                             .focused($focusedField, equals: .descriptiveText)
                             .multilineTextAlignment(fieldAlignment)
                     }
 
                     LabeledContent("Address") {
                         TextField("", text: $address)
+                            .ghostField()
                             .focused($focusedField, equals: .address)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -374,13 +393,18 @@ struct MarkdownInsertionView: View {
                     }
                 } footer: {
                     Text(instructions)
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 Section {
                     Button("Insert", action: insert)
+                        .ghostProminentButtonStyle()
                         .disabled(!canInsert)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle(kind.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -388,6 +412,7 @@ struct MarkdownInsertionView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") {

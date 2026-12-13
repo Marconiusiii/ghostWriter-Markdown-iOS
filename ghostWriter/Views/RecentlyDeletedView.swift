@@ -28,7 +28,7 @@ struct RecentlyDeletedView: View {
                 // Back comes first in both code and screen order, so it is the
                 // first thing reached when swiping into the screen.
                 Button("Back") { dismiss() }
-                    .buttonStyle(.bordered)
+                    .ghostSecondaryButtonStyle()
 
                 Text("Recently Deleted")
                     .font(.title.bold())
@@ -70,7 +70,7 @@ struct RecentlyDeletedView: View {
                 maxHeight: .infinity,
                 alignment: .topLeading
             )
-            .background(Color.pageBackground)
+            .ghostScreen()
         .onAppear {
             store.refresh()
             rebuildDeletedItems()

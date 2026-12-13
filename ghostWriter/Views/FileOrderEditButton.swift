@@ -8,6 +8,8 @@ struct FileOrderEditButton: View {
         Button(editMode.isEditing ? "Done Editing" : "Edit") {
             editMode = editMode.isEditing ? .inactive : .active
         }
+        .tint(Color.ghostAccent)
+        .ghostRows()
         .accessibilityLabel(editMode.isEditing ? "Done Editing" : "Edit Document Order")
         .accessibilityInputLabels(editMode.isEditing
             ? ["Done Editing", "Done"]

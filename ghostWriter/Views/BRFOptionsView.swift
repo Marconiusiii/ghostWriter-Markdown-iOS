@@ -72,12 +72,15 @@ struct BRFOptionsView: View {
                     NativeMenuPicker(title: "Braille code", selection: $grade,
                                      options: BrailleGrade.allCases, optionLabel: \.displayName)
                 }
+                .ghostRows()
 
                 Section {
                     BRFPurposePicker(selection: $outputPurpose)
                 } footer: {
                     Text("Embossed pages use the selected number of cells and lines. Paper and margins are set in your embossing software.")
+                        .foregroundStyle(Color.ghostMuted)
                 }
+                .ghostRows()
 
                 if outputPurpose == .embossedPages {
                     Section {
@@ -85,9 +88,12 @@ struct BRFOptionsView: View {
                             "Include braille page numbers",
                             isOn: $includeBraillePageNumbers
                         )
+                        .ghostFilledControlTint()
                     } footer: {
                         Text("Page numbers appear at the bottom right.")
+                            .foregroundStyle(Color.ghostMuted)
                     }
+                    .ghostRows()
                 }
 
                 Section {
@@ -98,6 +104,7 @@ struct BRFOptionsView: View {
                         optionLabel: \.label
                     )
                 }
+                .ghostRows()
 
                 if layout == .custom {
                     Section {
@@ -109,17 +116,23 @@ struct BRFOptionsView: View {
                     } footer: {
                         if outputPurpose == .brailleDisplay {
                             Text("Match these dimensions to your braille display.")
+                                .foregroundStyle(Color.ghostMuted)
                         } else {
                             Text("Match the cells per line and lines per page to the layout selected in your embossing software.")
+                                .foregroundStyle(Color.ghostMuted)
                         }
                     }
+                    .ghostRows()
                 }
 
                 Section {
                     Button("Export and share…", action: export)
+                        .ghostProminentButtonStyle()
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .navigationTitle("Braille Ready Format")
             .navigationBarTitleDisplayMode(.inline)
         }

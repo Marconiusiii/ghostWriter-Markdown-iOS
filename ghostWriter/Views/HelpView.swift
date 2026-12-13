@@ -16,23 +16,29 @@ struct HelpView: View {
                     onOpenHelpManual()
                     dismiss()
                 }
-                    .accessibilityLabel("ghostWriter Help Manual")
+                .accessibilityLabel("ghostWriter Help Manual")
+                .ghostRows()
                 ForEach(HelpCategory.all) { category in
                     NavigationLink {
                         HelpCategoryView(category: category)
                     } label: {
                         Text(String(localized: String.LocalizationValue(category.title)))
+                            .ghostHeading()
+                            .padding(.vertical, 4)
                     }
                 }
+                .ghostRows()
                 Section("Helper Files") {
                     Button("Restore Helper Files") {
                         confirmingRestoration = true
                     }
-                    .buttonStyle(.borderedProminent)
+                    .ghostProminentButtonStyle()
                     .accessibilityHint("Restores Help and Welcome files to the Library")
                     .disabled(restoringDocuments)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .alert("Restore Helper Files?", isPresented: $confirmingRestoration) {
                 Button("Restore") {
                     restoringDocuments = true
@@ -54,6 +60,7 @@ struct HelpView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }
@@ -73,6 +80,7 @@ private struct HelperFileResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(heading)
                     .font(.title2.bold())
+                    .foregroundStyle(Color.ghostAccent)
                     .accessibilityAddTraits(.isHeader)
                 if !result.added.isEmpty {
                     Text("The following files were added to your Library.")
@@ -84,11 +92,12 @@ private struct HelperFileResultView: View {
                     Text(error)
                 }
                 Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
+                    .ghostProminentButtonStyle()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+        .ghostScreen()
     }
 }
 
@@ -99,15 +108,18 @@ private struct HelpCategoryView: View {
         List(category.topics) { topic in
             if category.topics.count == 1 {
                 topicContent(topic)
+                    .ghostRows()
             } else {
                 DisclosureGroup {
                     topicContent(topic)
                 } label: {
                     Text(String(localized: String.LocalizationValue(topic.title)))
-                        .font(.headline)
+                        .ghostHeading()
                 }
+                .ghostRows()
             }
         }
+        .ghostScreen()
         .navigationTitle(String(localized: String.LocalizationValue(category.title)))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -136,12 +148,13 @@ private struct HelpCategoryView: View {
                                 UIPasteboard.general.string = WordExportHelp.example
                                 UIAccessibility.post(notification: .announcement, argument: String(localized: "JSON copied to clipboard."))
                             }
+                            .ghostSecondaryButtonStyle()
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
                     Text(String(localized: String.LocalizationValue(subtopic.title)))
-                        .font(.headline)
+                        .ghostHeading()
                 }
             }
         }

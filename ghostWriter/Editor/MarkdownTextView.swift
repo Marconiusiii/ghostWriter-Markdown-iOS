@@ -112,6 +112,15 @@ struct MarkdownTextView: UIViewControllerRepresentable {
     /// input accessory, which means it appears for every input mode.
     private func makeAccessoryToolbar(coordinator: EditorCoordinator) -> UIToolbar {
         let toolbar = UIToolbar()
+        let appearance = UIToolbarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = UIColor(resource: .panelBackground)
+        appearance.shadowColor = UIColor(resource: .ghostBorder)
+        toolbar.standardAppearance = appearance
+        toolbar.scrollEdgeAppearance = appearance
+        toolbar.compactAppearance = appearance
+        toolbar.compactScrollEdgeAppearance = appearance
+        toolbar.tintColor = UIColor(resource: .ghostAccent)
         toolbar.sizeToFit()
 
         let outdent = UIBarButtonItem(
@@ -144,6 +153,11 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         )
         dismiss.accessibilityLabel = "Dismiss keyboard"
 
+        if #available(iOS 26, *) {
+            for item in [outdent, indent, dismiss] {
+                item.hidesSharedBackground = true
+            }
+        }
         toolbar.items = [outdent, indent, flexible, dismiss]
         return toolbar
     }

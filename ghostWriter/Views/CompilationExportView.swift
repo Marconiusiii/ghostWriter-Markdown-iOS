@@ -33,7 +33,7 @@ struct CompilationExportView: View {
                             .font(.subheadline)
                             .accessibilityHidden(true)
                         TextField("", text: $title)
-                            .textFieldStyle(.roundedBorder)
+                            .ghostField()
                             .focused($focusedField, equals: .outputName)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.words)
@@ -46,6 +46,7 @@ struct CompilationExportView: View {
                         optionLabel: \.label
                     )
                 }
+                .ghostRows()
                 .disabled(exporting)
                 CompilationFormatOptions(options: $options, focusedField: $focusedField)
                     .disabled(exporting)
@@ -62,6 +63,7 @@ struct CompilationExportView: View {
                         isEditing: editMode.isEditing
                     )
                 }
+                .ghostRows()
                 .disabled(exporting)
                 Section {
                     if exporting {
@@ -77,13 +79,16 @@ struct CompilationExportView: View {
                         }
                     }
                     Button("Export and share…") { export() }
+                        .ghostProminentButtonStyle()
                         .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting || (options.format == .eBraille && options.eBraille.validationMessage != nil))
                     if options.format == .html {
                         Button("Copy HTML Source") { export(copyHTMLSource: true) }
                             .disabled(includedDocuments.isEmpty || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exporting)
                     }
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .environment(\.editMode, $editMode)
             .navigationTitle("Export Compilation")
             .navigationBarTitleDisplayMode(.inline)
@@ -91,6 +96,7 @@ struct CompilationExportView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { exportTask?.cancel(); dismiss() }
                 }
+                .ghostToolbarItem()
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Dismiss") { focusedField = nil }
@@ -209,6 +215,7 @@ private struct CompilationRows: View {
             if entry.item.isFolder {
                 if !isEditing {
                     Toggle("\(entry.item.displayName) Folder", isOn: $entry.isIncluded)
+                        .ghostFilledControlTint()
                         .accessibilityHint(entry.isIncluded ? "Double-tap to exclude" : "Double-tap to include")
                         .disabled(!parentIncluded)
                 }
@@ -234,6 +241,7 @@ private struct CompilationRows: View {
                     .moveDisabled(items.count < 2)
             } else {
                 Toggle(entry.item.displayName, isOn: $entry.isIncluded)
+                    .ghostFilledControlTint()
                     .accessibilityHint(entry.isIncluded ? "Double-tap to exclude" : "Double-tap to include")
                     .disabled(!parentIncluded)
             }

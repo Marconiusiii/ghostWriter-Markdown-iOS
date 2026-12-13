@@ -49,3 +49,10 @@
 * Don't go heavy into technical jargon, and explain it wherever needed to help boost overall development vocabulary.
 * When providing written code or code edits, always provide a plain-language commit message in a paragraph that can be easily copied, no need for putting it into a list element. Just a good, concise paragraph that works for a commit message.
 **
+
+## Visual design and low-vision accessibility
+
+- Apply ghostWriter's shared theme to every new or modified screen, sheet, row, link, button, and control. Use the Library and editor as the visual reference. Reuse the asset catalog, GhostWriterTheme and AccessibleControlStyles. Keep native controls, navigation, focus, roles, and destructive actions.
+- Use opaque page and panel surfaces behind text and controls. Minimize Liquid Glass and translucency through supported platform styling. Honor Reduce Transparency, Increase Contrast, and Dynamic Type. Use ControlFill with white for prominent actions and GhostAccent for unfilled actions.
+- Verify authored contrast in light and dark appearances, including increased contrast. Require at least 4.5:1 for ordinary text and 3:1 for meaningful control boundaries and large text.
+- Include visual review in interface work. With authorization, inspect rendered iPhone and iPad layouts, including accessibility text sizes and reduced transparency. Check wrapping, clipping, enabled and disabled states, and consistency across presentations. Perform the visual review yourself. Report coverage and distinguish simulator evidence from physical VoiceOver testing.

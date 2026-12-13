@@ -114,7 +114,7 @@ struct LibraryView: View {
         NavigationStack(path: $documentPath) {
             List {
                 header
-                if isImporting { ProgressView("Importing documents…") }
+                if isImporting { ProgressView("Importing documents…").ghostRows() }
                 documentArea
                 if currentFolderURL == nil,
                    !store.documents.contains(where: { $0.url.standardizedFileURL == HelpManualDocument.libraryURL(in: store.directory).standardizedFileURL }),
@@ -122,6 +122,7 @@ struct LibraryView: View {
                     Button("ghostWriter Help Manual") { openHelpManualFromLibrary() }
                         .disabled(preparingHelpManual)
                         .accessibilityLabel("ghostWriter Help Manual")
+                        .ghostRows()
                 }
                 if canReorder || libraryEditMode.isEditing {
                     FileOrderEditButton(editMode: $libraryEditMode)
@@ -130,8 +131,7 @@ struct LibraryView: View {
             }
             .environment(\.editMode, $libraryEditMode)
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(Color.pageBackground)
+            .ghostScreen()
             // The heading below is the screen's title, so the bar is hidden
             // rather than duplicating it above the content.
             .navigationBarHidden(true)
@@ -173,8 +173,14 @@ struct LibraryView: View {
                         set: { libraryMetadata.setCreationMode($0, in: folder.url) }
                     ))
                 }
+                .ghostScreen()
                 .navigationTitle("New document settings")
-                .toolbar { Button("Done") { creationSettingsFolder = nil } }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { creationSettingsFolder = nil }
+                    }
+                    .ghostToolbarItem()
+                }
             }
         }
         .sheet(item: $countFolder) { folder in FolderCountView(folder: folder) }
@@ -381,7 +387,7 @@ struct LibraryView: View {
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
                 .fixedSize()
                 .keyboardShortcut(shortcut(",", modifiers: .command))
             }
@@ -409,7 +415,7 @@ struct LibraryView: View {
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
@@ -421,7 +427,7 @@ struct LibraryView: View {
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
@@ -434,14 +440,24 @@ struct LibraryView: View {
             Button {
                 showingRecentlyDeleted = true
             } label: {
-                HStack {
-                    Label("Recently Deleted", systemImage: "trash")
-                    Spacer()
-                    Text("\(store.recentlyDeletedItems.count)")
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(spacing: 4) {
+                            Text("Recently Deleted")
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("\(store.recentlyDeletedItems.count)")
+                        }
+                    } else {
+                        HStack {
+                            Label("Recently Deleted", systemImage: "trash")
+                            Spacer()
+                            Text("\(store.recentlyDeletedItems.count)")
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .ghostSecondaryButtonStyle()
             .controlSize(.large)
             .disabled(!store.storageAvailable)
             .accessibilityLabel(
@@ -499,7 +515,7 @@ struct LibraryView: View {
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down")
         }
-        .buttonStyle(.bordered)
+        .ghostSecondaryButtonStyle()
         .accessibilityValue(currentSort.spokenDescription)
     }
 
@@ -550,7 +566,7 @@ struct LibraryView: View {
                 } label: {
                     Label("Clear Search", systemImage: "xmark.circle.fill")
                 }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
                 .accessibilityHint("Clears the search and shows all items")
             }
         }
@@ -632,7 +648,7 @@ struct LibraryView: View {
                 Button("Back to \(parentFolderName)") {
                     navigateBack()
                 }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
             }
 
             sortMenu
@@ -674,17 +690,17 @@ struct LibraryView: View {
             ForEach(libraryPresentation.folders) { presentation in
                 libraryFolderRow(presentation)
                 .listRowInsets(
-                    EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+                    EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
                 )
-                .listRowBackground(Color.clear)
+                .ghostRows()
             }
 
             ForEach(libraryPresentation.documents) { presentation in
                 libraryDocumentRow(presentation)
                 .listRowInsets(
-                    EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+                    EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
                 )
-                .listRowBackground(Color.clear)
+                .ghostRows()
             }
         }
     }
@@ -724,8 +740,8 @@ struct LibraryView: View {
                 }
             }
             .moveDisabled(!canReorder)
-            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .ghostRows()
         }
         .onMove { offsets, destination in
             guard canReorder else { return }

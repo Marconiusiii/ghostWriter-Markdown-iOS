@@ -19,6 +19,7 @@ struct FolderCountView: View {
         NavigationStack {
             List {
                 Section { Text(folder.displayName) }
+                .ghostRows()
                 if finished {
                     Section {
                         LabeledContent("Words", value: words.formatted())
@@ -29,25 +30,30 @@ struct FolderCountView: View {
                     } header: {
                         if !failures.isEmpty { Text("Partial total") }
                     }
+                    .ghostRows()
                 } else {
                     ProgressView(value: Double(processed), total: Double(max(1, total))) {
                         Text(status)
                     } currentValueLabel: {
                         Text("\(processed) of \(total) documents processed")
                     }
+                    .ghostRows()
                 }
                 if !failures.isEmpty {
                     Section("Files not counted") {
                         ForEach(failures, id: \.self) { Text($0) }
                     }
+                    .ghostRows()
                 }
             }
+            .ghostScreen()
             .navigationTitle("Total Word Count")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(finished ? "Done" : "Cancel") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
             .task { await count() }
         }

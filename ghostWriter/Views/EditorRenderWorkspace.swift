@@ -70,6 +70,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding()
+                    .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
                                      webViewStorage: webViewStorage)
@@ -129,13 +130,16 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     HStack {
                         if splitEnabled {
                             Button("Return to Split View") { showingExpandedPreview = false }
+                                .ghostSecondaryButtonStyle()
                         } else {
                             Button("Back") { showingExpandedPreview = false }
+                                .ghostSecondaryButtonStyle()
                         }
                         Spacer()
-                        Text("Rendered").accessibilityAddTraits(.isHeader)
+                        Text("Rendered").ghostHeading().accessibilityAddTraits(.isHeader)
                     }
                     .padding()
+                    .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
                                      webViewStorage: webViewStorage)
@@ -146,11 +150,12 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var previewHeading: some View {
-        Text("Rendered").accessibilityAddTraits(.isHeader)
+        Text("Rendered").ghostHeading().accessibilityAddTraits(.isHeader)
     }
 
     private var expandButton: some View {
         Button("Expand", systemImage: "arrow.up.left.and.arrow.down.right", action: expandPreview)
+            .ghostSecondaryButtonStyle()
     }
 
     private func expandPreview() {
@@ -161,5 +166,6 @@ struct EditorRenderWorkspace<Editor: View>: View {
 
     private var closeButton: some View {
         Button("Close Preview") { snapshot = nil }
+            .ghostSecondaryButtonStyle()
     }
 }

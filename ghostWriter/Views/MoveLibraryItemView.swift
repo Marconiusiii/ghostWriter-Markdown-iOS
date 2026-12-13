@@ -13,6 +13,7 @@ struct MoveLibraryItemView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Move \(itemName)")
                 .font(.title.bold())
+                .foregroundStyle(Color.ghostAccent)
                 .accessibilityAddTraits(.isHeader)
 
             List {
@@ -20,6 +21,7 @@ struct MoveLibraryItemView: View {
                     onMove(rootDirectory)
                     dismiss()
                 }
+                .ghostRows()
                 .disabled(excludedURLs.contains(rootDirectory.standardizedFileURL))
 
                 ForEach(validFolders) { folder in
@@ -30,14 +32,16 @@ struct MoveLibraryItemView: View {
                         Label(relativeName(for: folder.url), systemImage: "folder")
                     }
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .listStyle(.plain)
 
             Button("Cancel") { dismiss() }
-                .buttonStyle(.bordered)
+                .ghostSecondaryButtonStyle()
         }
         .padding(16)
-        .background(Color.pageBackground)
+        .ghostScreen()
     }
 
     private var validFolders: [LibraryFolder] {

@@ -123,6 +123,7 @@ struct EBrailleOptionsView: View {
 
                     LabeledContent("Author") {
                         TextField("", text: $creator)
+                            .ghostField()
                             .focused($focusedField, equals: .creator)
                             .textInputAutocapitalization(.words)
                             .autocorrectionDisabled()
@@ -134,6 +135,7 @@ struct EBrailleOptionsView: View {
 
                     LabeledContent("Produced by") {
                         TextField("", text: $transcriber)
+                            .ghostField()
                             .focused($focusedField, equals: .transcriber)
                             .textInputAutocapitalization(.words)
                             .autocorrectionDisabled()
@@ -145,6 +147,7 @@ struct EBrailleOptionsView: View {
 
                     LabeledContent("Copyright date") {
                         TextField("", text: $copyrightYear)
+                            .ghostField()
                             .focused($focusedField, equals: .copyrightYear)
                             .keyboardType(.numbersAndPunctuation)
                             .autocorrectionDisabled()
@@ -158,13 +161,16 @@ struct EBrailleOptionsView: View {
                         Toggle(isOn: $isCompleteTranscription) {
                             EmptyView()
                         }
+                        .ghostFilledControlTint()
                     }
                 }
+                .ghostRows()
 
                 Section {
                     DisclosureGroup("Additional publication metadata") {
                         LabeledContent("Source work") {
                             TextField("", text: $source)
+                                .ghostField()
                                 .focused($focusedField, equals: .source)
                                 .autocorrectionDisabled()
                                 .multilineTextAlignment(fieldAlignment)
@@ -172,6 +178,7 @@ struct EBrailleOptionsView: View {
 
                         LabeledContent("Publisher") {
                             TextField("", text: $publisher)
+                                .ghostField()
                                 .focused($focusedField, equals: .publisher)
                                 .textInputAutocapitalization(.words)
                                 .multilineTextAlignment(fieldAlignment)
@@ -179,18 +186,21 @@ struct EBrailleOptionsView: View {
 
                         LabeledContent("Rights") {
                             TextField("", text: $rights)
+                                .ghostField()
                                 .focused($focusedField, equals: .rights)
                                 .multilineTextAlignment(fieldAlignment)
                         }
 
                         LabeledContent("Subject") {
                             TextField("", text: $subject)
+                                .ghostField()
                                 .focused($focusedField, equals: .subject)
                                 .multilineTextAlignment(fieldAlignment)
                         }
 
                         LabeledContent("Description") {
                             TextField("", text: $descriptionText, axis: .vertical)
+                                .ghostField()
                                 .focused($focusedField, equals: .descriptionText)
                                 .lineLimit(1...4)
                                 .multilineTextAlignment(fieldAlignment)
@@ -198,18 +208,23 @@ struct EBrailleOptionsView: View {
 
                         LabeledContent("Education level") {
                             TextField("", text: $educationLevel)
+                                .ghostField()
                                 .focused($focusedField, equals: .educationLevel)
                                 .multilineTextAlignment(fieldAlignment)
                         }
                     }
                 }
+                .ghostRows()
 
                 Section {
                     Button("Export and share…", action: export)
+                        .ghostProminentButtonStyle()
                         .disabled(metadata.validationMessage != nil)
                     Button("Cancel", role: .cancel, action: onCancel)
                 }
+                .ghostRows()
             }
+            .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("eBraille export")
             .navigationBarTitleDisplayMode(.inline)

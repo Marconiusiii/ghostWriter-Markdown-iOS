@@ -32,6 +32,7 @@ struct NewFolderView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("New Folder")
                         .font(.title.bold())
+                        .foregroundStyle(Color.ghostAccent)
                         .accessibilityAddTraits(.isHeader)
 
                     VStack(alignment: .leading, spacing: 6) {
@@ -40,7 +41,7 @@ struct NewFolderView: View {
                             .accessibilityHidden(true)
 
                         TextField("", text: $name)
-                            .textFieldStyle(.roundedBorder)
+                            .ghostField()
                             .focused($nameFieldFocused)
                             .textInputAutocapitalization(.words)
                             .autocorrectionDisabled()
@@ -53,7 +54,7 @@ struct NewFolderView: View {
                     // and truncates, so the two stack instead.
                     buttonLayout {
                         Button("Cancel") { dismiss() }
-                            .buttonStyle(.bordered)
+                            .ghostSecondaryButtonStyle()
 
                         Button("Create") {
                             onCreate(name, creationMode)
@@ -67,7 +68,7 @@ struct NewFolderView: View {
                 }
                 .padding(20)
             }
-            .background(Color.pageBackground)
+            .ghostScreen()
             .onAppear { nameFieldFocused = true }
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {

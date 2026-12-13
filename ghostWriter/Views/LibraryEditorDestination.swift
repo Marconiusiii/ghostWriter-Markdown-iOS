@@ -31,6 +31,8 @@ struct LibraryEditorDestination: View {
                         ProgressView("Opening document…")
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ghostScreen()
                 .navigationTitle(url.deletingPathExtension().lastPathComponent)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.visible, for: .navigationBar)

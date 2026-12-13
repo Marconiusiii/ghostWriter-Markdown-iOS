@@ -29,12 +29,14 @@ struct OutlineView: View {
                     outlineList
                 }
             }
+            .ghostScreen()
             .navigationTitle("Outline")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
+                .ghostToolbarItem()
             }
         }
     }
@@ -69,11 +71,13 @@ struct OutlineView: View {
                 }
                 .contentShape(Rectangle())
             }
+            .ghostRows()
             // One clear label rather than two fragments read in sequence.
             .accessibilityLabel(String(localized: "\(entry.spokenLabel), heading level \(entry.level)"))
             .accessibilityHint("Moves the cursor to this heading")
             .accessibilityAddTraits(.isHeader)
         }
+        .ghostScreen()
         .listStyle(.plain)
     }
 
