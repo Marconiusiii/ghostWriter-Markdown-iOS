@@ -70,10 +70,24 @@ extension View {
             .ghostActionLabel(primary: primary, surface: surface)
     }
 
-    func ghostLibraryRowLabel() -> some View {
+    // Stretch the native label to the height of its row while keeping the
+    // artwork at its intrinsic height. The parent row uses its ideal height.
+    func ghostHeaderCell(_ edges: Edge.Set = [], inset: CGFloat = 12, alignment: Alignment = .center) -> some View {
+        self
+            .padding(edges, inset)
+            .frame(minHeight: 44, maxHeight: .infinity, alignment: alignment)
+            .contentShape(Rectangle())
+    }
+
+    func ghostLibraryTextRow() -> some View {
         self
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.horizontal, 16)
+            .contentShape(Rectangle())
+    }
+
+    func ghostLibraryRowLabel() -> some View {
+        ghostLibraryTextRow()
             .background(Color.panelBackground)
     }
 

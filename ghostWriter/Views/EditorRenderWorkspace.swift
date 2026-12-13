@@ -51,25 +51,25 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 0) {
                             closeButton
-                            previewHeading.fixedSize()
+                            previewHeading.fixedSize(horizontal: true, vertical: false)
                             expandButton
                         }
                         VStack(alignment: .leading, spacing: 0) {
                             closeButton
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 0) {
-                                    previewHeading.fixedSize()
+                                    previewHeading.fixedSize(horizontal: true, vertical: false)
                                     expandButton
                                 }
                                 VStack(alignment: .leading, spacing: 0) {
-                                    previewHeading
+                                    previewHeading.frame(maxWidth: .infinity, alignment: .leading)
                                     expandButton
                                 }
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.horizontal, 12)
+                    .fixedSize(horizontal: false, vertical: true)
                     .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
@@ -134,17 +134,19 @@ struct EditorRenderWorkspace<Editor: View>: View {
                         if splitEnabled {
                             Button { showingExpandedPreview = false } label: {
                                 Text("Return to Split View").ghostActionLabel(surface: .panelBackground)
+                                    .ghostHeaderCell(.leading)
                             }
                             .buttonStyle(.plain)
                         } else {
                             Button { showingExpandedPreview = false } label: {
                                 Text("Back").ghostActionLabel(surface: .panelBackground)
+                                    .ghostHeaderCell(.leading)
                             }
                             .buttonStyle(.plain)
                         }
                         previewHeading.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.horizontal, 12)
+                    .fixedSize(horizontal: false, vertical: true)
                     .background(Color.panelBackground)
                     RenderedHTMLView(title: snapshot.title, markdown: snapshot.markdown,
                                      documentURL: snapshot.documentURL, baseStyle: snapshot.baseStyle, presentation: .embedded,
@@ -156,13 +158,19 @@ struct EditorRenderWorkspace<Editor: View>: View {
     }
 
     private var previewHeading: some View {
-        Text("Rendered").ghostHeading().padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
+        Text("Rendered")
+            .ghostHeading()
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var expandButton: some View {
         Button(action: expandPreview) {
             Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
                 .ghostActionLabel(surface: .panelBackground)
+                .ghostHeaderCell(.trailing)
         }
         .buttonStyle(.plain)
     }
@@ -176,6 +184,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
     private var closeButton: some View {
         Button { snapshot = nil } label: {
             Text("Close Preview").ghostActionLabel(surface: .panelBackground)
+                .ghostHeaderCell(.leading)
         }
         .buttonStyle(.plain)
     }

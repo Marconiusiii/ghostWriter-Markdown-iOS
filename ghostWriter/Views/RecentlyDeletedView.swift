@@ -25,23 +25,30 @@ struct RecentlyDeletedView: View {
 
     var body: some View {
         List {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 // Back comes first in both code and screen order, so it is the
                 // first thing reached when swiping into the screen.
-                Button("Back") { dismiss() }
-                    .ghostSecondaryButtonStyle()
+                Button { dismiss() } label: {
+                    Text("Back")
+                        .ghostActionLabel(fillsWidth: false)
+                        .ghostLibraryTextRow()
+                }
+                .buttonStyle(.plain)
 
                 Text("Deleted")
+                    .ghostLibraryTextRow()
                     .font(.title.bold())
                     .foregroundStyle(Color.ghostAccent)
                     .accessibilityAddTraits(.isHeader)
 
                 Text(countDescription)
+                    .ghostLibraryTextRow()
                     .font(.title3.bold())
                     .foregroundStyle(Color.ghostAccent)
 
                 if !statusMessage.isEmpty {
                     Text(statusMessage)
+                        .ghostLibraryTextRow()
                         .font(.footnote)
                         .foregroundStyle(Color.ghostMuted)
                         .accessibilityAddTraits(.updatesFrequently)
@@ -51,9 +58,10 @@ struct RecentlyDeletedView: View {
                     Text("Documents and folders moved here can be restored until they are deleted permanently.")
                         .font(.body)
                         .foregroundStyle(Color.ghostMuted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .ghostLibraryTextRow()
                 }
             }
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
@@ -68,13 +76,14 @@ struct RecentlyDeletedView: View {
             } label: {
                 Text("Empty Deleted").frame(maxWidth: .infinity, minHeight: 44)
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+            .listRowInsets(EdgeInsets())
             .buttonStyle(.bordered)
             .disabled(deletedItems.isEmpty)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
         .listStyle(.plain)
+        .listRowSpacing(0)
         .ghostColumn(maxWidth: 920)
         .ghostScreen()
         .onAppear {

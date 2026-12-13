@@ -34,8 +34,8 @@ struct EditorFileActionsView: UIViewRepresentable {
         appearance.cornerStyle = .capsule
         appearance.background.strokeColor = UIColor(resource: .ghostBorder)
         appearance.background.strokeWidth = 1
-        appearance.background.backgroundInsets = NSDirectionalEdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 2)
-        appearance.contentInsets = .zero
+        appearance.background.backgroundInsets = NSDirectionalEdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 14)
+        appearance.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 12)
         appearance.preferredSymbolConfigurationForImage = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
         appearance.image = UIImage(systemName: "ellipsis.circle")
         let button = UIButton(configuration: appearance)
@@ -50,12 +50,13 @@ struct EditorFileActionsView: UIViewRepresentable {
 
     // The native menu button fills the column offered by the editor toolbar.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
-        guard let width = proposal.width, width.isFinite else { return nil }
-        return CGSize(width: max(44, width), height: 44)
+        let size = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 56, height: 44))
+        guard size.width.isFinite, size.height.isFinite else { return nil }
+        return CGSize(width: max(56, size.width), height: max(44, size.height))
     }
 
     private static func symbolConfiguration(for size: DynamicTypeSize) -> UIImage.SymbolConfiguration {
-        // Leave room for the stroke in the fixed-height toolbar button.
+        // Leave room for the stroke in the toolbar button at its minimum height.
         UIImage.SymbolConfiguration(pointSize: size.isAccessibilitySize ? 30 : 22, weight: .medium)
     }
 

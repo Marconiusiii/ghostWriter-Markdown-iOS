@@ -119,18 +119,23 @@ struct LibraryView: View {
                 if currentFolderURL == nil,
                    !store.documents.contains(where: { $0.url.standardizedFileURL == HelpManualDocument.libraryURL(in: store.directory).standardizedFileURL }),
                    trimmedSearch.isEmpty || "ghostWriter Help Manual".localizedCaseInsensitiveContains(trimmedSearch) {
-                    Button("ghostWriter Help Manual") { openHelpManualFromLibrary() }
-                        .disabled(preparingHelpManual)
-                        .accessibilityLabel("ghostWriter Help Manual")
-                        .ghostRows()
+                    Button(action: openHelpManualFromLibrary) {
+                        Text("ghostWriter Help Manual").ghostLibraryRowLabel()
+                    }
+                    .disabled(preparingHelpManual)
+                    .listRowInsets(EdgeInsets())
+                    .ghostRows()
                 }
                 if canReorder || libraryEditMode.isEditing {
-                    FileOrderEditButton(editMode: $libraryEditMode)
+                    FileOrderEditButton(editMode: $libraryEditMode, libraryRow: true)
+                        .listRowInsets(EdgeInsets())
                 }
                 list
             }
             .environment(\.editMode, $libraryEditMode)
             .listStyle(.plain)
+            .listRowSpacing(0)
+            .environment(\.defaultMinListRowHeight, 44)
             .ghostColumn(maxWidth: 920)
             .ghostScreen()
             // The heading below is the screen's title, so the bar is hidden
@@ -373,8 +378,9 @@ struct LibraryView: View {
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(Color.ghostAccent)
-                    .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .ghostHeaderCell(.leading, inset: 16, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
 
                 Button {
                     showingSettings = true
@@ -382,8 +388,9 @@ struct LibraryView: View {
                     Label("Settings", systemImage: "gearshape")
                         .labelStyle(.iconOnly)
                         .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .ghostHeaderCell(.trailing, inset: 16, alignment: .top)
                 }
-                .fixedSize()
                 .keyboardShortcut(shortcut(",", modifiers: .command))
                 .sheet(isPresented: $showingSettings, onDismiss: {
                     if pendingHelpManual {
@@ -394,6 +401,7 @@ struct LibraryView: View {
                     SettingsView(onOpenHelpManual: { pendingHelpManual = true })
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 0) {
                 // New Document is the primary action, so it comes straight after
@@ -404,6 +412,7 @@ struct LibraryView: View {
                     Label("New", systemImage: "square.and.pencil")
                         .labelStyle(.iconOnly)
                         .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize, primary: true)
+                        .ghostHeaderCell(.leading, inset: 16)
                 }
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("New document")
@@ -414,6 +423,7 @@ struct LibraryView: View {
                     Label("New Folder", systemImage: "folder.badge.plus")
                         .labelStyle(.iconOnly)
                         .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                        .ghostHeaderCell()
                 }
                 .disabled(!store.storageAvailable)
 
@@ -423,6 +433,7 @@ struct LibraryView: View {
                     Label("Import", systemImage: "square.and.arrow.down")
                         .labelStyle(.iconOnly)
                         .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                        .ghostHeaderCell()
                 }
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("Import document")
@@ -430,37 +441,45 @@ struct LibraryView: View {
                 .accessibilityHint("Copies Markdown, plain-text, Word, or PowerPoint documents into ghostWriter")
                 // Command-Shift-I belongs to Insert while the editor is open.
                 .keyboardShortcut(canUseLibraryCommands ? KeyboardShortcut("i", modifiers: [.command, .shift]) : nil)
-            }
 
-            Button {
-                showingRecentlyDeleted = true
-            } label: {
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Label("Deleted", systemImage: "trash")
-                        Spacer(minLength: 4)
-                        Text("\(deletedCount)")
+                Button {
+                    showingRecentlyDeleted = true
+                } label: {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 2) {
+                            Image(systemName: "trash").imageScale(.small)
+                            deletedBadge(deletedCount)
+                        }
+                        VStack(spacing: 0) {
+                            Image(systemName: "trash").font(.system(size: 20))
+                            deletedBadge(deletedCount)
+                        }
                     }
-                    HStack {
-                        Text("Deleted")
-                        Spacer(minLength: 4)
-                        Text("\(deletedCount)")
-                    }
-                    VStack(spacing: 0) {
-                        Text("Deleted").fixedSize(horizontal: false, vertical: true)
-                        Text("\(deletedCount)")
-                    }
+                    .font(.system(size: dynamicTypeSize.isAccessibilitySize ? 30 : 22, weight: .medium))
+                    .ghostActionLabel()
+                    .ghostHeaderCell(.trailing, inset: 16)
                 }
-                .ghostActionLabel()
+                .disabled(!store.storageAvailable)
+                .accessibilityLabel("Deleted, \(LibraryLocalizedText.itemCount(deletedCount))")
             }
-            .font(.subheadline)
-            .disabled(!store.storageAvailable)
-            .accessibilityLabel("Deleted, \(LibraryLocalizedText.itemCount(deletedCount))")
+            .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+        .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    private func deletedBadge(_ count: Int) -> some View {
+        Text(count, format: .number)
+            .font(.caption2.bold())
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .padding(.horizontal, 4)
+            .background(Color.controlFill, in: Capsule())
+            .foregroundStyle(Color.white)
+            .accessibilityHidden(true)
     }
 
     private func finishCompilationPresentation() {
@@ -507,62 +526,46 @@ struct LibraryView: View {
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down")
                 .ghostActionLabel()
+                .padding(.horizontal, 16)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(currentSort.spokenDescription)
     }
 
-    /// An ordinary text field rather than `.searchable`, so it stays where it is
-    /// written. VoiceOver reaches exactly one element here: the field itself,
-    /// labelled "Search". The visible label beside it is decoration.
+    @ViewBuilder
     private var searchField: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            searchControlLayout {
-                // Visible for sighted users only. It is hidden from VoiceOver
-                // because the field below already carries "Search" as its
-                // label — leaving it visible to assistive technology makes it
-                // a separate stop that says the same word twice.
-                Text("Search")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.ghostText)
-                    .accessibilityHidden(true)
-
-                TextField("", text: $searchText)
-                    .ghostField()
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .focused($searchFocused)
-                    .accessibilityLabel("Search")
-                    .toolbar {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button("Dismiss") {
-                                searchFocused = false
-                            }
+        LabeledContent {
+            TextField("", text: $searchText)
+                .ghostField()
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($searchFocused)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Dismiss") { searchFocused = false }
                             .accessibilityLabel("Dismiss keyboard")
-                        }
                     }
-            }
-
-            // Only present while there is something to clear.
-            if !trimmedSearch.isEmpty {
-                Button {
-                    clearSearch()
-                } label: {
-                    Label("Clear Search", systemImage: "xmark.circle.fill")
-                        .ghostActionLabel()
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Clears the search and shows all items")
-            }
+        } label: {
+            Text("Search")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ghostText)
         }
-    }
+        .labeledContentStyle(ReflowingLabeledContentStyle())
+        .ghostLibraryTextRow()
 
-    private var searchControlLayout: AnyLayout {
-        if dynamicTypeSize.isAccessibilitySize {
-            return AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+        if !trimmedSearch.isEmpty {
+            Button(action: clearSearch) {
+                Label("Clear Search", systemImage: "xmark.circle.fill")
+                    .ghostActionLabel()
+                    .padding(.horizontal, 16)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Clears the search and shows all items")
         }
-        return AnyLayout(HStackLayout(spacing: 8))
     }
 
     /// Clears the query, restores the full list, and puts focus back on the
@@ -608,6 +611,7 @@ struct LibraryView: View {
             Text(currentFolderHeading)
                 .font(.title2.bold())
                 .foregroundStyle(Color.ghostAccent)
+                .ghostLibraryTextRow()
                 .accessibilityAddTraits(.isHeader)
                 .contextMenu {
                     if let currentFolderURL {
@@ -632,7 +636,10 @@ struct LibraryView: View {
 
             if currentFolderURL != nil {
                 Button(action: navigateBack) {
-                    Text("Back to \(parentFolderName)").ghostActionLabel()
+                    Text("Back to \(parentFolderName)")
+                        .ghostActionLabel()
+                        .padding(.horizontal, 16)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -641,11 +648,12 @@ struct LibraryView: View {
             searchField
 
             Text(countDescription)
+                .ghostLibraryTextRow()
                 .font(.subheadline)
                 .foregroundStyle(Color.ghostMuted)
                 .accessibilityAddTraits(.updatesFrequently)
         }
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+        .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
@@ -1024,16 +1032,16 @@ struct LibraryView: View {
         )
         .font(.body)
         .foregroundStyle(Color.ghostMuted)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
+        .ghostLibraryTextRow()
+        .listRowInsets(EdgeInsets())
     }
 
     private var noSearchResults: some View {
         Text("No items match \(trimmedSearch).")
             .font(.body)
             .foregroundStyle(Color.ghostMuted)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 4)
+            .ghostLibraryTextRow()
+            .listRowInsets(EdgeInsets())
     }
 
     // MARK: - Data
