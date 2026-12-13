@@ -55,6 +55,17 @@ nonisolated enum MarkdownEditorAnnouncement {
 @MainActor
 final class EditorCoordinator: NSObject, UITextViewDelegate {
     var parent: MarkdownTextView
+    private var pendingStatus: Task<Void, Never>?
+
+    private func scheduleStatusRefresh() {
+        pendingStatus?.cancel()
+        guard parent.onStatusChange != nil else { return }
+        pendingStatus = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            self?.parent.onStatusChange?()
+        }
+    }
     weak var textView: UITextView?
     private var isApplyingSmartListEdit = false
     private var pendingMarkedListReturn: DeferredListReturnPlan?
@@ -216,6 +227,7 @@ final class EditorCoordinator: NSObject, UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         applyPendingMarkedListReturn(in: textView)
         parent.session.textDidChange(in: textView)
+        scheduleStatusRefresh()
         retainOnlyCurrentTypingAnnouncement(in: textView)
     }
 
@@ -341,6 +353,7 @@ final class EditorCoordinator: NSObject, UITextViewDelegate {
 
     func textViewDidChangeSelection(_ textView: UITextView) {
         parent.session.selectionDidChange(in: textView)
+        scheduleStatusRefresh()
     }
 
     private func applyPendingMarkedListReturn(in textView: UITextView) {

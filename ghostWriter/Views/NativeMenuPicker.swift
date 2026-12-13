@@ -19,12 +19,39 @@ struct NativeMenuPicker<Selection: Hashable>: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .pickerStyle(.menu)
-        .labeledContentStyle(.automatic)
+        .labeledContentStyle(PickerRowLayout(value: optionLabel(selection)))
         .tint(Color.ghostAccent)
         .multilineTextAlignment(.leading)
         .lineLimit(nil)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .ghostControlRows()
+    }
+}
+
+/// The menu reports a single line even when its selected value wraps.
+/// Reserve the wrapped text height while keeping the native label and menu.
+private struct PickerRowLayout: LabeledContentStyle {
+    let value: String
+    @ScaledMetric private var indicatorWidth: CGFloat = 28
+
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                configuration.label.fixedSize()
+                Spacer(minLength: 0)
+                configuration.content.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                configuration.label
+                ZStack(alignment: .leading) {
+                    Text(verbatim: value)
+                        .padding(.trailing, indicatorWidth)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                    configuration.content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                }
+            }
+        }
     }
 }

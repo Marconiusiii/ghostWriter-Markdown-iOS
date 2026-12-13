@@ -373,9 +373,11 @@ struct LibraryView: View {
         let deletedCount = store.recentlyDeletedItems.count
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
-                Text("ghostWriter Markdown")
+                Text(dynamicTypeSize.isAccessibilitySize ? "ghostWriter\nMarkdown" : "ghostWriter Markdown")
                     .font(.title.bold())
-                    .lineLimit(nil)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.65)
+                    .accessibilityLabel("ghostWriter Markdown")
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(Color.ghostAccent)
                     .frame(maxWidth: .infinity, alignment: .leading)

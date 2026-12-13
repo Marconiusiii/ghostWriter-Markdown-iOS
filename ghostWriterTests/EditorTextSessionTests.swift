@@ -25,6 +25,10 @@ struct EditorTextSessionTests {
             session.textDidChange(in: textView)
         }
 
+        let status = session.statusSnapshot()
+        #expect(status?.text == String(repeating: "a", count: 1_000))
+        #expect(status?.selection.location == 1_000)
+        #expect(status?.revision == 1_000)
         let typingSnapshot = await buffer.snapshot()
         #expect(session.revision == 1_000)
         #expect(typingSnapshot.text.isEmpty)

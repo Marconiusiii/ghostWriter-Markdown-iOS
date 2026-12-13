@@ -3,8 +3,8 @@
 //  ghostWriter
 //
 //  Keeps UITextView authoritative while the writer is typing. Ordinary edits
-//  perform no copying, dispatch, persistence, or observable work. A complete
-//  UIKit snapshot is created only when an explicit action requests it.
+//  never publish the document. Status reads after a pause are independent
+//  of explicit snapshots for saving and editing commands.
 //
 
 import Foundation
@@ -19,6 +19,7 @@ nonisolated struct EditorTextSnapshot: Equatable, Sendable {
 @MainActor
 final class EditorTextSession {
     private weak var textView: UITextView?
+    var editorWindow: UIWindow? { textView?.window }
     private var storedText: String
     private var storedSelectedRange = NSRange(location: 0, length: 0)
     let documentBuffer: EditorDocumentBuffer
@@ -62,6 +63,14 @@ final class EditorTextSession {
     /// Ends editing only when the writer activates File Actions.
     func endTextEntry() {
         textView?.resignFirstResponder()
+    }
+
+    /// Read committed text without changing the save buffer or the native selection.
+    func statusSnapshot() -> EditorTextSnapshot? {
+        guard textView?.markedTextRange == nil else { return nil }
+        let text = textView?.text ?? storedText
+        let range = textView?.selectedRange ?? storedSelectedRange
+        return EditorTextSnapshot(text: text, selection: Self.selection(for: range, in: text), revision: revision)
     }
 
     /// Used only at an explicit action boundary.

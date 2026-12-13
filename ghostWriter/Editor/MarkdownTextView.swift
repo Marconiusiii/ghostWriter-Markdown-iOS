@@ -37,6 +37,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
     /// `.keyboard` toolbar placement does not apply to a hosted UIKit view.
     var onIndent: () -> Void = {}
     var onOutdent: () -> Void = {}
+    var onStatusChange: (() -> Void)? = nil
 
     func makeCoordinator() -> EditorCoordinator {
         EditorCoordinator(self)
@@ -110,8 +111,13 @@ struct MarkdownTextView: UIViewControllerRepresentable {
     /// The bar above the on-screen keyboard: indent, outdent, and an explicit
     /// Dismiss. Built with UIBarButtonItem so it belongs to the text view's own
     /// input accessory, which means it appears for every input mode.
-    private func makeAccessoryToolbar(coordinator: EditorCoordinator) -> UIToolbar {
-        let toolbar = UIToolbar()
+    private func makeAccessoryToolbar(coordinator: EditorCoordinator) -> UIInputView {
+        let input = UIInputView(frame: CGRect(x: 0, y: 0, width: 320, height: 48), inputViewStyle: .keyboard)
+        input.autoresizingMask = [.flexibleWidth]
+        input.backgroundColor = UIColor(resource: .panelBackground)
+        let toolbar = UIToolbar(frame: input.bounds)
+        toolbar.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        input.addSubview(toolbar)
         let appearance = UIToolbarAppearance()
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = UIColor(resource: .panelBackground)
@@ -121,7 +127,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         toolbar.compactAppearance = appearance
         toolbar.compactScrollEdgeAppearance = appearance
         toolbar.tintColor = UIColor(resource: .ghostAccent)
-        toolbar.sizeToFit()
+
 
         let outdent = UIBarButtonItem(
             image: UIImage(systemName: "decrease.indent"),
@@ -147,7 +153,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
 
         let dismiss = UIBarButtonItem(
             title: "Dismiss",
-            style: .done,
+            style: .plain,
             target: coordinator,
             action: #selector(EditorCoordinator.handleDismissKeyboard)
         )
@@ -159,7 +165,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
             }
         }
         toolbar.items = [outdent, indent, flexible, dismiss]
-        return toolbar
+        return input
     }
 
     func updateUIViewController(_ controller: MarkdownEditorViewController, context: Context) {

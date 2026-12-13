@@ -30,6 +30,7 @@ struct EditorView: View {
     @State private var selection = TextSelection(location: 0, length: 0)
     @State private var editorSession: EditorTextSession
     @State private var saveController: EditorSaveController
+    @State private var keyboardFrame: CGRect = .null
     @State private var statusHeight: CGFloat?
     @State private var statusIndex: DocumentStatusIndex?
     @State private var pendingCursorOffset: Int?
@@ -359,12 +360,16 @@ struct EditorView: View {
         GeometryReader { space in
             // Keep a full line of text visible above the landscape keyboard.
             // AnyLayout preserves the native editor and its selection on rotation.
-            let sideBySide = space.size.height < 210 && space.size.width >= 520
+            let bounds = space.frame(in: .global)
+            let overlap = keyboardFrame.minY > bounds.minY && keyboardFrame.maxY >= bounds.maxY
+                && keyboardFrame.width >= bounds.width ? max(0, bounds.maxY - keyboardFrame.minY) : 0
+            let height = max(0, space.size.height - overlap)
+            let sideBySide = height < 210 && space.size.width >= 520
             let layout = sideBySide
                 ? AnyLayout(HStackLayout(spacing: 0))
                 : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             VStack(alignment: .leading, spacing: 0) {
-                header(width: space.size.width, height: space.size.height)
+                header(width: space.size.width, height: height)
                 layout {
                     editor.disabled(manualSaveInProgress)
                         .accessibilityFocused($editorHasVoiceOverFocus)
@@ -378,12 +383,21 @@ struct EditorView: View {
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(
                             width: sideBySide ? space.size.width * 0.35 : nil,
-                            height: sideBySide ? nil : min(statusHeight ?? 32, max(54, space.size.height * 0.28))
+                            height: sideBySide ? nil : min(statusHeight ?? 32, max(54, height * 0.36))
                         )
                         .background(Color.panelBackground)
                     }
                 }
             }
+            .frame(height: height, alignment: .top)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            guard let window = editorSession.editorWindow else { return }
+            keyboardFrame = window.convert(frame, from: window.screen.coordinateSpace)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardFrame = .null
         }
     }
 
@@ -621,7 +635,8 @@ struct EditorView: View {
             pendingCursorOffset: $pendingCursorOffset,
             pendingFindRequest: $pendingFindRequest,
             onIndent: { applyIndent(outdent: false) },
-            onOutdent: { applyIndent(outdent: true) }
+            onOutdent: { applyIndent(outdent: true) },
+            onStatusChange: settings.statusBarEnabled ? { scheduleStatusUpdate(immediately: true) } : nil
         )
     }
 
@@ -938,20 +953,20 @@ struct EditorView: View {
     private func scheduleStatusUpdate(immediately: Bool = false) {
         guard settings.statusBarEnabled else { return }
         statusTask?.cancel()
-        let snapshot = text
-        let revision = lastCapturedRevision
-
         statusTask = Task {
             if !immediately {
                 try? await Task.sleep(for: .milliseconds(250))
             }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let snapshot = editorSession.statusSnapshot() else { return }
 
+            let cached = statusIndex
             let index = await Task.detached(priority: .utility) {
-                DocumentStatusIndex(text: snapshot)
+                if let cached, cached.sourceText.utf8.elementsEqual(snapshot.text.utf8) { return cached }
+                return DocumentStatusIndex(text: snapshot.text)
             }.value
 
-            guard !Task.isCancelled, revision == lastCapturedRevision else { return }
+            guard !Task.isCancelled, snapshot.revision == editorSession.revision else { return }
+            selection = snapshot.selection
             statusIndex = index
         }
     }
