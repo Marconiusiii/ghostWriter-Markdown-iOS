@@ -23,32 +23,69 @@ import Foundation
 final class RenderSound {
     static let shared = RenderSound()
 
-    private var players: [AVAudioPlayer] = []
-    private var sessionReady = false
-    private let sampleRate: Double = 44_100
+    private let playback = RenderPlayback()
+    private enum SessionState { case idle, activating, ready }
+    private var sessionState: SessionState = .idle
+    private var playWhenReady = false
 
     private init() {}
 
-    /// Prepares the audio session ahead of first use. Called when the editor
-    /// appears, so the cost is paid before the user ever taps Render.
+    /// Library and editor appearances share a single activation attempt.
     func prepare() {
-        guard !sessionReady else { return }
+        guard sessionState == .idle else { return }
+        sessionState = .activating
+        Task {
+            let activated = await Task.detached(priority: .userInitiated) {
+                await RenderSound.activateSession()
+            }.value
+            sessionState = activated ? .ready : .idle
+            if playWhenReady {
+                playWhenReady = false
+                if activated { play() }
+            }
+        }
+    }
+
+    private nonisolated static func activateSession() async -> Bool {
         do {
             // `.ambient` obeys the physical silent switch and mixes with other
             // audio rather than interrupting it.
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            if #available(iOS 27.0, *) {
+                return try await session.activate(options: [])
+            }
             try session.setActive(true, options: [])
-            sessionReady = true
+            return true
         } catch {
-            sessionReady = false
+            return false
         }
     }
 
     /// Plays one render tone.
     func play() {
-        prepare()
+        guard sessionState == .ready else {
+            playWhenReady = true
+            prepare()
+            return
+        }
 
+        Task { await playback.play() }
+    }
+
+    func stop() {
+        playWhenReady = false
+        Task { await playback.stop() }
+    }
+}
+
+/// Preparing an AVAudioPlayer can activate the session again. Keep the entire
+/// player lifecycle on one actor away from the main thread.
+private actor RenderPlayback {
+    private var players: [AVAudioPlayer] = []
+    private let sampleRate: Double = 44_100
+
+    func play() {
         guard let data = makeWAVData(),
               let player = try? AVAudioPlayer(data: data) else { return }
 
@@ -63,24 +100,21 @@ final class RenderSound {
         player.play()
 
         let duration = player.duration + 0.2
-        Task { [weak self] in
+        Task {
             try? await Task.sleep(for: .seconds(duration))
-            self?.players.removeAll { !$0.isPlaying }
+            players.removeAll { !$0.isPlaying }
         }
     }
 
-    /// Called when leaving the editor.
-    func stop() {
+    func stop() async {
         // Fade rather than cut, so stopping never produces a click of its own.
         for player in players where player.isPlaying {
             player.setVolume(0, fadeDuration: 0.08)
         }
         let finishing = players
         players.removeAll()
-        Task {
-            try? await Task.sleep(for: .seconds(0.15))
-            finishing.forEach { $0.stop() }
-        }
+        try? await Task.sleep(for: .seconds(0.15))
+        finishing.forEach { $0.stop() }
     }
 
     // MARK: - Synthesis
