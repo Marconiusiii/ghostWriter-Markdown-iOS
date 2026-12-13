@@ -145,6 +145,7 @@ struct EBrailleMetadataSettingsView: View {
             }
             .ghostRows()
         }
+        .ghostColumn()
         .ghostScreen()
         .labeledContentStyle(ReflowingLabeledContentStyle())
         .navigationTitle("eBraille metadata")

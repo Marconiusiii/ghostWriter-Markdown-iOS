@@ -60,6 +60,7 @@ struct TableInsertionView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
         }
     }

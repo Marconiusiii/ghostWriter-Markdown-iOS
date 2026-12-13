@@ -16,7 +16,7 @@ struct WelcomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 Text("Welcome to ghostWriter Markdown")
                     .font(.largeTitle.bold())
                     .foregroundStyle(Color.ghostAccent)
@@ -53,7 +53,8 @@ struct WelcomeView: View {
             }
             .font(.body)
             .foregroundStyle(Color.ghostText)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .lineSpacing(3)
+            .ghostColumn(maxWidth: 620)
             .padding(24)
         }
         .ghostScreen()

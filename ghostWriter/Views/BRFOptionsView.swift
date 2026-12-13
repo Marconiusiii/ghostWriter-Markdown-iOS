@@ -132,6 +132,7 @@ struct BRFOptionsView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Braille Ready Format")
             .navigationBarTitleDisplayMode(.inline)

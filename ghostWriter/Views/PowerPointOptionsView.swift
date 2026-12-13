@@ -54,6 +54,7 @@ struct PowerPointOptionsView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("PowerPoint export")
             .navigationBarTitleDisplayMode(.inline)

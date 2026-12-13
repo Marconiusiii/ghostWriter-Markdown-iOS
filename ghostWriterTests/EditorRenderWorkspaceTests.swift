@@ -56,6 +56,7 @@ struct EditorRenderWorkspaceTests {
         guard #available(iOS 27.1, *) else { return }
         let model = Model()
         let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(DocumentLibraryMetadataStore())
             .environment(\.horizontalSizeClass, .regular))
         let window = makeWindow(host)
         defer { window.isHidden = true }
@@ -90,7 +91,8 @@ struct EditorRenderWorkspaceTests {
     @Test func openingAndClosingPreviewKeepsNativeEditorAndUndo() async throws {
         guard #available(iOS 27.1, *) else { return }
         let model = Model()
-        let host = UIHostingController(rootView: WorkspaceHost(model: model))
+        let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(DocumentLibraryMetadataStore()))
         let window = makeWindow(host)
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(200))
@@ -140,6 +142,7 @@ struct EditorRenderWorkspaceTests {
         model.initialText = try String(contentsOf: url, encoding: .utf8)
         model.workspaceSize = CGSize(width: 720, height: 950)
         let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(DocumentLibraryMetadataStore())
             .environment(\.horizontalSizeClass, .regular))
         host.safeAreaRegions = []
         let window = makeWindow(host)
@@ -176,7 +179,9 @@ struct EditorRenderWorkspaceTests {
         }
         #expect(observedSizes.count > 1)
 
-        let cover = UIHostingController(rootView: RenderedHTMLView(title: "Trial", markdown: text ?? "", documentURL: url))
+        // This controller has its own SwiftUI root, separate from the split workspace.
+        let cover = UIHostingController(rootView: RenderedHTMLView(title: "Trial", markdown: text ?? "", documentURL: url)
+            .environment(DocumentLibraryMetadataStore()))
         cover.modalPresentationStyle = .fullScreen
         await withCheckedContinuation { continuation in
             host.present(cover, animated: false) { continuation.resume() }
@@ -197,6 +202,7 @@ struct EditorRenderWorkspaceTests {
         guard #available(iOS 27.1, *) else { return }
         let model = Model()
         let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(DocumentLibraryMetadataStore())
             .frame(width: calendar ? 600 : 900, height: calendar ? 900 : 600)
             .environment(\.horizontalSizeClass, .regular))
         // These fixed-size workspaces test both shapes within one Simulator

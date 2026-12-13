@@ -224,6 +224,7 @@ struct EBrailleOptionsView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("eBraille export")

@@ -6,6 +6,12 @@ extension View {
         modifier(GhostScreen())
     }
 
+    /// Limit line length inside the scrollable surface, keeping the background full width.
+    func ghostColumn(maxWidth: CGFloat = 720) -> some View {
+        frame(maxWidth: maxWidth, alignment: .leading)
+            .frame(maxWidth: .infinity)
+    }
+
     /// Apply to a Section or row, since List owns the space outside its rows.
     func ghostRows() -> some View {
         listRowBackground(Color.panelBackground)

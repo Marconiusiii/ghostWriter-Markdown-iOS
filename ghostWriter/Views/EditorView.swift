@@ -30,6 +30,7 @@ struct EditorView: View {
     @State private var selection = TextSelection(location: 0, length: 0)
     @State private var editorSession: EditorTextSession
     @State private var saveController: EditorSaveController
+    @State private var statusHeight: CGFloat?
     @State private var statusIndex: DocumentStatusIndex?
     @State private var pendingCursorOffset: Int?
     @State private var pendingFindRequest: UUID?
@@ -38,6 +39,7 @@ struct EditorView: View {
     @State private var renderSnapshot: EditorRenderSnapshot?
     @State private var hasDivisionRegion = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingOutline = false
     @State private var showingReference = false
     @State private var showingRename = false
@@ -354,11 +356,34 @@ struct EditorView: View {
     // MARK: - Header
 
     private var editingContent: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            editor.disabled(manualSaveInProgress)
-                .accessibilityFocused($editorHasVoiceOverFocus)
-            if settings.statusBarEnabled, statusIndex != nil { statusBar }
+        GeometryReader { space in
+            // Keep a full line of text visible above the landscape keyboard.
+            // AnyLayout preserves the native editor and its selection on rotation.
+            let sideBySide = space.size.height < 210 && space.size.width >= 520
+            let layout = sideBySide
+                ? AnyLayout(HStackLayout(spacing: 0))
+                : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            VStack(alignment: .leading, spacing: 0) {
+                header(width: space.size.width, height: space.size.height)
+                layout {
+                    editor.disabled(manualSaveInProgress)
+                        .accessibilityFocused($editorHasVoiceOverFocus)
+                    if settings.statusBarEnabled, statusIndex != nil {
+                        ScrollView {
+                            statusBar
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                    statusHeight = $0
+                                }
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(
+                            width: sideBySide ? space.size.width * 0.35 : nil,
+                            height: sideBySide ? nil : min(statusHeight ?? 32, max(54, space.size.height * 0.28))
+                        )
+                        .background(Color.panelBackground)
+                    }
+                }
+            }
         }
     }
 
@@ -382,39 +407,61 @@ struct EditorView: View {
                                          horizontalSizeClass: horizontalSizeClass)
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                closeEditor()
-            } label: {
-                Label("Documents", systemImage: "chevron.left")
-            }
-            .ghostSecondaryButtonStyle()
-            .accessibilityLabel("Back")
-            .keyboardShortcut(shortcut("w", modifiers: .command))
+    // Keep a single set of controls and sheets as the editor pane resizes.
+    private func header(width: CGFloat, height: CGFloat) -> some View {
+        let compact = height < 300
+        let singleRow = width >= (compact ? 520 : 680)
+        let layout = singleRow
+            ? AnyLayout(HStackLayout(spacing: 12))
+            : AnyLayout(VStackLayout(spacing: 6))
 
-            HStack(spacing: 12) {
-                Text(displayTitle)
-                    .contextMenu {
-                        if !isHelpManual, let url = fileURL ?? saveController.currentURL {
-                            Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+        return VStack(alignment: .leading, spacing: 4) {
+            layout {
+                HStack(spacing: 10) {
+                    Button {
+                        closeEditor()
+                    } label: {
+                        if compact || dynamicTypeSize >= .xxLarge || width < 460 {
+                            Label("Documents", systemImage: "chevron.left")
+                                .labelStyle(.iconOnly)
+                                .frame(minWidth: 24, minHeight: 30)
+                        } else {
+                            Label("Documents", systemImage: "chevron.left")
+                                .frame(minHeight: 30)
                         }
                     }
-                    .accessibilityActions {
-                        if !isHelpManual, let url = fileURL ?? saveController.currentURL {
-                            Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
-                        }
-                    }
-                    .font(.title2.bold())
-                    .foregroundStyle(Color.ghostAccent)
-                    .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                renderButton
+                    .ghostSecondaryButtonStyle()
                     .fixedSize()
+                    .accessibilityLabel("Back")
+                    .keyboardShortcut(shortcut("w", modifiers: .command))
+
+                    Text(displayTitle)
+                        .contextMenu {
+                            if !isHelpManual, let url = fileURL ?? saveController.currentURL {
+                                Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+                            }
+                        }
+                        .accessibilityActions {
+                            if !isHelpManual, let url = fileURL ?? saveController.currentURL {
+                                Button(libraryMetadata.inclusionActionLabel(for: url)) { toggleCompilationInclusion(for: url) }
+                            }
+                        }
+                        .font(compact ? .headline : .title3.bold())
+                        .lineLimit(compact ? 1 : 2)
+                        .truncationMode(.middle)
+                        .foregroundStyle(Color.ghostAccent)
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    renderButton.fixedSize()
+                }
+
+                HStack(spacing: 12) {
+                    outlineButton.frame(maxWidth: .infinity)
+                    insertButton.frame(maxWidth: .infinity)
+                    fileActionsMenu.frame(maxWidth: .infinity)
+                }
+                .frame(maxWidth: singleRow ? 240 : 400)
             }
-
-            editorActions
-
             if !statusMessage.isEmpty {
                 Text(statusMessage)
                     .font(.footnote)
@@ -422,21 +469,9 @@ struct EditorView: View {
                     .accessibilityAddTraits(.updatesFrequently)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, compact ? 3 : 6)
         .background(Color.panelBackground)
-    }
-
-    private var editorActions: some View {
-        HStack(spacing: 12) {
-            outlineButton
-                .frame(maxWidth: .infinity)
-            insertButton
-                .frame(maxWidth: .infinity)
-            fileActionsMenu
-                .frame(maxWidth: .infinity)
-        }
     }
 
     private var renderButton: some View {
@@ -445,7 +480,7 @@ struct EditorView: View {
         } label: {
             Label("Render", systemImage: "doc.richtext")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 36, minHeight: 32)
         }
         .ghostProminentButtonStyle()
         .accessibilityHint("Shows this document as formatted HTML")
@@ -459,7 +494,7 @@ struct EditorView: View {
         } label: {
             Label("Outline", systemImage: "list.bullet.indent")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 36, minHeight: 32)
         }
         .ghostSecondaryButtonStyle()
         .accessibilityHint("Shows a list of document headings")
@@ -474,7 +509,7 @@ struct EditorView: View {
         } label: {
             Label("Insert…", systemImage: "plus")
                 .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 36, minHeight: 32)
         }
         .ghostSecondaryButtonStyle()
         .accessibilityHint("Opens list of insertable Markdown elements")
@@ -496,13 +531,14 @@ struct EditorView: View {
             },
             onSelect: performFileCommand
         )
-        .frame(width: 68, height: 58)
+        .frame(width: 60, height: 46)
         .sheet(isPresented: $showingShare) {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in
                     Button(format.label) { sharingFormat = format }
                         .ghostRows()
                 }
+                .ghostColumn()
                 .ghostScreen()
                 .navigationTitle("Share")
                 .navigationBarTitleDisplayMode(.inline)
@@ -588,7 +624,7 @@ struct EditorView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, 5)
             .background(Color.panelBackground)
             .accessibilityIdentifier("editor-status-bar")
             // A label on a Text replaces its content rather than prefixing it,
@@ -753,6 +789,7 @@ struct EditorView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Jump to Line")
             .navigationBarTitleDisplayMode(.inline)

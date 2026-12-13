@@ -11,12 +11,14 @@ struct MoveLibraryItemView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Move \(itemName)")
-                .font(.title.bold())
-                .foregroundStyle(Color.ghostAccent)
-                .accessibilityAddTraits(.isHeader)
-
             List {
+                Text("Move \(itemName)")
+                    .font(.title.bold())
+                    .foregroundStyle(Color.ghostAccent)
+                    .accessibilityAddTraits(.isHeader)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+
                 Button("Documents") {
                     onMove(rootDirectory)
                     dismiss()
@@ -34,12 +36,12 @@ struct MoveLibraryItemView: View {
                 }
                 .ghostRows()
             }
-            .ghostScreen()
             .listStyle(.plain)
 
             Button("Cancel") { dismiss() }
                 .ghostSecondaryButtonStyle()
         }
+        .ghostColumn()
         .padding(16)
         .ghostScreen()
     }

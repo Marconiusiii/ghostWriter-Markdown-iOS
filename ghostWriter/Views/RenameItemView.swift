@@ -28,6 +28,7 @@ struct RenameItemView: View {
                     .ghostRows()
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

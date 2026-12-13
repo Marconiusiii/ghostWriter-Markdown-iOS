@@ -24,7 +24,8 @@ struct RecentlyDeletedView: View {
     @State private var deletedItems: [DeletedLibraryItem] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        List {
+            VStack(alignment: .leading, spacing: 12) {
                 // Back comes first in both code and screen order, so it is the
                 // first thing reached when swiping into the screen.
                 Button("Back") { dismiss() }
@@ -51,26 +52,27 @@ struct RecentlyDeletedView: View {
                         .font(.body)
                         .foregroundStyle(Color.ghostMuted)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    deletedList
                 }
-
-                Button("Empty Recently Deleted", role: .destructive) {
-                    showingEmptyConfirmation = true
-                }
-                .buttonStyle(.bordered)
-                .disabled(deletedItems.isEmpty)
-
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .frame(
-                maxWidth: .infinity,
-                maxHeight: .infinity,
-                alignment: .topLeading
-            )
-            .ghostScreen()
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+
+            ForEach(deletedItems) { item in
+                deletedRow(item)
+                    .ghostRows()
+            }
+
+            Button("Empty Recently Deleted", role: .destructive) {
+                showingEmptyConfirmation = true
+            }
+            .buttonStyle(.bordered)
+            .disabled(deletedItems.isEmpty)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+        .listStyle(.plain)
+        .ghostColumn(maxWidth: 920)
+        .ghostScreen()
         .onAppear {
             store.refresh()
             rebuildDeletedItems()
@@ -112,21 +114,6 @@ struct RecentlyDeletedView: View {
         } message: {
             Text(store.lastError ?? String(localized: "An unknown error occurred."))
         }
-    }
-
-    private var deletedList: some View {
-        List {
-            ForEach(deletedItems) { item in
-                deletedRow(item)
-                    .listRowInsets(
-                        EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
-                    )
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
     }
 
     /// The whole row is one button; Restore is the primary action, so

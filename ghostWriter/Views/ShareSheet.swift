@@ -149,13 +149,14 @@ struct EditorShareView: View {
                 // activity controller here to supply one, and without it the
                 // sheet would be a dead end.
                 NavigationStack {
-                    VStack(alignment: .leading, spacing: 12) {
+                    ScrollView {
                         Text(failureMessage)
                             .font(.body)
                             .foregroundStyle(Color.ghostText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(16)
+                    .ghostColumn()
                     .ghostScreen()
                     .navigationTitle(copiesHTMLSource ? String(localized: "Copy Failed") : String(localized: "Share Failed"))
                     .navigationBarTitleDisplayMode(.inline)
@@ -187,6 +188,7 @@ struct EditorShareView: View {
                         }
                         .ghostRows()
                     }
+                    .ghostColumn()
                     .ghostScreen()
                     .navigationTitle(format == .html ? String(localized: "HTML export") : String(localized: "PDF export"))
                     .navigationBarTitleDisplayMode(.inline)
@@ -205,6 +207,7 @@ struct EditorShareView: View {
                         }
                         .ghostRows()
                     }
+                    .ghostColumn()
                     .ghostScreen()
                     .navigationTitle("Word export")
                     .navigationBarTitleDisplayMode(.inline)
@@ -246,6 +249,7 @@ struct EditorShareView: View {
             } else {
                 ProgressView("Preparing \(format.label)…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .ghostColumn()
                     .ghostScreen()
             }
         }

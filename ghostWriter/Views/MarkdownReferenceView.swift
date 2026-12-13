@@ -36,6 +36,7 @@ struct MarkdownReferenceView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Markdown Reference")
             .navigationBarTitleDisplayMode(.inline)

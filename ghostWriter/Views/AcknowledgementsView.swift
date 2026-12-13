@@ -41,6 +41,7 @@ struct AcknowledgementsView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Acknowledgements")
             .navigationBarTitleDisplayMode(.inline)

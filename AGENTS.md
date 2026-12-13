@@ -26,6 +26,13 @@
 - Never regress accessible design or working features.
 - Never prioritize sight-centric workflows over accessible and usable layouts and elements.
 
+## Simulator and hosted test safety
+
+- Get explicit authorization before launching a simulator, running hosted tests, or starting automated visual checks. Keep these separate from ordinary builds.
+- Use one known-working simulator at a time. Disable parallel testing and automatic retries. Check for an already running simulator before starting another. Leave the iPhone 18 Pro simulator ending in CB2B offline pending separate diagnosis.
+- If SpringBoard crashes, the app quits unexpectedly, or the simulator host becomes unavailable, immediately stop the active run and cancel queued runs. Stop only processes and simulators started for this task. Verify that they stopped.
+- Report the failure and inspect existing logs and crash reports before proposing another run. Never repeatedly relaunch a failing simulator. Wait for explicit authorization before resuming.
+
 ## Accessibility Implementation Rules
 - Use native SwiftUI components first for standard interface patterns.
 - Do not custom-build accordions, disclosure controls, menus, pickers, toggles, sheets, navigation controls, or focus behavior when a native SwiftUI component exists.

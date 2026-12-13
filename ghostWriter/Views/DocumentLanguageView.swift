@@ -87,6 +87,7 @@ struct DocumentLanguageView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle("Document language")

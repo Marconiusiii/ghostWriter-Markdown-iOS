@@ -30,6 +30,7 @@ struct DocumentCountView: View {
                         .ghostRows()
                 }
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Word Count")
             .navigationBarTitleDisplayMode(.inline)

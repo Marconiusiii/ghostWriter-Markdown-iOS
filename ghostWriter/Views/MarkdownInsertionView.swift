@@ -79,6 +79,7 @@ struct ImageAttachmentInsertionView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle(source.title)
@@ -250,6 +251,7 @@ struct TactileGraphicInsertionView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Tactile Graphic")
             .navigationBarTitleDisplayMode(.inline)
@@ -404,6 +406,7 @@ struct MarkdownInsertionView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .labeledContentStyle(ReflowingLabeledContentStyle())
             .navigationTitle(kind.title)

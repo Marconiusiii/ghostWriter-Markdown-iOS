@@ -34,7 +34,8 @@ struct EditorFileActionsView: UIViewRepresentable {
         appearance.cornerStyle = .capsule
         appearance.background.strokeColor = UIColor(resource: .ghostBorder)
         appearance.background.strokeWidth = 1
-        appearance.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .body)
+        appearance.contentInsets = .zero
+        appearance.preferredSymbolConfigurationForImage = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
         appearance.image = UIImage(systemName: "ellipsis.circle")
         let button = UIButton(configuration: appearance)
         button.accessibilityLabel = String(localized: "File Actions")
@@ -46,7 +47,16 @@ struct EditorFileActionsView: UIViewRepresentable {
         return button
     }
 
+    private static func symbolConfiguration(for size: DynamicTypeSize) -> UIImage.SymbolConfiguration {
+        // Leave room for the stroke in the fixed-height toolbar button.
+        UIImage.SymbolConfiguration(pointSize: size.isAccessibilitySize ? 30 : 22, weight: .medium)
+    }
+
     func updateUIView(_ button: UIButton, context: Context) {
+        let symbol = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
+        if button.configuration?.preferredSymbolConfigurationForImage != symbol {
+            button.configuration?.preferredSymbolConfigurationForImage = symbol
+        }
         let previous = context.coordinator.view
         context.coordinator.view = self
         if previous.isHelpManual != isHelpManual || previous.saving != saving ||

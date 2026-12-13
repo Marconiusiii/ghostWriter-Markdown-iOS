@@ -31,6 +31,8 @@ struct EditorRenderWorkspace<Editor: View>: View {
     // availability from state so reopening while reviewing is respected.
     @State private var splitSpaceIsAvailable = true
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var splitAxes: Axis.Set {
         guard splitEnabled, snapshot != nil, horizontalSizeClass != .compact else { return [] }
         if isCalendarLayout {
@@ -127,7 +129,10 @@ struct EditorRenderWorkspace<Editor: View>: View {
         }) {
             if let snapshot {
                 VStack(spacing: 0) {
-                    HStack {
+                    let layout = dynamicTypeSize.isAccessibilitySize || horizontalSizeClass == .compact
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                        : AnyLayout(HStackLayout(spacing: 12))
+                    layout {
                         if splitEnabled {
                             Button("Return to Split View") { showingExpandedPreview = false }
                                 .ghostSecondaryButtonStyle()
@@ -135,8 +140,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                             Button("Back") { showingExpandedPreview = false }
                                 .ghostSecondaryButtonStyle()
                         }
-                        Spacer()
-                        Text("Rendered").ghostHeading().accessibilityAddTraits(.isHeader)
+                        previewHeading.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding()
                     .background(Color.panelBackground)

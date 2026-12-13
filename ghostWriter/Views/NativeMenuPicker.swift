@@ -10,12 +10,15 @@ struct NativeMenuPicker<Selection: Hashable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Color.ghostText)
                 .accessibilityHidden(true)
             // The menu reports a single-line height even when its selection wraps.
             // Measure the current value with space for the menu indicator and insets.
             Text(verbatim: optionLabel(selection))
-                .padding(.horizontal, 42)
+                .padding(.leading, 12)
+                .padding(.trailing, 52)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .hidden()
@@ -28,6 +31,7 @@ struct NativeMenuPicker<Selection: Hashable>: View {
                     .pickerStyle(.menu)
                     .tint(Color.ghostAccent)
                     .labelsHidden()
+                    .multilineTextAlignment(.leading)
                     .frame(maxHeight: .infinity)
                 }
         }

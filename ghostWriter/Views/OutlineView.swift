@@ -20,6 +20,14 @@ struct OutlineView: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var indent: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return 5 }
+        return horizontalSizeClass == .compact ? 10 : 16
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -53,7 +61,7 @@ struct OutlineView: View {
                     // VoiceOver, so neither audience depends on the other's cue.
                     if entry.level > 1 {
                         Spacer()
-                            .frame(width: CGFloat(entry.level - 1) * 16)
+                            .frame(width: CGFloat(max(0, entry.level - 1)) * indent)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -77,7 +85,6 @@ struct OutlineView: View {
             .accessibilityHint("Moves the cursor to this heading")
             .accessibilityAddTraits(.isHeader)
         }
-        .ghostScreen()
         .listStyle(.plain)
     }
 

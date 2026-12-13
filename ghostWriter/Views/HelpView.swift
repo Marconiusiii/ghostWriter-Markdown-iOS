@@ -38,6 +38,7 @@ struct HelpView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .alert("Restore Helper Files?", isPresented: $confirmingRestoration) {
                 Button("Restore") {
@@ -97,6 +98,7 @@ private struct HelperFileResultView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+        .ghostColumn()
         .ghostScreen()
     }
 }
@@ -115,30 +117,34 @@ private struct HelpCategoryView: View {
                 } label: {
                     Text(String(localized: String.LocalizationValue(topic.title)))
                         .ghostHeading()
+                        .padding(.vertical, 4)
                 }
                 .ghostRows()
             }
         }
+        .ghostColumn()
         .ghostScreen()
         .navigationTitle(String(localized: String.LocalizationValue(category.title)))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func topicContent(_ topic: HelpTopic) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(topic.paragraphs, id: \.self) { paragraph in
                 Text(String(localized: String.LocalizationValue(paragraph)))
                     .textSelection(.enabled)
+                    .lineSpacing(3)
                     .font(.body)
                     .foregroundStyle(Color.ghostText)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(topic.subtopics) { subtopic in
                 DisclosureGroup {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 14) {
                         ForEach(subtopic.paragraphs, id: \.self) { paragraph in
                             Text(String(localized: String.LocalizationValue(paragraph)))
                                 .textSelection(.enabled)
+                                .lineSpacing(3)
                                 .font(.body)
                                 .foregroundStyle(Color.ghostText)
                                 .frame(maxWidth: .infinity, alignment: .leading)

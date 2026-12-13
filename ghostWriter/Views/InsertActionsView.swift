@@ -33,6 +33,7 @@ struct InsertActionsView: View {
                 categoryButton("Table…", category: .table)
                 categoryButton("Blocks…", category: .blocks)
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Insert Actions")
             .navigationBarTitleDisplayMode(.inline)
@@ -202,6 +203,7 @@ private struct InsertChoiceView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle(String(localized: String.LocalizationValue(title)))
             .navigationBarTitleDisplayMode(.inline)
@@ -231,6 +233,7 @@ private struct FootnoteInsertionSheet: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Footnote")
             .toolbar {

@@ -298,6 +298,14 @@ final class MarkdownEditorViewController: UIViewController {
 
     override func loadView() { view = textView }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let inset: CGFloat = textView.bounds.height < 120 ? 2 : 16
+        if textView.textContainerInset.top != inset {
+            textView.textContainerInset = UIEdgeInsets(top: inset, left: 12, bottom: inset, right: 12)
+        }
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard !hasAppeared else { return }

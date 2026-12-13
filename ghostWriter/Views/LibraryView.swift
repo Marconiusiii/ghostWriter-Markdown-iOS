@@ -131,6 +131,7 @@ struct LibraryView: View {
             }
             .environment(\.editMode, $libraryEditMode)
             .listStyle(.plain)
+            .ghostColumn(maxWidth: 920)
             .ghostScreen()
             // The heading below is the screen's title, so the bar is hidden
             // rather than duplicating it above the content.
@@ -372,10 +373,15 @@ struct LibraryView: View {
     /// app heading, Settings, New Document, New Folder, Import, Recently Deleted,
     /// then the Documents heading and its list controls.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
+            let titleLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            titleLayout {
                 Text("ghostWriter Markdown")
-                    .font(.largeTitle.bold())
+                    .font(.title.bold())
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(Color.ghostAccent)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -385,7 +391,7 @@ struct LibraryView: View {
                 } label: {
                     Label("Settings", systemImage: "gearshape")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .ghostSecondaryButtonStyle()
                 .fixedSize()
@@ -400,10 +406,9 @@ struct LibraryView: View {
                 } label: {
                     Label("New", systemImage: "square.and.pencil")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .ghostProminentButtonStyle()
-                .controlSize(.large)
                 .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("New document")
@@ -413,10 +418,9 @@ struct LibraryView: View {
                 } label: {
                     Label("New Folder", systemImage: "folder.badge.plus")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .ghostSecondaryButtonStyle()
-                .controlSize(.large)
                 .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
 
@@ -425,10 +429,9 @@ struct LibraryView: View {
                 } label: {
                     Label("Import", systemImage: "square.and.arrow.down")
                         .labelStyle(.iconOnly)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .ghostSecondaryButtonStyle()
-                .controlSize(.large)
                 .frame(maxWidth: .infinity)
                 .disabled(!store.storageAvailable)
                 .accessibilityLabel("Import document")
@@ -455,10 +458,10 @@ struct LibraryView: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 32)
             }
             .ghostSecondaryButtonStyle()
-            .controlSize(.large)
+            .font(.subheadline)
             .disabled(!store.storageAvailable)
             .accessibilityLabel(
                 "Recently Deleted, \(recentlyDeletedCountDescription)"
@@ -535,18 +538,10 @@ struct LibraryView: View {
                     .accessibilityHidden(true)
 
                 TextField("", text: $searchText)
-                    .textFieldStyle(.plain)
+                    .ghostField()
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .focused($searchFocused)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .background(Color.panelBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.ghostBorder, lineWidth: 1)
-                    )
                     .accessibilityLabel("Search")
                     .toolbar {
                         ToolbarItemGroup(placement: .keyboard) {
@@ -767,6 +762,8 @@ struct LibraryView: View {
                 itemCount: presentation.itemCount,
                 compilationStatus: presentation.compilationStatus
             )
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
@@ -849,6 +846,8 @@ struct LibraryView: View {
         let document = presentation.document
         let primaryRow = NavigationLink(value: document.url) {
             DocumentRow(presentation: presentation)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)

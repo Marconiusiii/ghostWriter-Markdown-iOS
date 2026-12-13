@@ -24,6 +24,7 @@ struct DocumentBaseStyleView: View {
                     .ghostProminentButtonStyle()
                     .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Base style")
             .navigationBarTitleDisplayMode(.inline)

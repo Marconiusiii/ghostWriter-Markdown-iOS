@@ -66,6 +66,7 @@ struct NewFolderView: View {
 
                     Spacer(minLength: 0)
                 }
+                .ghostColumn(maxWidth: 560)
                 .padding(20)
             }
             .ghostScreen()

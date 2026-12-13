@@ -63,6 +63,7 @@ struct CompilationExportView: View {
                         isEditing: editMode.isEditing
                     )
                 }
+                .lineLimit(nil)
                 .ghostRows()
                 .disabled(exporting)
                 Section {
@@ -88,6 +89,7 @@ struct CompilationExportView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .environment(\.editMode, $editMode)
             .navigationTitle("Export Compilation")
@@ -234,6 +236,8 @@ private struct CompilationRows: View {
                     ))
                 } label: {
                     Text(entry.item.displayName)
+                        .ghostHeading()
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .moveDisabled(!isEditing || items.count < 2)
             } else if isEditing {

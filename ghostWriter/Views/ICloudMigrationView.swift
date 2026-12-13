@@ -67,6 +67,7 @@ struct ICloudMigrationView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Change Document Storage")
             .navigationBarTitleDisplayMode(.inline)

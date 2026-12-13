@@ -59,6 +59,7 @@ struct NewDocumentView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("New Document")
             .navigationBarTitleDisplayMode(.inline)

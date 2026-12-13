@@ -56,6 +56,7 @@ struct PowerPointImportOptionsView: View {
                 }
                 .ghostRows()
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("PowerPoint Import")
             .navigationBarTitleDisplayMode(.inline)

@@ -36,7 +36,8 @@ struct WhyGhostWriterView: View {
                 }
                 .font(.body)
                 .foregroundStyle(Color.ghostText)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineSpacing(3)
+                .ghostColumn(maxWidth: 620)
                 .padding(16)
             }
             .ghostScreen()

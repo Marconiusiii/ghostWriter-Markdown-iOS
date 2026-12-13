@@ -46,6 +46,7 @@ struct FolderCountView: View {
                     .ghostRows()
                 }
             }
+            .ghostColumn()
             .ghostScreen()
             .navigationTitle("Total Word Count")
             .navigationBarTitleDisplayMode(.inline)
