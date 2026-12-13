@@ -275,14 +275,6 @@ struct LibraryView: View {
                 onContinue: continueFromWelcome
             )
         }
-        .sheet(isPresented: $showingSettings, onDismiss: {
-            if pendingHelpManual {
-                pendingHelpManual = false
-                openHelpManualFromLibrary()
-            }
-        }) {
-            SettingsView(onOpenHelpManual: { pendingHelpManual = true })
-        }
         .sheet(isPresented: $showingRecentlyDeleted) {
             RecentlyDeletedView()
         }
@@ -375,15 +367,15 @@ struct LibraryView: View {
     private var header: some View {
         let deletedCount = store.recentlyDeletedItems.count
         return VStack(alignment: .leading, spacing: 0) {
-            Text("ghostWriter Markdown")
-                .font(.title.bold())
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .foregroundStyle(Color.ghostAccent)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .top, spacing: 0) {
+                Text("ghostWriter Markdown")
+                    .font(.title.bold())
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Color.ghostAccent)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 0) {
                 Button {
                     showingSettings = true
                 } label: {
@@ -391,8 +383,19 @@ struct LibraryView: View {
                         .labelStyle(.iconOnly)
                         .ghostActionIcon(accessibilitySize: dynamicTypeSize.isAccessibilitySize)
                 }
+                .fixedSize()
                 .keyboardShortcut(shortcut(",", modifiers: .command))
+                .sheet(isPresented: $showingSettings, onDismiss: {
+                    if pendingHelpManual {
+                        pendingHelpManual = false
+                        openHelpManualFromLibrary()
+                    }
+                }) {
+                    SettingsView(onOpenHelpManual: { pendingHelpManual = true })
+                }
+            }
 
+            HStack(spacing: 0) {
                 // New Document is the primary action, so it comes straight after
                 // Settings rather than being buried among the list filters.
                 Button {
