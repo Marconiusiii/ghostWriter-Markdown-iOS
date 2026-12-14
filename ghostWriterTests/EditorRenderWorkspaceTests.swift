@@ -78,7 +78,8 @@ struct EditorRenderWorkspaceTests {
         await withCheckedContinuation { continuation in
             cover.dismiss(animated: false) { continuation.resume() }
         }
-        session.returnFromRender(position)
+        let shouldFocusEditor = session.returnFromRender(position)
+        #expect(shouldFocusEditor == active)
         #expect(editor.isFirstResponder == active)
         #expect(editor.selectedRange == selection)
         if active {
@@ -274,15 +275,60 @@ struct EditorRenderWorkspaceTests {
         editor.selectedRange = caret
         let position = session.pauseForRender()
         #expect(editor.selectedRange == caret)
-        session.closeCalendarPreview(position)
+        #expect(session.closeCalendarPreview(position))
         #expect(editor.isFirstResponder)
         editor.insertText(" More.")
         #expect(editor.text == "First line. More. Second line.")
         let next = session.pauseForRender()
         #expect(editor.becomeFirstResponder())
         editor.selectedRange = NSRange(location: 2, length: 0)
-        session.closeCalendarPreview(next)
+        #expect(!session.closeCalendarPreview(next))
         #expect(editor.selectedRange.location == 2)
+    }
+
+    @Test(arguments: [true, false], [true, false])
+    func keyboardDismissalResumesOnceAfterNativeReset(escape: Bool, selectsText: Bool) throws {
+        let host = UIViewController()
+        let editor = MarkdownEditorTextView.makeTextKit1()
+        host.view = editor
+        let session = EditorTextSession(initialText: "Meet 👻 at the café.")
+        let coordinator = MarkdownTextView(session: session, smartListsEnabled: true,
+            voiceOverVerbosity: .light, editorFontDesign: .system, keyboardShortcutsEnabled: true,
+            headingSwipeNavigationEnabled: true, pendingCursorOffset: .constant(nil),
+            pendingFindRequest: .constant(nil)).makeCoordinator()
+        editor.delegate = coordinator
+        session.attach(editor)
+        editor.onDismissKeyboard = { session.dismissKeyboard() }
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        #expect(editor.becomeFirstResponder())
+        let name = (editor.text as NSString).range(of: "👻")
+        let saved = selectsText ? name : NSRange(location: NSMaxRange(name), length: 0)
+        editor.selectedRange = saved
+        if escape {
+            let command = try #require(editor.keyCommands?.first { $0.input == UIKeyCommand.inputEscape })
+            let action = try #require(command.action)
+            #expect(UIApplication.shared.sendAction(action, to: editor, from: command, for: nil))
+        } else {
+            coordinator.handleDismissKeyboard()
+        }
+        #expect(!editor.isFirstResponder)
+        editor.selectedRange = NSRange(location: 0, length: 0)
+        coordinator.textViewDidChangeSelection(editor)
+        _ = session.snapshot()
+        #expect(editor.becomeFirstResponder())
+        #expect(editor.selectedRange == saved)
+        editor.selectedRange = NSRange(location: 0, length: 0)
+        coordinator.textViewDidBeginEditing(editor)
+        #expect(editor.selectedRange.location == 0)
+        #expect(session.revision == 0)
+        editor.selectedRange = saved
+        coordinator.handleDismissKeyboard()
+        editor.selectedRange = NSRange(location: 0, length: 0)
+        session.updateNativeSelection(editor.selectedRange)
+        #expect(editor.becomeFirstResponder())
+        #expect(editor.selectedRange.location == 0)
+        withExtendedLifetime(coordinator) {}
     }
 
     @Test(arguments: [true, false])

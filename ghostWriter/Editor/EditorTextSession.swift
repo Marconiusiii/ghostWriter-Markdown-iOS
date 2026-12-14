@@ -22,6 +22,7 @@ final class EditorTextSession {
     var editorWindow: UIWindow? { textView?.window }
     private var storedText: String
     private var storedSelectedRange = NSRange(location: 0, length: 0)
+    private var dismissedSelection: NSRange?
     let documentBuffer: EditorDocumentBuffer
 
     private(set) var revision = 0
@@ -36,6 +37,7 @@ final class EditorTextSession {
     }
 
     func attach(_ textView: UITextView) {
+        dismissedSelection = nil
         self.textView = textView
         textView.text = storedText
         storedSelectedRange = textView.selectedRange
@@ -47,10 +49,12 @@ final class EditorTextSession {
         range _: NSRange,
         replacementText _: String
     ) {
+        dismissedSelection = nil
         revision &+= 1
     }
 
     func textDidChange(in textView: UITextView) {
+        dismissedSelection = nil
         storedSelectedRange = textView.selectedRange
     }
 
@@ -58,6 +62,27 @@ final class EditorTextSession {
     /// native UTF-16 range without copying or scanning the document.
     func selectionDidChange(in textView: UITextView) {
         storedSelectedRange = textView.selectedRange
+    }
+
+    /// Only explicit Dismiss and Escape create a one-use typing position.
+    func dismissKeyboard() {
+        guard let textView, textView.isFirstResponder else { return }
+        dismissedSelection = textView.markedTextRange == nil ? textView.selectedRange : nil
+        if !textView.resignFirstResponder() { dismissedSelection = nil }
+    }
+
+    func resumeAfterKeyboardDismissal(in editor: UITextView) {
+        guard editor === textView, let saved = dismissedSelection else { return }
+        dismissedSelection = nil
+        guard editor.markedTextRange == nil, saved.location != NSNotFound,
+              NSMaxRange(saved) <= editor.textStorage.length else { return }
+        // Honor a new selection. A collapsed range at the start is the reset
+        // observed when reactivating the inactive editor with VoiceOver.
+        let current = editor.selectedRange
+        guard current == saved || current == NSRange(location: 0, length: 0) else { return }
+        if current != saved { editor.selectedRange = saved }
+        storedSelectedRange = saved
+        editor.scrollRangeToVisible(saved)
     }
 
     /// File Actions ends entry without requesting a return to editing.
@@ -93,18 +118,22 @@ final class EditorTextSession {
         return position
     }
 
-    func returnFromRender(_ position: RenderPosition?) {
-        guard let position, let textView else { return }
+    @discardableResult
+    func returnFromRender(_ position: RenderPosition?) -> Bool {
+        guard let position, let textView else { return false }
         if position.wasEditing && !textView.isFirstResponder { textView.becomeFirstResponder() }
         restoreRenderSelection(position, in: textView)
-        if position.wasEditing { textView.scrollRangeToVisible(textView.selectedRange) }
+        guard position.wasEditing, textView.isFirstResponder else { return false }
+        textView.scrollRangeToVisible(textView.selectedRange)
+        return true
     }
 
     /// In Calendar the editor stays interactive. A later selection takes precedence.
-    func closeCalendarPreview(_ position: RenderPosition?) {
+    @discardableResult
+    func closeCalendarPreview(_ position: RenderPosition?) -> Bool {
         guard let position, position.wasEditing, let textView, !textView.isFirstResponder,
-              position.revision == revision, position.range == textView.selectedRange else { return }
-        returnFromRender(position)
+              position.revision == revision, position.range == textView.selectedRange else { return false }
+        return returnFromRender(position)
     }
 
     func ownsEditor(_ view: UITextView) -> Bool { textView === view }
@@ -145,6 +174,7 @@ final class EditorTextSession {
     /// Applies a deliberate transformation such as Indent, Insert, or conflict
     /// reload. This is never used to mirror ordinary typing back into UIKit.
     func replaceText(_ text: String, selection: TextSelection) {
+        dismissedSelection = nil
         storedText = text
         revision &+= 1
         let range = Self.utf16Range(for: selection, in: text)
@@ -159,6 +189,7 @@ final class EditorTextSession {
     }
 
     func updateNativeSelection(_ range: NSRange) {
+        dismissedSelection = nil
         storedSelectedRange = range
     }
 

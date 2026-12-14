@@ -258,7 +258,9 @@ struct EditorView: View {
             RenderSound.shared.stop()
         }
         .fullScreenCover(isPresented: $showingRendered, onDismiss: {
-            editorSession.returnFromRender(fullScreenRenderPosition)
+            if editorSession.returnFromRender(fullScreenRenderPosition) {
+                editorHasVoiceOverFocus = true
+            }
             fullScreenRenderPosition = nil
         }) {
             RenderedHTMLView(
@@ -418,7 +420,8 @@ struct EditorView: View {
             EditorRenderWorkspace(
                 snapshot: $renderSnapshot,
                 splitEnabled: usesSplitPreview,
-                session: editorSession
+                session: editorSession,
+                onResumeEditing: { editorHasVoiceOverFocus = true }
             ) { editingContent }
                 .background {
                     Color.clear

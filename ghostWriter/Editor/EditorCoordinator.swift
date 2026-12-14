@@ -88,10 +88,14 @@ final class EditorCoordinator: NSObject, UITextViewDelegate {
     }
 
     @objc func handleDismissKeyboard() {
-        textView?.resignFirstResponder()
+        parent.session.dismissKeyboard()
     }
 
     // MARK: - Typing
+
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        parent.session.resumeAfterKeyboardDismissal(in: textView)
+    }
 
     func textView(
         _ textView: UITextView,

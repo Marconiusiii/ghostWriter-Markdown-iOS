@@ -91,6 +91,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         textView.accessibilityLabel = "Markdown Editor"
 
         session.attach(textView)
+        textView.onDismissKeyboard = { [weak session] in session?.dismissKeyboard() }
         textView.inputAccessoryView = makeAccessoryToolbar(coordinator: context.coordinator)
         context.coordinator.textView = textView
         textView.onCommittedTextInput = {
@@ -362,6 +363,7 @@ final class MarkdownEditorTextView: UITextView {
     var appKeyboardShortcutsEnabled = true
     var headingSwipeNavigationEnabled = true
     var onCommittedTextInput: ((String) -> Void)?
+    var onDismissKeyboard: (() -> Void)?
     var onHeadingSwipeSelectionChanged: ((NSRange) -> Void)?
     private(set) var isPerformingPaste = false
     private var headingFeedbackGeneration = 0
@@ -527,7 +529,8 @@ final class MarkdownEditorTextView: UITextView {
     }
 
     @objc private func dismissKeyboardCommand() {
-        resignFirstResponder()
+        if let onDismissKeyboard { onDismissKeyboard() }
+        else { resignFirstResponder() }
     }
 
     override func paste(_ sender: Any?) {
