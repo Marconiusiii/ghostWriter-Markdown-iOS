@@ -9,6 +9,17 @@ import UIKit
 
 @MainActor
 struct EditorTextSessionTests {
+    @Test func renderReturnDoesNotRewindAnExternalReplacement() {
+        let session = EditorTextSession(initialText: "Draft before review")
+        let editor = UITextView()
+        session.attach(editor)
+        editor.selectedRange = NSRange(location: 6, length: 6)
+        let position = session.pauseForRender()
+        session.replaceText("New text", selection: TextSelection(location: 3, length: 0))
+        session.returnFromRender(position)
+        #expect(editor.text == "New text")
+        #expect(editor.selectedRange == NSRange(location: 3, length: 0))
+    }
 
     @Test func sustainedNativeTypingDoesNotTouchTheBackgroundBuffer() async {
         let buffer = EditorDocumentBuffer(initialText: "")

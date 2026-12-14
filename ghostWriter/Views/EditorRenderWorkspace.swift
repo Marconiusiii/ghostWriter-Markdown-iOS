@@ -19,9 +19,9 @@ struct EditorRenderSnapshot: Identifiable {
 struct EditorRenderWorkspace<Editor: View>: View {
     @Binding var snapshot: EditorRenderSnapshot?
     var splitEnabled = true
-    var onClosePreview: () -> Void = {}
-    @AccessibilityFocusState(for: .voiceOver) private var expandFocused: Bool
-    @State private var expandedByUser = false
+    let session: EditorTextSession
+    @State private var calendarPosition: EditorTextSession.RenderPosition?
+    @State private var expandedPosition: EditorTextSession.RenderPosition?
     @ViewBuilder var editor: () -> Editor
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var webViewStorage = HTMLWebView.Storage()
@@ -91,7 +91,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
                     geometry.size.height > geometry.size.width
                 } action: { isCalendar in
                     isCalendarLayout = isCalendar
-                    if isCalendar && keyboardIsVisible && !previewIsExpanded { snapshot = nil }
+                    if isCalendar && keyboardIsVisible && !previewIsExpanded { discardPreviewForTyping() }
                 }
                 .ignoresSafeArea(.keyboard)
         }
@@ -102,18 +102,25 @@ struct EditorRenderWorkspace<Editor: View>: View {
             // Rotation can send a show notification for a zero-height keyboard.
             // That is not text entry and must not discard the rendered snapshot.
             guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-            guard frame.height > 0, frame.width > 0 else {
+            guard session.keyboardOccupiesContent(frame) else {
                 keyboardIsVisible = false
                 return
             }
             keyboardIsVisible = true
-            if isCalendarLayout { snapshot = nil }
+            if isCalendarLayout { discardPreviewForTyping() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
             keyboardIsVisible = false
         }
-        .onChange(of: snapshot?.id) { _, _ in
+        .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
+            guard let view = note.object as? UITextView, session.ownsEditor(view) else { return }
+            calendarPosition = nil
+        }
+        .onChange(of: snapshot?.id) { _, id in
             webViewStorage = HTMLWebView.Storage()
+            if id != nil, isCalendarLayout, keyboardIsVisible, !previewIsExpanded {
+                if calendarPosition == nil { calendarPosition = session.pauseForRender() }
+            }
         }
         .onChange(of: splitEnabled, initial: true) { _, enabled in
             splitSpaceIsAvailable = enabled
@@ -126,13 +133,9 @@ struct EditorRenderWorkspace<Editor: View>: View {
         .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
             keyboardIsVisible = false
             previewIsExpanded = false
-            if !splitSpaceIsAvailable {
-                snapshot = nil
-                onClosePreview()
-            } else if expandedByUser, snapshot != nil {
-                expandFocused = true
-            }
-            expandedByUser = false
+            session.returnFromRender(expandedPosition)
+            expandedPosition = nil
+            if !splitSpaceIsAvailable { closePreview() }
         }) {
             if let snapshot {
                 VStack(spacing: 0) {
@@ -177,7 +180,6 @@ struct EditorRenderWorkspace<Editor: View>: View {
 
     private var expandButton: some View {
         Button {
-            expandedByUser = true
             expandPreview()
         } label: {
             Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
@@ -185,19 +187,29 @@ struct EditorRenderWorkspace<Editor: View>: View {
                 .ghostHeaderCell(.trailing)
         }
         .buttonStyle(.plain)
-        .accessibilityFocused($expandFocused)
     }
 
     private func expandPreview() {
+        expandedPosition = session.pauseForRender()
         keyboardIsVisible = false
         previewIsExpanded = true
         showingExpandedPreview = true
     }
 
+    private func discardPreviewForTyping() {
+        calendarPosition = nil
+        snapshot = nil
+    }
+
+    private func closePreview() {
+        snapshot = nil
+        session.closeCalendarPreview(calendarPosition)
+        calendarPosition = nil
+    }
+
     private var closeButton: some View {
         Button {
-            snapshot = nil
-            onClosePreview()
+            closePreview()
         } label: {
             Text("Close Preview").ghostActionLabel(surface: .panelBackground)
                 .ghostHeaderCell(.leading)

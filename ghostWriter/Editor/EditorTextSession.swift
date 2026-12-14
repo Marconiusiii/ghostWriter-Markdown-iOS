@@ -60,9 +60,61 @@ final class EditorTextSession {
         storedSelectedRange = textView.selectedRange
     }
 
-    /// Ends editing only when the writer activates File Actions.
+    /// File Actions ends entry without requesting a return to editing.
     func endTextEntry() {
         textView?.resignFirstResponder()
+    }
+
+    struct RenderPosition {
+        fileprivate let range: NSRange
+        fileprivate let revision: Int
+        fileprivate let wasEditing: Bool
+    }
+
+    /// A hardware keyboard may leave only the editor accessory bar onscreen.
+    func keyboardOccupiesContent(_ screenFrame: CGRect) -> Bool {
+        guard let textView, let window = textView.window else { return false }
+        let frame = window.convert(screenFrame, from: window.screen.coordinateSpace)
+        let overlap = window.bounds.intersection(frame)
+        let accessoryHeight = textView.inputAccessoryView?.bounds.height ?? 0
+        return !overlap.isEmpty && overlap.height > accessoryHeight + window.safeAreaInsets.bottom
+    }
+
+    /// Keep UIKit's exact UTF-16 selection separate from status and save snapshots.
+    func pauseForRender() -> RenderPosition? {
+        guard let textView else { return nil }
+        let position = RenderPosition(range: textView.selectedRange, revision: revision,
+                                      wasEditing: textView.isFirstResponder)
+        if position.wasEditing {
+            textView.resignFirstResponder()
+            // Calendar also allows direct re-entry before Close Preview.
+            restoreRenderSelection(position, in: textView)
+        }
+        return position
+    }
+
+    func returnFromRender(_ position: RenderPosition?) {
+        guard let position, let textView else { return }
+        if position.wasEditing && !textView.isFirstResponder { textView.becomeFirstResponder() }
+        restoreRenderSelection(position, in: textView)
+        if position.wasEditing { textView.scrollRangeToVisible(textView.selectedRange) }
+    }
+
+    /// In Calendar the editor stays interactive. A later selection takes precedence.
+    func closeCalendarPreview(_ position: RenderPosition?) {
+        guard let position, position.wasEditing, let textView, !textView.isFirstResponder,
+              position.revision == revision, position.range == textView.selectedRange else { return }
+        returnFromRender(position)
+    }
+
+    func ownsEditor(_ view: UITextView) -> Bool { textView === view }
+
+    private func restoreRenderSelection(_ position: RenderPosition, in textView: UITextView) {
+        guard position.revision == revision, textView.markedTextRange == nil,
+              position.range.location != NSNotFound,
+              NSMaxRange(position.range) <= textView.textStorage.length else { return }
+        if textView.selectedRange != position.range { textView.selectedRange = position.range }
+        storedSelectedRange = position.range
     }
 
     /// Read committed text without changing the save buffer or the native selection.

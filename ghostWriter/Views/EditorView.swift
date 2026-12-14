@@ -37,6 +37,7 @@ struct EditorView: View {
     @State private var pendingFindRequest: UUID?
 
     @State private var showingRendered = false
+    @State private var fullScreenRenderPosition: EditorTextSession.RenderPosition?
     @State private var renderSnapshot: EditorRenderSnapshot?
     @State private var hasDivisionRegion = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -53,7 +54,7 @@ struct EditorView: View {
     @State private var fileShortcutRequest = EditorFileShortcutRequest.idle
     @State private var showingShare = false
     private enum EditorButton: Hashable {
-        case render, outline, insert, fileActions
+        case outline, insert, fileActions
     }
     @AccessibilityFocusState(for: .voiceOver) private var focusedButton: EditorButton?
     @AccessibilityFocusState(for: .voiceOver) private var focusedFormat: EditorShareFormat?
@@ -256,7 +257,10 @@ struct EditorView: View {
             requestSave(announce: false)
             RenderSound.shared.stop()
         }
-        .fullScreenCover(isPresented: $showingRendered, onDismiss: { focusedButton = .render }) {
+        .fullScreenCover(isPresented: $showingRendered, onDismiss: {
+            editorSession.returnFromRender(fullScreenRenderPosition)
+            fullScreenRenderPosition = nil
+        }) {
             RenderedHTMLView(
                 title: renderSnapshot?.title ?? displayTitle,
                 markdown: renderSnapshot?.markdown ?? text,
@@ -414,7 +418,7 @@ struct EditorView: View {
             EditorRenderWorkspace(
                 snapshot: $renderSnapshot,
                 splitEnabled: usesSplitPreview,
-                onClosePreview: { focusedButton = .render }
+                session: editorSession
             ) { editingContent }
                 .background {
                     Color.clear
@@ -520,7 +524,6 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows this document as formatted HTML")
-        .accessibilityFocused($focusedButton, equals: .render)
         .keyboardShortcut(shortcut("r", modifiers: .command))
     }
 
@@ -757,11 +760,11 @@ struct EditorView: View {
         captureCurrentEditorState()
         if settings.renderSoundEnabled { RenderSound.shared.play() }
         requestSave(announce: false)
-        editorSession.endTextEntry()
         if usesSplitPreview {
             renderSnapshot = EditorRenderSnapshot(title: displayTitle, markdown: text, documentURL: fileURL, baseStyle: currentBaseStyle)
             return
         }
+        fullScreenRenderPosition = editorSession.pauseForRender()
         renderSnapshot = nil
         showingRendered = true
     }

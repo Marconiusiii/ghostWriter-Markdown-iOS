@@ -17,6 +17,7 @@ struct EditorRenderWorkspaceTests {
         var storage = HTMLWebView.Storage()
         var workspaceSize: CGSize?
         var initialText = "Original paragraph"
+        @ObservationIgnored lazy var session = EditorTextSession(initialText: initialText)
     }
 
     @available(iOS 27.1, *)
@@ -24,7 +25,7 @@ struct EditorRenderWorkspaceTests {
         let model: Model
         func makeUIView(context: Context) -> UITextView {
             let view = MarkdownEditorTextView.makeTextKit1()
-            view.text = model.initialText
+            model.session.attach(view)
             model.editor = view
             model.creations += 1
             return view
@@ -36,7 +37,7 @@ struct EditorRenderWorkspaceTests {
     private struct WorkspaceHost: View {
         @Bindable var model: Model
         var body: some View {
-            EditorRenderWorkspace(snapshot: $model.snapshot, splitEnabled: model.splitEnabled) {
+            EditorRenderWorkspace(snapshot: $model.snapshot, splitEnabled: model.splitEnabled, session: model.session) {
                 EditorProbe(model: model)
             }
             .frame(width: model.workspaceSize?.width, height: model.workspaceSize?.height)
@@ -49,6 +50,69 @@ struct EditorRenderWorkspaceTests {
         #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: true, horizontalSizeClass: .compact))
         #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: false, horizontalSizeClass: .compact))
         #expect(!EditorRenderLayout.supportsSplit(hasDivisionRegion: true, horizontalSizeClass: nil))
+    }
+
+    @Test(arguments: [true, false], [true, false])
+    func fullScreenReturnPreservesEditingAndUnicodeSelection(active: Bool, selectsText: Bool) async throws {
+        let host = UIViewController()
+        let editor = MarkdownEditorTextView.makeTextKit1()
+        host.view = editor
+        let session = EditorTextSession(initialText: "Meet 👻 at the café.")
+        session.attach(editor)
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        if active { #expect(editor.becomeFirstResponder()) }
+        let name = (editor.text as NSString).range(of: "👻")
+        let selection = selectsText ? name : NSRange(location: NSMaxRange(name), length: 0)
+        editor.selectedRange = selection
+        let position = session.pauseForRender()
+        #expect(!editor.isFirstResponder)
+        let cover = UIHostingController(rootView: RenderedHTMLView(
+            title: "Trial", markdown: editor.text, documentURL: nil)
+            .environment(DocumentLibraryMetadataStore()))
+        cover.modalPresentationStyle = .fullScreen
+        await withCheckedContinuation { continuation in
+            host.present(cover, animated: false) { continuation.resume() }
+        }
+        editor.selectedRange = NSRange(location: 0, length: 0)
+        await withCheckedContinuation { continuation in
+            cover.dismiss(animated: false) { continuation.resume() }
+        }
+        session.returnFromRender(position)
+        #expect(editor.isFirstResponder == active)
+        #expect(editor.selectedRange == selection)
+        if active {
+            editor.insertText(selectsText ? "Jonas" : " and Jonas")
+            #expect(editor.text == (selectsText ? "Meet Jonas at the café." : "Meet 👻 and Jonas at the café."))
+        }
+    }
+
+    @Test func landscapeRefreshAndCloseKeepLatestInsertionPoint() async throws {
+        guard #available(iOS 27.1, *) else { return }
+        let model = Model()
+        let host = UIHostingController(rootView: WorkspaceHost(model: model)
+            .environment(DocumentLibraryMetadataStore())
+            .frame(width: 900, height: 600)
+            .environment(\.horizontalSizeClass, .regular))
+        host.safeAreaRegions = []
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(300))
+        let editor = try #require(model.editor)
+        #expect(editor.becomeFirstResponder())
+        editor.selectedRange = NSRange(location: 8, length: 0)
+        for insertion in [" first", " second"] {
+            model.snapshot = EditorRenderSnapshot(title: "Trial", markdown: editor.text, documentURL: nil)
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(editor.isFirstResponder)
+            editor.insertText(insertion)
+        }
+        model.snapshot = nil
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(editor.isFirstResponder)
+        #expect(editor.text == "Original first second paragraph")
+        #expect(editor.selectedRange == NSRange(location: 21, length: 0))
+        #expect(editor.undoManager?.canUndo == true)
     }
 
     @Test(arguments: [true, false])
@@ -195,6 +259,30 @@ struct EditorRenderWorkspaceTests {
         #expect(editor.undoManager?.canUndo == true)
         editor.undoManager?.undo()
         #expect(editor.text == model.initialText)
+    }
+
+    @Test func calendarReturnKeepsCaretAndRespectsSubsequentMovement() throws {
+        let host = UIViewController()
+        let editor = MarkdownEditorTextView.makeTextKit1()
+        host.view = editor
+        let session = EditorTextSession(initialText: "First line. Second line.")
+        session.attach(editor)
+        let window = makeWindow(host)
+        defer { window.isHidden = true }
+        #expect(editor.becomeFirstResponder())
+        let caret = NSRange(location: 11, length: 0)
+        editor.selectedRange = caret
+        let position = session.pauseForRender()
+        #expect(editor.selectedRange == caret)
+        session.closeCalendarPreview(position)
+        #expect(editor.isFirstResponder)
+        editor.insertText(" More.")
+        #expect(editor.text == "First line. More. Second line.")
+        let next = session.pauseForRender()
+        #expect(editor.becomeFirstResponder())
+        editor.selectedRange = NSRange(location: 2, length: 0)
+        session.closeCalendarPreview(next)
+        #expect(editor.selectedRange.location == 2)
     }
 
     @Test(arguments: [true, false])
