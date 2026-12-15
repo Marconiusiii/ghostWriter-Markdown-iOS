@@ -329,6 +329,34 @@ final class MarkdownEditorViewController: UIViewController {
 }
 
 final class MarkdownEditorTextView: UITextView {
+    override func accessibilityActivate() -> Bool {
+        if UIAccessibility.isVoiceOverRunning, !isFirstResponder,
+           let coordinator = delegate as? EditorCoordinator,
+           coordinator.parent.session.resumeDismissedEditorForVoiceOver(self) {
+            return true
+        }
+        return super.accessibilityActivate()
+    }
+
+    #if DEBUG
+    @discardableResult
+    override func becomeFirstResponder() -> Bool {
+        let session = (delegate as? EditorCoordinator)?.parent.session
+        session?.traceReturn("before-become-first-responder")
+        let result = super.becomeFirstResponder()
+        session?.traceReturn("after-become-first-responder result=\(result)")
+        return result
+    }
+
+    @discardableResult
+    override func resignFirstResponder() -> Bool {
+        let session = (delegate as? EditorCoordinator)?.parent.session
+        session?.traceReturn("before-resign-first-responder")
+        let result = super.resignFirstResponder()
+        session?.traceReturn("after-resign-first-responder result=\(result)")
+        return result
+    }
+    #endif
     static let headingFeedbackNotification: UIAccessibility.Notification = .announcement
 
     /// Builds the editor on TextKit 1 instead of the TextKit 2 stack that

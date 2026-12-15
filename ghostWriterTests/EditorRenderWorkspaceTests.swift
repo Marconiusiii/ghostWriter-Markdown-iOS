@@ -287,7 +287,7 @@ struct EditorRenderWorkspaceTests {
     }
 
     @Test(arguments: [true, false], [true, false])
-    func keyboardDismissalResumesOnceAfterNativeReset(escape: Bool, selectsText: Bool) throws {
+    func voiceOverResumesDismissedSelectionOnce(escape: Bool, selectsText: Bool) throws {
         let host = UIViewController()
         let editor = MarkdownEditorTextView.makeTextKit1()
         host.view = editor
@@ -313,21 +313,34 @@ struct EditorRenderWorkspaceTests {
             coordinator.handleDismissKeyboard()
         }
         #expect(!editor.isFirstResponder)
-        editor.selectedRange = NSRange(location: 0, length: 0)
-        coordinator.textViewDidChangeSelection(editor)
+        // The phone trace still had the correct selection before activation.
+        // Also exercise a native selection change while the editor is inactive.
+        if escape {
+            editor.selectedRange = NSRange(location: 2, length: 0)
+            coordinator.textViewDidChangeSelection(editor)
+        }
         _ = session.snapshot()
-        #expect(editor.becomeFirstResponder())
+        #expect(session.resumeDismissedEditorForVoiceOver(editor))
+        #expect(editor.isFirstResponder)
         #expect(editor.selectedRange == saved)
         editor.selectedRange = NSRange(location: 0, length: 0)
-        coordinator.textViewDidBeginEditing(editor)
+        #expect(!session.resumeDismissedEditorForVoiceOver(editor))
         #expect(editor.selectedRange.location == 0)
         #expect(session.revision == 0)
         editor.selectedRange = saved
         coordinator.handleDismissKeyboard()
         editor.selectedRange = NSRange(location: 0, length: 0)
         session.updateNativeSelection(editor.selectedRange)
+        #expect(!session.resumeDismissedEditorForVoiceOver(editor))
         #expect(editor.becomeFirstResponder())
         #expect(editor.selectedRange.location == 0)
+        editor.selectedRange = saved
+        coordinator.handleDismissKeyboard()
+        editor.selectedRange = NSRange(location: 0, length: 0)
+        #expect(editor.becomeFirstResponder())
+        #expect(editor.selectedRange.location == 0)
+        editor.resignFirstResponder()
+        #expect(!session.resumeDismissedEditorForVoiceOver(editor))
         withExtendedLifetime(coordinator) {}
     }
 

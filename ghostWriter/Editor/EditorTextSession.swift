@@ -10,6 +10,70 @@
 import Foundation
 import UIKit
 
+#if DEBUG
+/// One bounded, local trace per editor. Never serialize the document, labels or file URLs.
+@MainActor
+private final class EditorReturnTrace: NSObject {
+    private weak var session: EditorTextSession?
+    private var deadline: TimeInterval = 0
+    private var sequence = 0
+    private var events: [String] = []
+    private var flushPending = false
+    private static let writer = DispatchQueue(label: "ghostWriter.editorReturnTrace", qos: .utility)
+
+    init(session: EditorTextSession) {
+        self.session = session
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(focused(_:)),
+            name: UIAccessibility.elementFocusedNotification, object: nil)
+    }
+
+    var isRecording: Bool { ProcessInfo.processInfo.systemUptime < deadline }
+
+    func start() {
+        deadline = ProcessInfo.processInfo.systemUptime + 45
+    }
+
+    @objc private func focused(_ note: Notification) {
+        guard isRecording, UIAccessibility.isVoiceOverRunning, let session,
+              let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject else { return }
+        let role: String
+        if let editor = element as? UITextView, session.ownsEditor(editor) {
+            role = "editor"
+        } else if element.accessibilityTraits.contains(.button) {
+            role = element.accessibilityLabel == String(localized: "Back") ? "back-button" : "button"
+        } else if element.accessibilityTraits.contains(.header) {
+            role = "heading"
+        } else {
+            role = "other"
+        }
+        session.traceReturn("voiceover-focused=\(role)")
+    }
+
+    func record(_ event: String) {
+        sequence += 1
+        let time = Int(ProcessInfo.processInfo.systemUptime * 1000)
+        events.append("#\(sequence) ms=\(time) \(event)")
+        if events.count > 256 { events.removeFirst() }
+        guard !flushPending else { return }
+        flushPending = true
+        // Coalesce file writes only. Editing and focus events are observed synchronously.
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(200)) { [self] in
+            flushPending = false
+            let data = Data((events.joined(separator: "\n") + "\n").utf8)
+            Self.writer.async {
+                do {
+                    try data.write(to: URL.cachesDirectory.appendingPathComponent("EditorReturn.log"),
+                                   options: [.atomic, .completeFileProtection])
+                } catch {
+                    print("[EditorReturn] Could not save diagnostic trace.")
+                }
+            }
+        }
+    }
+}
+#endif
+
 nonisolated struct EditorTextSnapshot: Equatable, Sendable {
     let text: String
     let selection: TextSelection
@@ -18,6 +82,17 @@ nonisolated struct EditorTextSnapshot: Equatable, Sendable {
 
 @MainActor
 final class EditorTextSession {
+    #if DEBUG
+    private lazy var trace = EditorReturnTrace(session: self)
+
+    func traceReturn(_ event: String, start: Bool = false) {
+        if start { trace.start() }
+        guard trace.isRecording, let textView else { return }
+        let current = textView.selectedRange
+        let saved = dismissedSelection.map { "\($0.location)+\($0.length)" } ?? "none"
+        trace.record("\(event) selection=\(current.location)+\(current.length) saved=\(saved) revision=\(revision) active=\(textView.isFirstResponder) marked=\(textView.markedTextRange != nil)")
+    }
+    #endif
     private weak var textView: UITextView?
     var editorWindow: UIWindow? { textView?.window }
     private var storedText: String
@@ -41,6 +116,9 @@ final class EditorTextSession {
         self.textView = textView
         textView.text = storedText
         storedSelectedRange = textView.selectedRange
+        #if DEBUG
+        traceReturn("editor-attached")
+        #endif
     }
 
     /// Called before UIKit applies an accepted native edit. A revision counter
@@ -51,38 +129,77 @@ final class EditorTextSession {
     ) {
         dismissedSelection = nil
         revision &+= 1
+        #if DEBUG
+        traceReturn("edit-accepted")
+        #endif
     }
 
     func textDidChange(in textView: UITextView) {
         dismissedSelection = nil
         storedSelectedRange = textView.selectedRange
+        #if DEBUG
+        traceReturn("text-changed")
+        #endif
     }
 
     /// Selection changes can be frequent during Braille composition. Store the
     /// native UTF-16 range without copying or scanning the document.
     func selectionDidChange(in textView: UITextView) {
         storedSelectedRange = textView.selectedRange
+        #if DEBUG
+        traceReturn("selection-changed")
+        #endif
     }
 
     /// Only explicit Dismiss and Escape create a one-use typing position.
     func dismissKeyboard() {
+        #if DEBUG
+        traceReturn("dismiss-request", start: true)
+        #endif
         guard let textView, textView.isFirstResponder else { return }
         dismissedSelection = textView.markedTextRange == nil ? textView.selectedRange : nil
+        #if DEBUG
+        traceReturn("before-resign")
+        #endif
         if !textView.resignFirstResponder() { dismissedSelection = nil }
+        #if DEBUG
+        traceReturn("after-resign")
+        #endif
     }
 
-    func resumeAfterKeyboardDismissal(in editor: UITextView) {
-        guard editor === textView, let saved = dismissedSelection else { return }
+    func editingDidBegin(in editor: UITextView) {
+        guard editor === textView else { return }
+        #if DEBUG
+        traceReturn("begin-editing")
+        #endif
         dismissedSelection = nil
-        guard editor.markedTextRange == nil, saved.location != NSNotFound,
-              NSMaxRange(saved) <= editor.textStorage.length else { return }
-        // Honor a new selection. A collapsed range at the start is the reset
-        // observed when reactivating the inactive editor with VoiceOver.
-        let current = editor.selectedRange
-        guard current == saved || current == NSRange(location: 0, length: 0) else { return }
-        if current != saved { editor.selectedRange = saved }
+    }
+
+    /// Only explicit accessibility reactivation owns the saved position. Ordinary
+    /// taps and cursor commands keep UIKit's chosen insertion point.
+    func resumeDismissedEditorForVoiceOver(_ editor: UITextView) -> Bool {
+        guard editor === textView, !editor.isFirstResponder, editor.isEditable,
+              let saved = dismissedSelection, saved.location != NSNotFound,
+              editor.markedTextRange == nil, NSMaxRange(saved) <= editor.textStorage.length else {
+            return false
+        }
+        // Becoming first responder synchronously calls editingDidBegin. Keep a
+        // local copy across that callback and finish the activation exactly once.
+        let originalRevision = revision
+        #if DEBUG
+        traceReturn("voiceover-resume-start", start: true)
+        #endif
+        guard editor.becomeFirstResponder() else { return false }
+        dismissedSelection = nil
+        guard editor === textView, revision == originalRevision, editor.markedTextRange == nil,
+              NSMaxRange(saved) <= editor.textStorage.length else { return true }
+        if editor.selectedRange != saved { editor.selectedRange = saved }
         storedSelectedRange = saved
         editor.scrollRangeToVisible(saved)
+        #if DEBUG
+        traceReturn("voiceover-resume-complete")
+        #endif
+        return true
     }
 
     /// File Actions ends entry without requesting a return to editing.
@@ -107,6 +224,10 @@ final class EditorTextSession {
 
     /// Keep UIKit's exact UTF-16 selection separate from status and save snapshots.
     func pauseForRender() -> RenderPosition? {
+        #if DEBUG
+        traceReturn("render-pause", start: true)
+        defer { traceReturn("render-paused") }
+        #endif
         guard let textView else { return nil }
         let position = RenderPosition(range: textView.selectedRange, revision: revision,
                                       wasEditing: textView.isFirstResponder)
@@ -120,11 +241,21 @@ final class EditorTextSession {
 
     @discardableResult
     func returnFromRender(_ position: RenderPosition?) -> Bool {
+        #if DEBUG
+        traceReturn("render-return", start: true)
+        defer { traceReturn("render-return-complete") }
+        #endif
         guard let position, let textView else { return false }
         if position.wasEditing && !textView.isFirstResponder { textView.becomeFirstResponder() }
         restoreRenderSelection(position, in: textView)
         guard position.wasEditing, textView.isFirstResponder else { return false }
         textView.scrollRangeToVisible(textView.selectedRange)
+        if UIAccessibility.isVoiceOverRunning {
+            #if DEBUG
+            traceReturn("render-screen-changed-editor")
+            #endif
+            UIAccessibility.post(notification: .screenChanged, argument: textView)
+        }
         return true
     }
 
@@ -191,6 +322,9 @@ final class EditorTextSession {
     func updateNativeSelection(_ range: NSRange) {
         dismissedSelection = nil
         storedSelectedRange = range
+        #if DEBUG
+        traceReturn("explicit-cursor-command")
+        #endif
     }
 
     static func selection(for range: NSRange, in text: String) -> TextSelection {

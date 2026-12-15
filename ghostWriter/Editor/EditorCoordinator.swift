@@ -88,14 +88,23 @@ final class EditorCoordinator: NSObject, UITextViewDelegate {
     }
 
     @objc func handleDismissKeyboard() {
+        #if DEBUG
+        parent.session.traceReturn("toolbar-dismiss", start: true)
+        #endif
         parent.session.dismissKeyboard()
     }
 
     // MARK: - Typing
 
     func textViewDidBeginEditing(_ textView: UITextView) {
-        parent.session.resumeAfterKeyboardDismissal(in: textView)
+        parent.session.editingDidBegin(in: textView)
     }
+
+    #if DEBUG
+    func textViewDidEndEditing(_ textView: UITextView) {
+        parent.session.traceReturn("end-editing")
+    }
+    #endif
 
     func textView(
         _ textView: UITextView,

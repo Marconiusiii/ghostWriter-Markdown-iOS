@@ -20,7 +20,6 @@ struct EditorRenderWorkspace<Editor: View>: View {
     @Binding var snapshot: EditorRenderSnapshot?
     var splitEnabled = true
     let session: EditorTextSession
-    var onResumeEditing: () -> Void = {}
     @State private var calendarPosition: EditorTextSession.RenderPosition?
     @State private var expandedPosition: EditorTextSession.RenderPosition?
     @ViewBuilder var editor: () -> Editor
@@ -134,7 +133,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
         .fullScreenCover(isPresented: $showingExpandedPreview, onDismiss: {
             keyboardIsVisible = false
             previewIsExpanded = false
-            if session.returnFromRender(expandedPosition) { onResumeEditing() }
+            session.returnFromRender(expandedPosition)
             expandedPosition = nil
             if !splitSpaceIsAvailable { closePreview() }
         }) {
@@ -204,7 +203,7 @@ struct EditorRenderWorkspace<Editor: View>: View {
 
     private func closePreview() {
         snapshot = nil
-        if session.closeCalendarPreview(calendarPosition) { onResumeEditing() }
+        session.closeCalendarPreview(calendarPosition)
         calendarPosition = nil
     }
 
