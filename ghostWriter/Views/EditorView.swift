@@ -183,11 +183,6 @@ struct EditorView: View {
     var body: some View {
         renderWorkspace
         .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
-        #if DEBUG
-        .onChange(of: editorHasVoiceOverFocus) { _, focused in
-            editorSession.traceReturn("editor-focus-binding=\(focused)")
-        }
-        #endif
         .background(Color.editorBackground)
         .tint(Color.ghostAccent)
         .navigationBarHidden(true)
@@ -263,9 +258,6 @@ struct EditorView: View {
             RenderSound.shared.stop()
         }
         .fullScreenCover(isPresented: $showingRendered, onDismiss: {
-            #if DEBUG
-            editorSession.traceReturn("render-dismissed focus=\(editorHasVoiceOverFocus)", start: true)
-            #endif
             editorSession.returnFromRender(fullScreenRenderPosition)
             fullScreenRenderPosition = nil
         }) {
@@ -765,9 +757,6 @@ struct EditorView: View {
     }
 
     private func render() {
-        #if DEBUG
-        editorSession.traceReturn("render-request split=\(usesSplitPreview) focus=\(editorHasVoiceOverFocus)", start: true)
-        #endif
         captureCurrentEditorState()
         if settings.renderSoundEnabled { RenderSound.shared.play() }
         requestSave(announce: false)
