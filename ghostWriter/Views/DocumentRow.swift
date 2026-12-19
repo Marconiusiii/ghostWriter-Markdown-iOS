@@ -98,7 +98,8 @@ struct LibraryPresentationSnapshot: Equatable {
     }
 
     static func build(
-        documents: [Document],
+		documents storedDocuments: [Document],
+		including editorDocument: Document? = nil,
         folders: [LibraryFolder],
         currentDirectory: URL,
         query: String,
@@ -108,6 +109,16 @@ struct LibraryPresentationSnapshot: Equatable {
         verbosity: FileListVerbosity = .init()
     ) -> LibraryPresentationSnapshot {
         let standardizedDirectory = currentDirectory.standardizedFileURL
+		// A new file may be ready to edit before the next Library scan includes it.
+		var documents = storedDocuments
+		if let editorDocument,
+			editorDocument.url.deletingLastPathComponent().standardizedFileURL == standardizedDirectory {
+			if let index = documents.firstIndex(where: { $0.url.standardizedFileURL == editorDocument.url.standardizedFileURL }) {
+				if documents[index] != editorDocument { documents[index] = editorDocument }
+			} else {
+				documents.append(editorDocument)
+			}
+		}
         let currentDocuments = documents.filter {
             $0.url.deletingLastPathComponent().standardizedFileURL
                 == standardizedDirectory

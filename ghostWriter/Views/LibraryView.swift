@@ -157,6 +157,12 @@ struct LibraryView: View {
                 )
             }
 
+			// Let the List receive the prepared rows before pushing the editor.
+			.onChange(of: openedDocument?.id) { _, url in
+				guard let url, libraryIsActive else { return }
+				suspendLibraryActivityForDocumentPresentation()
+				documentPath = [url]
+			}
             .onChange(of: documentPath) { _, path in
                 if !path.isEmpty {
                     suspendLibraryActivityForDocumentPresentation()
@@ -1147,8 +1153,12 @@ struct LibraryView: View {
 
     private func rebuildLibraryPresentation() {
         guard libraryIsActive else { return }
-        let updated = LibraryPresentationSnapshot.build(
-            documents: store.documents,
+		updateLibraryRows()
+	}
+
+	private func updateLibraryRows(including document: Document? = nil) {
+		let updated = LibraryPresentationSnapshot.build(
+			documents: store.documents, including: document,
             folders: store.folders,
             currentDirectory: currentDirectory,
             query: trimmedSearch,
@@ -1733,14 +1743,12 @@ struct LibraryView: View {
         performAppLaunchBehaviorIfReady()
     }
 
-    /// Keep Library updates and announcements paused while a document is open
-    /// for editing or rendering, preserving the originating rows.
-    private func beginEditing(_ session: DocumentSession) {
-        suspendLibraryActivityForDocumentPresentation()
-        openedDocument = session
-        renderingSession = nil
-        documentPath = [session.document.url]
-    }
+	private func beginEditing(_ session: DocumentSession) {
+		guard libraryIsActive else { return }
+		updateLibraryRows(including: session.document)
+		renderingSession = nil
+		openedDocument = session
+	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
         iCloudMonitor.stop()
@@ -1753,9 +1761,12 @@ struct LibraryView: View {
 
     private func prepareLibraryRowForEditorReturn(_ url: URL) async {
         guard let document = await store.refreshDocumentMetadata(at: url) else { return }
-        // Update the existing row in place while the editor still covers it.
-        // The normal Library refresh handles sorting and other files afterward.
-        libraryPresentation = libraryPresentation.replacingDocument(document)
+		// Preserve an existing row's position throughout the return transition.
+		if libraryPresentation.documents.contains(where: { $0.id == document.url }) {
+			libraryPresentation = libraryPresentation.replacingDocument(document)
+		} else {
+			updateLibraryRows(including: document)
+		}
     }
 
     private func resumeLibraryActivityAfterDocumentPresentation() async {

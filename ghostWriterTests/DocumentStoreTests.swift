@@ -24,6 +24,32 @@ struct DocumentStoreTests {
         #expect(store.lastError?.hasPrefix("Could not move Missing folder.") == true)
     }
 
+	@Test func editorRowSurvivesLibraryRefreshAndRespectsFolderAndSearch() throws {
+		let root = URL(fileURLWithPath: "/library", isDirectory: true)
+		let folder = root.appendingPathComponent("Drafts", isDirectory: true)
+		let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+		let metadata = DocumentLibraryMetadataStore(defaults: defaults)
+		metadata.useLibraryRoot(root)
+		func document(_ name: String) -> Document {
+			Document(url: folder.appendingPathComponent(name), created: .distantPast,
+				modified: .distantPast, byteCount: 0)
+		}
+		let existing = document("Zebra.md")
+		let new = document("Apple.md")
+		func rows(_ stored: [Document], directory: URL, query: String = "") -> LibraryPresentationSnapshot {
+			LibraryPresentationSnapshot.build(documents: stored, including: new, folders: [],
+				currentDirectory: directory, query: query, searchIndex: .empty,
+				sort: DocumentSort(field: .name, direction: .ascending), metadata: metadata)
+		}
+		let created = rows([existing], directory: folder)
+		#expect(created.documents.map(\.id) == [new.url, existing.url])
+		#expect(created.currentItemCount == 2)
+		#expect(rows([existing, new], directory: folder) == created)
+		#expect(rows([existing], directory: root).documents.isEmpty)
+		#expect(rows([existing], directory: folder, query: "zeb").documents.map(\.id) == [existing.url])
+		#expect(rows([], directory: folder, query: "app").documents.map(\.id) == [new.url])
+	}
+
     @Test func closingDocumentRefreshesItsCachedRowBeforeReturn() async throws {
         let store = makeStore()
         defer { cleanUp(store) }
