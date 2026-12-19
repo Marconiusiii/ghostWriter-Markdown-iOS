@@ -37,8 +37,8 @@ struct DocumentAssetsTests {
             fileAccess: access
         )
 
-        #expect(reference.hasPrefix(".ghostwriter-assets-"))
-        #expect(reference.hasSuffix("/Raised_map.svg"))
+		#expect(reference.hasPrefix("Document-images/"))
+		#expect(reference.hasSuffix("/Raised-map.svg"))
         #expect(access.itemExists(at: root.appendingPathComponent(reference)))
     }
 

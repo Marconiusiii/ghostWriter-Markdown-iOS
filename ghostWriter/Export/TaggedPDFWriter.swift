@@ -482,9 +482,7 @@ nonisolated enum TaggedPDFWriter {
         guard let sourceDirectory, budget.canLoad else { return nil }
         let decoded = image.source.removingPercentEncoding ?? image.source
         guard !decoded.hasPrefix("/"), URL(string: decoded)?.scheme == nil else { return nil }
-        let relativeComponents = decoded.split(separator: "/", omittingEmptySubsequences: true)
-        guard let assetDirectory = relativeComponents.first,
-              assetDirectory.hasPrefix(".ghostwriter-assets-") else { return nil }
+		guard DocumentAssetNaming.readable(decoded, beside: sourceDirectory) else { return nil }
         let root = sourceDirectory.standardizedFileURL.resolvingSymlinksInPath()
         let url = root.appendingPathComponent(decoded).standardizedFileURL
             .resolvingSymlinksInPath()

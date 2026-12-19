@@ -81,11 +81,11 @@ struct WordImportTests {
         #expect(result.notices.isEmpty)
         let imported = try #require(result.imported.first)
         let markdown = try store.text(for: imported)
-        #expect(markdown.contains("![Sample image](.ghostwriter-assets-"))
+		#expect(markdown.contains("-images/image-1.png)"))
         let directoryName = try #require(DocumentAssets.directoryNames(in: markdown).first)
         let assetDirectory = DocumentAssets.directory(named: directoryName, beside: imported.url)
         #expect(FileManager.default.fileExists(
-            atPath: assetDirectory.appendingPathComponent("image1.png").path
+			atPath: assetDirectory.appendingPathComponent("image-1.png").path
         ))
     }
 }

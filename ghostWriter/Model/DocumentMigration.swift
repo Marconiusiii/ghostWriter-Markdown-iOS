@@ -86,7 +86,7 @@ nonisolated final class DocumentMigration {
         var assetDirectoryRenames: [String: String] = [:]
 
         for sourceFolder in sourceDirectories
-        where sourceFolder.lastPathComponent.hasPrefix(".ghostwriter-assets-") {
+		where DocumentAssetNaming.managed(sourceFolder) {
             let relativeFolderPath = relativePath(
                 of: sourceFolder,
                 beneath: sourceDirectory
@@ -97,7 +97,11 @@ nonisolated final class DocumentMigration {
             )
             if fileManager.fileExists(atPath: proposedDestination.path) {
                 let parent = (relativeFolderPath as NSString).deletingLastPathComponent
-                let replacement = DocumentAssets.newDirectoryName()
+				let replacement = DocumentAssetNaming.legacy(sourceFolder.lastPathComponent)
+					? DocumentAssets.newDirectoryName()
+					: DocumentAssetNaming.available(sourceFolder.lastPathComponent,
+						in: proposedDestination.deletingLastPathComponent(),
+						excluding: Set(sourceDirectories.map(\.lastPathComponent) + assetDirectoryRenames.values.map { ($0 as NSString).lastPathComponent }))
                 assetDirectoryRenames[relativeFolderPath] = parent.isEmpty
                     ? replacement
                     : (parent as NSString).appendingPathComponent(replacement)
@@ -132,9 +136,9 @@ nonisolated final class DocumentMigration {
                 let proposedDestination = destinationDirectory
                     .appendingPathComponent(relativePath)
                 let sourceData = try fileAccess.data(at: sourceURL)
-                let destinationData = rewrittenDocumentData(
+				let destinationData = try rewrittenDocumentData(
                     sourceData,
-                    sourceURL: sourceURL,
+					sourceURL: sourceURL, root: sourceDirectory,
                     assetDirectoryRenames: assetDirectoryRenames
                 )
 
@@ -255,23 +259,20 @@ nonisolated final class DocumentMigration {
         return relativePath
     }
 
-    private func rewrittenDocumentData(
-        _ data: Data,
-        sourceURL: URL,
-        assetDirectoryRenames: [String: String]
-    ) -> Data {
-        guard Document.isMarkdown(sourceURL),
-              var markdown = String(data: data, encoding: .utf8) else { return data }
-        for (oldPath, newPath) in assetDirectoryRenames {
-            let oldName = (oldPath as NSString).lastPathComponent
-            let newName = (newPath as NSString).lastPathComponent
-            markdown = markdown.replacingOccurrences(
-                of: oldName + "/",
-                with: newName + "/"
-            )
-        }
-        return Data(markdown.utf8)
-    }
+	private func rewrittenDocumentData(
+		_ data: Data, sourceURL: URL, root: URL, assetDirectoryRenames: [String: String]
+	) throws -> Data {
+		guard Document.isMarkdown(sourceURL), !assetDirectoryRenames.isEmpty else { return data }
+		var markdown = String(decoding: data, as: UTF8.self)
+		guard markdown.utf8.elementsEqual(data) else { return data }
+		let parent = (relativePath(of: sourceURL, beneath: root) as NSString).deletingLastPathComponent
+		for (oldPath, newPath) in assetDirectoryRenames where (oldPath as NSString).deletingLastPathComponent == parent {
+			let old = (oldPath as NSString).lastPathComponent
+			guard DocumentAssets.directoryNames(in: markdown).contains(old) else { continue }
+			markdown = try DocumentAssets.rewriteReferences(in: markdown, from: old, to: (newPath as NSString).lastPathComponent)
+		}
+		return Data(markdown.utf8)
+	}
 
     private func availableURL(for proposedURL: URL) -> URL {
         guard fileManager.fileExists(atPath: proposedURL.path) else {

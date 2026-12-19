@@ -10,6 +10,7 @@ nonisolated enum CompilationFileWriter {
             let safe = title.components(separatedBy: CharacterSet(charactersIn: "/:\\").union(.controlCharacters)).joined(separator: "-")
             let name = String(safe.prefix(120)).isEmpty ? "Compilation" : String(safe.prefix(120))
             let url = root.appendingPathComponent(name).appendingPathExtension(settings.format.fileExtension)
+			let imageFolder = DocumentAssetNaming.available(for: url)
             let language = sources[0].language
             let data: Data
             var linkedAssets: [String] = []
@@ -20,7 +21,7 @@ nonisolated enum CompilationFileWriter {
                 data = try WordCompilation.write(title: title, sources: sources, options: wordOptions)
             } else {
                 let preserve = settings.format.supportsHeadingOptions ? settings.preservesHeadings : true
-                let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: preserve, assetDirectory: root, includesImages: ![.plainText, .brf].contains(settings.format), usesSmartPunctuation: settings.usesSmartPunctuation, preservingHTML: [.html, .epub, .markdown].contains(settings.format))
+				let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: preserve, assetDirectory: root, imageFolder: imageFolder, includesImages: ![.plainText, .brf].contains(settings.format), usesSmartPunctuation: settings.usesSmartPunctuation, preservingHTML: [.html, .epub, .markdown].contains(settings.format))
                 linkedAssets = document.compilationLinkedAssets
                 switch settings.format {
                 case .word: throw WordThemeError.invalid("Invalid export format.")
@@ -45,11 +46,11 @@ nonisolated enum CompilationFileWriter {
             try Task.checkCancellation()
             try data.write(to: url, options: .atomic)
             // Markdown carries relative assets; share a portable package when needed.
-            let hasAssets = FileManager.default.fileExists(atPath: root.appendingPathComponent(".ghostwriter-assets-compilation").path)
+			let hasAssets = FileManager.default.fileExists(atPath: root.appendingPathComponent(imageFolder).path)
             let needsAssetPackage = settings.format == .markdown ? hasAssets : (!linkedAssets.isEmpty && [.html, .pdf, .powerPoint, .plainText].contains(settings.format))
             if needsAssetPackage && packagesLinkedAssets {
                 var entries = [url.lastPathComponent: data]
-                let files = FileManager.default.enumerator(at: root.appendingPathComponent(".ghostwriter-assets-compilation"), includingPropertiesForKeys: [.isRegularFileKey])
+				let files = FileManager.default.enumerator(at: root.appendingPathComponent(imageFolder), includingPropertiesForKeys: [.isRegularFileKey])
                 while let file = files?.nextObject() as? URL {
                     try Task.checkCancellation()
                     if try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {

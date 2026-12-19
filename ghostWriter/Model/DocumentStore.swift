@@ -555,7 +555,7 @@ final class DocumentStore {
             }
         }
         var foldersByURL: [URL: LibraryFolder] = [:]
-        for url in urls where !WordStylesheetLoader.contains(url, in: directory) {
+		for url in urls where !WordStylesheetLoader.contains(url, in: directory) && !DocumentAssetNaming.managed(url) {
             let standardizedURL = url.standardizedFileURL
             foldersByURL[standardizedURL] =
                 LibraryFolder(fileURL: standardizedURL)
@@ -633,7 +633,7 @@ final class DocumentStore {
             }
         }
         var foldersByURL: [URL: LibraryFolder] = [:]
-        for url in urls where !WordStylesheetLoader.contains(url, in: directory) {
+		for url in urls where !WordStylesheetLoader.contains(url, in: directory) && !DocumentAssetNaming.managed(url) {
             let standardizedURL = url.standardizedFileURL
             foldersByURL[standardizedURL] =
                 LibraryFolder(fileURL: standardizedURL)
@@ -790,6 +790,23 @@ final class DocumentStore {
         beside documentURL: URL
     ) async throws {
         guard usesICloudStorage else { return }
+		let manifests = await Task.detached(priority: .userInitiated) {
+			DocumentAssets.directoryNames(in: markdown).compactMap { name -> URL? in
+				guard !DocumentAssetNaming.legacy(name) else { return nil }
+				let folder = DocumentAssets.directory(named: name, beside: documentURL)
+				guard let info = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+					info.isDirectory == true, info.isSymbolicLink == false else { return nil }
+				let marker = folder.appendingPathComponent(DocumentAssetNaming.marker)
+				guard let values = try? marker.resourceValues(forKeys: [
+					.isSymbolicLinkKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey
+				]), values.isSymbolicLink == false, values.isUbiquitousItem == true,
+					values.ubiquitousItemDownloadingStatus != .current else { return nil }
+				return marker
+			}
+		}.value
+		for marker in manifests {
+			try await downloadUbiquitousItem(marker)
+		}
         let assetURLs = try await Task.detached(priority: .userInitiated) {
             try DocumentAssets.files(
                 referencedBy: markdown,
@@ -1454,7 +1471,7 @@ final class DocumentStore {
                     imported = try fileAccess.read(at: sourceURL) {
                         try PowerPointToMarkdownConverter.importDocument(
                             fileURL: $0, options: powerPointOptions,
-                            assetDirectoryName: DocumentAssets.newDirectoryName()
+							assetDirectoryName: DocumentAssetNaming.available(for: destination)
                         )
                     }
                 } else {
@@ -1562,9 +1579,13 @@ final class DocumentStore {
                 let assetDirectory = imported.assetDirectoryName.map {
                     DocumentAssets.directory(named: $0, beside: destination)
                 }
-                do {
-                    if let assetDirectory, !imported.assets.isEmpty {
-                        try fileAccess.createDirectory(at: assetDirectory)
+				var createdAssets = false
+				do {
+					if let assetDirectory, !imported.assets.isEmpty {
+						try DocumentAssets.createFolder(assetDirectory, fileAccess)
+						createdAssets = true
+						try await placeUbiquitousItem(DocumentAssetNaming.record(imported.assets.map(\.fileName)),
+							assetDirectory.appendingPathComponent(DocumentAssetNaming.marker))
                         for asset in imported.assets {
                             try await placeUbiquitousItem(
                                 asset.data,
@@ -1574,7 +1595,7 @@ final class DocumentStore {
                     }
                     try await placeUbiquitousItem(Data(imported.markdown.utf8), destination)
                 } catch {
-                    if let assetDirectory, fileAccess.itemExists(at: assetDirectory) {
+					if createdAssets, let assetDirectory, fileAccess.itemExists(at: assetDirectory) {
                         try? fileAccess.removeItem(at: assetDirectory)
                     }
                     throw error
@@ -1708,7 +1729,7 @@ final class DocumentStore {
             try CoordinatedFileAccess().read(at: url) {
                 try PowerPointToMarkdownConverter.importDocument(
                     fileURL: $0, options: powerPointOptions,
-                    assetDirectoryName: DocumentAssets.newDirectoryName()
+					assetDirectoryName: DocumentAssetNaming.available(for: destinationURL)
                 )
             }
         }
@@ -1777,18 +1798,13 @@ final class DocumentStore {
             return try WordToMarkdownConverter.importDocument(
                 data: data,
                 sourceDirectory: sourceURL.deletingLastPathComponent(),
-                assetDirectoryName: DocumentAssets.newDirectoryName()
+				assetDirectoryName: DocumentAssetNaming.available(for: destinationURL)
             )
         }
         guard let contents = String(data: data, encoding: .utf8) else {
             throw CocoaError(.fileReadInapplicableStringEncoding)
         }
-        return WordMarkdownImport(
-            markdown: contents,
-            assets: [],
-            imagesNeedingAlternativeText: 0,
-            assetDirectoryName: nil
-        )
+		return try DocumentAssets.importedMarkdown(contents, from: sourceURL, to: destinationURL)
     }
 
     private func moveDocumentAndAssets(

@@ -304,8 +304,8 @@ struct WordConversionTests {
         let data = try styleBasedListFixture()
         let markdown = try WordToMarkdownConverter.convert(data: data)
 
-        #expect(markdown.contains("- First bullet\n    - Nested bullet"))
-        #expect(markdown.contains("3. Third\n4. Fourth\n    1. Nested number"))
+		#expect(markdown.contains("- First bullet\n\t- Nested bullet"))
+		#expect(markdown.contains("3. Third\n4. Fourth\n\t1. Nested number"))
         #expect(markdown.contains("5. Direct numbering override"))
         #expect(markdown.contains("7. Restarted numbering"))
         #expect(markdown.contains("Plain paragraph"))
@@ -439,10 +439,10 @@ struct WordConversionTests {
         #expect(imported.assets.count == 2)
         #expect(imported.assets.allSatisfy { $0.data == tinyPNG })
         #expect(imported.markdown.contains(
-            "![A blue square](.ghostwriter-assets-test/image1.png)"
+			"![A blue square](.ghostwriter-assets-test/image-1.png)"
         ))
         #expect(imported.markdown.contains(
-            "![](.ghostwriter-assets-test/image2.png)"
+			"![](.ghostwriter-assets-test/image-2.png)"
         ))
         #expect(imported.imagesNeedingAlternativeText == 0)
     }
@@ -456,7 +456,7 @@ struct WordConversionTests {
 
         #expect(imported.imagesNeedingAlternativeText == 1)
         #expect(imported.markdown.contains(
-            "![](.ghostwriter-assets-test/image3.png)"
+			"![](.ghostwriter-assets-test/image-3.png)"
         ))
     }
 

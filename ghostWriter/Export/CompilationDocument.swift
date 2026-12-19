@@ -43,8 +43,9 @@ nonisolated struct ExportCompilationSection: Equatable, Sendable {
 /// Prepares independent source documents before combining their block streams.
 /// Images and local linked assets receive unique relative paths in the export.
 nonisolated enum CompilationDocument {
-    static func prepare(sources: [WordCompilationSource], preservesHeadings: Bool, assetDirectory: URL, includesImages: Bool = true, usesSmartPunctuation: Bool = false, preservingHTML: Bool = false) throws -> ExportDocument {
-        var output = ExportDocument()
+	static func prepare(sources: [WordCompilationSource], preservesHeadings: Bool, assetDirectory: URL, imageFolder: String = "Compilation-images", includesImages: Bool = true, usesSmartPunctuation: Bool = false, preservingHTML: Bool = false) throws -> ExportDocument {
+		var output = ExportDocument()
+		var names = Set<String>()
         let sourceURLs = sources.enumerated().compactMap { index, source -> (String, String)? in
             guard let directory = source.sourceDirectory else { return nil }
             return ((source.sourceURL ?? directory.appendingPathComponent(source.title).appendingPathExtension("md")).standardizedFileURL.resolvingSymlinksInPath().path, "#document-\(index + 1)")
@@ -106,8 +107,9 @@ nonisolated enum CompilationDocument {
                     return existing
                 }
                 try Task.checkCancellation()
-                let fileExtension = url.pathExtension.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
-                let relative = ".ghostwriter-assets-compilation/document-\(index + 1)/asset-\(assets.count + 1).\(fileExtension)"
+				let name = DocumentAssetNaming.filename(url.lastPathComponent, used: names)
+				names.insert(name)
+				let relative = imageFolder + "/" + name
                 let target = assetDirectory.appendingPathComponent(relative)
                 try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 do { try FileManager.default.copyItem(at: url, to: target) }
@@ -164,6 +166,10 @@ nonisolated enum CompilationDocument {
             output.blocks += try blocks(document.blocks, topLevel: true)
             output.compilationSections.append(ExportCompilationSection(start: start, end: output.blocks.count, title: title, language: source.language))
         }
-        return output
+		if !names.isEmpty {
+			let folder = assetDirectory.appendingPathComponent(imageFolder, isDirectory: true)
+			try DocumentAssetNaming.record(Array(names)).write(to: folder.appendingPathComponent(DocumentAssetNaming.marker), options: .withoutOverwriting)
+		}
+		return output
     }
 }

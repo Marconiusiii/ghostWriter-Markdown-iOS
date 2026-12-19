@@ -27,9 +27,9 @@ nonisolated enum PowerPointToMarkdownConverter {
         assetDirectoryName: String
     ) throws -> MarkdownDocumentImport {
         // The caller supplies a new managed attachment directory, never a ZIP path.
-        guard assetDirectoryName.hasPrefix(".ghostwriter-assets-"),
+		guard assetDirectoryName.hasPrefix(".ghostwriter-assets-") || DocumentAssetNaming.candidate(assetDirectoryName),
               !assetDirectoryName.contains("/"), !assetDirectoryName.contains("\\"),
-              !assetDirectoryName.contains("..") else { throw PowerPointImportError.invalidPackage }
+				assetDirectoryName != ".." else { throw PowerPointImportError.invalidPackage }
         let reader = PowerPointDocumentReader(package: package, options: options, assetDirectory: assetDirectoryName)
         let presentation = try reader.read()
         var sections: [String] = []

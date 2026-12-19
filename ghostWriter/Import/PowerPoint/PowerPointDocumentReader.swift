@@ -370,7 +370,7 @@ nonisolated final class PowerPointDocumentReader {
                 }
                 guard ExportImageResource.hasValidImageData(bytes, mediaType: mediaType) else { throw PowerPointImportError.invalidPackage }
                 // Generate names, rather than trusting any package filename or path.
-                fileName = "image-\(result.assets.count + 1).\(ext)"
+				fileName = DocumentAssetNaming.filename(imagePath, used: Set(result.assets.map(\.fileName)))
                 extractedImages[imagePath] = fileName
                 result.assets.append(MarkdownImportedAsset(fileName: fileName, data: bytes))
             }

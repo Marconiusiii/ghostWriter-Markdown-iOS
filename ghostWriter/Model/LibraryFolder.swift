@@ -22,7 +22,7 @@ nonisolated struct LibraryFolder: Identifiable, Hashable, Sendable {
         ]
         guard let values = try? fileURL.resourceValues(forKeys: keys),
               values.isDirectory == true,
-              !fileURL.lastPathComponent.hasPrefix(".") else {
+				!fileURL.lastPathComponent.hasPrefix("."), !DocumentAssetNaming.managed(fileURL) else {
             return nil
         }
         self.init(

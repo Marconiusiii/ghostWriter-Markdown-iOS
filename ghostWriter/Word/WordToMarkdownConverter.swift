@@ -128,7 +128,7 @@ nonisolated enum WordToMarkdownConverter {
                 guard let blocks = document.footnotes[key] else { return nil }
                 let body = render(blocks: blocks)
                     .joined(separator: "\n")
-                    .replacingOccurrences(of: "\n", with: "\n    ")
+					.replacingOccurrences(of: "\n", with: "\n\t")
                 return "[^\(key)]: \(body)"
             }
             sections += ["", notes.joined(separator: "\n")]
@@ -210,7 +210,7 @@ nonisolated enum WordToMarkdownConverter {
             return String(repeating: "#", count: level) + " " + text
         }
         if let list = paragraph.list {
-            let indent = String(repeating: "    ", count: min(8, max(0, list.level)))
+			let indent = String(repeating: "\t", count: min(8, max(0, list.level)))
             let marker: String
             switch list.kind {
             case .bullet: marker = "- "
@@ -250,7 +250,8 @@ nonisolated enum WordToMarkdownConverter {
             let hyperlink = runs[index].hyperlink
             var end = index + 1
             while end < runs.count,
-                  runs[end].hyperlink == hyperlink,
+					runs[end].image == nil,
+					runs[end].hyperlink == hyperlink,
                   !isFootnoteReference(runs[end].text) {
                 end += 1
             }
@@ -483,22 +484,10 @@ nonisolated enum WordToMarkdownConverter {
         preferred: String,
         usedNames: inout Set<String>
     ) -> String {
-        let sanitized = preferred
-            .replacingOccurrences(of: "/", with: "-")
-            .replacingOccurrences(of: "\\", with: "-")
-            .replacingOccurrences(of: ":", with: "-")
-        let baseURL = URL(fileURLWithPath: sanitized.isEmpty ? "image.png" : sanitized)
-        let ext = baseURL.pathExtension
-        let stem = baseURL.deletingPathExtension().lastPathComponent
-        var candidate = sanitized.isEmpty ? "image.png" : sanitized
-        var suffix = 2
-        while usedNames.contains(candidate.lowercased()) {
-            candidate = ext.isEmpty ? "\(stem)-\(suffix)" : "\(stem)-\(suffix).\(ext)"
-            suffix += 1
-        }
-        usedNames.insert(candidate.lowercased())
-        return candidate
-    }
+		let name = DocumentAssetNaming.filename(preferred, used: usedNames)
+		usedNames.insert(name)
+		return name
+	}
 
     private static func externalImageData(
         target: String?,
