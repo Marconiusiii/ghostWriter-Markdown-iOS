@@ -160,7 +160,8 @@ struct PowerPointImportTests {
         let result = try convert(data)
         #expect(result.assets.count == 1)
 		#expect(result.assets.first?.fileName == "strange-name.svg")
-		#expect(result.markdown.contains("![An owl](\(assets)/strange-name.svg)"))
+		#expect(result.markdown.components(separatedBy: "![An owl][image-1]").count == 3)
+		#expect(result.markdown.hasSuffix("\n\n[image-1]: \(assets)/strange-name.svg\n"))
         var options = PowerPointImportOptions()
         options.images = false
         let without = try convert(data, options: options)

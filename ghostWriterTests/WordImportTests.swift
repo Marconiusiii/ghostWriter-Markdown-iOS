@@ -51,7 +51,7 @@ struct WordImportTests {
         #expect(store.lastError?.contains("valid Word document") == true)
     }
 
-    @Test func importsWordImagesIntoHiddenDocumentAssets() async throws {
+	@Test func importsWordImagesWithRelativeReferences() async throws {
         let library = FileManager.default.temporaryDirectory
             .appendingPathComponent("ghostWriterWordImageLibrary-\(UUID().uuidString)", isDirectory: true)
         let sourceDirectory = FileManager.default.temporaryDirectory
@@ -81,7 +81,8 @@ struct WordImportTests {
         #expect(result.notices.isEmpty)
         let imported = try #require(result.imported.first)
         let markdown = try store.text(for: imported)
-		#expect(markdown.contains("-images/image-1.png)"))
+		#expect(markdown.contains("![Sample image][image-1]"))
+		#expect(markdown.hasSuffix("-images/image-1.png"))
         let directoryName = try #require(DocumentAssets.directoryNames(in: markdown).first)
         let assetDirectory = DocumentAssets.directory(named: directoryName, beside: imported.url)
         #expect(FileManager.default.fileExists(

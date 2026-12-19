@@ -32,17 +32,18 @@ nonisolated enum PowerPointToMarkdownConverter {
 				assetDirectoryName != ".." else { throw PowerPointImportError.invalidPackage }
         let reader = PowerPointDocumentReader(package: package, options: options, assetDirectory: assetDirectoryName)
         let presentation = try reader.read()
-        var sections: [String] = []
+		let images = WordToMarkdownConverter.ImageReferences()
+		var sections: [String] = []
         for slide in presentation.slides {
             let title = WordBlock.paragraph(WordParagraph(runs: slide.title, headingLevel: slide.isTitleSlide ? 1 : 2))
-            sections.append(WordToMarkdownConverter.markdown(from: WordDocumentModel(blocks: [title] + slide.blocks)))
+			sections.append(WordToMarkdownConverter.markdown(from: WordDocumentModel(blocks: [title] + slide.blocks), images: images))
             if !slide.notes.isEmpty {
                 sections.append("***")
-                sections.append(WordToMarkdownConverter.markdown(from: WordDocumentModel(blocks: slide.notes)))
+				sections.append(WordToMarkdownConverter.markdown(from: WordDocumentModel(blocks: slide.notes), images: images))
             }
         }
         return MarkdownDocumentImport(
-            markdown: sections.joined(separator: "\n\n") + "\n",
+			markdown: images.finish(sections.joined(separator: "\n\n")) + "\n",
             assets: presentation.assets,
             imagesNeedingAlternativeText: presentation.imagesNeedingAlternativeText,
             assetDirectoryName: presentation.assets.isEmpty ? nil : assetDirectoryName,

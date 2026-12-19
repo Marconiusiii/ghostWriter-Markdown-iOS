@@ -59,6 +59,7 @@ struct LibraryView: View {
     @State private var pendingImportAccess: [URL] = []
     @State private var isImporting = false
     @State private var importNotice: String?
+	@State private var importedDocumentToOpen: Document?
     @State private var currentFolderURL: URL?
     @State private var configuredStorageLocation: DocumentStorageChoice?
     @State private var renamingFolder: LibraryFolder?
@@ -1663,9 +1664,13 @@ struct LibraryView: View {
                 from: urls, into: destination, powerPointOptions: options
             )
             if importResult.failedFileNames.isEmpty {
-                if !importResult.notices.isEmpty {
-                    importNotice = importResult.notices.joined(separator: " ")
-                }
+				let document = urls.count == 1 ? importResult.imported.first : nil
+				if !importResult.notices.isEmpty {
+					importedDocumentToOpen = document
+					importNotice = importResult.notices.joined(separator: " ")
+				} else if let document {
+					open(document)
+				}
             } else {
                 // Keep successful-file conversion notices visible in partial batches.
                 if !importResult.notices.isEmpty, let failure = store.lastError {
@@ -1680,7 +1685,11 @@ struct LibraryView: View {
     }
 
     private func dismissImportNotice() {
-        importNotice = nil
+		importNotice = nil
+		if let document = importedDocumentToOpen {
+			importedDocumentToOpen = nil
+			open(document)
+		}
     }
 
     private func configureSelectedStorage() async {

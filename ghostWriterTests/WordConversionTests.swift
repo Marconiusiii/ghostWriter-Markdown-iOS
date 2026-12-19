@@ -439,10 +439,16 @@ struct WordConversionTests {
         #expect(imported.assets.count == 2)
         #expect(imported.assets.allSatisfy { $0.data == tinyPNG })
         #expect(imported.markdown.contains(
-			"![A blue square](.ghostwriter-assets-test/image-1.png)"
+			"![A blue square][image-1]"
+		))
+		#expect(imported.markdown.contains(
+			"[image-1]: .ghostwriter-assets-test/image-1.png"
         ))
         #expect(imported.markdown.contains(
-			"![](.ghostwriter-assets-test/image-2.png)"
+			"![][image-2]"
+		))
+		#expect(imported.markdown.contains(
+			"[image-2]: .ghostwriter-assets-test/image-2.png"
         ))
         #expect(imported.imagesNeedingAlternativeText == 0)
     }
@@ -456,7 +462,10 @@ struct WordConversionTests {
 
         #expect(imported.imagesNeedingAlternativeText == 1)
         #expect(imported.markdown.contains(
-			"![](.ghostwriter-assets-test/image-3.png)"
+			"![][image-3]"
+		))
+		#expect(imported.markdown.contains(
+			"[image-3]: .ghostwriter-assets-test/image-3.png"
         ))
     }
 
@@ -502,8 +511,8 @@ struct WordConversionTests {
             sourceDirectory: nil,
             assetDirectoryName: ".ghostwriter-assets-roundtrip"
         )
-        #expect(roundTrip.markdown.contains("![A blue square]("))
-        #expect(roundTrip.markdown.contains("![]("))
+		#expect(roundTrip.markdown.contains("![A blue square][image-1]"))
+		#expect(roundTrip.markdown.contains("![][image-2]"))
         #expect(roundTrip.imagesNeedingAlternativeText == 0)
     }
 
