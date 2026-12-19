@@ -96,6 +96,7 @@ struct LibraryView: View {
 
     private enum PendingDocumentAction {
         case open
+		case openImported
         case render
         case share
         case duplicate
@@ -163,16 +164,22 @@ struct LibraryView: View {
 				suspendLibraryActivityForDocumentPresentation()
 				documentPath = [url]
 			}
-            .onChange(of: documentPath) { _, path in
+			.onChange(of: documentPath) { previousPath, path in
                 if !path.isEmpty {
                     suspendLibraryActivityForDocumentPresentation()
                 } else {
+					// Restore the document row only for New and automatic Import opens.
+					let returnURL = openedDocument?.restoresLibraryFocus == true ? openedDocument?.id : nil
                     openedDocument = nil
                     renderingSession = nil
                     libraryActivityTask = Task {
                         await resumeLibraryActivityAfterDocumentPresentation()
-                        guard !Task.isCancelled else { return }
-                        guard libraryIsActive else { return }
+						guard !Task.isCancelled, libraryIsActive, voiceOverEnabled,
+							let returnURL, previousPath.last == returnURL,
+							!searchFocused,
+							let row = libraryPresentation.documents.first(where: { $0.id == returnURL })
+						else { return }
+						focusedLibraryItem = row.id
                     }
                 }
             }
@@ -1216,7 +1223,7 @@ struct LibraryView: View {
         perform(.open, with: document)
     }
 
-    private func openAvailable(_ document: Document) {
+	private func openAvailable(_ document: Document, restoresLibraryFocus: Bool = false) {
         let url = document.url.standardizedFileURL
         guard openingDocumentURL != url else { return }
         documentOpenTask?.cancel()
@@ -1238,7 +1245,8 @@ struct LibraryView: View {
 
             libraryMetadata.recordOpened(document.url)
 
-            beginEditing(DocumentSession(document: document, text: text))
+			beginEditing(DocumentSession(document: document, text: text,
+				restoresLibraryFocus: restoresLibraryFocus))
         }
     }
 
@@ -1306,7 +1314,7 @@ struct LibraryView: View {
             guard let document = Document(fileURL: url) else { return }
             libraryMetadata.recordOpened(url)
 
-            beginEditing(DocumentSession(document: document, text: ""))
+			beginEditing(DocumentSession(document: document, text: "", restoresLibraryFocus: true))
         }
     }
 
@@ -1679,7 +1687,7 @@ struct LibraryView: View {
 					importedDocumentToOpen = document
 					importNotice = importResult.notices.joined(separator: " ")
 				} else if let document {
-					open(document)
+					perform(.openImported, with: document)
 				}
             } else {
                 // Keep successful-file conversion notices visible in partial batches.
@@ -1698,7 +1706,7 @@ struct LibraryView: View {
 		importNotice = nil
 		if let document = importedDocumentToOpen {
 			importedDocumentToOpen = nil
-			open(document)
+			perform(.openImported, with: document)
 		}
     }
 
@@ -1953,6 +1961,8 @@ struct LibraryView: View {
         switch action {
         case .open:
             openAvailable(document)
+		case .openImported:
+			openAvailable(document, restoresLibraryFocus: true)
         case .render:
             renderAvailable(document)
         case .share:
@@ -1967,6 +1977,7 @@ struct LibraryView: View {
 struct DocumentSession: Identifiable, Hashable {
     let document: Document
     let text: String
+	var restoresLibraryFocus = false
 
     var id: URL { document.url }
 }
