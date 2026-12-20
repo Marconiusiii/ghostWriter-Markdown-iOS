@@ -9270,9 +9270,22 @@
         }
       }
     },
-    "ghostWriter\nMarkdown" : {
-
-    },
+		"ghostWriter\nMarkdown" : {
+			"localizations" : {
+				"de" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "ghostWriter\nMarkdown"
+					}
+				},
+				"de-CH" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "ghostWriter\nMarkdown"
+					}
+				}
+			}
+		},
     "ghostWriter could not verify %@ after copying it." : {
       "comment" : "DocumentMigration.swift:31",
       "localizations" : {
