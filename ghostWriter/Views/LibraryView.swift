@@ -21,7 +21,27 @@ import UniformTypeIdentifiers
 #if DEBUG
 // Temporary, process-local aliases. Never persist file names, paths, labels or text.
 @MainActor
-private enum LibraryReturnTrace {
+enum LibraryReturnTrace {
+	static weak var editor: UITextView?
+	static weak var fileActions: UIButton?
+
+	static func editorEvent(_ event: String) {
+		let responder = editor?.isFirstResponder == true
+		record("editor \(event) firstResponder=\(responder)")
+	}
+
+	// Classify UIKit controls and SwiftUI accessibility proxies without logging labels.
+	static func focusKind(_ element: NSObject?) -> String {
+		guard let element else { return "unknown" }
+		if element === editor || element is MarkdownEditorTextView { return "textView" }
+		if element === fileActions { return "fileActions" }
+		if let label = element.accessibilityLabel {
+			if label == editor?.accessibilityLabel { return "textViewProxy" }
+			if label == fileActions?.accessibilityLabel { return "fileActionsProxy" }
+		}
+		return "other traits=\(element.accessibilityTraits.rawValue)"
+	}
+
 	static var target: URL?
 	private static var aliases: [URL: Int] = [:]
 	private static let writer = DispatchQueue(label: "ghostWriter.LibraryReturnTrace")
@@ -192,8 +212,12 @@ struct LibraryView: View {
 	}
 
 	private func traceFocusedElement(_ note: Notification) {
-		guard voiceOverEnabled, libraryIsActive else { return }
+		guard voiceOverEnabled else { return }
 		let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
+		if !libraryIsActive {
+			LibraryReturnTrace.editorEvent("AX element=\(LibraryReturnTrace.focusKind(element))")
+			return
+		}
 		let kind: String
 		if let label = element?.accessibilityLabel, label == "ghostWriter Markdown" {
 			kind = "Library title"
@@ -314,6 +338,9 @@ struct LibraryView: View {
 			}
 		}
 		.onChange(of: libraryTitleFocused) { _, focused in
+#if DEBUG
+			LibraryReturnTrace.record("Library title binding=\(focused) active=\(libraryIsActive)")
+#endif
 			if !focused { pendingLibraryReturn = nil }
 		}
 		.onChange(of: currentDirectory) { _, _ in
