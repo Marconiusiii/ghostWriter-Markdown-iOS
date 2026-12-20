@@ -43,6 +43,26 @@ private final class LibraryNavigation {
 	var searchIndexRevision = 0
 	var openedDocument: DocumentSession?
 	var renderingSession: RenderedDocumentSession?
+	// Only a visible directory records its path. Documents and sheets leave it
+	// intact, and recording it never invalidates a view or changes navigation.
+	@ObservationIgnored var presentedDirectoryPath: [LibraryRoute] = []
+
+	func folderFocusTarget(for directory: URL?) -> URL? {
+		guard documentID == nil, folder == directory else { return nil }
+		let previous = presentedDirectoryPath
+		guard previous != path else { return nil }
+		presentedDirectoryPath = path
+
+		if path.count == previous.count + 1, path.starts(with: previous) {
+			return directory
+		}
+		if previous.count == path.count + 1, previous.starts(with: path),
+			case let .folder(child) = previous.last {
+			return child
+		}
+		return nil
+	}
+
 	@ObservationIgnored var presentations: [URL?: LibraryDirectoryRows] = [:]
 	@ObservationIgnored var indexedSources: [DocumentSearchSource]?
 	@ObservationIgnored private var cachedIndex: (revision: Int, index: LibraryDirectoryIndex)?
@@ -203,6 +223,14 @@ private struct LibraryDirectoryView: View {
 		// The heading below is the screen's title, so the bar is hidden
 		// rather than duplicating it above the content.
 		.navigationBarHidden(true)
+		.task(id: libraryIsActive) {
+			// Consume the transition even when VoiceOver is off. Reappearing at the
+			// same path must not steal focus from an editor or sheet's return target.
+			guard !Task.isCancelled, let target = navigation.folderFocusTarget(for: currentFolderURL),
+				voiceOverEnabled, target == currentFolderURL || libraryPresentation.folders.contains(where: { $0.id == target })
+			else { return }
+			focusedLibraryItem = target
+		}
 		.onReceive(navigation.newDocumentRequests) { _ in
 			guard canUseLibraryCommands else { return }
 			newDocument()
@@ -1794,6 +1822,7 @@ private struct LibraryDirectoryView: View {
 		iCloudMonitor.stop()
 		guard navigation.documentID == nil else { return }
 		if configuredStorageLocation != storage.selectedLocation {
+			navigation.presentedDirectoryPath.removeAll()
 			navigation.path.removeAll()
 			navigation.presentations.removeAll()
 			navigation.indexedSources = nil
