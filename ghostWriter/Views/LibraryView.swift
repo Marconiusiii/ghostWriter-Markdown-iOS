@@ -85,8 +85,6 @@ struct LibraryView: View {
     @State private var searchIndexRevision = 0
     @State private var libraryPresentation = LibraryPresentationSnapshot.empty
     @State private var searchAnnounceTask: Task<Void, Never>?
-	@State private var pendingLibraryReturn: URL?
-	@AccessibilityFocusState(for: .voiceOver) private var libraryTitleFocused: Bool
     @State private var libraryActivityTask: Task<Void, Never>?
     @State private var documentOpenTask: Task<Void, Never>?
     @State private var openingDocumentURL: URL?
@@ -105,7 +103,6 @@ struct LibraryView: View {
 
     private enum PendingDocumentAction {
         case open
-		case openImported
         case render
         case share
         case duplicate
@@ -175,13 +172,10 @@ struct LibraryView: View {
 				suspendLibraryActivityForDocumentPresentation()
 				documentPath = [url]
 			}
-			.onChange(of: documentPath) { previousPath, path in
+			.onChange(of: documentPath) { _, path in
                 if !path.isEmpty {
                     suspendLibraryActivityForDocumentPresentation()
                 } else {
-					// Restore the document row only for New and automatic Import opens.
-					let returnURL = openedDocument?.restoresLibraryFocus == true ? openedDocument?.id : nil
-					pendingLibraryReturn = voiceOverEnabled && previousPath.last == returnURL ? returnURL : nil
                     openedDocument = nil
                     renderingSession = nil
                     libraryActivityTask = Task {
@@ -190,27 +184,11 @@ struct LibraryView: View {
                 }
             }
 			.onChange(of: searchText) { _, _ in
-				pendingLibraryReturn = nil
                 libraryEditMode = .inactive
                 scheduleSearchAnnouncement()
             }
         }
-		.onChange(of: libraryReturnAction) { _, action in
-			switch action {
-			case .wait:
-				break
-			case .discard:
-				pendingLibraryReturn = nil
-			case .restore(let id):
-				pendingLibraryReturn = nil
-				focusedLibraryItem = id
-			}
-		}
-		.onChange(of: libraryTitleFocused) { _, focused in
-			if !focused { pendingLibraryReturn = nil }
-		}
 		.onChange(of: currentDirectory) { _, _ in
-			pendingLibraryReturn = nil
 			libraryEditMode = .inactive
 		}
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
@@ -436,7 +414,6 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ghostHeaderCell(.leading, inset: 16, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-					.accessibilityFocused($libraryTitleFocused)
 
                 Button {
                     showingSettings = true
@@ -1111,24 +1088,6 @@ struct LibraryView: View {
 		}
     }
 
-	private enum LibraryReturnAction: Equatable {
-		case wait
-		case discard
-		case restore(URL)
-	}
-
-	// The Library can receive VoiceOver focus before its background scan finishes.
-	// Observe the native landing and the row independently of refresh cancellation.
-	private var libraryReturnAction: LibraryReturnAction {
-		guard let id = pendingLibraryReturn else { return .wait }
-		guard libraryIsActive, voiceOverEnabled, scenePhase == .active,
-			!searchFocused, focusedLibraryButton == nil, focusedLibraryItem == nil
-		else { return .discard }
-		guard libraryTitleFocused else { return .wait }
-		guard libraryPresentation.documents.contains(where: { $0.id == id }) else { return .wait }
-		return .restore(id)
-	}
-
     private var libraryIsActive: Bool {
         documentPath.isEmpty
     }
@@ -1271,7 +1230,7 @@ struct LibraryView: View {
         perform(.open, with: document)
     }
 
-	private func openAvailable(_ document: Document, restoresLibraryFocus: Bool = false) {
+	private func openAvailable(_ document: Document) {
 		let url = document.id
         guard openingDocumentURL != url else { return }
         documentOpenTask?.cancel()
@@ -1293,8 +1252,7 @@ struct LibraryView: View {
 
             libraryMetadata.recordOpened(document.url)
 
-			beginEditing(DocumentSession(document: document, text: text,
-				restoresLibraryFocus: restoresLibraryFocus))
+			beginEditing(DocumentSession(document: document, text: text))
         }
     }
 
@@ -1362,7 +1320,7 @@ struct LibraryView: View {
             guard let document = Document(fileURL: url) else { return }
             libraryMetadata.recordOpened(url)
 
-			beginEditing(DocumentSession(document: document, text: "", restoresLibraryFocus: true))
+			beginEditing(DocumentSession(document: document, text: ""))
         }
     }
 
@@ -1735,7 +1693,7 @@ struct LibraryView: View {
 					importedDocumentToOpen = document
 					importNotice = importResult.notices.joined(separator: " ")
 				} else if let document {
-					perform(.openImported, with: document)
+					open(document)
 				}
             } else {
                 // Keep successful-file conversion notices visible in partial batches.
@@ -1754,7 +1712,7 @@ struct LibraryView: View {
 		importNotice = nil
 		if let document = importedDocumentToOpen {
 			importedDocumentToOpen = nil
-			perform(.openImported, with: document)
+			open(document)
 		}
     }
 
@@ -1815,7 +1773,6 @@ struct LibraryView: View {
 	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
-		pendingLibraryReturn = nil
         iCloudMonitor.stop()
         libraryActivityTask?.cancel()
         libraryActivityTask = nil
@@ -2017,8 +1974,6 @@ struct LibraryView: View {
         switch action {
         case .open:
             openAvailable(document)
-		case .openImported:
-			openAvailable(document, restoresLibraryFocus: true)
         case .render:
             renderAvailable(document)
         case .share:
@@ -2033,7 +1988,6 @@ struct LibraryView: View {
 struct DocumentSession: Identifiable, Hashable {
     let document: Document
     let text: String
-	var restoresLibraryFocus = false
 
 	var id: URL { document.id }
 }
