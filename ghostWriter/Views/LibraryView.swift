@@ -36,6 +36,9 @@ enum LibraryReturnTrace {
 		if element === editor || element is MarkdownEditorTextView { return "textView" }
 		if element === fileActions { return "fileActions" }
 		if let label = element.accessibilityLabel {
+			if label == "ghostWriter Markdown", element.accessibilityTraits.contains(.header) {
+				return "Library title (UIKit)"
+			}
 			if label == editor?.accessibilityLabel { return "textViewProxy" }
 			if label == fileActions?.accessibilityLabel { return "fileActionsProxy" }
 		}
@@ -331,9 +334,10 @@ struct LibraryView: View {
 #endif
 			case .restore(let id):
 				pendingLibraryReturn = nil
-				focusedLibraryItem = id
 #if DEBUG
-				traceLibrary("focus assignment attempted", document: id)
+				traceLibrary("isolation test skipped row focus assignment", document: id)
+#else
+				focusedLibraryItem = id
 #endif
 			}
 		}
@@ -580,7 +584,9 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ghostHeaderCell(.leading, inset: 16, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
+#if !DEBUG
 					.accessibilityFocused($libraryTitleFocused)
+#endif
 
                 Button {
                     showingSettings = true
