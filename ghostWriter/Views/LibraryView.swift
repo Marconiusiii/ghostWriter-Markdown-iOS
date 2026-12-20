@@ -129,6 +129,8 @@ struct LibraryView: View {
     @State private var searchIndexRevision = 0
     @State private var libraryPresentation = LibraryPresentationSnapshot.empty
     @State private var searchAnnounceTask: Task<Void, Never>?
+	@State private var pendingLibraryReturn: URL?
+	@AccessibilityFocusState(for: .voiceOver) private var libraryTitleFocused: Bool
     @State private var libraryActivityTask: Task<Void, Never>?
     @State private var documentOpenTask: Task<Void, Never>?
     @State private var openingDocumentURL: URL?
@@ -266,6 +268,7 @@ struct LibraryView: View {
                 } else {
 					// Restore the document row only for New and automatic Import opens.
 					let returnURL = openedDocument?.restoresLibraryFocus == true ? openedDocument?.id : nil
+					pendingLibraryReturn = voiceOverEnabled && previousPath.last == returnURL ? returnURL : nil
 #if DEBUG
 					traceLibrary("return queued request=\(LibraryReturnTrace.id(returnURL))")
 #endif
@@ -276,19 +279,11 @@ struct LibraryView: View {
 #if DEBUG
 						traceLibrary("refresh ended expected=\(LibraryReturnTrace.id(returnURL)) previous=\(LibraryReturnTrace.id(previousPath.last))", document: previousPath.last)
 #endif
-						guard !Task.isCancelled, libraryIsActive, voiceOverEnabled,
-							let returnURL, previousPath.last == returnURL,
-							!searchFocused,
-							let row = libraryPresentation.documents.first(where: { $0.id == returnURL })
-						else { return }
-						focusedLibraryItem = row.id
-#if DEBUG
-						traceLibrary("focus assignment attempted", document: row.id)
-#endif
                     }
                 }
             }
-            .onChange(of: searchText) { _, _ in
+			.onChange(of: searchText) { _, _ in
+				pendingLibraryReturn = nil
                 libraryEditMode = .inactive
                 scheduleSearchAnnouncement()
             }
@@ -301,7 +296,30 @@ struct LibraryView: View {
 			LibraryReturnTrace.record("binding \(LibraryReturnTrace.id(old)) -> \(LibraryReturnTrace.id(new))")
 		}
 #endif
-        .onChange(of: currentDirectory) { _, _ in libraryEditMode = .inactive }
+		.onChange(of: libraryReturnAction) { _, action in
+			switch action {
+			case .wait:
+				break
+			case .discard:
+				pendingLibraryReturn = nil
+#if DEBUG
+				traceLibrary("return request cleared without assignment")
+#endif
+			case .restore(let id):
+				pendingLibraryReturn = nil
+				focusedLibraryItem = id
+#if DEBUG
+				traceLibrary("focus assignment attempted", document: id)
+#endif
+			}
+		}
+		.onChange(of: libraryTitleFocused) { _, focused in
+			if !focused { pendingLibraryReturn = nil }
+		}
+		.onChange(of: currentDirectory) { _, _ in
+			pendingLibraryReturn = nil
+			libraryEditMode = .inactive
+		}
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
         .focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
         .sheet(item: $creationSettingsFolder, onDismiss: restoreItemFocus) { folder in
@@ -535,6 +553,7 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ghostHeaderCell(.leading, inset: 16, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
+					.accessibilityFocused($libraryTitleFocused)
 
                 Button {
                     showingSettings = true
@@ -1212,6 +1231,24 @@ struct LibraryView: View {
 			focusedLibraryItem = id
 		}
     }
+
+	private enum LibraryReturnAction: Equatable {
+		case wait
+		case discard
+		case restore(URL)
+	}
+
+	// The Library can receive VoiceOver focus before its background scan finishes.
+	// Observe the native landing and the row independently of refresh cancellation.
+	private var libraryReturnAction: LibraryReturnAction {
+		guard let id = pendingLibraryReturn else { return .wait }
+		guard libraryIsActive, voiceOverEnabled, scenePhase == .active,
+			!searchFocused, focusedLibraryButton == nil, focusedLibraryItem == nil
+		else { return .discard }
+		guard libraryTitleFocused else { return .wait }
+		guard libraryPresentation.documents.contains(where: { $0.id == id }) else { return .wait }
+		return .restore(id)
+	}
 
     private var libraryIsActive: Bool {
         documentPath.isEmpty
@@ -1911,6 +1948,7 @@ struct LibraryView: View {
 	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
+		pendingLibraryReturn = nil
 #if DEBUG
 		traceLibrary("suspending Library task")
 #endif
