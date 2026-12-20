@@ -14,6 +14,7 @@
 //  order without a single accessibility ordering trick.
 //
 
+import Combine
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -35,6 +36,8 @@ private enum LibraryRoute: Hashable {
 private final class LibraryNavigation {
 	let iCloudMonitor = ICloudDocumentMonitor()
 	let welcomeExperience = WelcomeExperience()
+	let newDocumentRequests = PassthroughSubject<Void, Never>()
+	var newDocumentEnabled = false
 	var path: [LibraryRoute] = []
 	var searchIndex = DocumentSearchIndex.empty
 	var searchIndexRevision = 0
@@ -200,7 +203,10 @@ private struct LibraryDirectoryView: View {
 		// The heading below is the screen's title, so the bar is hidden
 		// rather than duplicating it above the content.
 		.navigationBarHidden(true)
-		.focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
+		.onReceive(navigation.newDocumentRequests) { _ in
+			guard canUseLibraryCommands else { return }
+			newDocument()
+		}
 	}
 
 	// Only the root owns the stack, storage monitor, launch actions and index.
@@ -225,6 +231,10 @@ private struct LibraryDirectoryView: View {
 					}
 				}
 		}
+		// Publish once per stack. A covered directory must never clear its child's command.
+		.focusedSceneValue(\.newLibraryDocument, navigation.documentID == nil
+			&& navigation.newDocumentEnabled
+			? navigation.newDocumentRequests : nil)
 		.onChange(of: navigation.openedDocument?.id) { _, id in
 			guard let id, navigation.documentID == nil else { return }
 			navigation.path.append(.document(id))
@@ -326,6 +336,11 @@ private struct LibraryDirectoryView: View {
 
 	var body: some View {
 		browser
+		// Inactive directories report nil and cannot overwrite the active directory's availability.
+		.onChange(of: libraryIsActive ? canUseLibraryCommands : nil, initial: true) { _, enabled in
+			guard let enabled, libraryIsActive, navigation.newDocumentEnabled != enabled else { return }
+			navigation.newDocumentEnabled = enabled
+		}
 		.onChange(of: searchText) { _, _ in
 			libraryEditMode = .inactive
 			scheduleSearchAnnouncement()
