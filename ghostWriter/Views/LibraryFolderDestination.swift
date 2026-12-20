@@ -7,7 +7,6 @@ struct LibraryFolderScreen {
 
 struct LibraryFolderDestination<Content: View>: View {
 	let url: URL
-	let onDeparture: (URL) -> Void
 	@ViewBuilder let content: (LibraryFolderScreen) -> Content
 	@Environment(\.dismiss) private var dismiss
 
@@ -16,6 +15,5 @@ struct LibraryFolderDestination<Content: View>: View {
 		// return to its immediate parent, including in nested folders.
 		content(LibraryFolderScreen(url: url, dismiss: dismiss))
 			.accessibilityAction(.escape) { dismiss() }
-			.onDisappear { onDeparture(url) }
 	}
 }
