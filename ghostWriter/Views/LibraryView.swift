@@ -48,19 +48,29 @@ private final class LibraryNavigation {
 	// intact, and recording it never invalidates a view or changes navigation.
 	@ObservationIgnored var presentedDirectoryPath: [LibraryRoute] = []
 
-	// The parent list and its link can appear in either order. Consume the
-	// return once both are ready, independently of the outgoing screen.
+	// The parent may reactivate before or after its child disappears. Keep
+	// both events outside view observation and consume them only at the link.
+	let folderDepartures = PassthroughSubject<Void, Never>()
+	@ObservationIgnored private var departedFolder: URL?
 	@ObservationIgnored private var returningFolder: URL?
+
+	func folderDidDisappear(_ url: URL) {
+		guard documentID == nil, folder == url || !path.contains(.folder(url)) else { return }
+		guard presentedDirectoryPath.last == .folder(url) || returningFolder == url else { return }
+		departedFolder = url
+		folderDepartures.send(())
+	}
 
 	func takeFolderReturn(in directory: URL?, visibleLinks: Set<URL>) -> URL? {
 		guard documentID == nil, folder == directory, path == presentedDirectoryPath,
-			let child = returningFolder,
+			let child = returningFolder, departedFolder == child,
 			visibleLinks.contains(child) else { return nil }
 		clearFolderReturn()
 		return child
 	}
 
 	func clearFolderReturn() {
+		departedFolder = nil
 		returningFolder = nil
 	}
 
@@ -244,8 +254,11 @@ private struct LibraryDirectoryView: View {
 			if let heading = navigation.folderEntryTarget(for: currentFolderURL) {
 				if voiceOverEnabled { focusedLibraryItem = heading }
 			} else {
-				restoreFolderLinkFocus()
+				restoreDepartedFolder()
 			}
+		}
+		.onReceive(navigation.folderDepartures) { _ in
+			restoreDepartedFolder()
 		}
 		.onReceive(navigation.newDocumentRequests) { _ in
 			guard canUseLibraryCommands else { return }
@@ -261,7 +274,7 @@ private struct LibraryDirectoryView: View {
 				.navigationDestination(for: LibraryRoute.self) { route in
 					switch route {
 					case .folder(let url):
-						LibraryFolderDestination(url: url) { screen in
+						LibraryFolderDestination(url: url, onDeparture: navigation.folderDidDisappear) { screen in
 							LibraryDirectoryView(navigation: navigation, folderScreen: screen)
 						}
 					case .document(let id):
@@ -943,7 +956,7 @@ private struct LibraryDirectoryView: View {
 		.accessibilityFocused($focusedLibraryItem, equals: folder.url)
 		.onAppear {
 			directoryRows.visibleFolderLinks.insert(folder.url)
-			restoreFolderLinkFocus()
+			restoreDepartedFolder()
 		}
 		.onDisappear {
 			directoryRows.visibleFolderLinks.remove(folder.url)
@@ -1209,7 +1222,7 @@ private struct LibraryDirectoryView: View {
         countDocument = document
     }
 
-	private func restoreFolderLinkFocus() {
+	private func restoreDepartedFolder() {
 		guard let child = navigation.takeFolderReturn(in: currentFolderURL,
 			visibleLinks: directoryRows.visibleFolderLinks), voiceOverEnabled else { return }
 		focusedLibraryItem = child
