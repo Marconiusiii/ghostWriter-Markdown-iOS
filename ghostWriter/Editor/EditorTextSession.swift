@@ -21,6 +21,7 @@ final class EditorTextSession {
     private weak var textView: UITextView?
     var editorWindow: UIWindow? { textView?.window }
     private var storedText: String
+	private var storedRevision = 0
     private var storedSelectedRange = NSRange(location: 0, length: 0)
     let documentBuffer: EditorDocumentBuffer
 
@@ -131,16 +132,24 @@ final class EditorTextSession {
         return EditorTextSnapshot(text: text, selection: Self.selection(for: range, in: text), revision: revision)
     }
 
-    /// Used only at an explicit action boundary.
-    func snapshot() -> EditorTextSnapshot {
-        let text = textView?.text ?? storedText
-        let range = textView?.selectedRange ?? storedSelectedRange
-        storedText = text
-        storedSelectedRange = range
-        documentBuffer.replace(
-            text: text,
-            revision: revision
-        )
+	/// Reconcile UIKit edits at action boundaries, never on each keystroke.
+	func saveSnapshot() -> EditorDocumentBufferSnapshot {
+		let text = textView?.text ?? storedText
+		if revision == storedRevision, !text.utf8.elementsEqual(storedText.utf8) {
+			revision &+= 1
+		}
+		if storedRevision != revision {
+			storedText = text
+			storedRevision = revision
+			documentBuffer.replace(text: text, revision: revision)
+		}
+		return EditorDocumentBufferSnapshot(text: text, revision: revision)
+	}
+
+	func snapshot() -> EditorTextSnapshot {
+		let text = saveSnapshot().text
+		let range = textView?.selectedRange ?? storedSelectedRange
+		storedSelectedRange = range
         return EditorTextSnapshot(
             text: text,
             selection: Self.selection(for: range, in: text),
@@ -153,6 +162,7 @@ final class EditorTextSession {
     func replaceText(_ text: String, selection: TextSelection) {
         storedText = text
         revision &+= 1
+		storedRevision = revision
         let range = Self.utf16Range(for: selection, in: text)
         storedSelectedRange = range
         textView?.text = text

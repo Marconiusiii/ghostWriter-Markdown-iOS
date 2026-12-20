@@ -75,6 +75,9 @@ struct EditorFileActionsView: UIViewRepresentable {
             coordinator.view.onMenuReturn()
         }
         button.accessibilityLabel = String(localized: "File Actions")
+#if DEBUG
+		MarkdownEditorViewController.traceButtons.add(button)
+#endif
         button.showsMenuAsPrimaryAction = true
         button.addAction(UIAction { [weak coordinator = context.coordinator] _ in
             coordinator?.returnsToButton = true

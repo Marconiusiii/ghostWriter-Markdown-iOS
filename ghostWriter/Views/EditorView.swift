@@ -23,6 +23,10 @@ nonisolated enum EditorSaveFeedback {
     }
 }
 
+private enum EditorVoiceOverTarget: Hashable {
+	case markdownEditor, outline, insert, fileActions
+}
+
 struct EditorView: View {
     /// The file being edited. Nil until the first save creates it.
     @State private var fileURL: URL?
@@ -53,10 +57,7 @@ struct EditorView: View {
     @State private var showingInsertActions = false
     @State private var fileShortcutRequest = EditorFileShortcutRequest.idle
     @State private var showingShare = false
-    private enum EditorButton: Hashable {
-        case outline, insert, fileActions
-    }
-    @AccessibilityFocusState(for: .voiceOver) private var focusedButton: EditorButton?
+	@AccessibilityFocusState(for: .voiceOver) private var voiceOverTarget: EditorVoiceOverTarget?
     @AccessibilityFocusState(for: .voiceOver) private var focusedFormat: EditorShareFormat?
     @State private var shareOrigin: EditorShareFormat?
     @State private var sharingFormat: EditorShareFormat?
@@ -79,7 +80,6 @@ struct EditorView: View {
     @State private var pendingHTMLCopyConfirmation = false
     // Observes native focus only; never assigns a VoiceOver focus destination.
     @AccessibilityFocusState private var focusedElement: EditorFocus?
-    @AccessibilityFocusState(for: .voiceOver) private var editorHasVoiceOverFocus: Bool
     /// The name the file was last saved under, so ordinary editing does not
     /// rename the file as the first heading is typed.
     @State private var savedName: String?
@@ -182,7 +182,7 @@ struct EditorView: View {
 
     var body: some View {
         renderWorkspace
-        .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
+		.modifier(EditorDefaultAccessibilityFocus(focus: $voiceOverTarget))
         .background(Color.editorBackground)
         .tint(Color.ghostAccent)
         .navigationBarHidden(true)
@@ -252,6 +252,9 @@ struct EditorView: View {
         }
         .onDisappear {
             let snapshot = captureCurrentEditorState()
+#if DEBUG
+			EditorSaveTrace.record(.disappear, fileURL, text: snapshot.text, detail: "revision=\(snapshot.revision)")
+#endif
             statusTask?.cancel()
             persistEditingPosition(snapshot)
             requestSave(announce: false)
@@ -274,12 +277,12 @@ struct EditorView: View {
             }
         }
 		.sheet(isPresented: $showingReference, onDismiss: {
-			focusedButton = .fileActions
+			voiceOverTarget = .fileActions
 		}) {
             MarkdownReferenceView()
         }
 		.sheet(isPresented: $showingBaseStyle, onDismiss: {
-			focusedButton = .fileActions
+			voiceOverTarget = .fileActions
 		}) {
             DocumentBaseStyleView(initialStyle: currentBaseStyle) { style in
                 if let url = fileURL ?? saveController.currentURL { libraryMetadata.setBaseStyle(style, for: url) }
@@ -287,7 +290,7 @@ struct EditorView: View {
             }
         }
 		.sheet(isPresented: $showingDocumentLanguage, onDismiss: {
-			focusedButton = .fileActions
+			voiceOverTarget = .fileActions
 		}) {
             DocumentLanguageView(
                 initialTag: currentDocumentLanguage,
@@ -323,7 +326,7 @@ struct EditorView: View {
                 renameSubmitted = false
                 commitRename()
             } else {
-                focusedButton = .fileActions
+				voiceOverTarget = .fileActions
             }
         }) {
             RenameItemView(title: "Rename Document", fieldLabel: "Document name", name: $renameText,
@@ -390,7 +393,7 @@ struct EditorView: View {
                 header(width: space.size.width, height: height)
                 layout {
                     editor.disabled(manualSaveInProgress)
-                        .accessibilityFocused($editorHasVoiceOverFocus)
+						.accessibilityFocused($voiceOverTarget, equals: .markdownEditor)
                     if settings.statusBarEnabled, statusIndex != nil {
                         ScrollView {
                             statusBar
@@ -413,6 +416,9 @@ struct EditorView: View {
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             guard let window = editorSession.editorWindow else { return }
             keyboardFrame = window.convert(frame, from: window.screen.coordinateSpace)
+#if DEBUG
+			MarkdownEditorViewController.traceKeyboardChange(in: window, frame: keyboardFrame)
+#endif
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrame = .null
@@ -545,7 +551,7 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows a list of document headings")
-        .accessibilityFocused($focusedButton, equals: .outline)
+		.accessibilityFocused($voiceOverTarget, equals: .outline)
         .keyboardShortcut(
             shortcut("o", modifiers: [.command, .shift])
         )
@@ -562,7 +568,7 @@ struct EditorView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens list of insertable Markdown elements")
-        .accessibilityFocused($focusedButton, equals: .insert)
+		.accessibilityFocused($voiceOverTarget, equals: .insert)
         .keyboardShortcut(
             shortcut("i", modifiers: [.command, .shift])
         )
@@ -580,12 +586,12 @@ struct EditorView: View {
                 editorSession.endTextEntry()
             },
             onSelect: performFileCommand,
-            onMenuReturn: { focusedButton = .fileActions }
+			onMenuReturn: { voiceOverTarget = .fileActions }
         )
-        .accessibilityFocused($focusedButton, equals: .fileActions)
+		.accessibilityFocused($voiceOverTarget, equals: .fileActions)
         .frame(minWidth: 56, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
 		.sheet(isPresented: $showingShare, onDismiss: {
-			focusedButton = .fileActions
+			voiceOverTarget = .fileActions
 		}) {
             NavigationStack {
                 List(EditorShareFormat.allCases) { format in
@@ -744,8 +750,8 @@ struct EditorView: View {
             // that complete document into SwiftUI and rebuilding status output
             // immediately before dismissal only delays the Back action.
             selection = snapshot.selection
-            lastCapturedRevision = snapshot.revision
-            statusTask?.cancel()
+			// Keep the published revision paired with its text if closing fails.
+			statusTask?.cancel()
         }
         return snapshot
     }
@@ -808,7 +814,7 @@ struct EditorView: View {
 
     private func finishInsertionPresentation() {
         guard let insertion = pendingInsertion else {
-            focusedButton = .insert
+			voiceOverTarget = .insert
             return
         }
 
@@ -878,11 +884,11 @@ struct EditorView: View {
     }
 
     /// The native sheet has finished dismissing before a requested jump is applied.
-    private func finishCursorNavigation(from origin: EditorButton) {
+	private func finishCursorNavigation(from origin: EditorVoiceOverTarget) {
         if let offset = navigationCursorOffset {
             pendingCursorOffset = offset
         } else {
-            focusedButton = origin
+			voiceOverTarget = origin
         }
         navigationCursorOffset = nil
         jumpLineError = nil
@@ -909,6 +915,7 @@ struct EditorView: View {
             }
         }
         saveController.onFailure = { explicitSave in
+			preparingToClose = false
             manualSaveInProgress = false
             if isHelpManual { manualSaveFailed = true }
             pendingFileAction = nil
@@ -1035,6 +1042,7 @@ struct EditorView: View {
     }
 
     private func showExternalConflict(_ conflict: ExternalConflict) {
+		preparingToClose = false
         saveController.cancelPending()
         pendingFileAction = nil
         finishBackgroundSave()
@@ -1055,9 +1063,8 @@ struct EditorView: View {
     }
 
     private func saveCurrentTextAsNewDocument(preferredName: String) {
-        captureCurrentEditorState()
-        let previousURL = fileURL
-        let contents = text
+		let captured = captureCurrentEditorState()
+		let previousURL = fileURL
         let replacesMissingDocument: Bool
         if case .missing = externalConflict {
             replacesMissingDocument = true
@@ -1068,7 +1075,7 @@ struct EditorView: View {
         Task {
             guard let newURL = await store.createDocument(
                 named: preferredName,
-                contents: contents,
+				contents: captured.text,
                 in: previousURL.map(store.containingDirectory(for:))
             ) else { return }
 
@@ -1091,8 +1098,8 @@ struct EditorView: View {
             onDocumentURLChange(newURL)
             savedName = newURL.deletingPathExtension().lastPathComponent
             saveController.resetSaved(
-                text: contents,
-                revision: lastCapturedRevision
+				text: captured.text,
+				revision: captured.revision
             )
             externalConflict = nil
             announce("Saved as \(savedName ?? preferredName).")
@@ -1105,23 +1112,29 @@ struct EditorView: View {
     private func closeEditor() {
         guard !preparingToClose, !manualSaveInProgress else { return }
         let current = captureCurrentEditorState(publishingChanges: false)
+#if DEBUG
+		EditorSaveTrace.record(.back, fileURL, text: current.text,
+			detail: "revision=\(current.revision) saved=\(saveController.lastSavedRevision) busy=\(saveController.isSaving) sameAsSaved=\(current.text.utf8.elementsEqual(saveController.lastSavedText.utf8))")
+#endif
         if isHelpManual {
             if HelpManualEditing.needsSavePrompt(current: current.text, saved: saveController.lastSavedText) {
                 showingManualSavePrompt = true
             } else { finishClosingEditor() }
             return
         }
-        pendingFileAction = .close
-        guard saveController.isSaving
-                || saveController.hasUnsavedChanges(
-                    comparedTo: editorSession.revision
-                ) else {
-            performPendingFileAction()
-            return
-        }
-        requestSave(announce: false)
-    }
+		guard let url = fileURL else { return }
+		preparingToClose = true
+		saveController.prepareToClose(
+			current: { editorSession.saveSnapshot() },
+			refresh: { await prepareForClose(url) },
+			close: {
+				guard preparingToClose, externalConflict == nil else { return }
+				completeClose(url)
+			}
+		)
+	}
 
+	// The Help Manual and an explicit discard bypass ordinary automatic saves.
     private func finishClosingEditor() {
         guard !preparingToClose else { return }
         preparingToClose = true
@@ -1136,11 +1149,21 @@ struct EditorView: View {
                     closeEditor()
                     return
                 }
-                onClose(fileURL)
-            }
-            dismiss()
-        }
-    }
+			}
+			completeClose(fileURL)
+		}
+	}
+
+	private func completeClose(_ url: URL?) {
+		if let url {
+			onClose(url)
+#if DEBUG
+			EditorSaveTrace.record(.dismiss, url,
+				detail: "revision=\(editorSession.revision) saved=\(saveController.lastSavedRevision) busy=\(saveController.isSaving)")
+#endif
+		}
+		dismiss()
+	}
 
     private func closeWithoutSaving() {
         saveController.cancelPending()
@@ -1329,12 +1352,12 @@ private enum ExternalConflict {
 
 /// Declares the screen's default target without issuing a second focus request.
 private struct EditorDefaultAccessibilityFocus: ViewModifier {
-    let focus: AccessibilityFocusState<Bool>.Binding
+	let focus: AccessibilityFocusState<EditorVoiceOverTarget?>.Binding
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.accessibilityDefaultFocus(focus, true)
+			content.accessibilityDefaultFocus(focus, .markdownEditor)
         } else {
             content
         }

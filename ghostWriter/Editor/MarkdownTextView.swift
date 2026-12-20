@@ -218,6 +218,9 @@ struct MarkdownTextView: UIViewControllerRepresentable {
             textView.selectedRange = target
             textView.scrollRangeToVisible(target)
             session.updateNativeSelection(target)
+#if DEBUG
+			controller.traceOpening("restore requestedCharacters=\(offset) targetUTF16=\(target.location)")
+#endif
 
             DispatchQueue.main.async { self.pendingCursorOffset = nil }
         }
@@ -294,10 +297,116 @@ struct MarkdownTextView: UIViewControllerRepresentable {
 final class MarkdownEditorViewController: UIViewController {
     let textView: MarkdownEditorTextView
     private(set) var hasAppeared = false
+#if DEBUG
+	// Temporary opening diagnostics. Only aggregate counts, geometry and fixed
+	// control names reach the cache. Keep UIKit objects out of the writer queue.
+	static let traceButtons = NSHashTable<UIButton>.weakObjects()
+	private static let traceControllers = NSHashTable<MarkdownEditorViewController>.weakObjects()
+	private static let writer = DispatchQueue(label: "ghostWriter.EditorOpeningTrace")
+	private let openingID = String(UUID().uuidString.prefix(8))
+	private let started = ProcessInfo.processInfo.systemUptime
+	private var keyboardEnd: CGRect = .null
+
+	static func traceKeyboardChange(in window: UIWindow, frame: CGRect) {
+		for controller in traceControllers.allObjects where controller.textView.window === window {
+			controller.keyboardEnd = frame
+			controller.traceOpening("keyboardWillChange")
+		}
+	}
+
+	private func startOpeningTrace() {
+		guard UIAccessibility.isVoiceOverRunning else { return }
+		Self.traceControllers.add(self)
+		let initial = textView.text ?? ""
+		let id = openingID
+		Self.writer.async {
+			var lines = 1
+			var characters = 0
+			for character in initial {
+				characters += 1
+				if character.isNewline { lines += 1 }
+			}
+			Self.writeTrace("\(id) initial characters=\(characters) lines=\(lines)")
+		}
+		let center = NotificationCenter.default
+		center.addObserver(self, selector: #selector(traceFocus(_:)), name: UIAccessibility.elementFocusedNotification, object: nil)
+		center.addObserver(self, selector: #selector(traceKeyboard(_:)), name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
+	}
+
+	@objc private func traceKeyboard(_ note: Notification) {
+		guard let window = textView.window,
+			let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+		keyboardEnd = window.convert(frame, from: window.screen.coordinateSpace)
+		traceOpening("keyboardDidChange")
+	}
+
+	private var traceButton: UIButton? {
+		guard let window = textView.window else { return nil }
+		return Self.traceButtons.allObjects.first { $0.window === window }
+	}
+
+	@objc private func traceFocus(_ note: Notification) {
+		guard textView.window != nil, isTracing else { return }
+		guard let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject else {
+			traceOpening("focus=unknown")
+			return
+		}
+		let kind: String
+		if element === textView { kind = "editor" }
+		else if element === traceButton { kind = "fileActions" }
+		else if let label = element.accessibilityLabel, label == textView.accessibilityLabel { kind = "editorProxy" }
+		else if let label = element.accessibilityLabel, label == traceButton?.accessibilityLabel { kind = "fileActionsProxy" }
+		else { kind = "other" }
+		traceOpening("focus=\(kind)")
+	}
+
+	private var isTracing: Bool {
+		UIAccessibility.isVoiceOverRunning && ProcessInfo.processInfo.systemUptime - started < 10
+	}
+
+	func traceOpening(_ event: String) {
+		guard isTracing else { return }
+		let ms = Int((ProcessInfo.processInfo.systemUptime - started) * 1000)
+		let range = textView.selectedRange
+		var entry = "\(openingID) +\(ms)ms \(event) firstResponder=\(textView.isFirstResponder)"
+		entry += " selectionUTF16=\(range.location)+\(range.length) bounds=\(textView.bounds) content=\(textView.contentSize)"
+		if let window = textView.window {
+			let rect = textView.convert(textView.bounds, to: window).intersection(window.bounds)
+			let overlap = rect.intersection(keyboardEnd)
+			entry += " editorWindowRect=\(rect) keyboardOverlap=\(overlap) uncoveredHeight=\(rect.height - overlap.height)"
+			entry += " editorAX=\(textView.accessibilityFrame)"
+			if let button = traceButton { entry += " fileActionsAX=\(button.accessibilityFrame)" }
+		}
+		Self.writer.async { [entry] in Self.writeTrace(entry) }
+	}
+
+	nonisolated private static func writeTrace(_ entry: String) {
+		let url = URL.cachesDirectory.appendingPathComponent("EditorOpening.log")
+		let data = Data((entry + "\n").utf8)
+		do {
+			if !FileManager.default.fileExists(atPath: url.path) {
+				try data.write(to: url, options: .atomic)
+				return
+			}
+			let handle = try FileHandle(forWritingTo: url)
+			defer { try? handle.close() }
+			if try handle.seekToEnd() > 512 * 1024 {
+				try handle.truncate(atOffset: 0)
+				try handle.seek(toOffset: 0)
+			}
+			try handle.write(contentsOf: data)
+		} catch {
+			print("Editor opening trace could not be written.")
+		}
+	}
+#endif
 
     init(textView: MarkdownEditorTextView) {
         self.textView = textView
         super.init(nibName: nil, bundle: nil)
+#if DEBUG
+		startOpeningTrace()
+#endif
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(textView:)") }
@@ -306,6 +415,9 @@ final class MarkdownEditorViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+#if DEBUG
+		traceOpening("layout")
+#endif
         let inset: CGFloat = textView.bounds.height < 120 ? 2 : 16
         if textView.textContainerInset.top != inset {
             textView.textContainerInset = UIEdgeInsets(top: inset, left: 12, bottom: inset, right: 12)
@@ -316,6 +428,9 @@ final class MarkdownEditorViewController: UIViewController {
         super.viewDidAppear(animated)
         guard !hasAppeared else { return }
         hasAppeared = true
+#if DEBUG
+		traceOpening("appeared")
+#endif
         textView.becomeFirstResponder()
         if #available(iOS 26.0, *) {
             // EditorView declares the default VoiceOver target for the screen.

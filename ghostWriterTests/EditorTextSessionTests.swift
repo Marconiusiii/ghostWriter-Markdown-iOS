@@ -9,6 +9,41 @@ import UIKit
 
 @MainActor
 struct EditorTextSessionTests {
+
+	@Test func boundaryDetectsNativeTextWithoutAnEditCallback() async {
+		let session = EditorTextSession(initialText: "Draft")
+		let view = UITextView()
+		session.attach(view)
+		let updated = "Draft" + String(repeating: "\n", count: 10)
+		view.text = updated
+		let captured = session.saveSnapshot()
+		#expect(captured.revision == 1)
+		#expect(captured.text == updated)
+		#expect(session.snapshot().revision == 1)
+		let buffered = await session.documentBuffer.snapshot()
+		#expect(buffered.text == updated)
+		#expect(buffered.revision == 1)
+	}
+
+	@Test func repeatedReturnsReachTheCloseSnapshot() async {
+		let initial = "# Draft\n\nText"
+		let session = EditorTextSession(initialText: initial)
+		let view = UITextView()
+		session.attach(view)
+		view.selectedRange = NSRange(location: initial.utf16.count, length: 0)
+		for _ in 0..<10 {
+			session.willApplyEdit(range: view.selectedRange, replacementText: "\n")
+			view.insertText("\n")
+			session.textDidChange(in: view)
+		}
+		let captured = session.snapshot()
+		let buffered = await session.documentBuffer.snapshot()
+		#expect(captured.text == initial + String(repeating: "\n", count: 10))
+		#expect(captured.revision == 10)
+		#expect(buffered.text == captured.text)
+		#expect(buffered.revision == captured.revision)
+	}
+
     @Test func renderReturnDoesNotRewindAnExternalReplacement() {
         let session = EditorTextSession(initialText: "Draft before review")
         let editor = UITextView()

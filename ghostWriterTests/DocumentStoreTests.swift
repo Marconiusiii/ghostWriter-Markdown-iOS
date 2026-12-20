@@ -13,6 +13,27 @@ import Testing
 
 @MainActor
 struct DocumentStoreTests {
+
+	@Test func repeatedReopensPreserveBlankLinesWithPendingUploadMetadata() async throws {
+		let store = makeStore()
+		defer { cleanUp(store) }
+		var previous = "# Draft\n\nText"
+		let url = try #require(await store.createDocument(named: "Draft", contents: previous))
+		for status in [DocumentAvailability.waitingToUpload, .uploading(percent: 50), .available] {
+			let updated = previous + String(repeating: "\n", count: 10)
+			let result = await store.saveAsynchronously(text: updated, to: url, ifUnchangedFrom: previous)
+			try #require(result == .saved)
+			let stale = ICloudDocumentSnapshot(url: url, created: .distantPast, modified: .distantPast,
+				byteCount: previous.utf8.count, availability: status, isRecentlyDeleted: false)
+			await store.applyICloudSnapshotAsynchronously([stale])
+			let row = try #require(store.documents.first { $0.id == Document.identity(for: url) })
+			#expect(row.availability == status)
+			let reopened = try await store.textAsynchronously(for: row)
+			#expect(reopened == updated)
+			previous = updated
+		}
+	}
+
     @Test func missingFolderReportsTheSpecificMoveOrRenameFailure() throws {
         let store = makeStore()
         defer { cleanUp(store) }
