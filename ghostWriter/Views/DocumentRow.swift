@@ -34,6 +34,8 @@ enum LibraryCompilationStatus: Equatable {
 struct LibraryDocumentPresentation: Identifiable, Equatable {
     let document: Document
     let isPinned: Bool
+	let included: Bool
+	let inclusionActionLabel: String
     let verbosity: FileListVerbosity
     let compilationStatus: LibraryCompilationStatus?
     let modifiedDescription: String
@@ -44,6 +46,8 @@ struct LibraryDocumentPresentation: Identifiable, Equatable {
 	var id: URL { document.id }
 
     init(document: Document, isPinned: Bool, verbosity: FileListVerbosity = .init(), included: Bool = true) {
+		self.included = included
+		self.inclusionActionLabel = DocumentLibraryMetadataStore.inclusionActionLabel(included: included)
         self.verbosity = verbosity
         self.compilationStatus = verbosity.compilationStatus ? (included ? .included : .excluded) : nil
         self.document = document
@@ -68,120 +72,173 @@ struct LibraryDocumentPresentation: Identifiable, Equatable {
 struct LibraryFolderPresentation: Identifiable, Equatable {
     let folder: LibraryFolder
     let itemCount: Int
-    var compilationStatus: LibraryCompilationStatus? = nil
+	let compilationStatus: LibraryCompilationStatus?
+	let inclusionActionLabel: String
+	let accessibilityLabel: String
+
+	init(folder: LibraryFolder, itemCount: Int, included: Bool, showStatus: Bool) {
+		self.folder = folder
+		self.itemCount = itemCount
+		self.compilationStatus = showStatus ? (included ? .included : .excluded) : nil
+		self.inclusionActionLabel = DocumentLibraryMetadataStore.inclusionActionLabel(included: included)
+		self.accessibilityLabel = LibraryLocalizedText.folderDescription(name: folder.displayName, count: itemCount)
+			+ (compilationStatus.map { ", " + $0.label } ?? "")
+	}
 
     var id: URL { folder.url }
 }
 
+// Group once per store revision. A folder visit only needs its own children.
+struct LibraryDirectoryIndex {
+	let documents: [URL: [Document]]
+	let folders: [URL: [LibraryFolder]]
+
+	init(documents: [Document], folders: [LibraryFolder]) {
+		self.documents = Dictionary(grouping: documents) {
+			$0.id.deletingLastPathComponent().standardizedFileURL
+		}
+		self.folders = Dictionary(grouping: folders) {
+			$0.url.deletingLastPathComponent().standardizedFileURL
+		}
+	}
+
+	func count(in folder: URL) -> Int {
+		documents[folder, default: []].count + folders[folder, default: []].count
+	}
+}
+
+enum LibraryManualRow: Identifiable, Equatable {
+	case document(LibraryDocumentPresentation)
+	case folder(LibraryFolderPresentation)
+
+	var id: URL {
+		switch self {
+		case .document(let row): row.id
+		case .folder(let row): row.id
+		}
+	}
+
+	var url: URL {
+		switch self {
+		case .document(let row): row.document.url
+		case .folder(let row): row.folder.url
+		}
+	}
+
+	var isPinned: Bool {
+		if case .document(let row) = self { return row.isPinned }
+		return false
+	}
+}
+
 struct LibraryPresentationSnapshot: Equatable {
-    static let empty = LibraryPresentationSnapshot(
-        documents: [],
-        folders: [],
-        currentItemCount: 0
-    )
+	static let empty = LibraryPresentationSnapshot(documents: [], folders: [], currentItemCount: 0)
 
-    let documents: [LibraryDocumentPresentation]
-    let folders: [LibraryFolderPresentation]
-    let currentItemCount: Int
+	let documents: [LibraryDocumentPresentation]
+	let folders: [LibraryFolderPresentation]
+	let currentItemCount: Int
+	let manualOrder: [URL]
+	let pinnedRows: [LibraryManualRow]
+	let unpinnedRows: [LibraryManualRow]
+	let directoryActionLabel: String
 
-    func replacingDocument(_ document: Document) -> Self {
-        let updatedRows = documents.map { row in
-			guard row.id == document.id else { return row }
-            return LibraryDocumentPresentation(
-                document: document,
-                isPinned: row.isPinned,
-                verbosity: row.verbosity,
-                included: row.compilationStatus != .excluded
-            )
-        }
-        return Self(documents: updatedRows, folders: folders, currentItemCount: currentItemCount)
-    }
-
-    static func build(
-		documents storedDocuments: [Document],
-		including editorDocument: Document? = nil,
-        folders: [LibraryFolder],
-        currentDirectory: URL,
-        query: String,
-        searchIndex: DocumentSearchIndex,
-        sort: DocumentSort,
-        metadata: DocumentLibraryMetadataStore,
-        verbosity: FileListVerbosity = .init()
-    ) -> LibraryPresentationSnapshot {
-        let standardizedDirectory = currentDirectory.standardizedFileURL
-		// A new file may be ready to edit before the next Library scan includes it.
-		var documents = storedDocuments
-		if let editorDocument,
-			editorDocument.id.deletingLastPathComponent().standardizedFileURL == standardizedDirectory {
-			if let index = documents.firstIndex(where: { $0.id == editorDocument.id }) {
-				if documents[index] != editorDocument { documents[index] = editorDocument }
-			} else {
-				documents.append(editorDocument)
+	init(documents: [LibraryDocumentPresentation], folders: [LibraryFolderPresentation],
+		currentItemCount: Int, manualOrder: [URL] = [], directoryActionLabel: String = "") {
+		self.documents = documents
+		self.folders = folders
+		self.currentItemCount = currentItemCount
+		self.manualOrder = manualOrder
+		self.directoryActionLabel = directoryActionLabel
+		var pinned = [LibraryManualRow]()
+		var unpinned = [LibraryManualRow]()
+		if !manualOrder.isEmpty {
+			var rows = [URL: LibraryManualRow]()
+			for row in folders { rows[row.folder.url] = .folder(row) }
+			for row in documents { rows[row.document.url] = .document(row) }
+			for url in manualOrder {
+				guard let row = rows[url] else { continue }
+				if row.isPinned { pinned.append(row) } else { unpinned.append(row) }
 			}
 		}
-        let currentDocuments = documents.filter {
-			$0.id.deletingLastPathComponent().standardizedFileURL
-                == standardizedDirectory
-        }
-        let currentFolders = folders.filter {
-            $0.url.deletingLastPathComponent().standardizedFileURL
-                == standardizedDirectory
-        }
+		pinnedRows = pinned
+		unpinnedRows = unpinned
+	}
 
-        let filteredDocuments: [Document]
-        if query.isEmpty {
-            filteredDocuments = currentDocuments
-        } else {
-            filteredDocuments = currentDocuments.filter { document in
-                searchIndex.matches(
-                    documentURL: document.url,
-                    displayName: document.displayName,
-                    query: query
-                )
-            }
-        }
+	func replacingDocument(_ document: Document) -> Self {
+		guard let index = documents.firstIndex(where: { $0.id == document.id }) else { return self }
+		let row = documents[index]
+		var updated = documents
+		updated[index] = LibraryDocumentPresentation(document: document, isPinned: row.isPinned,
+			verbosity: row.verbosity, included: row.included)
+		var order = manualOrder
+		if row.document.url != document.url, let position = order.firstIndex(of: row.document.url) {
+			order[position] = document.url
+		}
+		return Self(documents: updated, folders: folders, currentItemCount: currentItemCount,
+			manualOrder: order, directoryActionLabel: directoryActionLabel)
+	}
 
-        let documentRows = sort.sorted(
-            filteredDocuments,
-            metadata: metadata
-        ).map { document in
-            LibraryDocumentPresentation(
-                document: document,
-                isPinned: metadata.isPinned(document.url),
-                verbosity: verbosity,
-                included: metadata.isIncludedByDefault(document.url)
-            )
-        }
+	static func build(
+		documents: [Document], including editorDocument: Document? = nil,
+		folders: [LibraryFolder], currentDirectory: URL, query: String,
+		searchIndex: DocumentSearchIndex, sort: DocumentSort,
+		metadata: DocumentLibraryMetadataStore, verbosity: FileListVerbosity = .init()
+	) -> Self {
+		build(index: LibraryDirectoryIndex(documents: documents, folders: folders),
+			including: editorDocument, currentDirectory: currentDirectory, query: query,
+			searchIndex: searchIndex, sort: sort, metadata: metadata, verbosity: verbosity)
+	}
 
-        let visibleFolders = currentFolders.filter {
-            query.isEmpty
-                || $0.displayName.localizedCaseInsensitiveContains(query)
-        }.sorted {
-            $0.displayName.localizedStandardCompare($1.displayName)
-                == .orderedAscending
-        }
-        let documentCounts = Dictionary(grouping: documents) {
-			$0.id.deletingLastPathComponent().standardizedFileURL
-        }.mapValues(\.count)
-        let folderCounts = Dictionary(grouping: folders) {
-            $0.url.deletingLastPathComponent().standardizedFileURL
-        }.mapValues(\.count)
-        let folderRows = visibleFolders.map { folder in
-            LibraryFolderPresentation(
-                folder: folder,
-                itemCount: documentCounts[folder.url.standardizedFileURL, default: 0]
-                    + folderCounts[folder.url.standardizedFileURL, default: 0],
-                compilationStatus: verbosity.compilationStatus
-                    ? (metadata.isIncludedByDefault(folder.url) ? .included : .excluded) : nil
-            )
-        }
+	static func build(
+		index: LibraryDirectoryIndex, including editorDocument: Document? = nil,
+		currentDirectory: URL, query: String, searchIndex: DocumentSearchIndex,
+		sort: DocumentSort, metadata: DocumentLibraryMetadataStore, verbosity: FileListVerbosity
+	) -> Self {
+		let directory = currentDirectory.standardizedFileURL
+		var children = index.documents[directory, default: []]
+		let folders = index.folders[directory, default: []]
+		// A newly created document may precede the next store scan.
+		if let editorDocument, editorDocument.id.deletingLastPathComponent().standardizedFileURL == directory {
+			if let position = children.firstIndex(where: { $0.id == editorDocument.id }) {
+				if children[position] != editorDocument { children[position] = editorDocument }
+			} else {
+				children.append(editorDocument)
+			}
+		}
 
-        return LibraryPresentationSnapshot(
-            documents: documentRows,
-            folders: folderRows,
-            currentItemCount: currentDocuments.count + currentFolders.count
-        )
-    }
+		let matches = children.filter {
+			query.isEmpty || searchIndex.matches(documentURL: $0.url, displayName: $0.displayName, query: query)
+		}
+		let visibleFolders = folders.filter {
+			query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query)
+		}.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+		let folderRows = visibleFolders.map {
+			LibraryFolderPresentation(folder: $0, itemCount: index.count(in: $0.url),
+				included: metadata.isIncludedByDefault($0.url), showStatus: verbosity.compilationStatus)
+		}
+
+		// Order the mixed list once. Preserve the original interleaving for drag moves.
+		let pinnedIDs = Set(matches.lazy.filter { metadata.isPinned($0.url) }.map(\.id))
+		let order: [URL]
+		let sorted: [Document]
+		if sort.field == .manual {
+			order = metadata.manuallyOrdered(visibleFolders.map(\.url) + matches.map(\.url))
+			let byURL = Dictionary(uniqueKeysWithValues: matches.map { ($0.url, $0) })
+			sorted = order.compactMap { byURL[$0] }
+		} else {
+			order = []
+			sorted = sort.sorted(matches, metadata: metadata, pinnedIDs: pinnedIDs)
+		}
+		var documentRows = sorted.map {
+			LibraryDocumentPresentation(document: $0, isPinned: pinnedIDs.contains($0.id),
+				verbosity: verbosity, included: metadata.isIncludedByDefault($0.url))
+		}
+		if sort.field == .manual {
+			documentRows = documentRows.filter(\.isPinned) + documentRows.filter { !$0.isPinned }
+		}
+		return Self(documents: documentRows, folders: folderRows, currentItemCount: children.count + folders.count,
+			manualOrder: order, directoryActionLabel: metadata.inclusionActionLabel(for: directory))
+	}
 }
 
 struct DocumentRow: View {

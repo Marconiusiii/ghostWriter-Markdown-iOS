@@ -18,11 +18,12 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-private extension LibraryItem {
-	var libraryRowID: URL {
-		if case .document(let document) = self { return document.id }
-		return url
-	}
+// Each list observes its own rows. Looking up an editor's originating directory
+// must not invalidate every list in the navigation stack.
+@Observable
+private final class LibraryDirectoryRows {
+	var snapshot = LibraryPresentationSnapshot.empty
+	var hasHelpManual = false
 }
 
 private enum LibraryRoute: Hashable {
@@ -39,7 +40,17 @@ private final class LibraryNavigation {
 	var searchIndexRevision = 0
 	var openedDocument: DocumentSession?
 	var renderingSession: RenderedDocumentSession?
-	var presentations: [URL?: LibraryPresentationSnapshot] = [:]
+	@ObservationIgnored var presentations: [URL?: LibraryDirectoryRows] = [:]
+	@ObservationIgnored var indexedSources: [DocumentSearchSource]?
+	@ObservationIgnored private var cachedIndex: (revision: Int, index: LibraryDirectoryIndex)?
+
+	func index(for store: DocumentStore) -> LibraryDirectoryIndex {
+		let revision = store.libraryPresentationRevision
+		if let cachedIndex, cachedIndex.revision == revision { return cachedIndex.index }
+		let index = LibraryDirectoryIndex(documents: store.documents, folders: store.folders)
+		cachedIndex = (revision, index)
+		return index
+	}
 
 	var documentID: URL? {
 		if case let .document(id) = path.last { return id }
@@ -116,10 +127,9 @@ private struct LibraryDirectoryView: View {
     @State private var welcomePreparationFailed = false
     @State private var isPreparingWelcomeDocument = false
     @State private var welcomeDismissalAction: WelcomeDismissalAction?
-	private var libraryPresentation: LibraryPresentationSnapshot {
-		get { navigation.presentations[currentFolderURL] ?? .empty }
-		nonmutating set { navigation.presentations[currentFolderURL] = newValue }
-	}
+	@State private var directoryRows = LibraryDirectoryRows()
+	@State private var preparedIdentity: LibraryPresentationIdentity?
+	private var libraryPresentation: LibraryPresentationSnapshot { directoryRows.snapshot }
     @State private var searchAnnounceTask: Task<Void, Never>?
     @State private var libraryActivityTask: Task<Void, Never>?
     @State private var documentOpenTask: Task<Void, Never>?
@@ -150,7 +160,6 @@ private struct LibraryDirectoryView: View {
     }
 
     private struct LibraryPresentationIdentity: Equatable {
-		let active: Bool
         let storeRevision: Int
         let metadataRevision: Int
         let searchIndexRevision: Int
@@ -167,7 +176,7 @@ private struct LibraryDirectoryView: View {
 			if isImporting { ProgressView("Importing documents…").ghostRows() }
 			documentArea
 			if currentFolderURL == nil,
-				!store.documents.contains(where: { $0.url.standardizedFileURL == HelpManualDocument.libraryURL(in: store.directory).standardizedFileURL }),
+				!directoryRows.hasHelpManual,
 				trimmedSearch.isEmpty || "ghostWriter Help Manual".localizedCaseInsensitiveContains(trimmedSearch) {
 				Button(action: openHelpManualFromLibrary) {
 					Text("ghostWriter Help Manual").ghostLibraryRowLabel()
@@ -270,9 +279,10 @@ private struct LibraryDirectoryView: View {
 				performAppLaunchBehaviorIfReady()
 			}
 		}
-		.task(id: navigation.documentID == nil ? searchSources : []) {
+		.task(id: navigation.documentID == nil ? store.libraryPresentationRevision : nil) {
 			guard navigation.documentID == nil else { return }
 			let sources = searchSources
+			guard navigation.indexedSources != sources else { return }
 			let buildTask = Task.detached(priority: .utility) {
 				DocumentSearchIndex.build(from: sources)
 			}
@@ -282,6 +292,7 @@ private struct LibraryDirectoryView: View {
 				buildTask.cancel()
 			}
 			guard !Task.isCancelled, navigation.documentID == nil else { return }
+			navigation.indexedSources = sources
 			navigation.searchIndex = rebuilt
 			navigation.searchIndexRevision &+= 1
 		}
@@ -322,7 +333,7 @@ private struct LibraryDirectoryView: View {
 		.onChange(of: navigation.searchIndexRevision) { _, _ in
 			if libraryIsActive, !trimmedSearch.isEmpty { scheduleSearchAnnouncement() }
 		}
-		.onChange(of: store.documents) { _, _ in
+		.onChange(of: store.libraryPresentationRevision) { _, _ in
 			if libraryIsActive { completePendingDocumentActions() }
 		}
 		.onChange(of: libraryIsActive) { _, active in
@@ -333,7 +344,8 @@ private struct LibraryDirectoryView: View {
 				libraryEditMode = .inactive
 			}
 		}
-		.task(id: libraryPresentationIdentity) {
+		.task(id: libraryIsActive ? libraryPresentationIdentity : nil) {
+			guard !Task.isCancelled else { return }
 			rebuildLibraryPresentation()
 		}
 		.onChange(of: currentDirectory) { _, _ in
@@ -476,7 +488,7 @@ private struct LibraryDirectoryView: View {
     /// app heading, Settings, New Document, New Folder, Import, Deleted,
     /// then the Documents heading and its list controls.
     private var header: some View {
-        let deletedCount = store.recentlyDeletedItems.count
+		let deletedCount = store.recentlyDeletedDocuments.count + store.recentlyDeletedFolders.count
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 Text(dynamicTypeSize.isAccessibilitySize ? "ghostWriter\nMarkdown" : "ghostWriter Markdown")
@@ -719,7 +731,7 @@ private struct LibraryDirectoryView: View {
     }
 
     private func announceCount() {
-        let count = visibleDocuments.count + visibleFolders.count
+		let count = libraryPresentation.documents.count + libraryPresentation.folders.count
         UIAccessibility.post(notification: .announcement, argument: LibraryLocalizedText.showingItems(count))
     }
 
@@ -741,7 +753,7 @@ private struct LibraryDirectoryView: View {
                     if let currentFolderURL {
                         Button("New document settings") { presentFolderAction(.settings, for: LibraryFolder(url: currentFolderURL)) }
                         Button("Total Word Count") { presentFolderAction(.count, for: LibraryFolder(url: currentFolderURL)) }
-                        Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
+						Button(libraryPresentation.directoryActionLabel) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
                             presentFolderAction(.compile, for: LibraryFolder(url: currentFolderURL))
                         }
@@ -751,7 +763,7 @@ private struct LibraryDirectoryView: View {
                     if let currentFolderURL {
                         Button("New document settings") { presentFolderAction(.settings, for: LibraryFolder(url: currentFolderURL)) }
                         Button("Total Word Count") { presentFolderAction(.count, for: LibraryFolder(url: currentFolderURL)) }
-                        Button(libraryMetadata.inclusionActionLabel(for: currentFolderURL)) { toggleCompilationInclusion(for: currentFolderURL) }
+						Button(libraryPresentation.directoryActionLabel) { toggleCompilationInclusion(for: currentFolderURL) }
                         Button("Export Compilation…") {
                             presentFolderAction(.compile, for: LibraryFolder(url: currentFolderURL))
                         }
@@ -799,8 +811,8 @@ private struct LibraryDirectoryView: View {
     @ViewBuilder
     private var documentList: some View {
         if currentSort.field == .manual {
-            manualRows(pinnedManualItems)
-            manualRows(unpinnedManualItems)
+			manualRows(libraryPresentation.pinnedRows)
+			manualRows(libraryPresentation.unpinnedRows)
         } else {
             // No section header here: the count heading above this list is the
             // heading for it, and repeating it would be a second announcement of
@@ -824,50 +836,32 @@ private struct LibraryDirectoryView: View {
             && libraryPresentation.currentItemCount > 1
     }
 
-    private var manualItems: [LibraryItem] {
-        let items = libraryPresentation.folders.map { LibraryItem.folder($0.folder) }
-            + libraryPresentation.documents.map { LibraryItem.document($0.document) }
-        let byURL = Dictionary(uniqueKeysWithValues: items.map { ($0.url, $0) })
-        return libraryMetadata.manuallyOrdered(items.map(\.url)).compactMap { byURL[$0] }
-    }
-
-    private var pinnedManualItems: [LibraryItem] {
-        manualItems.filter { !$0.isFolder && libraryMetadata.isPinned($0.url) }
-    }
-
-    private var unpinnedManualItems: [LibraryItem] {
-        manualItems.filter { $0.isFolder || !libraryMetadata.isPinned($0.url) }
-    }
-
-    private func manualRows(_ items: [LibraryItem]) -> some View {
-		ForEach(items, id: \.libraryRowID) { item in
-            Group {
-                switch item {
-                case .folder(let folder):
-                    if let row = libraryPresentation.folders.first(where: { $0.id == folder.id }) {
-                        libraryFolderRow(row)
-                    }
-                case .document(let document):
-                    if let row = libraryPresentation.documents.first(where: { $0.id == document.id }) {
-                        libraryDocumentRow(row)
-                    }
-                }
-            }
-            .moveDisabled(!canReorder)
-            .listRowInsets(EdgeInsets())
-            .ghostRows()
-        }
-        .onMove { offsets, destination in
-            guard canReorder else { return }
-            var reordered = items
-            reordered.move(fromOffsets: offsets, toOffset: destination)
-            let movedIDs = Set(items.map(\.id))
-            var iterator = reordered.makeIterator()
-            let merged = manualItems.map { movedIDs.contains($0.id) ? iterator.next()! : $0 }
-            libraryMetadata.setManualOrder(merged.map(\.url), in: currentDirectory)
-            rebuildLibraryPresentation()
-        }
-    }
+	private func manualRows(_ items: [LibraryManualRow]) -> some View {
+		let canMove = canReorder
+		return ForEach(items) { item in
+			Group {
+				switch item {
+				case .folder(let row): libraryFolderRow(row)
+				case .document(let row): libraryDocumentRow(row)
+				}
+			}
+			.moveDisabled(!canMove)
+			.listRowInsets(EdgeInsets())
+			.ghostRows()
+		}
+		.onMove { offsets, destination in
+			guard canReorder else { return }
+			var reordered = items
+			reordered.move(fromOffsets: offsets, toOffset: destination)
+			let group = Set(items.map(\.url))
+			var iterator = reordered.makeIterator()
+			let merged = libraryPresentation.manualOrder.map { url in
+				group.contains(url) ? (iterator.next()?.url ?? url) : url
+			}
+			libraryMetadata.setManualOrder(merged, in: currentDirectory)
+			rebuildLibraryPresentation()
+		}
+	}
 
     private func libraryFolderRow(
         _ presentation: LibraryFolderPresentation
@@ -891,7 +885,7 @@ private struct LibraryDirectoryView: View {
 		let accessibleRow = primaryRow
             .accessibilityAction(named: "New document settings") { presentFolderAction(.settings, for: folder) }
             .accessibilityAction(named: "Total Word Count") { presentFolderAction(.count, for: folder) }
-            .accessibilityAction(named: libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
+			.accessibilityAction(named: presentation.inclusionActionLabel) { toggleCompilationInclusion(for: folder.url) }
             .accessibilityAction(named: "Export Compilation…") {
                 presentFolderAction(.compile, for: folder)
             }
@@ -938,7 +932,7 @@ private struct LibraryDirectoryView: View {
         return swipeRow.contextMenu {
             Button("New document settings") { presentFolderAction(.settings, for: folder) }
             Button("Total Word Count") { presentFolderAction(.count, for: folder) }
-            Button(libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
+			Button(presentation.inclusionActionLabel) { toggleCompilationInclusion(for: folder.url) }
             Button("Export Compilation…") { presentFolderAction(.compile, for: folder) }
             Button {
                 beginRename(folder)
@@ -993,7 +987,7 @@ private struct LibraryDirectoryView: View {
                     }
                 }
             }
-            .accessibilityAction(named: libraryMetadata.inclusionActionLabel(for: document.url)) { toggleCompilationInclusion(for: document.url) }
+			.accessibilityAction(named: presentation.inclusionActionLabel) { toggleCompilationInclusion(for: document.url) }
             .accessibilityAction(named: "Render") {
                 render(document)
             }
@@ -1059,7 +1053,7 @@ private struct LibraryDirectoryView: View {
             }
 
         return swipeRow.contextMenu {
-            Button(libraryMetadata.inclusionActionLabel(for: document.url)) { toggleCompilationInclusion(for: document.url) }
+			Button(presentation.inclusionActionLabel) { toggleCompilationInclusion(for: document.url) }
             if store.usesICloudStorage {
                 Button {
                     synchronize(document)
@@ -1212,10 +1206,9 @@ private struct LibraryDirectoryView: View {
 
     private var libraryPresentationIdentity: LibraryPresentationIdentity {
         LibraryPresentationIdentity(
-			active: libraryIsActive,
             storeRevision: store.libraryPresentationRevision,
             metadataRevision: libraryMetadata.libraryPresentationRevision,
-			searchIndexRevision: navigation.searchIndexRevision,
+			searchIndexRevision: trimmedSearch.isEmpty ? 0 : navigation.searchIndexRevision,
             directory: currentDirectory,
             query: trimmedSearch,
             sort: currentSort,
@@ -1240,24 +1233,29 @@ private struct LibraryDirectoryView: View {
         )
     }
 
-    private func rebuildLibraryPresentation() {
-        guard libraryIsActive else { return }
+	private func rebuildLibraryPresentation() {
+		guard libraryIsActive else { return }
 		updateLibraryRows()
 	}
 
 	private func updateLibraryRows(including document: Document? = nil) {
+		let identity = libraryPresentationIdentity
+		guard document != nil || preparedIdentity != identity else { return }
+		let index = navigation.index(for: store)
 		let updated = LibraryPresentationSnapshot.build(
-			documents: store.documents, including: document,
-            folders: store.folders,
-            currentDirectory: currentDirectory,
-            query: trimmedSearch,
-			searchIndex: navigation.searchIndex,
-            sort: currentSort,
-            metadata: libraryMetadata,
-            verbosity: fileListVerbosity
-        )
-        if updated != libraryPresentation { libraryPresentation = updated }
-    }
+			index: index, including: document, currentDirectory: identity.directory,
+			query: identity.query, searchIndex: navigation.searchIndex, sort: identity.sort,
+			metadata: libraryMetadata, verbosity: identity.verbosity
+		)
+		navigation.presentations[currentFolderURL] = directoryRows
+		if currentFolderURL == nil {
+			let manualID = Document.identity(for: HelpManualDocument.libraryURL(in: store.directory))
+			let hasManual = index.documents[identity.directory.standardizedFileURL, default: []].contains { $0.id == manualID }
+			if directoryRows.hasHelpManual != hasManual { directoryRows.hasHelpManual = hasManual }
+		}
+		if updated != libraryPresentation { directoryRows.snapshot = updated }
+		if preparedIdentity != identity { preparedIdentity = identity }
+	}
 
     private var currentFolderHeading: String {
         currentFolderURL?.lastPathComponent ?? String(localized: "Documents")
@@ -1272,7 +1270,7 @@ private struct LibraryDirectoryView: View {
     }
 
     private var countDescription: String {
-        let count = visibleDocuments.count + visibleFolders.count
+		let count = libraryPresentation.documents.count + libraryPresentation.folders.count
         return trimmedSearch.isEmpty
             ? LibraryLocalizedText.itemCount(count)
             : LibraryLocalizedText.showingItems(count)
@@ -1783,6 +1781,8 @@ private struct LibraryDirectoryView: View {
 		if configuredStorageLocation != storage.selectedLocation {
 			navigation.path.removeAll()
 			navigation.presentations.removeAll()
+			navigation.indexedSources = nil
+			preparedIdentity = nil
 			configuredStorageLocation = storage.selectedLocation
         }
 
@@ -1826,7 +1826,7 @@ private struct LibraryDirectoryView: View {
 		if let renderingSession, Document.identity(for: renderingSession.documentURL) == id {
 			return renderingSession.documentURL
 		}
-		return navigation.presentations[folder]?.documents.first { $0.id == id }?.document.url ?? id
+		return navigation.presentations[folder]?.snapshot.documents.first { $0.id == id }?.document.url ?? id
 	}
 
 	private func beginEditing(_ session: DocumentSession) {
@@ -1837,6 +1837,7 @@ private struct LibraryDirectoryView: View {
 	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
+		navigation.indexedSources = nil
         iCloudMonitor.stop()
         libraryActivityTask?.cancel()
         libraryActivityTask = nil
@@ -1847,8 +1848,9 @@ private struct LibraryDirectoryView: View {
 
 	private func prepareLibraryRowForEditorReturn(_ url: URL, in folder: URL?) async {
 		guard let document = await store.refreshDocumentMetadata(at: url) else { return }
-		if let rows = navigation.presentations[folder], rows.documents.contains(where: { $0.id == document.id }) {
-			navigation.presentations[folder] = rows.replacingDocument(document)
+		if let rows = navigation.presentations[folder], rows.snapshot.documents.contains(where: { $0.id == document.id }) {
+			let updated = rows.snapshot.replacingDocument(document)
+			if updated != rows.snapshot { rows.snapshot = updated }
 		} else if folder == nil {
 			updateLibraryRows(including: document)
 		}

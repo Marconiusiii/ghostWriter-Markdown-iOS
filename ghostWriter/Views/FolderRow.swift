@@ -21,10 +21,3 @@ struct FolderRow: View {
 		}
 	}
 }
-
-extension LibraryFolderPresentation {
-	var accessibilityLabel: String {
-		LibraryLocalizedText.folderDescription(name: folder.displayName, count: itemCount)
-			+ (compilationStatus.map { ", " + $0.label } ?? "")
-	}
-}

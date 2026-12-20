@@ -58,17 +58,18 @@ struct DocumentSort: Equatable {
 
     func sorted(
         _ documents: [Document],
-        metadata: DocumentLibraryMetadataStore? = nil
-    ) -> [Document] {
-        let pinned = documents.filter {
-            metadata?.isPinned($0.url) == true
-        }
-        let unpinned = documents.filter {
-            metadata?.isPinned($0.url) != true
-        }
-        return sortedGroup(pinned, metadata: metadata)
-            + sortedGroup(unpinned, metadata: metadata)
-    }
+		metadata: DocumentLibraryMetadataStore? = nil,
+		pinnedIDs: Set<URL>? = nil
+	) -> [Document] {
+		var pinned = [Document]()
+		var unpinned = [Document]()
+		for document in documents {
+			let isPinned = pinnedIDs?.contains(document.id) ?? metadata?.isPinned(document.url) ?? false
+			if isPinned { pinned.append(document) } else { unpinned.append(document) }
+		}
+		return sortedGroup(pinned, metadata: metadata)
+			+ sortedGroup(unpinned, metadata: metadata)
+	}
 
     private func sortedGroup(
         _ documents: [Document],
@@ -79,8 +80,14 @@ struct DocumentSort: Equatable {
             let byURL = Dictionary(uniqueKeysWithValues: documents.map { ($0.url, $0) })
             return ordered.compactMap { byURL[$0] }
         }
-        return documents.sorted { lhs, rhs in
-            let comparison = compare(lhs, rhs, metadata: metadata)
+		var lastOpened = [URL: Date]()
+		if field == .lastOpened, let metadata {
+			for document in documents {
+				lastOpened[document.id] = metadata.lastOpened(document.url)
+			}
+		}
+		return documents.sorted { lhs, rhs in
+			let comparison = compare(lhs, rhs, lastOpened: lastOpened)
             if comparison == .orderedSame {
                 return lhs.displayName.localizedStandardCompare(rhs.displayName)
                     == .orderedAscending
@@ -94,7 +101,7 @@ struct DocumentSort: Equatable {
     private func compare(
         _ lhs: Document,
         _ rhs: Document,
-        metadata: DocumentLibraryMetadataStore?
+		lastOpened: [URL: Date]
     ) -> ComparisonResult {
         switch field {
         case .manual, .name:
@@ -106,8 +113,8 @@ struct DocumentSort: Equatable {
         case .modified:
             return lhs.modified.compare(rhs.modified)
         case .lastOpened:
-            let left = metadata?.lastOpened(lhs.url) ?? .distantPast
-            let right = metadata?.lastOpened(rhs.url) ?? .distantPast
+			let left = lastOpened[lhs.id] ?? .distantPast
+			let right = lastOpened[rhs.id] ?? .distantPast
             return left.compare(right)
         }
     }

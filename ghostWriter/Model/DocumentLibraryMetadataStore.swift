@@ -33,7 +33,11 @@ final class DocumentLibraryMetadataStore {
     }
 
     func inclusionActionLabel(for url: URL) -> String {
-        isIncludedByDefault(url) ? String(localized: "Exclude from Compilations") : String(localized: "Include in Compilations")
+		Self.inclusionActionLabel(included: isIncludedByDefault(url))
+	}
+
+	static func inclusionActionLabel(included: Bool) -> String {
+		included ? String(localized: "Exclude from Compilations") : String(localized: "Include in Compilations")
     }
     @discardableResult
     func toggleDefaultInclusion(for url: URL) -> String {
@@ -125,14 +129,14 @@ final class DocumentLibraryMetadataStore {
         guard let parent = urls.first?.deletingLastPathComponent() else { return [] }
         let order = manualOrders[manualKey(for: parent)] ?? []
         let ranks = Dictionary(order.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first })
-        return urls.sorted {
-            let left = ranks[manualKey(for: $0)] ?? Int.max
-            let right = ranks[manualKey(for: $1)] ?? Int.max
-            if left != right { return left < right }
-            let comparison = $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent)
-            return comparison == .orderedSame ? $0.path < $1.path : comparison == .orderedAscending
-        }
-    }
+		// File URL normalization can consult the file system. Do it once per item.
+		let ranked = urls.map { (url: $0, rank: ranks[manualKey(for: $0)] ?? Int.max) }
+		return ranked.sorted {
+			if $0.rank != $1.rank { return $0.rank < $1.rank }
+			let comparison = $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent)
+			return comparison == .orderedSame ? $0.url.path < $1.url.path : comparison == .orderedAscending
+		}.map(\.url)
+	}
 
     func setManualOrder(_ urls: [URL], in directory: URL) {
         var seen: Set<String> = []
