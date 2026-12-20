@@ -25,7 +25,45 @@ private extension LibraryItem {
 	}
 }
 
+private enum LibraryRoute: Hashable {
+	case folder(URL)
+	case document(URL)
+}
+
+@Observable
+private final class LibraryNavigation {
+	let iCloudMonitor = ICloudDocumentMonitor()
+	let welcomeExperience = WelcomeExperience()
+	var path: [LibraryRoute] = []
+	var searchIndex = DocumentSearchIndex.empty
+	var searchIndexRevision = 0
+	var openedDocument: DocumentSession?
+	var renderingSession: RenderedDocumentSession?
+	var presentations: [URL?: LibraryPresentationSnapshot] = [:]
+
+	var documentID: URL? {
+		if case let .document(id) = path.last { return id }
+		return nil
+	}
+
+	var folder: URL? {
+		for case let .folder(url) in path.reversed() { return url }
+		return nil
+	}
+}
+
 struct LibraryView: View {
+	@State private var navigation = LibraryNavigation()
+
+	var body: some View {
+		LibraryDirectoryView(navigation: navigation, currentFolderURL: nil)
+	}
+}
+
+private struct LibraryDirectoryView: View {
+	@Bindable var navigation: LibraryNavigation
+	let currentFolderURL: URL?
+
     @Environment(DocumentStorage.self) private var storage
     @Environment(DocumentStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -34,7 +72,7 @@ struct LibraryView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
-    @State private var iCloudMonitor = ICloudDocumentMonitor()
+	private var iCloudMonitor: ICloudDocumentMonitor { navigation.iCloudMonitor }
     @State private var searchText = ""
     @State private var libraryEditMode = EditMode.inactive
     @State private var creationSettingsFolder: LibraryFolder?
@@ -53,9 +91,6 @@ struct LibraryView: View {
     @State private var newName = ""
     @State private var shareItems: [Any] = []
     @State private var showingShare = false
-    @State private var openedDocument: DocumentSession?
-    @State private var renderingSession: RenderedDocumentSession?
-    @State private var documentPath: [URL] = []
     @State private var showingNewDocument = false
     @State private var showingNewFolder = false
     @State private var showingImporter = false
@@ -67,13 +102,12 @@ struct LibraryView: View {
     @State private var isImporting = false
     @State private var importNotice: String?
 	@State private var importedDocumentToOpen: Document?
-    @State private var currentFolderURL: URL?
     @State private var configuredStorageLocation: DocumentStorageChoice?
     @State private var renamingFolder: LibraryFolder?
     @State private var pendingFolderDeletion: LibraryFolder?
     @State private var movingItem: LibraryItem?
     @State private var appLaunchActionGate = AppLaunchActionGate()
-    @State private var welcomeExperience = WelcomeExperience()
+	private var welcomeExperience: WelcomeExperience { navigation.welcomeExperience }
     @State private var showingWelcome = false
     @State private var pendingHelpManual = false
     @State private var preparingHelpManual = false
@@ -81,9 +115,10 @@ struct LibraryView: View {
     @State private var welcomePreparationFailed = false
     @State private var isPreparingWelcomeDocument = false
     @State private var welcomeDismissalAction: WelcomeDismissalAction?
-    @State private var searchIndex = DocumentSearchIndex.empty
-    @State private var searchIndexRevision = 0
-    @State private var libraryPresentation = LibraryPresentationSnapshot.empty
+	private var libraryPresentation: LibraryPresentationSnapshot {
+		get { navigation.presentations[currentFolderURL] ?? .empty }
+		nonmutating set { navigation.presentations[currentFolderURL] = newValue }
+	}
     @State private var searchAnnounceTask: Task<Void, Never>?
     @State private var libraryActivityTask: Task<Void, Never>?
     @State private var documentOpenTask: Task<Void, Never>?
@@ -114,6 +149,7 @@ struct LibraryView: View {
     }
 
     private struct LibraryPresentationIdentity: Equatable {
+		let active: Bool
         let storeRevision: Int
         let metadataRevision: Int
         let searchIndexRevision: Int
@@ -124,75 +160,183 @@ struct LibraryView: View {
         let verbosity: FileListVerbosity
     }
 
-    var body: some View {
-        NavigationStack(path: $documentPath) {
-            List {
-                header
-                if isImporting { ProgressView("Importing documents…").ghostRows() }
-                documentArea
-                if currentFolderURL == nil,
-                   !store.documents.contains(where: { $0.url.standardizedFileURL == HelpManualDocument.libraryURL(in: store.directory).standardizedFileURL }),
-                   trimmedSearch.isEmpty || "ghostWriter Help Manual".localizedCaseInsensitiveContains(trimmedSearch) {
-                    Button(action: openHelpManualFromLibrary) {
-                        Text("ghostWriter Help Manual").ghostLibraryRowLabel()
-                    }
-                    .disabled(preparingHelpManual)
-                    .listRowInsets(EdgeInsets())
-                    .ghostRows()
-                }
-                if canReorder || libraryEditMode.isEditing {
-                    FileOrderEditButton(editMode: $libraryEditMode, libraryRow: true)
-                        .listRowInsets(EdgeInsets())
-                }
-                list
-            }
-            .environment(\.editMode, $libraryEditMode)
-            .listStyle(.plain)
-            .listRowSpacing(0)
-            .environment(\.defaultMinListRowHeight, 44)
-            .ghostColumn(maxWidth: 920)
-            .ghostScreen()
-            // The heading below is the screen's title, so the bar is hidden
-            // rather than duplicating it above the content.
-            .navigationBarHidden(true)
-			.navigationDestination(for: URL.self) { id in
-				// Navigation uses a stable path; opening uses the original file URL.
-				let url = destinationURL(for: id)
-				LibraryDocumentDestination(
-					url: url,
-                    preparedSession: openedDocument,
-                    renderingSession: renderingSession,
-                    prepareForClose: prepareLibraryRowForEditorReturn
-                )
-            }
-
-			// Let the List receive the prepared rows before pushing the editor.
-			.onChange(of: openedDocument?.id) { _, url in
-				guard let url, libraryIsActive else { return }
-				suspendLibraryActivityForDocumentPresentation()
-				documentPath = [url]
+	private var directoryList: some View {
+		List {
+			header
+			if isImporting { ProgressView("Importing documents…").ghostRows() }
+			documentArea
+			if currentFolderURL == nil,
+				!store.documents.contains(where: { $0.url.standardizedFileURL == HelpManualDocument.libraryURL(in: store.directory).standardizedFileURL }),
+				trimmedSearch.isEmpty || "ghostWriter Help Manual".localizedCaseInsensitiveContains(trimmedSearch) {
+				Button(action: openHelpManualFromLibrary) {
+					Text("ghostWriter Help Manual").ghostLibraryRowLabel()
+				}
+				.disabled(preparingHelpManual)
+				.listRowInsets(EdgeInsets())
+				.ghostRows()
 			}
-			.onChange(of: documentPath) { _, path in
-                if !path.isEmpty {
-                    suspendLibraryActivityForDocumentPresentation()
-                } else {
-                    openedDocument = nil
-                    renderingSession = nil
-                    libraryActivityTask = Task {
-                        await resumeLibraryActivityAfterDocumentPresentation()
-                    }
-                }
-            }
-			.onChange(of: searchText) { _, _ in
-                libraryEditMode = .inactive
-                scheduleSearchAnnouncement()
-            }
-        }
+			if canReorder || libraryEditMode.isEditing {
+				FileOrderEditButton(editMode: $libraryEditMode, libraryRow: true)
+					.listRowInsets(EdgeInsets())
+			}
+			list
+		}
+		.environment(\.editMode, $libraryEditMode)
+		.listStyle(.plain)
+		.listRowSpacing(0)
+		.environment(\.defaultMinListRowHeight, 44)
+		.ghostColumn(maxWidth: 920)
+		.ghostScreen()
+		// The heading below is the screen's title, so the bar is hidden
+		// rather than duplicating it above the content.
+		.navigationBarHidden(true)
+		.focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
+	}
+
+	// Only the root owns the stack, storage monitor, launch actions and index.
+	// Each directory keeps its own List, search, edit mode and sheet bindings.
+	private var libraryStack: some View {
+		NavigationStack(path: $navigation.path) {
+			directoryList
+				.navigationDestination(for: LibraryRoute.self) { route in
+					switch route {
+					case .folder(let url):
+						LibraryDirectoryView(navigation: navigation, currentFolderURL: url)
+					case .document(let id):
+						let folder = navigation.folder
+						LibraryDocumentDestination(
+							url: destinationURL(for: id, in: folder),
+							preparedSession: navigation.openedDocument,
+							renderingSession: navigation.renderingSession,
+							prepareForClose: { await prepareLibraryRowForEditorReturn($0, in: folder) }
+						)
+					}
+				}
+		}
+		.onChange(of: navigation.openedDocument?.id) { _, id in
+			guard let id, navigation.documentID == nil else { return }
+			navigation.path.append(.document(id))
+		}
+		.onChange(of: navigation.documentID) { _, document in
+			if document != nil {
+				suspendLibraryActivityForDocumentPresentation()
+			} else {
+				navigation.openedDocument = nil
+				navigation.renderingSession = nil
+				libraryActivityTask = Task {
+					await resumeLibraryActivityAfterDocumentPresentation()
+				}
+			}
+		}
+		.onChange(of: navigation.path) { old, path in
+			guard old.count > path.count, case .folder = old.last else { return }
+			let folders = Set(path.compactMap { route -> URL? in
+				if case let .folder(url) = route { return url }
+				return nil
+			})
+			navigation.presentations = navigation.presentations.filter { folder, _ in
+				folder.map(folders.contains) ?? true
+			}
+		}
+		.onAppear {
+			if settings.renderSoundEnabled {
+				RenderSound.shared.prepare()
+			}
+			if welcomeExperience.shouldPresent {
+				showingWelcome = true
+			}
+		}
+		.onChange(of: settings.renderSoundEnabled) { _, isEnabled in
+			if isEnabled {
+				RenderSound.shared.prepare()
+			}
+		}
+		.task(id: storage.selectedLocation) {
+			await configureSelectedStorage()
+		}
+		.onChange(of: iCloudMonitor.revision) { _, _ in
+			guard navigation.documentID == nil,
+					storage.selectedLocation == .iCloud else { return }
+			libraryActivityTask?.cancel()
+			libraryActivityTask = Task {
+				await store.applyICloudSnapshotAsynchronously(
+					iCloudMonitor.snapshots
+				)
+				guard !Task.isCancelled, navigation.documentID == nil else { return }
+				await prepareWelcomeDocumentIfNeeded()
+				performAppLaunchBehaviorIfReady()
+			}
+		}
+		.task(id: navigation.documentID == nil ? searchSources : []) {
+			guard navigation.documentID == nil else { return }
+			let sources = searchSources
+			let buildTask = Task.detached(priority: .utility) {
+				DocumentSearchIndex.build(from: sources)
+			}
+			let rebuilt = await withTaskCancellationHandler {
+				await buildTask.value
+			} onCancel: {
+				buildTask.cancel()
+			}
+			guard !Task.isCancelled, navigation.documentID == nil else { return }
+			navigation.searchIndex = rebuilt
+			navigation.searchIndexRevision &+= 1
+		}
+		.onChange(of: scenePhase) { _, phase in
+			if phase == .active, navigation.documentID == nil {
+				libraryActivityTask?.cancel()
+				libraryActivityTask = Task {
+					await configureSelectedStorage()
+				}
+			}
+		}
+		.fullScreenCover(isPresented: $showingWelcome, onDismiss: {
+			finishWelcomeDismissal()
+		}) {
+			WelcomeView(
+				documentReady: welcomeDocumentURL != nil,
+				preparationFailed: welcomePreparationFailed,
+				onExplore: exploreWelcomeDocument,
+				onContinue: continueFromWelcome
+			)
+		}
+	}
+
+	@ViewBuilder private var browser: some View {
+		if currentFolderURL == nil {
+			libraryStack
+		} else {
+			directoryList
+		}
+	}
+
+	var body: some View {
+		browser
+		.onChange(of: searchText) { _, _ in
+			libraryEditMode = .inactive
+			scheduleSearchAnnouncement()
+		}
+		.onChange(of: navigation.searchIndexRevision) { _, _ in
+			if libraryIsActive, !trimmedSearch.isEmpty { scheduleSearchAnnouncement() }
+		}
+		.onChange(of: store.documents) { _, _ in
+			if libraryIsActive { completePendingDocumentActions() }
+		}
+		.onChange(of: libraryIsActive) { _, active in
+			if active {
+				completePendingDocumentActions()
+			} else {
+				searchAnnounceTask?.cancel()
+				libraryEditMode = .inactive
+			}
+		}
+		.task(id: libraryPresentationIdentity) {
+			rebuildLibraryPresentation()
+		}
 		.onChange(of: currentDirectory) { _, _ in
 			libraryEditMode = .inactive
 		}
         .onChange(of: currentSort) { _, _ in libraryEditMode = .inactive }
-        .focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
         .sheet(item: $creationSettingsFolder, onDismiss: restoreItemFocus) { folder in
             NavigationStack {
                 Form {
@@ -229,78 +373,6 @@ struct LibraryView: View {
                     .padding(16)
                     .background(Color.panelBackground)
             }
-        }
-        .onAppear {
-            if settings.renderSoundEnabled {
-                RenderSound.shared.prepare()
-            }
-            if welcomeExperience.shouldPresent {
-                showingWelcome = true
-            }
-        }
-        .onChange(of: settings.renderSoundEnabled) { _, isEnabled in
-            if isEnabled {
-                RenderSound.shared.prepare()
-            }
-        }
-        .task(id: storage.selectedLocation) {
-            await configureSelectedStorage()
-        }
-        .task(id: libraryPresentationIdentity) {
-            guard libraryIsActive else { return }
-            rebuildLibraryPresentation()
-        }
-        .onChange(of: iCloudMonitor.revision) { _, _ in
-            guard libraryIsActive,
-                  storage.selectedLocation == .iCloud else { return }
-            libraryActivityTask?.cancel()
-            libraryActivityTask = Task {
-                await store.applyICloudSnapshotAsynchronously(
-                    iCloudMonitor.snapshots
-                )
-                guard !Task.isCancelled, libraryIsActive else { return }
-                await prepareWelcomeDocumentIfNeeded()
-                performAppLaunchBehaviorIfReady()
-            }
-        }
-        .onChange(of: store.documents) { _, _ in
-            completePendingDocumentActions()
-        }
-        .task(id: libraryIsActive ? searchSources : []) {
-            guard libraryIsActive else { return }
-            let sources = searchSources
-            let buildTask = Task.detached(priority: .utility) {
-                DocumentSearchIndex.build(from: sources)
-            }
-            let rebuilt = await withTaskCancellationHandler {
-                await buildTask.value
-            } onCancel: {
-                buildTask.cancel()
-            }
-            guard !Task.isCancelled, libraryIsActive else { return }
-            searchIndex = rebuilt
-            searchIndexRevision &+= 1
-            if !trimmedSearch.isEmpty {
-                scheduleSearchAnnouncement()
-            }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active, libraryIsActive {
-                libraryActivityTask?.cancel()
-                libraryActivityTask = Task {
-                    await configureSelectedStorage()
-                }
-            }
-        }
-        .fullScreenCover(isPresented: $showingWelcome, onDismiss: {
-            finishWelcomeDismissal()
-        }) {
-            WelcomeView(
-                documentReady: welcomeDocumentURL != nil,
-                preparationFailed: welcomePreparationFailed,
-                onExplore: exploreWelcomeDocument,
-                onContinue: continueFromWelcome
-            )
         }
         .sheet(isPresented: $showingRecentlyDeleted, onDismiss: {
             restoreLibraryButton(.deleted)
@@ -798,9 +870,7 @@ struct LibraryView: View {
         _ presentation: LibraryFolderPresentation
     ) -> some View {
         let folder = presentation.folder
-        let primaryRow = Button {
-            open(folder)
-        } label: {
+		let primaryRow = NavigationLink(value: LibraryRoute.folder(folder.url)) {
             FolderRow(
                 folder: folder,
                 itemCount: presentation.itemCount,
@@ -889,7 +959,7 @@ struct LibraryView: View {
         _ presentation: LibraryDocumentPresentation
     ) -> some View {
         let document = presentation.document
-		let primaryRow = NavigationLink(value: document.id) {
+		let primaryRow = NavigationLink(value: LibraryRoute.document(document.id)) {
             DocumentRow(presentation: presentation)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1089,7 +1159,7 @@ struct LibraryView: View {
     }
 
     private var libraryIsActive: Bool {
-        documentPath.isEmpty
+		navigation.documentID == nil && navigation.folder == currentFolderURL
     }
 
     private var unavailableLibrary: some View {
@@ -1137,9 +1207,10 @@ struct LibraryView: View {
 
     private var libraryPresentationIdentity: LibraryPresentationIdentity {
         LibraryPresentationIdentity(
+			active: libraryIsActive,
             storeRevision: store.libraryPresentationRevision,
             metadataRevision: libraryMetadata.libraryPresentationRevision,
-            searchIndexRevision: searchIndexRevision,
+			searchIndexRevision: navigation.searchIndexRevision,
             directory: currentDirectory,
             query: trimmedSearch,
             sort: currentSort,
@@ -1175,7 +1246,7 @@ struct LibraryView: View {
             folders: store.folders,
             currentDirectory: currentDirectory,
             query: trimmedSearch,
-            searchIndex: searchIndex,
+			searchIndex: navigation.searchIndex,
             sort: currentSort,
             metadata: libraryMetadata,
             verbosity: fileListVerbosity
@@ -1216,7 +1287,6 @@ struct LibraryView: View {
 				guard let document = store.documents.first(where: { $0.id == id }) ?? Document(fileURL: url) else {
                     throw WordThemeError.invalid("The ghostWriter Help Manual could not be opened.")
                 }
-                currentFolderURL = nil
                 searchText = ""
                 searchFocused = false
                 libraryEditMode = .inactive
@@ -1269,7 +1339,6 @@ struct LibraryView: View {
 
             guard !Task.isCancelled, libraryIsActive,
 					visibleDocuments.contains(where: { $0.id == document.id }) else { return }
-            suspendLibraryActivityForDocumentPresentation()
             if settings.renderSoundEnabled {
                 RenderSound.shared.play()
             }
@@ -1278,8 +1347,8 @@ struct LibraryView: View {
                 markdown: text,
                 documentURL: document.url
             )
-            renderingSession = session
-			documentPath.append(document.id)
+			navigation.renderingSession = session
+			navigation.path.append(.document(document.id))
         }
     }
 
@@ -1288,7 +1357,7 @@ struct LibraryView: View {
             && !showingNewDocument && !showingNewFolder && !showingSettings
             && !showingRecentlyDeleted && !showingImporter && !showingPowerPointImportOptions
             && !showingWelcome && !preparingHelpManual && !showingShare && !isImporting
-            && creationSettingsFolder == nil && countFolder == nil && itemOrigin == nil && compilationFolder == nil && renderingSession == nil
+			&& creationSettingsFolder == nil && countFolder == nil && itemOrigin == nil && compilationFolder == nil && navigation.renderingSession == nil
             && renamingDocument == nil && renamingFolder == nil && movingItem == nil
             && pendingDeletion == nil && pendingFolderDeletion == nil
     }
@@ -1324,18 +1393,10 @@ struct LibraryView: View {
         }
     }
 
-    private func open(_ folder: LibraryFolder) {
-        searchText = ""
-        currentFolderURL = folder.url
-    }
-
-    private func navigateBack() {
-        guard let currentFolderURL else { return }
-        let parent = currentFolderURL.deletingLastPathComponent()
-        self.currentFolderURL = parent.standardizedFileURL
-            == store.directory.standardizedFileURL ? nil : parent
-        searchText = ""
-    }
+	private func navigateBack() {
+		guard libraryIsActive, currentFolderURL != nil else { return }
+		navigation.path.removeLast()
+	}
 
     private func beginRename(_ folder: LibraryFolder) {
         newName = folder.displayName
@@ -1580,7 +1641,7 @@ struct LibraryView: View {
 
     private var errorBinding: Binding<Bool> {
         Binding(
-            get: { store.lastError != nil },
+			get: { libraryIsActive && store.lastError != nil },
             set: {
                 if !$0, store.lastError != nil {
                     dismissError()
@@ -1628,7 +1689,7 @@ struct LibraryView: View {
         _ key: KeyEquivalent,
         modifiers: EventModifiers
     ) -> KeyboardShortcut? {
-        settings.keyboardShortcutsEnabled
+		settings.keyboardShortcutsEnabled && libraryIsActive
             ? KeyboardShortcut(key, modifiers: modifiers)
             : nil
     }
@@ -1717,15 +1778,16 @@ struct LibraryView: View {
     }
 
     private func configureSelectedStorage() async {
-        iCloudMonitor.stop()
-        guard libraryIsActive else { return }
-        if configuredStorageLocation != storage.selectedLocation {
-            currentFolderURL = nil
-            configuredStorageLocation = storage.selectedLocation
+		iCloudMonitor.stop()
+		guard navigation.documentID == nil else { return }
+		if configuredStorageLocation != storage.selectedLocation {
+			navigation.path.removeAll()
+			navigation.presentations.removeAll()
+			configuredStorageLocation = storage.selectedLocation
         }
 
         let directory = await storage.prepareCurrentLocation()
-        guard libraryIsActive else {
+		guard navigation.documentID == nil else {
             iCloudMonitor.stop()
             return
         }
@@ -1757,19 +1819,21 @@ struct LibraryView: View {
         performAppLaunchBehaviorIfReady()
     }
 
-	private func destinationURL(for id: URL) -> URL {
+	private func destinationURL(for id: URL, in folder: URL?) -> URL {
+		let openedDocument = navigation.openedDocument
+		let renderingSession = navigation.renderingSession
 		if let openedDocument, openedDocument.id == id { return openedDocument.document.url }
 		if let renderingSession, Document.identity(for: renderingSession.documentURL) == id {
 			return renderingSession.documentURL
 		}
-		return libraryPresentation.documents.first { $0.id == id }?.document.url ?? id
+		return navigation.presentations[folder]?.documents.first { $0.id == id }?.document.url ?? id
 	}
 
 	private func beginEditing(_ session: DocumentSession) {
 		guard libraryIsActive else { return }
 		updateLibraryRows(including: session.document)
-		renderingSession = nil
-		openedDocument = session
+		navigation.renderingSession = nil
+		navigation.openedDocument = session
 	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
@@ -1781,29 +1845,24 @@ struct LibraryView: View {
         searchAnnounceTask = nil
     }
 
-    private func prepareLibraryRowForEditorReturn(_ url: URL) async {
-        guard let document = await store.refreshDocumentMetadata(at: url) else { return }
-		// Preserve an existing row's position throughout the return transition.
-		if libraryPresentation.documents.contains(where: { $0.id == document.id }) {
-			libraryPresentation = libraryPresentation.replacingDocument(document)
-		} else {
+	private func prepareLibraryRowForEditorReturn(_ url: URL, in folder: URL?) async {
+		guard let document = await store.refreshDocumentMetadata(at: url) else { return }
+		if let rows = navigation.presentations[folder], rows.documents.contains(where: { $0.id == document.id }) {
+			navigation.presentations[folder] = rows.replacingDocument(document)
+		} else if folder == nil {
 			updateLibraryRows(including: document)
 		}
-    }
+	}
 
-    private func resumeLibraryActivityAfterDocumentPresentation() async {
-        guard libraryIsActive else { return }
-        // Preserve existing Library rows; reconfigure storage only if the
-        // storage choice actually changed.
-        if configuredStorageLocation != storage.selectedLocation {
-            await configureSelectedStorage()
-        } else {
-            if storage.selectedLocation == .iCloud { iCloudMonitor.start(rootDirectory: store.directory) }
-            await store.refreshAsynchronously()
-        }
-        guard libraryIsActive else { return }
-        rebuildLibraryPresentation()
-    }
+	private func resumeLibraryActivityAfterDocumentPresentation() async {
+		guard navigation.documentID == nil else { return }
+		if configuredStorageLocation != storage.selectedLocation {
+			await configureSelectedStorage()
+		} else {
+			if storage.selectedLocation == .iCloud { iCloudMonitor.start(rootDirectory: store.directory) }
+			await store.refreshAsynchronously()
+		}
+	}
 
     private func performAppLaunchBehaviorIfReady() {
         guard !appLaunchActionGate.hasPerformed else { return }

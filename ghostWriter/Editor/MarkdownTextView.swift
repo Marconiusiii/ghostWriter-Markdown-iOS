@@ -299,208 +299,11 @@ final class MarkdownEditorViewController: UIViewController {
 	private let session: EditorTextSession
 	private var cursorRequests = EditorCursorRequests()
 	private var hasAppeared = false
-#if DEBUG
-	// Temporary opening diagnostics. Only aggregate counts, geometry and fixed
-	// control names reach the cache. Keep UIKit objects out of the writer queue.
-	static let traceButtons = NSHashTable<UIButton>.weakObjects()
-	private static let traceControllers = NSHashTable<MarkdownEditorViewController>.weakObjects()
-	private static let writer = DispatchQueue(label: "ghostWriter.EditorOpeningTrace")
-	private let openingID = String(UUID().uuidString.prefix(8))
-	private let started = ProcessInfo.processInfo.systemUptime
-	private var keyboardEnd: CGRect = .null
-
-	static func traceKeyboardChange(in window: UIWindow, frame: CGRect) {
-		for controller in traceControllers.allObjects where controller.textView.window === window {
-			controller.keyboardEnd = frame
-			controller.traceOpening("keyboardWillChange")
-		}
-	}
-
-	private func startOpeningTrace() {
-		guard UIAccessibility.isVoiceOverRunning else { return }
-		Self.traceControllers.add(self)
-		let initial = textView.text ?? ""
-		let id = openingID
-		Self.writer.async {
-			var lines = 1
-			var characters = 0
-			for character in initial {
-				characters += 1
-				if character.isNewline { lines += 1 }
-			}
-			Self.writeTrace("\(id) initial characters=\(characters) lines=\(lines)")
-		}
-		let center = NotificationCenter.default
-		center.addObserver(self, selector: #selector(traceFocus(_:)), name: UIAccessibility.elementFocusedNotification, object: nil)
-		center.addObserver(self, selector: #selector(traceKeyboard(_:)), name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
-	}
-
-	@objc private func traceKeyboard(_ note: Notification) {
-		guard let window = textView.window,
-			let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-		keyboardEnd = window.convert(frame, from: window.screen.coordinateSpace)
-		traceOpening("keyboardDidChange")
-	}
-
-	private var traceButton: UIButton? {
-		guard let window = textView.window else { return nil }
-		return Self.traceButtons.allObjects.first { $0.window === window }
-	}
-
-	// Only these fixed categories can enter the trace. A document title,
-	// accessibility hint or key label must never be used as a log value.
-	private enum TraceControl: String {
-		case unknown, other, editor, editorProxy, fileActions, fileActionsProxy
-		case libraryHeading, documentsHeading, documentRow, loading, navigationBar
-		case back, editorHeading, heading, render, outline, insert
-		case keyboardKey, accessory, indent, outdent, dismissKeyboard
-	}
-
-	private enum TraceSide: String {
-		case incoming, outgoing, unknown
-	}
-
-	private func traceSide(of view: UIView?) -> TraceSide {
-		guard let view, let transition = transitionCoordinator,
-			let from = transition.viewController(forKey: .from)?.viewIfLoaded,
-			let to = transition.viewController(forKey: .to)?.viewIfLoaded else { return .unknown }
-		let outgoing = view.isDescendant(of: from)
-		let incoming = view.isDescendant(of: to)
-		guard outgoing != incoming else { return .unknown }
-		return incoming ? .incoming : .outgoing
-	}
-
-	private func traceControl(_ element: NSObject, view: UIView?, side: TraceSide) -> TraceControl {
-		if element === textView { return .editor }
-		if element === traceButton { return .fileActions }
-		let traits = element.accessibilityTraits
-		if traits.contains(.keyboardKey) { return .keyboardKey }
-		let label = element.accessibilityLabel
-		if let accessory = textView.inputAccessoryView,
-			view?.isDescendant(of: accessory) == true || (element as? UIBarButtonItem).map({ item in
-				accessory.subviews.compactMap { $0 as? UIToolbar }.contains { toolbar in
-					toolbar.items?.contains(where: { $0 === item }) == true
-				}
-			}) == true {
-			switch label {
-			case "Indent": return .indent
-			case "Outdent": return .outdent
-			case "Dismiss keyboard": return .dismissKeyboard
-			default: return .accessory
-			}
-		}
-		let button = traits.contains(.button) || element is UIButton || element is UIBarButtonItem
-		if button, label == String(localized: "Back") { return .back }
-		if element is UINavigationBar { return .navigationBar }
-		if let bar = navigationController?.navigationBar, view?.isDescendant(of: bar) == true {
-			return .navigationBar
-		}
-		switch element.accessibilityHint {
-		case "Opens in the editor", "Downloads this document and opens it when ready":
-			return .documentRow
-		default: break
-		}
-		if traits.contains(.header) {
-			if side != .unknown, side == traceSide(of: textView) { return .editorHeading }
-			if label == String(localized: "ghostWriter Markdown") { return .libraryHeading }
-			if label == String(localized: "Documents") { return .documentsHeading }
-			return .heading
-		}
-		guard let label else { return .other }
-		if label == textView.accessibilityLabel { return .editorProxy }
-		if label == traceButton?.accessibilityLabel { return .fileActionsProxy }
-		if !button, label == String(localized: "Opening document…") { return .loading }
-		if button {
-			if label == String(localized: "Render") { return .render }
-			if label == String(localized: "Outline") { return .outline }
-			if label == String(localized: "Insert…") { return .insert }
-		}
-		return .other
-	}
-
-	private func describeFocus(_ element: NSObject?) -> String {
-		guard let element else { return "unknown type=none side=unknown" }
-		// SwiftUI may expose a proxy instead of the owning UIKit view.
-		var owner: AnyObject? = element
-		for _ in 0..<8 {
-			guard let proxy = owner as? UIAccessibilityElement else { break }
-			owner = proxy.accessibilityContainer as AnyObject?
-		}
-		let view = owner as? UIView
-		let side = traceSide(of: view)
-		let control = traceControl(element, view: view, side: side)
-		let type: String
-		switch element {
-		case is UITextView: type = "textView"
-		case is UIButton: type = "button"
-		case is UIBarButtonItem: type = "barButtonItem"
-		case is UINavigationBar: type = "navigationBar"
-		case is UIToolbar: type = "toolbar"
-		case is UILabel: type = "label"
-		case is UIActivityIndicatorView: type = "activityIndicator"
-		case is UIAccessibilityElement: type = "accessibilityElement"
-		case is UIView: type = "view"
-		default: type = "other"
-		}
-		return "\(control.rawValue) type=\(type) side=\(side.rawValue)"
-	}
-
-	@objc private func traceFocus(_ note: Notification) {
-		guard textView.window != nil, isTracing else { return }
-		let focused = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
-		let previous = note.userInfo?[UIAccessibility.unfocusedElementUserInfoKey] as? NSObject
-		let phase = hasAppeared ? "visible" : "opening"
-		traceOpening("focus=\(describeFocus(focused)) previous=\(describeFocus(previous)) phase=\(phase)")
-	}
-
-	private var isTracing: Bool {
-		UIAccessibility.isVoiceOverRunning && ProcessInfo.processInfo.systemUptime - started < 10
-	}
-
-	func traceOpening(_ event: String) {
-		guard isTracing else { return }
-		let ms = Int((ProcessInfo.processInfo.systemUptime - started) * 1000)
-		let range = textView.selectedRange
-		var entry = "\(openingID) +\(ms)ms \(event) firstResponder=\(textView.isFirstResponder)"
-		entry += " selectionUTF16=\(range.location)+\(range.length) bounds=\(textView.bounds) content=\(textView.contentSize)"
-		if let window = textView.window {
-			let rect = textView.convert(textView.bounds, to: window).intersection(window.bounds)
-			let overlap = rect.intersection(keyboardEnd)
-			entry += " editorWindowRect=\(rect) keyboardOverlap=\(overlap) uncoveredHeight=\(rect.height - overlap.height)"
-			entry += " editorAX=\(textView.accessibilityFrame)"
-			if let button = traceButton { entry += " fileActionsAX=\(button.accessibilityFrame)" }
-		}
-		Self.writer.async { [entry] in Self.writeTrace(entry) }
-	}
-
-	nonisolated private static func writeTrace(_ entry: String) {
-		let url = URL.cachesDirectory.appendingPathComponent("EditorOpening.log")
-		let data = Data((entry + "\n").utf8)
-		do {
-			if !FileManager.default.fileExists(atPath: url.path) {
-				try data.write(to: url, options: .atomic)
-				return
-			}
-			let handle = try FileHandle(forWritingTo: url)
-			defer { try? handle.close() }
-			if try handle.seekToEnd() > 512 * 1024 {
-				try handle.truncate(atOffset: 0)
-				try handle.seek(toOffset: 0)
-			}
-			try handle.write(contentsOf: data)
-		} catch {
-			print("Editor opening trace could not be written.")
-		}
-	}
-#endif
 
 	init(textView: MarkdownEditorTextView, session: EditorTextSession) {
 		self.textView = textView
 		self.session = session
         super.init(nibName: nil, bundle: nil)
-#if DEBUG
-		startOpeningTrace()
-#endif
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(textView:)") }
@@ -525,16 +328,10 @@ final class MarkdownEditorViewController: UIViewController {
 		textView.selectedRange = target
 		session.updateNativeSelection(target)
 		textView.scrollRangeToVisible(target)
-#if DEBUG
-		traceOpening("restore requestedCharacters=\(offset) targetUTF16=\(target.location)")
-#endif
 	}
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-#if DEBUG
-		traceOpening("layout")
-#endif
         let inset: CGFloat = textView.bounds.height < 120 ? 2 : 16
         if textView.textContainerInset.top != inset {
             textView.textContainerInset = UIEdgeInsets(top: inset, left: 12, bottom: inset, right: 12)
@@ -547,9 +344,6 @@ final class MarkdownEditorViewController: UIViewController {
 		guard !hasAppeared else { return }
 		applyPendingCursor()
 		hasAppeared = true
-#if DEBUG
-		traceOpening("appeared")
-#endif
         textView.becomeFirstResponder()
         if #available(iOS 26.0, *) {
             // EditorView declares the default VoiceOver target for the screen.

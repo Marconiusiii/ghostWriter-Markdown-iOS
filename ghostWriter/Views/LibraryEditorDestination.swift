@@ -47,10 +47,6 @@ struct LibraryEditorDestination: View {
                     document = store.documents.first(where: { $0.url == url }) ?? document
                 }
                 let text = try await store.textAsynchronously(for: document, reportFailure: false)
-#if DEBUG
-				EditorSaveTrace.record(.read, document.url, text: text,
-					detail: "cloud=\(store.usesICloudStorage) uploadState=\(document.availability.reportsUploadState)")
-#endif
                 try Task.checkCancellation()
                 metadata.recordOpened(url)
                 session = DocumentSession(document: document, text: text)

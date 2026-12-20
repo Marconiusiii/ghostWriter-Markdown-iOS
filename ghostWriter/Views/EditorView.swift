@@ -252,9 +252,6 @@ struct EditorView: View {
         }
         .onDisappear {
             let snapshot = captureCurrentEditorState()
-#if DEBUG
-			EditorSaveTrace.record(.disappear, fileURL, text: snapshot.text, detail: "revision=\(snapshot.revision)")
-#endif
             statusTask?.cancel()
             persistEditingPosition(snapshot)
             requestSave(announce: false)
@@ -416,9 +413,6 @@ struct EditorView: View {
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             guard let window = editorSession.editorWindow else { return }
             keyboardFrame = window.convert(frame, from: window.screen.coordinateSpace)
-#if DEBUG
-			MarkdownEditorViewController.traceKeyboardChange(in: window, frame: keyboardFrame)
-#endif
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrame = .null
@@ -1112,10 +1106,6 @@ struct EditorView: View {
     private func closeEditor() {
         guard !preparingToClose, !manualSaveInProgress else { return }
         let current = captureCurrentEditorState(publishingChanges: false)
-#if DEBUG
-		EditorSaveTrace.record(.back, fileURL, text: current.text,
-			detail: "revision=\(current.revision) saved=\(saveController.lastSavedRevision) busy=\(saveController.isSaving) sameAsSaved=\(current.text.utf8.elementsEqual(saveController.lastSavedText.utf8))")
-#endif
         if isHelpManual {
             if HelpManualEditing.needsSavePrompt(current: current.text, saved: saveController.lastSavedText) {
                 showingManualSavePrompt = true
@@ -1157,10 +1147,6 @@ struct EditorView: View {
 	private func completeClose(_ url: URL?) {
 		if let url {
 			onClose(url)
-#if DEBUG
-			EditorSaveTrace.record(.dismiss, url,
-				detail: "revision=\(editorSession.revision) saved=\(saveController.lastSavedRevision) busy=\(saveController.isSaving)")
-#endif
 		}
 		dismiss()
 	}
