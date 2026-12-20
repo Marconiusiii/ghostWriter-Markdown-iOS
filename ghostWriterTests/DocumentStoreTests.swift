@@ -50,6 +50,43 @@ struct DocumentStoreTests {
 		#expect(rows([], directory: folder, query: "app").documents.map(\.id) == [new.url])
 	}
 
+	@Test func localDocumentKeepsItsIdentityAcrossCloudRefreshes() async throws {
+		let store = makeStore()
+		defer { cleanUp(store) }
+		let url = try #require(await store.createDocument(named: "New Draft", contents: "Local"))
+		store.refresh()
+		let local = try #require(store.documents.first)
+		let relative = try #require(URL(string: "New%20Draft.md", relativeTo: store.directory))
+		#expect(relative != url)
+		#expect(Document.identity(for: relative) == local.id)
+		let snapshot = ICloudDocumentSnapshot(url: relative, created: .distantPast,
+			modified: .distantPast, byteCount: 0, availability: .uploading(percent: 50),
+			isRecentlyDeleted: false)
+		let other = ICloudDocumentSnapshot(url: url.deletingLastPathComponent()
+			.appendingPathComponent("Other/New Draft.md"), created: .distantPast,
+			modified: .distantPast, byteCount: 0, availability: .waitingForICloud,
+			isRecentlyDeleted: false)
+		let equivalent = ICloudDocumentSnapshot(url: url, created: snapshot.created,
+			modified: snapshot.modified, byteCount: 0, availability: snapshot.availability,
+			isRecentlyDeleted: false)
+		let row = LibraryDocumentPresentation(document: local, isPinned: false)
+		let before = LibraryPresentationSnapshot(documents: [row], folders: [], currentItemCount: 1)
+		for pass in 0..<3 {
+			if pass == 1 {
+				await store.applyICloudSnapshotAsynchronously([snapshot, equivalent, other])
+			} else {
+				store.applyICloudSnapshot([snapshot, other])
+			}
+			#expect(store.documents.count == 2)
+			let current = try #require(store.documents.first { $0.id == local.id })
+			#expect(current.url == local.url)
+			#expect(current.created == local.created)
+			#expect(current.byteCount == local.byteCount)
+			#expect(current.availability == snapshot.availability)
+			#expect(before.replacingDocument(current).documents.first?.id == row.id)
+		}
+	}
+
     @Test func closingDocumentRefreshesItsCachedRowBeforeReturn() async throws {
         let store = makeStore()
         defer { cleanUp(store) }

@@ -14,9 +14,6 @@ import Foundation
 // type describing a file — it touches no UI — so it is marked nonisolated and
 // can be constructed from any context, including background file scans.
 nonisolated struct Document: Identifiable, Hashable {
-    /// The file URL is the identity. Two Document values pointing at the same
-    /// path are the same document, which is what lets SwiftUI diff the list
-    /// correctly when files are renamed or re-sorted.
     let url: URL
     let created: Date
     let modified: Date
@@ -24,7 +21,14 @@ nonisolated struct Document: Identifiable, Hashable {
     let byteCount: Int
     let availability: DocumentAvailability
 
-    var id: URL { url }
+	/// Keep the supplied URL for file operations. Navigation and metadata use
+	/// the same absolute path even for relative or differently escaped URLs.
+	let id: URL
+
+	static func identity(for url: URL) -> URL {
+		guard url.isFileURL else { return url }
+		return URL(fileURLWithPath: url.standardizedFileURL.path, isDirectory: false)
+	}
 
     /// The name shown to the user, without the `.md` extension. The extension
     /// is an implementation detail of storage, not something a writer should
@@ -45,6 +49,7 @@ nonisolated struct Document: Identifiable, Hashable {
         availability: DocumentAvailability = .available
     ) {
         self.url = url
+		self.id = Self.identity(for: url)
         self.created = created
         self.modified = modified
         self.byteCount = byteCount

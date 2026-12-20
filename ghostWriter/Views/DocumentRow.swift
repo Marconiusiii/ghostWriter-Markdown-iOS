@@ -41,7 +41,7 @@ struct LibraryDocumentPresentation: Identifiable, Equatable {
     let accessibilityLabel: String
     let accessibilityHint: String
 
-    var id: URL { document.url }
+	var id: URL { document.id }
 
     init(document: Document, isPinned: Bool, verbosity: FileListVerbosity = .init(), included: Bool = true) {
         self.verbosity = verbosity
@@ -86,7 +86,7 @@ struct LibraryPresentationSnapshot: Equatable {
 
     func replacingDocument(_ document: Document) -> Self {
         let updatedRows = documents.map { row in
-            guard row.id == document.url else { return row }
+			guard row.id == document.id else { return row }
             return LibraryDocumentPresentation(
                 document: document,
                 isPinned: row.isPinned,
@@ -112,15 +112,15 @@ struct LibraryPresentationSnapshot: Equatable {
 		// A new file may be ready to edit before the next Library scan includes it.
 		var documents = storedDocuments
 		if let editorDocument,
-			editorDocument.url.deletingLastPathComponent().standardizedFileURL == standardizedDirectory {
-			if let index = documents.firstIndex(where: { $0.url.standardizedFileURL == editorDocument.url.standardizedFileURL }) {
+			editorDocument.id.deletingLastPathComponent().standardizedFileURL == standardizedDirectory {
+			if let index = documents.firstIndex(where: { $0.id == editorDocument.id }) {
 				if documents[index] != editorDocument { documents[index] = editorDocument }
 			} else {
 				documents.append(editorDocument)
 			}
 		}
         let currentDocuments = documents.filter {
-            $0.url.deletingLastPathComponent().standardizedFileURL
+			$0.id.deletingLastPathComponent().standardizedFileURL
                 == standardizedDirectory
         }
         let currentFolders = folders.filter {
@@ -161,7 +161,7 @@ struct LibraryPresentationSnapshot: Equatable {
                 == .orderedAscending
         }
         let documentCounts = Dictionary(grouping: documents) {
-            $0.url.deletingLastPathComponent().standardizedFileURL
+			$0.id.deletingLastPathComponent().standardizedFileURL
         }.mapValues(\.count)
         let folderCounts = Dictionary(grouping: folders) {
             $0.url.deletingLastPathComponent().standardizedFileURL

@@ -208,13 +208,13 @@ final class DocumentStore {
         _ snapshots: [ICloudDocumentSnapshot]
     ) {
         let incomingURLs = Set(
-            snapshots.map { $0.url.standardizedFileURL }
+			snapshots.map { Document.identity(for: $0.url) }
         )
         suppressedSnapshotURLs.formIntersection(incomingURLs)
 
         iCloudSnapshotsByURL = Dictionary(
-            uniqueKeysWithValues: snapshots.compactMap { snapshot in
-                let url = snapshot.url.standardizedFileURL
+			snapshots.compactMap { snapshot in
+				let url = Document.identity(for: snapshot.url)
                 guard !suppressedSnapshotURLs.contains(url) else {
                     return nil
                 }
@@ -235,9 +235,14 @@ final class DocumentStore {
                         isRecentlyDeleted: snapshot.isRecentlyDeleted
                     )
                 )
-            }
+			}, uniquingKeysWith: { _, latest in latest }
         )
     }
+
+	private func document(matching url: URL) -> Document? {
+		let id = Document.identity(for: url)
+		return documents.first { $0.id == id }
+	}
 
     func clearICloudSnapshot() {
         iCloudSnapshotsByURL = [:]
@@ -504,33 +509,31 @@ final class DocumentStore {
             return !isDescendant(url, of: recentlyDeletedDirectory)
         }.compactMap(Document.init(fileURL:))
 
-        var documentsByURL = Dictionary(
-            uniqueKeysWithValues: localDocuments.map {
-                ($0.url.standardizedFileURL, $0)
-            }
-        )
-        for snapshot in snapshots
-        where snapshot.isRecentlyDeleted == isRecentlyDeleted {
-            let url = snapshot.url.standardizedFileURL
-            guard !WordStylesheetLoader.contains(url, in: libraryRoot) else { continue }
-            if let local = documentsByURL[url] {
-                documentsByURL[url] = Document(
-                    url: url,
-                    created: local.created,
-                    modified: local.modified,
-                    byteCount: local.byteCount,
-                    availability: snapshot.availability
-                )
-            } else {
-                documentsByURL[url] = Document(
-                    url: url,
-                    created: snapshot.created,
-                    modified: snapshot.modified,
-                    byteCount: snapshot.byteCount,
-                    availability: snapshot.availability
-                )
-            }
-        }
+		return mergedDocuments(localDocuments, snapshots: snapshots.filter {
+			$0.isRecentlyDeleted == isRecentlyDeleted
+		}, libraryRoot: libraryRoot)
+	}
+
+	// An iCloud update changes availability without replacing a local file's URL.
+	nonisolated static func mergedDocuments(
+		_ localDocuments: [Document],
+		snapshots: [ICloudDocumentSnapshot],
+		libraryRoot: URL
+	) -> [Document] {
+		var documentsByURL = Dictionary(localDocuments.map { ($0.id, $0) },
+			uniquingKeysWith: { first, _ in first })
+		for snapshot in snapshots {
+			let id = Document.identity(for: snapshot.url)
+			guard !WordStylesheetLoader.contains(id, in: libraryRoot) else { continue }
+			let local = documentsByURL[id]
+			documentsByURL[id] = Document(
+				url: local?.url ?? snapshot.url,
+				created: local?.created ?? snapshot.created,
+				modified: local?.modified ?? snapshot.modified,
+				byteCount: local?.byteCount ?? snapshot.byteCount,
+				availability: snapshot.availability
+			)
+		}
         return Array(documentsByURL.values)
     }
 
@@ -588,33 +591,7 @@ final class DocumentStore {
             $0.isRecentlyDeleted == isRecentlyDeleted
         }
 
-        var documentsByURL = Dictionary(
-            uniqueKeysWithValues: localDocuments.map {
-                ($0.url.standardizedFileURL, $0)
-            }
-        )
-        for snapshot in relevantSnapshots {
-            let url = snapshot.url.standardizedFileURL
-            guard !WordStylesheetLoader.contains(url, in: self.directory) else { continue }
-            if let local = documentsByURL[url] {
-                documentsByURL[url] = Document(
-                    url: url,
-                    created: local.created,
-                    modified: local.modified,
-                    byteCount: local.byteCount,
-                    availability: snapshot.availability
-                )
-            } else {
-                documentsByURL[url] = Document(
-                    url: url,
-                    created: snapshot.created,
-                    modified: snapshot.modified,
-                    byteCount: snapshot.byteCount,
-                    availability: snapshot.availability
-                )
-            }
-        }
-        return Array(documentsByURL.values)
+		return Self.mergedDocuments(localDocuments, snapshots: relevantSnapshots, libraryRoot: self.directory)
     }
 
     private func libraryFolders() throws -> [LibraryFolder] {
@@ -829,7 +806,7 @@ final class DocumentStore {
 
     @discardableResult
     func requestDownload(for document: Document) async -> Bool {
-        let url = document.url.standardizedFileURL
+		let url = document.id
         if document.availability.isAvailable {
             confirmAvailable(at: url, modified: document.modified)
             return true
@@ -869,7 +846,7 @@ final class DocumentStore {
     @discardableResult
     func synchronizeWithICloud(_ document: Document) async -> Bool {
         guard usesICloudStorage else { return false }
-        let url = document.url.standardizedFileURL
+		let url = document.id
         guard !activeDownloadURLs.contains(url) else { return true }
 
         activeDownloadURLs.insert(url)
@@ -980,7 +957,8 @@ final class DocumentStore {
             }
         }.value
         guard directory == originalDirectory, let document else { return nil }
-        if let index = documents.firstIndex(where: { $0.url == url }),
+		let id = Document.identity(for: url)
+		if let index = documents.firstIndex(where: { $0.id == id }),
            documents[index] != document {
             documents[index] = document
         }
@@ -1369,7 +1347,7 @@ final class DocumentStore {
                 throw error
             }
             refresh()
-            return documents.first { $0.url == destination }
+			return self.document(matching: destination)
         } catch {
             lastError = String(localized: "Could not duplicate \(document.displayName). \(error.localizedDescription)")
             return nil
@@ -1393,7 +1371,7 @@ final class DocumentStore {
                 placeItem: placeUbiquitousItem
             )
             refresh()
-            return documents.first { $0.url == destination }
+			return self.document(matching: destination)
         } catch {
             lastError = String(localized: "Could not duplicate \(document.displayName) in iCloud. \(error.localizedDescription)")
             return nil
@@ -1500,7 +1478,7 @@ final class DocumentStore {
 
         refresh()
         let imported = importedURLs.compactMap { importedURL in
-            documents.first { $0.url == importedURL }
+			self.document(matching: importedURL)
         }
 
         if !failedNames.isEmpty {
@@ -1615,7 +1593,7 @@ final class DocumentStore {
 
         refresh()
         let imported = importedURLs.compactMap { importedURL in
-            documents.first { $0.url == importedURL }
+			self.document(matching: importedURL)
         }
 
         if !failedNames.isEmpty {
@@ -1697,7 +1675,7 @@ final class DocumentStore {
 
         refresh()
         let imported = importedURLs.compactMap { importedURL in
-            documents.first { $0.url == importedURL }
+			self.document(matching: importedURL)
         }
         if !failedNames.isEmpty {
             let names = failedNames.joined(separator: ", ")
@@ -1860,7 +1838,7 @@ final class DocumentStore {
     }
 
     private func confirmAvailable(at url: URL, modified: Date) {
-        let standardizedURL = url.standardizedFileURL
+		let standardizedURL = Document.identity(for: url)
         let existing = confirmedAvailableVersions[standardizedURL]
         confirmedAvailableVersions[standardizedURL] = max(
             existing ?? .distantPast,
@@ -1869,7 +1847,7 @@ final class DocumentStore {
     }
 
     private func suppressSnapshot(at url: URL) {
-        let standardizedURL = url.standardizedFileURL
+		let standardizedURL = Document.identity(for: url)
         suppressedSnapshotURLs.insert(standardizedURL)
         iCloudSnapshotsByURL[standardizedURL] = nil
         activeDownloadURLs.remove(standardizedURL)
@@ -1878,7 +1856,7 @@ final class DocumentStore {
 
     private func reconcileMove(from sourceURL: URL, to destinationURL: URL) {
         suppressSnapshot(at: sourceURL)
-        let destination = destinationURL.standardizedFileURL
+		let destination = Document.identity(for: destinationURL)
         let modified = Document(fileURL: destination)?.modified
             ?? .distantPast
         confirmAvailable(at: destination, modified: modified)
@@ -1920,7 +1898,7 @@ final class DocumentStore {
         at url: URL,
         to availability: DocumentAvailability
     ) {
-        let standardizedURL = url.standardizedFileURL
+		let standardizedURL = Document.identity(for: url)
         if let snapshot = iCloudSnapshotsByURL[standardizedURL] {
             iCloudSnapshotsByURL[standardizedURL] = ICloudDocumentSnapshot(
                 url: snapshot.url,
@@ -1933,7 +1911,7 @@ final class DocumentStore {
         }
 
         documents = documents.map { document in
-            guard document.url.standardizedFileURL == standardizedURL else {
+			guard document.id == standardizedURL else {
                 return document
             }
             return Document(
@@ -1945,7 +1923,7 @@ final class DocumentStore {
             )
         }
         recentlyDeletedDocuments = recentlyDeletedDocuments.map { document in
-            guard document.url.standardizedFileURL == standardizedURL else {
+			guard document.id == standardizedURL else {
                 return document
             }
             return Document(
