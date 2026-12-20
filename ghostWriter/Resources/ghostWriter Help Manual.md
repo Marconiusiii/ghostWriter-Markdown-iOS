@@ -34,6 +34,8 @@ You can change this at any time. Open the folder’s actions and choose “New d
 
 To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.
 
+When you import one file, ghostWriter opens it in the editor. If an import message appears, dismiss it to start editing. When you import several files, choose the one you want to open from the Library.
+
 Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.
 
 In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number.
@@ -86,6 +88,10 @@ Scripts, event handlers, embedded pages, and form controls are not supported in 
 ### Images and descriptions
 
 Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.
+
+When you attach an image or import pictures from Word or PowerPoint, ghostWriter saves them in a folder beside your Markdown file. For example, the pictures for Garden.md go in Garden-images. If you move or copy the document in Files, keep the image folder beside it and leave the folder name unchanged.
+
+In a Word or PowerPoint import, you might see `![Red rose][image-1]` where a picture belongs. The first pair of brackets contains the image description. The second points to a matching line at the end of the document, such as `[image-1]: Garden-images/rose.jpg`. This relative path tells ghostWriter to look in Garden-images for rose.jpg, starting from the folder that contains Garden.md.
 
 Image from Web inserts a link to an image at an http:// or https:// address. Rendering may contact that website to load the image, and the image remains dependent on its availability.
 

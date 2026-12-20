@@ -34,6 +34,8 @@ Du kannst dies jederzeit ändern. Öffne die Ordneraktionen und wähle «Einstel
 
 Um eine vorhandene Datei zu übernehmen, öffne den gewünschten Zielordner und wähle «Importieren». Du kannst Markdown-, Text-, Word- oder PowerPoint-Dateien auswählen. Word- und PowerPoint-Dateien werden zu Markdown-Dokumenten. Ist ein Dateiname schon vergeben, erhält die importierte Kopie eine Nummer.
 
+Wenn du eine einzelne Datei importierst, öffnet ghostWriter sie im Editor. Falls eine Meldung zum Import erscheint, bestätige sie, um mit der Bearbeitung zu beginnen. Wenn du mehrere Dateien importierst, wähle in der Bibliothek die Datei aus, die du öffnen möchtest.
+
 Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf.
 
 Wähle in der Hilfe «Hilfedateien wiederherstellen» und dann «Wiederherstellen», um deiner Bibliothek neue Kopien der Hilfe- und Willkommensdateien in der aktuellen App-Sprache hinzuzufügen. Ist ein Dateiname schon vergeben, erhält die neue Kopie eine Nummer.
@@ -86,6 +88,10 @@ Skripte, Event-Handler, eingebettete Webseiten und Formularsteuerelemente werden
 ### Bilder und Beschreibungen
 
 Wähle «Einfügen» und dann «Bild aus Dateien» oder «Bild aus der Fotomediathek», um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt. Das Bild wird beim Dokument gespeichert und in dessen Markdown referenziert.
+
+Wenn du ein Bild anhängst oder Bilder aus Word oder PowerPoint importierst, speichert ghostWriter sie in einem Ordner neben deiner Markdown-Datei. Die Bilder zu Garten.md liegen zum Beispiel im Ordner Garten-images. Wenn du das Dokument in der App «Dateien» verschiebst oder kopierst, verschiebe oder kopiere auch den Bilderordner und behalte seinen Namen bei.
+
+Nach einem Import aus Word oder PowerPoint steht an der Stelle eines Bildes zum Beispiel `![Rote Rose][image-1]`. Im ersten Klammerpaar steht die Bildbeschreibung. Das zweite verweist auf eine Zeile am Ende des Dokuments, zum Beispiel `[image-1]: Garten-images/rose.jpg`. Dieser relative Pfad bedeutet, dass ghostWriter ausgehend vom Ordner mit Garten.md im Unterordner Garten-images nach rose.jpg sucht.
 
 «Bild aus dem Web» fügt einen Link zu einem Bild mit einer http://- oder https://-Adresse ein. Beim Rendern kann diese Website kontaktiert werden. Das Bild bleibt von ihrer Verfügbarkeit abhängig.
 
