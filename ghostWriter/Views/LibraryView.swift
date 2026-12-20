@@ -18,73 +18,6 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-#if DEBUG
-// Temporary, process-local aliases. Never persist file names, paths, labels or text.
-@MainActor
-enum LibraryReturnTrace {
-	static weak var editor: UITextView?
-	static weak var fileActions: UIButton?
-
-	static func editorEvent(_ event: String) {
-		let responder = editor?.isFirstResponder == true
-		record("editor \(event) firstResponder=\(responder)")
-	}
-
-	// Classify UIKit controls and SwiftUI accessibility proxies without logging labels.
-	static func focusKind(_ element: NSObject?) -> String {
-		guard let element else { return "unknown" }
-		if element === editor || element is MarkdownEditorTextView { return "textView" }
-		if element === fileActions { return "fileActions" }
-		if let label = element.accessibilityLabel {
-			if label == "ghostWriter Markdown", element.accessibilityTraits.contains(.header) {
-				return "Library title (UIKit)"
-			}
-			if label == editor?.accessibilityLabel { return "textViewProxy" }
-			if label == fileActions?.accessibilityLabel { return "fileActionsProxy" }
-		}
-		return "other traits=\(element.accessibilityTraits.rawValue)"
-	}
-
-	static var target: URL?
-	private static var aliases: [URL: Int] = [:]
-	private static let writer = DispatchQueue(label: "ghostWriter.LibraryReturnTrace")
-	private static let start = ProcessInfo.processInfo.systemUptime
-	private static let run = UUID().uuidString.prefix(8)
-
-	static func id(_ url: URL?) -> String {
-		guard let url else { return "-" }
-		if let alias = aliases[url] { return "d\(alias)" }
-		let alias = aliases.count + 1
-		aliases[url] = alias
-		return "d\(alias)"
-	}
-
-	static func record(_ event: String) {
-		let origin = start
-		let ms = Int((ProcessInfo.processInfo.systemUptime - origin) * 1000)
-		let line = Data("\(run) +\(ms)ms \(event)\n".utf8)
-		writer.async {
-			let file = URL.cachesDirectory.appendingPathComponent("LibraryReturn.log")
-			do {
-				if !FileManager.default.fileExists(atPath: file.path) {
-					try line.write(to: file, options: .atomic)
-					return
-				}
-				let handle = try FileHandle(forWritingTo: file)
-				defer { try? handle.close() }
-				if try handle.seekToEnd() > 512 * 1024 {
-					try handle.truncate(atOffset: 0)
-					try handle.seek(toOffset: 0)
-				}
-				try handle.write(contentsOf: line)
-			} catch {
-				print("Library return trace could not be written.")
-			}
-		}
-	}
-}
-
-#endif
 private extension LibraryItem {
 	var libraryRowID: URL {
 		if case .document(let document) = self { return document.id }
@@ -194,48 +127,6 @@ struct LibraryView: View {
         let verbosity: FileListVerbosity
     }
 
-#if DEBUG
-	private func traceLibrary(_ event: String, document: URL? = nil) {
-		let supplied = document ?? LibraryReturnTrace.target
-		let target = supplied.map(Document.identity(for:))
-		let local = libraryPresentation.documents.first { $0.id == target }?.document.url
-		let position: Int?
-		if let target, currentSort.field == .manual {
-			position = (pinnedManualItems + unpinnedManualItems).firstIndex { $0.libraryRowID == target }
-		} else {
-			position = libraryPresentation.documents.firstIndex { $0.id == target }
-				.map { $0 + libraryPresentation.folders.count }
-		}
-		LibraryReturnTrace.record("\(event) target=\(LibraryReturnTrace.id(target))"
-			+ " supplied=\(LibraryReturnTrace.id(supplied)) local=\(LibraryReturnTrace.id(local))"
-			+ " position=\(position ?? -1) sort=\(currentSort.field.rawValue)"
-			+ " path=\(LibraryReturnTrace.id(documentPath.last)) focus=\(LibraryReturnTrace.id(focusedLibraryItem))"
-			+ " vo=\(voiceOverEnabled) searchFocused=\(searchFocused) filtered=\(!trimmedSearch.isEmpty)"
-			+ " cloudRevision=\(iCloudMonitor.revision) cancelled=\(Task.isCancelled)")
-	}
-
-	private func traceFocusedElement(_ note: Notification) {
-		guard voiceOverEnabled else { return }
-		let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
-		if !libraryIsActive {
-			LibraryReturnTrace.editorEvent("AX element=\(LibraryReturnTrace.focusKind(element))")
-			return
-		}
-		let kind: String
-		if let label = element?.accessibilityLabel, label == "ghostWriter Markdown" {
-			kind = "Library title"
-		} else if let label = element?.accessibilityLabel,
-			let row = libraryPresentation.documents.first(where: { $0.accessibilityLabel == label }) {
-			kind = "document \(LibraryReturnTrace.id(row.id))"
-		} else if let element {
-			kind = "other traits=\(element.accessibilityTraits.rawValue)"
-		} else {
-			kind = "unknown"
-		}
-		LibraryReturnTrace.record("AX element=\(kind) binding=\(LibraryReturnTrace.id(focusedLibraryItem))")
-	}
-
-#endif
     var body: some View {
         NavigationStack(path: $documentPath) {
             List {
@@ -285,27 +176,16 @@ struct LibraryView: View {
 				documentPath = [url]
 			}
 			.onChange(of: documentPath) { previousPath, path in
-#if DEBUG
-				LibraryReturnTrace.target = path.last ?? previousPath.last
-				let origin = path.isEmpty ? "back" : renderingSession != nil ? "render" : openedDocument == nil ? "link" : "prepared"
-				traceLibrary("navigation \(origin)")
-#endif
                 if !path.isEmpty {
                     suspendLibraryActivityForDocumentPresentation()
                 } else {
 					// Restore the document row only for New and automatic Import opens.
 					let returnURL = openedDocument?.restoresLibraryFocus == true ? openedDocument?.id : nil
 					pendingLibraryReturn = voiceOverEnabled && previousPath.last == returnURL ? returnURL : nil
-#if DEBUG
-					traceLibrary("return queued request=\(LibraryReturnTrace.id(returnURL))")
-#endif
                     openedDocument = nil
                     renderingSession = nil
                     libraryActivityTask = Task {
                         await resumeLibraryActivityAfterDocumentPresentation()
-#if DEBUG
-						traceLibrary("refresh ended expected=\(LibraryReturnTrace.id(returnURL)) previous=\(LibraryReturnTrace.id(previousPath.last))", document: previousPath.last)
-#endif
                     }
                 }
             }
@@ -315,36 +195,18 @@ struct LibraryView: View {
                 scheduleSearchAnnouncement()
             }
         }
-#if DEBUG
-		.onReceive(NotificationCenter.default.publisher(for: UIAccessibility.elementFocusedNotification)) { note in
-			traceFocusedElement(note)
-		}
-		.onChange(of: focusedLibraryItem) { old, new in
-			LibraryReturnTrace.record("binding \(LibraryReturnTrace.id(old)) -> \(LibraryReturnTrace.id(new))")
-		}
-#endif
 		.onChange(of: libraryReturnAction) { _, action in
 			switch action {
 			case .wait:
 				break
 			case .discard:
 				pendingLibraryReturn = nil
-#if DEBUG
-				traceLibrary("return request cleared without assignment")
-#endif
 			case .restore(let id):
 				pendingLibraryReturn = nil
-#if DEBUG
-				traceLibrary("isolation test skipped row focus assignment", document: id)
-#else
 				focusedLibraryItem = id
-#endif
 			}
 		}
 		.onChange(of: libraryTitleFocused) { _, focused in
-#if DEBUG
-			LibraryReturnTrace.record("Library title binding=\(focused) active=\(libraryIsActive)")
-#endif
 			if !focused { pendingLibraryReturn = nil }
 		}
 		.onChange(of: currentDirectory) { _, _ in
@@ -414,13 +276,6 @@ struct LibraryView: View {
             guard libraryIsActive,
                   storage.selectedLocation == .iCloud else { return }
             libraryActivityTask?.cancel()
-#if DEBUG
-			traceLibrary("iCloud update cancelled previous task")
-			if let target = LibraryReturnTrace.target {
-				let match = iCloudMonitor.snapshots.first { Document.identity(for: $0.url) == target }
-				LibraryReturnTrace.record("cloud target=\(LibraryReturnTrace.id(target)) supplied=\(LibraryReturnTrace.id(match?.url))")
-			}
-#endif
             libraryActivityTask = Task {
                 await store.applyICloudSnapshotAsynchronously(
                     iCloudMonitor.snapshots
@@ -453,9 +308,6 @@ struct LibraryView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, libraryIsActive {
-#if DEBUG
-				traceLibrary("scene activation replacing task")
-#endif
                 libraryActivityTask?.cancel()
                 libraryActivityTask = Task {
                     await configureSelectedStorage()
@@ -584,9 +436,7 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ghostHeaderCell(.leading, inset: 16, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-#if !DEBUG
 					.accessibilityFocused($libraryTitleFocused)
-#endif
 
                 Button {
                     showingSettings = true
@@ -1072,10 +922,6 @@ struct LibraryView: View {
         .accessibilityLabel(presentation.accessibilityLabel)
         .accessibilityHint(presentation.accessibilityHint)
 		.accessibilityFocused($focusedLibraryItem, equals: document.id)
-#if DEBUG
-		.onAppear { LibraryReturnTrace.record("row appeared \(LibraryReturnTrace.id(document.id)) supplied=\(LibraryReturnTrace.id(document.url))") }
-		.onDisappear { LibraryReturnTrace.record("row disappeared \(LibraryReturnTrace.id(document.id)) supplied=\(LibraryReturnTrace.id(document.url))") }
-#endif
 
         let commonActions = primaryRow
             .accessibilityActions {
@@ -1376,9 +1222,6 @@ struct LibraryView: View {
             verbosity: fileListVerbosity
         )
         if updated != libraryPresentation { libraryPresentation = updated }
-#if DEBUG
-		traceLibrary("rows updated", document: document?.url)
-#endif
     }
 
     private var currentFolderHeading: String {
@@ -1450,9 +1293,6 @@ struct LibraryView: View {
 
             libraryMetadata.recordOpened(document.url)
 
-#if DEBUG
-			traceLibrary(restoresLibraryFocus ? "import" : "other prepared open", document: document.url)
-#endif
 			beginEditing(DocumentSession(document: document, text: text,
 				restoresLibraryFocus: restoresLibraryFocus))
         }
@@ -1522,9 +1362,6 @@ struct LibraryView: View {
             guard let document = Document(fileURL: url) else { return }
             libraryMetadata.recordOpened(url)
 
-#if DEBUG
-			traceLibrary("new", document: document.url)
-#endif
 			beginEditing(DocumentSession(document: document, text: "", restoresLibraryFocus: true))
         }
     }
@@ -1975,16 +1812,10 @@ struct LibraryView: View {
 		updateLibraryRows(including: session.document)
 		renderingSession = nil
 		openedDocument = session
-#if DEBUG
-		traceLibrary("before push", document: session.id)
-#endif
 	}
 
     private func suspendLibraryActivityForDocumentPresentation() {
 		pendingLibraryReturn = nil
-#if DEBUG
-		traceLibrary("suspending Library task")
-#endif
         iCloudMonitor.stop()
         libraryActivityTask?.cancel()
         libraryActivityTask = nil
@@ -1994,10 +1825,6 @@ struct LibraryView: View {
     }
 
     private func prepareLibraryRowForEditorReturn(_ url: URL) async {
-#if DEBUG
-		traceLibrary("close started", document: url)
-		defer { traceLibrary("close preparation ended", document: url) }
-#endif
         guard let document = await store.refreshDocumentMetadata(at: url) else { return }
 		// Preserve an existing row's position throughout the return transition.
 		if libraryPresentation.documents.contains(where: { $0.id == document.id }) {
@@ -2008,9 +1835,6 @@ struct LibraryView: View {
     }
 
     private func resumeLibraryActivityAfterDocumentPresentation() async {
-#if DEBUG
-		traceLibrary("return refresh started")
-#endif
         guard libraryIsActive else { return }
         // Preserve existing Library rows; reconfigure storage only if the
         // storage choice actually changed.

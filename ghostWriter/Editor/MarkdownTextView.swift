@@ -89,10 +89,6 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         // replacement for its behaviour — the value, traits, and all typing
         // feedback remain the text view's own.
         textView.accessibilityLabel = "Markdown Editor"
-#if DEBUG
-		LibraryReturnTrace.editor = textView
-		LibraryReturnTrace.editorEvent("text view created")
-#endif
 
         session.attach(textView)
         textView.inputAccessoryView = makeAccessoryToolbar(coordinator: context.coordinator)
@@ -310,9 +306,6 @@ final class MarkdownEditorViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-#if DEBUG
-		LibraryReturnTrace.editorEvent("layout width=\(textView.bounds.width) height=\(textView.bounds.height)")
-#endif
         let inset: CGFloat = textView.bounds.height < 120 ? 2 : 16
         if textView.textContainerInset.top != inset {
             textView.textContainerInset = UIEdgeInsets(top: inset, left: 12, bottom: inset, right: 12)
@@ -323,21 +316,12 @@ final class MarkdownEditorViewController: UIViewController {
         super.viewDidAppear(animated)
         guard !hasAppeared else { return }
         hasAppeared = true
-#if DEBUG
-		LibraryReturnTrace.editorEvent("viewDidAppear requesting first responder")
-#endif
         textView.becomeFirstResponder()
         if #available(iOS 26.0, *) {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("first responder request ended, SwiftUI default focus")
-#endif
             // EditorView declares the default VoiceOver target for the screen.
         } else if UIAccessibility.isVoiceOverRunning {
             // Text input focus and VoiceOver focus are separate. Set the
             // initial accessibility target once, on this screen's appearance.
-#if DEBUG
-			LibraryReturnTrace.editorEvent("initial screenChanged to text view")
-#endif
             UIAccessibility.post(notification: .screenChanged, argument: textView)
         }
     }

@@ -69,28 +69,15 @@ struct EditorFileActionsView: UIViewRepresentable {
         appearance.preferredSymbolConfigurationForImage = Self.symbolConfiguration(for: context.environment.dynamicTypeSize)
         appearance.image = UIImage(systemName: "ellipsis.circle")
         let button = MenuButton(configuration: appearance)
-#if DEBUG
-		LibraryReturnTrace.fileActions = button
-		LibraryReturnTrace.editorEvent("File Actions created")
-#endif
         button.onMenuEnd = { [weak coordinator = context.coordinator] in
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions menu ended")
-#endif
             guard let coordinator, coordinator.returnsToButton else { return }
             coordinator.returnsToButton = false
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions menu return callback")
-#endif
             coordinator.view.onMenuReturn()
         }
         button.accessibilityLabel = String(localized: "File Actions")
         button.showsMenuAsPrimaryAction = true
         button.addAction(UIAction { [weak coordinator = context.coordinator] _ in
             coordinator?.returnsToButton = true
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions menu triggered")
-#endif
             coordinator?.view.onOpen()
         }, for: .menuActionTriggered)
         button.menu = makeMenu(context.coordinator)
@@ -119,9 +106,6 @@ struct EditorFileActionsView: UIViewRepresentable {
         if previous.isHelpManual != isHelpManual || previous.saving != saving ||
             previous.inclusionLabel != inclusionLabel {
             button.menu = makeMenu(context.coordinator)
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions menu rebuilt")
-#endif
         }
     }
 

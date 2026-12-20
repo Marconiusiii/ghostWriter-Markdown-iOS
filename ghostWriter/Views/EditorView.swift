@@ -183,25 +183,6 @@ struct EditorView: View {
     var body: some View {
         renderWorkspace
         .modifier(EditorDefaultAccessibilityFocus(focus: $editorHasVoiceOverFocus))
-#if DEBUG
-		.onChange(of: editorHasVoiceOverFocus) { _, focused in
-			LibraryReturnTrace.editorEvent("text binding=\(focused)")
-		}
-		.onChange(of: focusedButton) { _, button in
-			LibraryReturnTrace.editorEvent("button binding=\(button.map { String(describing: $0) } ?? "-")")
-		}
-		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-			LibraryReturnTrace.editorEvent("keyboard did show")
-		}
-		.onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
-			guard note.object is MarkdownEditorTextView else { return }
-			LibraryReturnTrace.editorEvent("text editing began")
-		}
-		.onReceive(NotificationCenter.default.publisher(for: UITextView.textDidEndEditingNotification)) { note in
-			guard note.object is MarkdownEditorTextView else { return }
-			LibraryReturnTrace.editorEvent("text editing ended")
-		}
-#endif
         .background(Color.editorBackground)
         .tint(Color.ghostAccent)
         .navigationBarHidden(true)
@@ -232,9 +213,6 @@ struct EditorView: View {
             performFileCommand(command)
         }
         .onAppear {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("appeared textFocus=\(editorHasVoiceOverFocus) fileActionsFocus=\(focusedButton == .fileActions)")
-#endif
             configureEditorPipelines()
             scheduleStatusUpdate(immediately: true)
             // Warm the audio session now, so the cost of activating it is not
@@ -273,9 +251,6 @@ struct EditorView: View {
             }
         }
         .onDisappear {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("disappeared")
-#endif
             let snapshot = captureCurrentEditorState()
             statusTask?.cancel()
             persistEditingPosition(snapshot)
@@ -299,17 +274,11 @@ struct EditorView: View {
             }
         }
 		.sheet(isPresented: $showingReference, onDismiss: {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions return from showingReference")
-#endif
 			focusedButton = .fileActions
 		}) {
             MarkdownReferenceView()
         }
 		.sheet(isPresented: $showingBaseStyle, onDismiss: {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions return from showingBaseStyle")
-#endif
 			focusedButton = .fileActions
 		}) {
             DocumentBaseStyleView(initialStyle: currentBaseStyle) { style in
@@ -318,9 +287,6 @@ struct EditorView: View {
             }
         }
 		.sheet(isPresented: $showingDocumentLanguage, onDismiss: {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions return from showingDocumentLanguage")
-#endif
 			focusedButton = .fileActions
 		}) {
             DocumentLanguageView(
@@ -357,9 +323,6 @@ struct EditorView: View {
                 renameSubmitted = false
                 commitRename()
             } else {
-#if DEBUG
-				LibraryReturnTrace.editorEvent("File Actions return from rename")
-#endif
                 focusedButton = .fileActions
             }
         }) {
@@ -433,9 +396,6 @@ struct EditorView: View {
                             statusBar
                                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                                     statusHeight = $0
-#if DEBUG
-									LibraryReturnTrace.editorEvent("status layout changed")
-#endif
                                 }
                         }
                         .scrollBounceBehavior(.basedOnSize)
@@ -453,15 +413,9 @@ struct EditorView: View {
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             guard let window = editorSession.editorWindow else { return }
             keyboardFrame = window.convert(frame, from: window.screen.coordinateSpace)
-#if DEBUG
-			LibraryReturnTrace.editorEvent("keyboard frame changed")
-#endif
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrame = .null
-#if DEBUG
-			LibraryReturnTrace.editorEvent("keyboard will hide")
-#endif
         }
     }
 
@@ -631,9 +585,6 @@ struct EditorView: View {
         .accessibilityFocused($focusedButton, equals: .fileActions)
         .frame(minWidth: 56, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
 		.sheet(isPresented: $showingShare, onDismiss: {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("File Actions return from showingShare")
-#endif
 			focusedButton = .fileActions
 		}) {
             NavigationStack {
@@ -931,9 +882,6 @@ struct EditorView: View {
         if let offset = navigationCursorOffset {
             pendingCursorOffset = offset
         } else {
-#if DEBUG
-			LibraryReturnTrace.editorEvent("navigation return to \(origin)")
-#endif
             focusedButton = origin
         }
         navigationCursorOffset = nil
@@ -1056,9 +1004,6 @@ struct EditorView: View {
 
             guard !Task.isCancelled, snapshot.revision == editorSession.revision else { return }
             selection = snapshot.selection
-#if DEBUG
-			if statusIndex == nil { LibraryReturnTrace.editorEvent("initial status ready") }
-#endif
             statusIndex = index
         }
     }
