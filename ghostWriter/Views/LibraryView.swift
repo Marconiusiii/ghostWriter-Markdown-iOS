@@ -25,6 +25,7 @@ import UniformTypeIdentifiers
 private final class LibraryDirectoryRows {
 	var snapshot = LibraryPresentationSnapshot.empty
 	var hasHelpManual = false
+	@ObservationIgnored var visibleFolderLinks: Set<URL> = []
 }
 
 private enum LibraryRoute: Hashable {
@@ -47,20 +48,45 @@ private final class LibraryNavigation {
 	// intact, and recording it never invalidates a view or changes navigation.
 	@ObservationIgnored var presentedDirectoryPath: [LibraryRoute] = []
 
-	func folderFocusTarget(for directory: URL?) -> URL? {
+	// The parent may reactivate before or after its child disappears. Keep
+	// both events outside view observation and consume them only at the link.
+	let folderDepartures = PassthroughSubject<Void, Never>()
+	@ObservationIgnored private var departedFolder: URL?
+	@ObservationIgnored private var returningFolder: URL?
+
+	func folderDidDisappear(_ url: URL) {
+		guard documentID == nil, folder == url || !path.contains(.folder(url)) else { return }
+		guard presentedDirectoryPath.last == .folder(url) || returningFolder == url else { return }
+		departedFolder = url
+		folderDepartures.send(())
+	}
+
+	func takeFolderReturn(in directory: URL?, visibleLinks: Set<URL>) -> URL? {
+		guard documentID == nil, folder == directory, path == presentedDirectoryPath,
+			let child = returningFolder, departedFolder == child,
+			visibleLinks.contains(child) else { return nil }
+		clearFolderReturn()
+		return child
+	}
+
+	func clearFolderReturn() {
+		departedFolder = nil
+		returningFolder = nil
+	}
+
+	func folderEntryTarget(for directory: URL?) -> URL? {
 		guard documentID == nil, folder == directory else { return nil }
 		let previous = presentedDirectoryPath
 		guard previous != path else { return nil }
 		presentedDirectoryPath = path
 
-		if path.count == previous.count + 1, path.starts(with: previous) {
-			return directory
-		}
 		if previous.count == path.count + 1, previous.starts(with: path),
 			case let .folder(child) = previous.last {
-			return child
+			returningFolder = child
+			return nil
 		}
-		return nil
+		clearFolderReturn()
+		return path.count == previous.count + 1 && path.starts(with: previous) ? directory : nil
 	}
 
 	@ObservationIgnored var presentations: [URL?: LibraryDirectoryRows] = [:]
@@ -224,12 +250,15 @@ private struct LibraryDirectoryView: View {
 		// rather than duplicating it above the content.
 		.navigationBarHidden(true)
 		.task(id: libraryIsActive) {
-			// Consume the transition even when VoiceOver is off. Reappearing at the
-			// same path must not steal focus from an editor or sheet's return target.
-			guard !Task.isCancelled, let target = navigation.folderFocusTarget(for: currentFolderURL),
-				voiceOverEnabled, target == currentFolderURL || libraryPresentation.folders.contains(where: { $0.id == target })
-			else { return }
-			focusedLibraryItem = target
+			guard !Task.isCancelled, libraryIsActive else { return }
+			if let heading = navigation.folderEntryTarget(for: currentFolderURL) {
+				if voiceOverEnabled { focusedLibraryItem = heading }
+			} else {
+				restoreDepartedFolder()
+			}
+		}
+		.onReceive(navigation.folderDepartures) { _ in
+			restoreDepartedFolder()
 		}
 		.onReceive(navigation.newDocumentRequests) { _ in
 			guard canUseLibraryCommands else { return }
@@ -245,7 +274,7 @@ private struct LibraryDirectoryView: View {
 				.navigationDestination(for: LibraryRoute.self) { route in
 					switch route {
 					case .folder(let url):
-						LibraryFolderDestination(url: url) { screen in
+						LibraryFolderDestination(url: url, onDeparture: navigation.folderDidDisappear) { screen in
 							LibraryDirectoryView(navigation: navigation, folderScreen: screen)
 						}
 					case .document(let id):
@@ -269,6 +298,7 @@ private struct LibraryDirectoryView: View {
 		}
 		.onChange(of: navigation.documentID) { _, document in
 			if document != nil {
+				navigation.clearFolderReturn()
 				suspendLibraryActivityForDocumentPresentation()
 			} else {
 				navigation.openedDocument = nil
@@ -924,6 +954,13 @@ private struct LibraryDirectoryView: View {
 
 		.accessibilityLabel(presentation.accessibilityLabel)
 		.accessibilityFocused($focusedLibraryItem, equals: folder.url)
+		.onAppear {
+			directoryRows.visibleFolderLinks.insert(folder.url)
+			restoreDepartedFolder()
+		}
+		.onDisappear {
+			directoryRows.visibleFolderLinks.remove(folder.url)
+		}
 
 		let accessibleRow = primaryRow
             .accessibilityAction(named: "New document settings") { presentFolderAction(.settings, for: folder) }
@@ -1184,6 +1221,12 @@ private struct LibraryDirectoryView: View {
         itemOrigin = document.url
         countDocument = document
     }
+
+	private func restoreDepartedFolder() {
+		guard let child = navigation.takeFolderReturn(in: currentFolderURL,
+			visibleLinks: directoryRows.visibleFolderLinks), voiceOverEnabled else { return }
+		focusedLibraryItem = child
+	}
 
     // Sheet item bindings clear before dismissal. Keep the originating URL
     // separately and only restore a heading or row still in this Library.
@@ -1822,6 +1865,7 @@ private struct LibraryDirectoryView: View {
 		iCloudMonitor.stop()
 		guard navigation.documentID == nil else { return }
 		if configuredStorageLocation != storage.selectedLocation {
+			navigation.clearFolderReturn()
 			navigation.presentedDirectoryPath.removeAll()
 			navigation.path.removeAll()
 			navigation.presentations.removeAll()
