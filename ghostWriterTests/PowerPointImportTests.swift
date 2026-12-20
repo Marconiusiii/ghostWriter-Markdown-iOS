@@ -128,7 +128,7 @@ struct PowerPointImportTests {
         let text = try convert(data).markdown
         #expect(text.contains("3. **First**"))
         #expect(text.contains("4. **Second**"))
-        #expect(text.contains("    - Nested"))
+		#expect(text.contains("\t- Nested"))
     }
 
     @Test func tableFilteringDoesNotDependOnSlideText() throws {
