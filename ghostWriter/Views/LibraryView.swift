@@ -56,13 +56,14 @@ struct LibraryView: View {
 	@State private var navigation = LibraryNavigation()
 
 	var body: some View {
-		LibraryDirectoryView(navigation: navigation, currentFolderURL: nil)
+		LibraryDirectoryView(navigation: navigation, folderScreen: nil)
 	}
 }
 
 private struct LibraryDirectoryView: View {
 	@Bindable var navigation: LibraryNavigation
-	let currentFolderURL: URL?
+	let folderScreen: LibraryFolderScreen?
+	private var currentFolderURL: URL? { folderScreen?.url }
 
     @Environment(DocumentStorage.self) private var storage
     @Environment(DocumentStore.self) private var store
@@ -201,7 +202,9 @@ private struct LibraryDirectoryView: View {
 				.navigationDestination(for: LibraryRoute.self) { route in
 					switch route {
 					case .folder(let url):
-						LibraryDirectoryView(navigation: navigation, currentFolderURL: url)
+						LibraryFolderDestination(url: url) { screen in
+							LibraryDirectoryView(navigation: navigation, folderScreen: screen)
+						}
 					case .document(let id):
 						let folder = navigation.folder
 						LibraryDocumentDestination(
@@ -755,8 +758,8 @@ private struct LibraryDirectoryView: View {
                     }
                 }
 
-            if currentFolderURL != nil {
-                Button(action: navigateBack) {
+			if let folderScreen {
+				Button { folderScreen.dismiss() } label: {
                     Text("Back to \(parentFolderName)")
                         .ghostActionLabel()
                         .padding(.horizontal, 16)
@@ -882,8 +885,10 @@ private struct LibraryDirectoryView: View {
         }
         .buttonStyle(.plain)
 
-        let accessibleRow = primaryRow
-            .accessibilityFocused($focusedLibraryItem, equals: folder.url)
+		.accessibilityLabel(presentation.accessibilityLabel)
+		.accessibilityFocused($focusedLibraryItem, equals: folder.url)
+
+		let accessibleRow = primaryRow
             .accessibilityAction(named: "New document settings") { presentFolderAction(.settings, for: folder) }
             .accessibilityAction(named: "Total Word Count") { presentFolderAction(.count, for: folder) }
             .accessibilityAction(named: libraryMetadata.inclusionActionLabel(for: folder.url)) { toggleCompilationInclusion(for: folder.url) }
@@ -1392,11 +1397,6 @@ private struct LibraryDirectoryView: View {
 			beginEditing(DocumentSession(document: document, text: ""))
         }
     }
-
-	private func navigateBack() {
-		guard libraryIsActive, currentFolderURL != nil else { return }
-		navigation.path.removeLast()
-	}
 
     private func beginRename(_ folder: LibraryFolder) {
         newName = folder.displayName
