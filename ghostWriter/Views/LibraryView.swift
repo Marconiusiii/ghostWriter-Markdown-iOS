@@ -34,22 +34,7 @@ private enum LibraryRoute: Hashable {
 private final class LibraryNavigation {
 	let iCloudMonitor = ICloudDocumentMonitor()
 	let welcomeExperience = WelcomeExperience()
-	// Set the default as the stack changes, before the destination appears.
-	// The same URL identifies the heading in a folder and its row in the parent.
-	var path: [LibraryRoute] = [] {
-		didSet {
-			guard path != oldValue else { return }
-			if path.count == oldValue.count + 1, case let .folder(url) = path.last {
-				folderFocusTarget = url
-			} else if oldValue.count == path.count + 1,
-				case let .folder(url) = oldValue.last {
-				folderFocusTarget = url
-			} else {
-				folderFocusTarget = nil
-			}
-		}
-	}
-	var folderFocusTarget: URL?
+	var path: [LibraryRoute] = []
 	var searchIndex = DocumentSearchIndex.empty
 	var searchIndexRevision = 0
 	var openedDocument: DocumentSession?
@@ -72,20 +57,6 @@ struct LibraryView: View {
 
 	var body: some View {
 		LibraryDirectoryView(navigation: navigation, currentFolderURL: nil)
-	}
-}
-
-private struct LibraryDefaultAccessibilityFocus: ViewModifier {
-	let focus: AccessibilityFocusState<URL?>.Binding
-	let target: URL?
-
-	@ViewBuilder
-	func body(content: Content) -> some View {
-		if #available(iOS 26.0, *) {
-			content.accessibilityDefaultFocus(focus, target)
-		} else {
-			content
-		}
 	}
 }
 
@@ -189,12 +160,6 @@ private struct LibraryDirectoryView: View {
         let verbosity: FileListVerbosity
     }
 
-	private var folderFocusTarget: URL? {
-		guard libraryIsActive, let target = navigation.folderFocusTarget else { return nil }
-		if target == currentFolderURL { return target }
-		return libraryPresentation.folders.contains { $0.folder.url == target } ? target : nil
-	}
-
 	private var directoryList: some View {
 		List {
 			header
@@ -225,13 +190,6 @@ private struct LibraryDirectoryView: View {
 		// The heading below is the screen's title, so the bar is hidden
 		// rather than duplicating it above the content.
 		.navigationBarHidden(true)
-		.modifier(LibraryDefaultAccessibilityFocus(focus: $focusedLibraryItem, target: folderFocusTarget))
-		.onChange(of: focusedLibraryItem) { _, item in
-			// Retire the default once VoiceOver lands so later updates cannot reuse it.
-			if let item, item == folderFocusTarget {
-				navigation.folderFocusTarget = nil
-			}
-		}
 		.focusedSceneValue(\.newLibraryDocument, canUseLibraryCommands ? { newDocument() } : nil)
 	}
 
@@ -1824,7 +1782,6 @@ private struct LibraryDirectoryView: View {
 		guard navigation.documentID == nil else { return }
 		if configuredStorageLocation != storage.selectedLocation {
 			navigation.path.removeAll()
-			navigation.folderFocusTarget = nil
 			navigation.presentations.removeAll()
 			configuredStorageLocation = storage.selectedLocation
         }
