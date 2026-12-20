@@ -44,7 +44,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
     }
 
     func makeUIViewController(context: Context) -> MarkdownEditorViewController {
-        MarkdownEditorViewController(textView: makeTextView(context: context))
+		MarkdownEditorViewController(textView: makeTextView(context: context), session: session)
     }
 
     private func makeTextView(context: Context) -> MarkdownEditorTextView {
@@ -197,34 +197,13 @@ struct MarkdownTextView: UIViewControllerRepresentable {
             }
         }
 
-        if let offset = pendingCursorOffset {
-            let currentText = textView.text ?? ""
-            let synchronizedSelection = Self.selection(
-                forRequestedCharacterOffset: offset,
-                in: currentText
-            )
-            let utf16Offset = Self.utf16Offset(
-                for: synchronizedSelection.location,
-                in: currentText
-            )
-            let target = NSRange(location: utf16Offset, length: 0)
-
-            // Initial restoration sets selection before presentation. Later
-            // cursor commands resume editing only after the controller appeared.
-            if controller.hasAppeared, !textView.isFirstResponder {
-                textView.becomeFirstResponder()
-            }
-
-            textView.selectedRange = target
-            textView.scrollRangeToVisible(target)
-            session.updateNativeSelection(target)
-#if DEBUG
-			controller.traceOpening("restore requestedCharacters=\(offset) targetUTF16=\(target.location)")
-#endif
-
-            DispatchQueue.main.async { self.pendingCursorOffset = nil }
-        }
-    }
+		if controller.receiveCursorRequest(pendingCursorOffset), let offset = pendingCursorOffset {
+			DispatchQueue.main.async {
+				guard self.pendingCursorOffset == offset else { return }
+				self.pendingCursorOffset = nil
+			}
+		}
+	}
 
     /// Clamps an external cursor request to a valid Character boundary. Both
     /// Outline offsets and the Status Bar use Character counts, keeping emoji
@@ -293,10 +272,33 @@ struct MarkdownTextView: UIViewControllerRepresentable {
     }
 }
 
+/// SwiftUI can repeat a binding before its asynchronous reset. Clearing the
+/// binding allows a later command at the same offset without cancelling layout.
+nonisolated struct EditorCursorRequests {
+	private var accepted: Int?
+	private var pending: Int?
+
+	mutating func receive(_ offset: Int?) -> Bool {
+		guard offset != accepted else { return false }
+		accepted = offset
+		guard let offset else { return false }
+		pending = offset
+		return true
+	}
+
+	mutating func take(in size: CGSize) -> Int? {
+		guard size.width > 0, size.height > 0 else { return nil }
+		defer { pending = nil }
+		return pending
+	}
+}
+
 /// Native controller lifecycle separates becoming visible from joining a window.
 final class MarkdownEditorViewController: UIViewController {
     let textView: MarkdownEditorTextView
-    private(set) var hasAppeared = false
+	private let session: EditorTextSession
+	private var cursorRequests = EditorCursorRequests()
+	private var hasAppeared = false
 #if DEBUG
 	// Temporary opening diagnostics. Only aggregate counts, geometry and fixed
 	// control names reach the cache. Keep UIKit objects out of the writer queue.
@@ -401,8 +403,9 @@ final class MarkdownEditorViewController: UIViewController {
 	}
 #endif
 
-    init(textView: MarkdownEditorTextView) {
-        self.textView = textView
+	init(textView: MarkdownEditorTextView, session: EditorTextSession) {
+		self.textView = textView
+		self.session = session
         super.init(nibName: nil, bundle: nil)
 #if DEBUG
 		startOpeningTrace()
@@ -413,6 +416,29 @@ final class MarkdownEditorViewController: UIViewController {
 
     override func loadView() { view = textView }
 
+	func receiveCursorRequest(_ offset: Int?) -> Bool {
+		guard cursorRequests.receive(offset) else { return false }
+		if hasAppeared { applyPendingCursor() }
+		return true
+	}
+
+	private func applyPendingCursor() {
+		// Consume before touching UIKit so a nested layout cannot replay the move.
+		guard let offset = cursorRequests.take(in: textView.bounds.size) else { return }
+		let text = textView.text ?? ""
+		let selection = MarkdownTextView.selection(forRequestedCharacterOffset: offset, in: text)
+		let target = EditorTextSession.utf16Range(for: selection, in: text)
+		if hasAppeared, !textView.isFirstResponder {
+			textView.becomeFirstResponder()
+		}
+		textView.selectedRange = target
+		session.updateNativeSelection(target)
+		textView.scrollRangeToVisible(target)
+#if DEBUG
+		traceOpening("restore requestedCharacters=\(offset) targetUTF16=\(target.location)")
+#endif
+	}
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 #if DEBUG
@@ -422,12 +448,14 @@ final class MarkdownEditorViewController: UIViewController {
         if textView.textContainerInset.top != inset {
             textView.textContainerInset = UIEdgeInsets(top: inset, left: 12, bottom: inset, right: 12)
         }
-    }
+		applyPendingCursor()
+	}
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        guard !hasAppeared else { return }
-        hasAppeared = true
+	override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		guard !hasAppeared else { return }
+		applyPendingCursor()
+		hasAppeared = true
 #if DEBUG
 		traceOpening("appeared")
 #endif

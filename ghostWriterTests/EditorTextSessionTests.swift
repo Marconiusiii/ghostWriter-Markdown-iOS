@@ -10,6 +10,62 @@ import UIKit
 @MainActor
 struct EditorTextSessionTests {
 
+	@Test func openingRequestSurvivesBindingResetAndWaitsForUsableBounds() {
+		var requests = EditorCursorRequests()
+		let first = requests.receive(36)
+		#expect(first)
+		let duplicate = requests.receive(36)
+		#expect(!duplicate)
+		#expect(requests.take(in: .zero) == nil)
+		let cleared = requests.receive(nil)
+		#expect(!cleared)
+		#expect(requests.take(in: CGSize(width: 402, height: 0)) == nil)
+		#expect(requests.take(in: CGSize(width: 0, height: 638)) == nil)
+		#expect(requests.take(in: CGSize(width: 402, height: 638)) == 36)
+		#expect(requests.take(in: CGSize(width: 402, height: 316)) == nil)
+	}
+
+	@Test func laterCommandsCanReplaceOrRepeatAnOffset() {
+		var requests = EditorCursorRequests()
+		let size = CGSize(width: 402, height: 316)
+		let original = requests.receive(36)
+		#expect(original)
+		let replacement = requests.receive(0)
+		#expect(replacement)
+		#expect(requests.take(in: size) == 0)
+		let repeated = requests.receive(0)
+		#expect(!repeated)
+		#expect(requests.take(in: size) == nil)
+		let reset = requests.receive(nil)
+		#expect(!reset)
+		let laterCommand = requests.receive(0)
+		#expect(laterCommand)
+		#expect(requests.take(in: size) == 0)
+	}
+
+	@Test func openingRestoresFinalBlankLineOnceAndPreservesSubsequentMovement() {
+		let text = String(repeating: "\n", count: 10) + "A👻B\n\n\n"
+		let session = EditorTextSession(initialText: text)
+		let view = MarkdownEditorTextView.makeTextKit1()
+		session.attach(view)
+		let controller = MarkdownEditorViewController(textView: view, session: session)
+		controller.loadViewIfNeeded()
+		view.frame = .zero
+		view.selectedRange = NSRange(location: 1, length: 0)
+		#expect(controller.receiveCursorRequest(text.count))
+		controller.viewDidLayoutSubviews()
+		#expect(view.selectedRange.location == 1)
+		view.frame = CGRect(x: 0, y: 0, width: 402, height: 638)
+		controller.viewDidLayoutSubviews()
+		#expect(view.selectedRange == NSRange(location: text.utf16.count, length: 0))
+		#expect(session.snapshot().selection.location == text.count)
+		view.selectedRange = NSRange(location: 7, length: 0)
+		#expect(!controller.receiveCursorRequest(text.count))
+		view.frame.size.height = 316
+		controller.viewDidLayoutSubviews()
+		#expect(view.selectedRange.location == 7)
+	}
+
 	@Test func boundaryDetectsNativeTextWithoutAnEditCallback() async {
 		let session = EditorTextSession(initialText: "Draft")
 		let view = UITextView()
