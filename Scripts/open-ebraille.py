@@ -30,7 +30,7 @@ def local_path(root, value):
 
 def extract(source, root):
     if source.stat().st_size > MAX_FILE:
-        raise ValueError("Publication exceeds the 128 MiB file limit.")
+        raise ValueError("Publication exceeds the file limit of about 134 MB.")
     with zipfile.ZipFile(source) as archive:
         entries = archive.infolist()
         if len(entries) > 4096:
@@ -67,7 +67,7 @@ def content_path(root):
     package = root / "package.opf"
     if package.is_file():
         if package.stat().st_size > 8 * 1024 * 1024:
-            raise ValueError("Publication metadata exceeds the 8 MiB limit.")
+            raise ValueError("Publication metadata exceeds the limit of about 8 MB.")
         data = package.read_bytes()
         decoded = data.decode("utf-8-sig")
         if "<!DOCTYPE" in decoded.upper() or "<!ENTITY" in decoded.upper():

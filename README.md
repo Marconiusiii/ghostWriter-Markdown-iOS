@@ -153,10 +153,10 @@ repair is inferred. Text/list styles are resolved from slide placeholders,
 layouts, and masters. Complex layouts may need editing after conversion.
 Charts, SmartArt, equations, audio/video, embedded objects, animations, themes,
 and exact slide appearance are not reconstructed. `.ppt` and encrypted files
-are rejected. Parsing limits include 512 MiB per input file, 4,096 package
-entries, 500 slides, and 8 MiB per XML part. Unpacked document content and images
-have separate 96 MiB allowances, so images cannot exhaust the allowance needed
-for slide text and notes. Up to 128 unique pictures of at most 10 MiB each are
+are rejected. Parsing limits include about 537 MB per input file, 4,096 package
+entries, 500 slides, and about 8 MB per XML part. Unpacked document content and images
+have separate allowances of about 101 MB, so images cannot exhaust the allowance needed
+for slide text and notes. Up to 128 unique pictures of at most about 10 MB each are
 imported; raster images are limited to 40 million pixels. Image limits skip
 affected pictures while retaining available descriptions and reporting the
 specific limit. Other limit errors also identify the threshold reached.
@@ -215,8 +215,8 @@ Each slide supports up to four included images. Slides with too much text,
 too many images, or tables that are too wide or tall produce an error asking
 for another level 2 heading. Tables are not flattened or shrunk to force them
 onto a slide. Content is not automatically split across slides. Image loading
-is bounded to 32 unique references, 10 MiB per image, and a 40 MiB total
-image-data budget, including SVG conversions.
+is bounded to 32 unique references, about 10 MB per image, and a total image-data budget
+of about 42 MB, including SVG conversions.
 
 Automated tests check exported content, package structure, and theme contrast.
 They do not establish PowerPoint or VoiceOver behavior on a user's device.

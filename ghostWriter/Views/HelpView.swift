@@ -223,7 +223,7 @@ struct HelpCategory: Identifiable {
                         "You can change this at any time. Open the folder’s actions and choose “New document settings.”",
                         "To bring in an existing file, open the folder where you’d like to keep it and choose Import. You can select Markdown, plain text, Word, or PowerPoint files. Word and PowerPoint files become Markdown documents. If a filename is already in use, the imported copy gets a number.",
 						"When you import one file, ghostWriter opens it in the editor. If an import message appears, dismiss it to start editing. When you import several files, choose the one you want to open from the Library.",
-                        "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
+						"Imported Markdown, text, and Word files can be up to about 134 MB. For larger documents, split the content into smaller files before importing.",
                         "In Help, choose Restore Helper Files, then Restore to add fresh copies of the Help and Welcome files to your Library in the current app language. If a filename is already in use, the new copy gets a number."
                     ]
                 ),
@@ -265,12 +265,14 @@ struct HelpCategory: Identifiable {
                 HelpTopic(
                     title: "Images and descriptions",
                     paragraphs: [
-                        "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.",
-						"When you attach an image or import pictures from Word or PowerPoint, ghostWriter saves them in a folder beside your Markdown file. For example, the pictures for Garden.md go in Garden-images. If you move or copy the document in Files, keep the image folder beside it and leave the folder name unchanged.",
-						"In a Word or PowerPoint import, you might see `![Red rose][image-1]` where a picture belongs. The first pair of brackets contains the image description. The second points to a matching line at the end of the document, such as `[image-1]: Garden-images/rose.jpg`. This relative path tells ghostWriter to look in Garden-images for rose.jpg, starting from the folder that contains Garden.md.",
+						"Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information.",
+						"Attached images are stored in a folder alongside your Markdown document. The folder uses the document name followed by -images. When moving or copying a document using the Files app, include its image folder to preserve the image links.",
+						"Images imported from Word and PowerPoint use Markdown reference links. The image description and reference appear in the document, with the corresponding file location defined at the end.",
+						"`![An abandoned mansion at midnight][image-1]`",
+						"`[image-1]: Chapter-1-images/mansion.jpg`",
                         "Image from Web inserts a link to an image at an http:// or https:// address. Rendering may contact that website to load the image, and the image remains dependent on its availability.",
                         "Choose Tactile Graphic for an SVG, PNG, or JPG prepared for tactile presentation. Supply a description so readers can understand its purpose.",
-                        "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them."
+						"Attached images can be up to approximately 10 MB and 40 megapixels each. Reduce larger images before inserting them."
                     ]
                 ),
                 HelpTopic(
@@ -430,7 +432,7 @@ struct HelpCategory: Identifiable {
                         "Select slide text, tables, images, speaker notes, formatting, and links as needed. Additional choices include hidden slides, decorative images, slide numbers, dates, and headers and footers. For speaker notes with slide titles, select Speaker notes and turn off Slide text, Tables, and Images.",
                         "A title slide supplies Heading 1. Other slide titles become Heading 2. Untitled slides use their original slide number. Speaker notes follow three asterisks on their own line.",
                         "Lists keep their nesting. Merged tables become labeled rows. Images retain available descriptions. Review object order in slides with multiple columns.",
-                        "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries."
+						"Use an unlocked .pptx file up to about 537 MB, with up to 500 slides and 4,096 internal entries."
                     ]
                 ),
                 HelpTopic(

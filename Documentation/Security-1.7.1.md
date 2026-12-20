@@ -25,11 +25,11 @@ This record covers the approved security findings in the native Apple app, docum
 
 ## Resource limits and compatibility
 
-- Markdown, text, and Word import reads: 128 MiB. PowerPoint retains its separate package limits.
-- Word archive: 4,096 entries, 32 MiB per extracted entry, 96 MiB total selected XML and media.
-- Word XML: 64 levels, 150,000 elements, 8 MiB text per part.
-- Shared image validation: 10 MiB and 40 million raster pixels per image.
-- Shared operation budget: 128 image loads, 40 MiB compressed image data, 80 million raster pixels. PowerPoint additionally retains its existing 32-source limit and download/rasterization limits.
+- Markdown, text, and Word import reads: 134,217,728 bytes (about 134 MB). PowerPoint retains its separate package limits.
+- Word archive: 4,096 entries, 33,554,432 bytes (about 34 MB) per extracted entry, 100,663,296 bytes (about 101 MB) total selected XML and media.
+- Word XML: 64 levels, 150,000 elements, 8,388,608 bytes (about 8 MB) text per part.
+- Shared image validation: 10,485,760 bytes (about 10 MB) and 40 million raster pixels per image.
+- Shared operation budget: 128 image loads, 41,943,040 bytes (about 42 MB) compressed image data, 80 million raster pixels. PowerPoint additionally retains its existing 32-source limit and download/rasterization limits.
 - Managed temporary exports: removal after share completion/cancellation, with launch-time expiry after seven days for remaining managed folders. Unrecognized legacy temporary filenames are left for system cleanup to avoid deleting unrelated files.
 
 Large or malformed files can now fail import earlier. Unavailable, unsupported, or over-budget images follow the exporter's existing fallback behavior. Word linked images must remain within the source document's directory. Relative document links and internal destinations remain supported. The liblouis upgrade includes upstream UEB table corrections, so braille output should receive a representative reading check.

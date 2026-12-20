@@ -1758,7 +1758,7 @@ final class DocumentStore {
     ) -> String {
         if (error as NSError).domain == NSCocoaErrorDomain,
            (error as NSError).code == CocoaError.fileReadTooLarge.rawValue {
-            return String(localized: "\(fileName): Choose a file smaller than 128 MiB.")
+			return String(localized: "\(fileName): Choose a file smaller than 134 MB.")
         }
         if ["docx", "pptx"].contains(sourceURL.pathExtension.lowercased()) {
             return "\(fileName): \(error.localizedDescription)"

@@ -285,15 +285,15 @@
     "status" : "Approved",
     "notes" : "Kept positional placeholders as in the English source."
   },
-  "DE-2b49f5f77d0fb324" : {
-    "id" : "DE-2b49f5f77d0fb324",
+  "DE-3d375d610df77880" : {
+    "id" : "DE-3d375d610df77880",
     "kind" : "catalog",
-    "key" : "%@: Choose a file smaller than 128 MiB.",
+    "key" : "%@: Choose a file smaller than 134 MB.",
     "sheet" : "Interface",
-    "english" : "%@: Choose a file smaller than 128 MiB.",
-    "german" : "%@: Wähle eine Datei aus, die kleiner als 128 MiB ist.",
+    "english" : "%@: Choose a file smaller than 134 MB.",
+    "german" : "%@: Wähle eine Datei aus, die kleiner als 134 MB ist.",
     "context" : "App text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-0f06a7914c998117" : {
@@ -791,15 +791,15 @@
     "status" : "Approved",
     "notes" : ""
   },
-  "DE-1340747731d7bc30" : {
-    "id" : "DE-1340747731d7bc30",
+  "DE-fd2561701ed5bf65" : {
+    "id" : "DE-fd2561701ed5bf65",
     "kind" : "catalog",
-    "key" : "An image exceeds the 10 MiB limit.",
+    "key" : "An image exceeds the limit of about 10 MB.",
     "sheet" : "Interface",
-    "english" : "An image exceeds the 10 MiB limit.",
-    "german" : "Ein Bild überschreitet die Grenze von 10 MiB.",
+    "english" : "An image exceeds the limit of about 10 MB.",
+    "german" : "Ein Bild überschreitet die Grenze von etwa 10 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-e2433098af963c08" : {
@@ -835,15 +835,15 @@
     "status" : "Approved",
     "notes" : ""
   },
-  "DE-98c155f31f5b45bb" : {
-    "id" : "DE-98c155f31f5b45bb",
+  "DE-fb7dde14495b47ee" : {
+    "id" : "DE-fb7dde14495b47ee",
     "kind" : "catalog",
-    "key" : "An internal document part exceeds the 8 MiB limit.",
+    "key" : "An internal document part exceeds the limit of about 8 MB.",
     "sheet" : "Interface",
-    "english" : "An internal document part exceeds the 8 MiB limit.",
-    "german" : "Ein interner Dokumentbestandteil überschreitet die Grenze von 8 MiB.",
+    "english" : "An internal document part exceeds the limit of about 8 MB.",
+    "german" : "Ein interner Dokumentbestandteil überschreitet die Grenze von etwa 8 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-68cd8da30c2bd158" : {
@@ -4278,15 +4278,15 @@
     "status" : "Approved",
     "notes" : ""
   },
-  "DE-7342c706623bfa96" : {
-    "id" : "DE-7342c706623bfa96",
+  "DE-f96258bafa00de88" : {
+    "id" : "DE-f96258bafa00de88",
     "kind" : "catalog",
-    "key" : "Presentations up to 512 MiB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice.",
+    "key" : "Presentations up to about 537 MB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice.",
     "sheet" : "Interface",
-    "english" : "Presentations up to 512 MiB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice.",
-    "german" : "Präsentationen mit bis zu 512 MiB pro Datei werden unterstützt. Schalte „Bilder“ vor „Als Markdown importieren“ aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Größengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen.",
+    "english" : "Presentations up to about 537 MB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice.",
+    "german" : "Präsentationen mit bis zu etwa 537 MB pro Datei werden unterstützt. Schalte „Bilder“ vor „Als Markdown importieren“ aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Größengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen.",
     "context" : "App text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : "German quotation marks („…“)."
   },
   "DE-c3a0e44d8754e953" : {
@@ -5444,15 +5444,15 @@
     "status" : "Approved",
     "notes" : ""
   },
-  "DE-18b578ba4c32a685" : {
-    "id" : "DE-18b578ba4c32a685",
+  "DE-96b9167e1df881a7" : {
+    "id" : "DE-96b9167e1df881a7",
     "kind" : "catalog",
-    "key" : "The presentation exceeds the 512 MiB file-size limit.",
+    "key" : "The presentation exceeds the file-size limit of about 537 MB.",
     "sheet" : "Interface",
-    "english" : "The presentation exceeds the 512 MiB file-size limit.",
-    "german" : "Die Präsentation überschreitet die Dateigrößengrenze von 512 MiB.",
+    "english" : "The presentation exceeds the file-size limit of about 537 MB.",
+    "german" : "Die Präsentation überschreitet die Dateigrößengrenze von etwa 537 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-95846d517b15bfc8" : {
@@ -5675,15 +5675,15 @@
     "status" : "Approved",
     "notes" : ""
   },
-  "DE-d2756edee661ee93" : {
-    "id" : "DE-d2756edee661ee93",
+  "DE-d5e85707b0df045e" : {
+    "id" : "DE-d5e85707b0df045e",
     "kind" : "catalog",
-    "key" : "The text in an internal XML part exceeds the 8 MiB limit.",
+    "key" : "The text in an internal XML part exceeds the limit of about 8 MB.",
     "sheet" : "Interface",
-    "english" : "The text in an internal XML part exceeds the 8 MiB limit.",
-    "german" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von 8 MiB.",
+    "english" : "The text in an internal XML part exceeds the limit of about 8 MB.",
+    "german" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von etwa 8 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-b17c82e659db4e2e" : {
@@ -5708,26 +5708,26 @@
     "status" : "Approved",
     "notes" : "Consistent term with the 6-dot message."
   },
-  "DE-7607ce21a8cfd225" : {
-    "id" : "DE-7607ce21a8cfd225",
+  "DE-add894b15993f403" : {
+    "id" : "DE-add894b15993f403",
     "kind" : "catalog",
-    "key" : "The unpacked document content exceeds the 96 MiB limit, excluding images.",
+    "key" : "The unpacked document content exceeds the limit of about 101 MB, excluding images.",
     "sheet" : "Interface",
-    "english" : "The unpacked document content exceeds the 96 MiB limit, excluding images.",
-    "german" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von 96 MiB.",
+    "english" : "The unpacked document content exceeds the limit of about 101 MB, excluding images.",
+    "german" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von etwa 101 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
-  "DE-9c0e4408daa9b824" : {
-    "id" : "DE-9c0e4408daa9b824",
+  "DE-a0d8637e414dee3d" : {
+    "id" : "DE-a0d8637e414dee3d",
     "kind" : "catalog",
-    "key" : "The unpacked images exceed the separate 96 MiB image limit.",
+    "key" : "The unpacked images exceed the separate image limit of about 101 MB.",
     "sheet" : "Interface",
-    "english" : "The unpacked images exceed the separate 96 MiB image limit.",
-    "german" : "Die entpackten Bilder überschreiten die separate Bildgrenze von 96 MiB.",
+    "english" : "The unpacked images exceed the separate image limit of about 101 MB.",
+    "german" : "Die entpackten Bilder überschreiten die separate Bildgrenze von etwa 101 MB.",
     "context" : "PowerPoint import introduction or specific safety limit.",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-a64fe8340d4deb33" : {
@@ -7094,15 +7094,15 @@
     "status" : "Approved",
     "notes" : "German quotation marks („…“)."
   },
-  "DE-656f2a2c8227e76c" : {
-    "id" : "DE-656f2a2c8227e76c",
+  "DE-87f3025f1b31acf1" : {
+    "id" : "DE-87f3025f1b31acf1",
     "kind" : "catalog",
-    "key" : "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.",
+    "key" : "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information.",
     "sheet" : "Help",
-    "english" : "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown.",
-    "german" : "Wähle „Einfügen“ und dann „Bild aus Dateien“ oder „Bild aus der Fotomediathek“, um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt. Das Bild wird beim Dokument gespeichert und in dessen Markdown referenziert.",
+    "english" : "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information.",
+    "german" : "Wähle „Einfügen“ und dann „Bild aus Dateien“ oder „Bild aus der Fotomediathek“, um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt.",
     "context" : "Help text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : "German quotation marks („…“)."
   },
   "DE-6ebc676d8f0a05db" : {
@@ -9624,15 +9624,15 @@
     "status" : "Approved",
     "notes" : "Labels named as in the interface. German quotation marks („…“)."
   },
-  "DE-f3a200bea3f114c9" : {
-    "id" : "DE-f3a200bea3f114c9",
+  "DE-1c66c5ca17b62a76" : {
+    "id" : "DE-1c66c5ca17b62a76",
     "kind" : "catalog",
-    "key" : "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries.",
+    "key" : "Use an unlocked .pptx file up to about 537 MB, with up to 500 slides and 4,096 internal entries.",
     "sheet" : "Help",
-    "english" : "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries.",
-    "german" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu 512 MiB, 500 Folien und 4.096 internen Einträgen.",
+    "english" : "Use an unlocked .pptx file up to about 537 MB, with up to 500 slides and 4,096 internal entries.",
+    "german" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu etwa 537 MB, 500 Folien und 4.096 internen Einträgen.",
     "context" : "Help text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : ""
   },
   "DE-bc9539da985124ed" : {
@@ -11142,26 +11142,26 @@
     "status" : "Approved",
     "notes" : "Added by translator in the reviewed follow-up workbook.\n\nAdded by reviewer as requested in your answer: default title \"Inhaltsverzeichnis\". \"Inhaltsverzeichnis\" also used instead of the short form \"Verzeichnis\" for clarity.\n\nReviewed against earlier English wording: tableOfContents enables a Word table of contents when present; omit it to leave contents out. Its optional fields are title (1 to 128 characters on one line; default Table of Contents), minimumLevel (default 1), maximumLevel (default 3), pageNumbers (default true), and pageBreakAfter (default true). Heading levels must be from 1 to 6, with minimumLevel no greater than maximumLevel. The contents follows the opening title and any recognized subtitle, excluding both from its entries. An ordinary Heading 2 remains an entry when title/subtitle styles are not both defined. Compilations use their final exported heading levels."
   },
-  "DE-2839b6e326dc8bb4" : {
-    "id" : "DE-2839b6e326dc8bb4",
+  "DE-4bd2a4d42470b7bd" : {
+    "id" : "DE-4bd2a4d42470b7bd",
     "kind" : "catalog",
-    "key" : "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them.",
+    "key" : "Attached images can be up to approximately 10 MB and 40 megapixels each. Reduce larger images before inserting them.",
     "sheet" : "Help",
-    "english" : "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them.",
-    "german" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen.",
+    "english" : "Attached images can be up to approximately 10 MB and 40 megapixels each. Reduce larger images before inserting them.",
+    "german" : "Angehängte Bilder dürfen jeweils bis zu etwa 10 MB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen.",
     "context" : "Help text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : "This active Help paragraph was omitted from the original workbook. Please confirm or correct the existing German draft.\n\nLooks good."
   },
-  "DE-c36a4da630d76a5d" : {
-    "id" : "DE-c36a4da630d76a5d",
+  "DE-bb6005f553905ceb" : {
+    "id" : "DE-bb6005f553905ceb",
     "kind" : "catalog",
-    "key" : "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
+    "key" : "Imported Markdown, text, and Word files can be up to about 134 MB. For larger documents, split the content into smaller files before importing.",
     "sheet" : "Help",
-    "english" : "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing.",
-    "german" : "Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf.",
+    "english" : "Imported Markdown, text, and Word files can be up to about 134 MB. For larger documents, split the content into smaller files before importing.",
+    "german" : "Markdown-, Text- und Word-Dateien dürfen für den Import bis zu etwa 134 MB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf.",
     "context" : "Help text",
-    "status" : "Approved",
+    "status" : "Needs review",
     "notes" : "This active Help paragraph was omitted from the original workbook. Please confirm or correct the existing German draft.\n\n\"Importierte\" would mean files that are already imported; the limit applies to files you want to import."
   },
   "DE-09aee2899870109e" : {

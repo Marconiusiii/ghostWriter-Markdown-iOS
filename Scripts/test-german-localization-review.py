@@ -262,7 +262,7 @@ class GermanReviewTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
 
     def test_active_help_is_reviewed_even_when_marked_stale(self):
-        key = "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them."
+        key = "Attached images can be up to approximately 10 MB and 40 megapixels each. Reduce larger images before inserting them."
         path = self.root / review.CATALOG
         catalog = json.loads(path.read_text())
         catalog["strings"][key]["extractionState"] = "stale"

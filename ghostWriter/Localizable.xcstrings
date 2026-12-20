@@ -747,24 +747,24 @@
         }
       }
     },
-    "%@: Choose a file smaller than 128 MiB." : {
+    "%@: Choose a file smaller than 134 MB." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: Wähle eine Datei aus, die kleiner als 128 MiB ist."
+            "value" : "%@: Wähle eine Datei aus, die kleiner als 134 MB ist."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: Wähle eine Datei aus, die kleiner als 128 MiB ist."
+            "value" : "%@: Wähle eine Datei aus, die kleiner als 134 MB ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: Elige un archivo de menos de 128 MiB."
+            "value" : "%@: Elige un archivo de menos de 134 MB."
           }
         }
       }
@@ -2049,20 +2049,54 @@
         }
       }
     },
-    "An image exceeds the 10 MiB limit." : {
+		"`![An abandoned mansion at midnight][image-1]`" : {
+			"extractionState" : "manual",
+			"localizations" : {
+				"de" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "`![Ein verlassenes Herrenhaus um Mitternacht][image-1]`"
+					}
+				},
+				"de-CH" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "`![Ein verlassenes Herrenhaus um Mitternacht][image-1]`"
+					}
+				}
+			}
+		},
+		"`[image-1]: Chapter-1-images/mansion.jpg`" : {
+			"extractionState" : "manual",
+			"localizations" : {
+				"de" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "`[image-1]: Kapitel-1-images/herrenhaus.jpg`"
+					}
+				},
+				"de-CH" : {
+					"stringUnit" : {
+						"state" : "translated",
+						"value" : "`[image-1]: Kapitel-1-images/herrenhaus.jpg`"
+					}
+				}
+			}
+		},
+    "An image exceeds the limit of about 10 MB." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Bild überschreitet die Grenze von 10 MiB."
+            "value" : "Ein Bild überschreitet die Grenze von etwa 10 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Bild überschreitet die Grenze von 10 MiB."
+            "value" : "Ein Bild überschreitet die Grenze von etwa 10 MB."
           }
         }
       }
@@ -2085,20 +2119,20 @@
         }
       }
     },
-    "An internal document part exceeds the 8 MiB limit." : {
+    "An internal document part exceeds the limit of about 8 MB." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein interner Dokumentbestandteil überschreitet die Grenze von 8 MiB."
+            "value" : "Ein interner Dokumentbestandteil überschreitet die Grenze von etwa 8 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein interner Dokumentbestandteil überschreitet die Grenze von 8 MiB."
+            "value" : "Ein interner Dokumentbestandteil überschreitet die Grenze von etwa 8 MB."
           }
         }
       }
@@ -2431,25 +2465,25 @@
         }
       }
     },
-    "Attached images can be up to 10 MiB and 40 megapixels each. Reduce larger images before inserting them." : {
+    "Attached images can be up to approximately 10 MB and 40 megapixels each. Reduce larger images before inserting them." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen."
+            "value" : "Angehängte Bilder dürfen jeweils bis zu etwa 10 MB groß sein und bis zu 40 Megapixel haben. Verkleinere größere Bilder vor dem Einfügen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angehängte Bilder dürfen jeweils bis zu 10 MiB gross sein und bis zu 40 Megapixel haben. Verkleinere grössere Bilder vor dem Einfügen."
+            "value" : "Angehängte Bilder dürfen jeweils bis zu etwa 10 MB gross sein und bis zu 40 Megapixel haben. Verkleinere grössere Bilder vor dem Einfügen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Las imágenes adjuntas pueden ocupar hasta 10 MiB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
+            "value" : "Las imágenes adjuntas pueden ocupar hasta unos 10 MB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
           }
         }
       }
@@ -3748,62 +3782,62 @@
         }
       }
     },
-	"In a Word or PowerPoint import, you might see `![Red rose][image-1]` where a picture belongs. The first pair of brackets contains the image description. The second points to a matching line at the end of the document, such as `[image-1]: Garden-images/rose.jpg`. This relative path tells ghostWriter to look in Garden-images for rose.jpg, starting from the folder that contains Garden.md." : {
+	"Images imported from Word and PowerPoint use Markdown reference links. The image description and reference appear in the document, with the corresponding file location defined at the end." : {
 		"extractionState" : "manual",
 		"generatesSymbol" : false,
 		"localizations" : {
 			"de" : {
 				"stringUnit" : {
 					"state" : "translated",
-					"value" : "Nach einem Import aus Word oder PowerPoint steht an der Stelle eines Bildes zum Beispiel `![Rote Rose][image-1]`. Im ersten Klammerpaar steht die Bildbeschreibung. Das zweite verweist auf eine Zeile am Ende des Dokuments, zum Beispiel `[image-1]: Garten-images/rose.jpg`. Dieser relative Pfad bedeutet, dass ghostWriter ausgehend vom Ordner mit Garten.md im Unterordner Garten-images nach rose.jpg sucht."
+					"value" : "Aus Word und PowerPoint importierte Bilder verwenden Markdown-Referenzlinks. Die Bildbeschreibung und die Referenz stehen im Dokument. Der zugehörige Dateipfad steht am Ende des Dokuments."
 				}
 			},
 			"de-CH" : {
 				"stringUnit" : {
 					"state" : "translated",
-					"value" : "Nach einem Import aus Word oder PowerPoint steht an der Stelle eines Bildes zum Beispiel `![Rote Rose][image-1]`. Im ersten Klammerpaar steht die Bildbeschreibung. Das zweite verweist auf eine Zeile am Ende des Dokuments, zum Beispiel `[image-1]: Garten-images/rose.jpg`. Dieser relative Pfad bedeutet, dass ghostWriter ausgehend vom Ordner mit Garten.md im Unterordner Garten-images nach rose.jpg sucht."
+					"value" : "Aus Word und PowerPoint importierte Bilder verwenden Markdown-Referenzlinks. Die Bildbeschreibung und die Referenz stehen im Dokument. Der zugehörige Dateipfad steht am Ende des Dokuments."
 				}
 			}
 		}
 	},
-	"When you attach an image or import pictures from Word or PowerPoint, ghostWriter saves them in a folder beside your Markdown file. For example, the pictures for Garden.md go in Garden-images. If you move or copy the document in Files, keep the image folder beside it and leave the folder name unchanged." : {
+	"Attached images are stored in a folder alongside your Markdown document. The folder uses the document name followed by -images. When moving or copying a document using the Files app, include its image folder to preserve the image links." : {
 		"extractionState" : "manual",
 		"generatesSymbol" : false,
 		"localizations" : {
 			"de" : {
 				"stringUnit" : {
 					"state" : "translated",
-					"value" : "Wenn du ein Bild anhängst oder Bilder aus Word oder PowerPoint importierst, speichert ghostWriter sie in einem Ordner neben deiner Markdown-Datei. Die Bilder zu Garten.md liegen zum Beispiel im Ordner Garten-images. Wenn du das Dokument in der App „Dateien“ verschiebst oder kopierst, verschiebe oder kopiere auch den Bilderordner und behalte seinen Namen bei."
+					"value" : "Angehängte Bilder werden in einem Ordner neben dem Markdown-Dokument gespeichert. Der Ordnername besteht aus dem Dokumentnamen und der Endung -images. Verschiebe oder kopiere in der App „Dateien“ den Bilderordner zusammen mit dem Dokument, damit die Bildverweise erhalten bleiben."
 				}
 			},
 			"de-CH" : {
 				"stringUnit" : {
 					"state" : "translated",
-					"value" : "Wenn du ein Bild anhängst oder Bilder aus Word oder PowerPoint importierst, speichert ghostWriter sie in einem Ordner neben deiner Markdown-Datei. Die Bilder zu Garten.md liegen zum Beispiel im Ordner Garten-images. Wenn du das Dokument in der App «Dateien» verschiebst oder kopierst, verschiebe oder kopiere auch den Bilderordner und behalte seinen Namen bei."
+					"value" : "Angehängte Bilder werden in einem Ordner neben dem Markdown-Dokument gespeichert. Der Ordnername besteht aus dem Dokumentnamen und der Endung -images. Verschiebe oder kopiere in der App «Dateien» den Bilderordner zusammen mit dem Dokument, damit die Bildverweise erhalten bleiben."
 				}
 			}
 		}
 	},
-    "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information. The image is stored with the document and referenced in its Markdown." : {
+    "Choose Insert, then Image from Files or Image from Photo Library to attach a picture. Enter alternative text describing what the image communicates, or mark it decorative if it adds no information." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle „Einfügen“ und dann „Bild aus Dateien“ oder „Bild aus der Fotomediathek“, um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt. Das Bild wird beim Dokument gespeichert und in dessen Markdown referenziert."
+            "value" : "Wähle „Einfügen“ und dann „Bild aus Dateien“ oder „Bild aus der Fotomediathek“, um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle «Einfügen» und dann «Bild aus Dateien» oder «Bild aus der Fotomediathek», um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt. Das Bild wird beim Dokument gespeichert und in dessen Markdown referenziert."
+            "value" : "Wähle «Einfügen» und dann «Bild aus Dateien» oder «Bild aus der Fotomediathek», um ein Bild anzuhängen. Beschreibe im Alternativtext, was das Bild vermittelt, oder kennzeichne es als dekorativ, wenn es keine Informationen hinzufügt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige Insertar y, después, Imagen de Archivos o Imagen de la fototeca para adjuntar una imagen. Introduce un texto alternativo que describa lo que comunica la imagen, o márcala como decorativa si no aporta información. La imagen se guarda junto con el documento y se referencia en su Markdown."
+            "value" : "Elige Insertar y, después, Imagen de Archivos o Imagen de la fototeca para adjuntar una imagen. Introduce un texto alternativo que describa lo que comunica la imagen, o márcala como decorativa si no aporta información."
           }
         }
       }
@@ -10752,25 +10786,25 @@
         }
       }
     },
-    "Imported Markdown, text, and Word files can be up to 128 MiB. For larger documents, split the content into smaller files before importing." : {
+    "Imported Markdown, text, and Word files can be up to about 134 MB. For larger documents, split the content into smaller files before importing." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf."
+            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import bis zu etwa 134 MB groß sein. Teile größere Dokumente vor dem Import in kleinere Dateien auf."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import höchstens 128 MiB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf."
+            "value" : "Markdown-, Text- und Word-Dateien dürfen für den Import bis zu etwa 134 MB gross sein. Teile grössere Dokumente vor dem Import in kleinere Dateien auf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta 128 MiB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
+            "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta unos 134 MB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
           }
         }
       }
@@ -14712,26 +14746,26 @@
         }
       }
     },
-    "Presentations up to 512 MiB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice." : {
+    "Presentations up to about 537 MB per file are supported. Turn off Images before activating Import as Markdown to skip loading and extracting pictures. The original presentation is unchanged. Images have a separate size allowance from slide text and notes; pictures that exceed image limits are omitted with a notice." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Präsentationen mit bis zu 512 MiB pro Datei werden unterstützt. Schalte „Bilder“ vor „Als Markdown importieren“ aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Größengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen."
+            "value" : "Präsentationen mit bis zu etwa 537 MB pro Datei werden unterstützt. Schalte „Bilder“ vor „Als Markdown importieren“ aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Größengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Präsentationen mit bis zu 512 MiB pro Datei werden unterstützt. Schalte «Bilder» vor «Als Markdown importieren» aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Grössengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen."
+            "value" : "Präsentationen mit bis zu etwa 537 MB pro Datei werden unterstützt. Schalte «Bilder» vor «Als Markdown importieren» aus, um das Laden und Extrahieren der Bilder zu überspringen. Die Originalpräsentation bleibt unverändert. Für Bilder gelten eigene Grössengrenzen, getrennt von Folientext und Notizen. Bilder, die diese Grenzen überschreiten, werden mit einem Hinweis ausgelassen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se admiten presentaciones de hasta 512 MiB por archivo. Desactiva Imágenes antes de activar Importar como Markdown para omitir la carga y extracción de imágenes. La presentación original no se modifica. Las imágenes tienen un límite de tamaño independiente del texto y las notas de las diapositivas; las que superan los límites se omiten con un aviso."
+            "value" : "Se admiten presentaciones de hasta unos 537 MB por archivo. Desactiva Imágenes antes de activar Importar como Markdown para omitir la carga y extracción de imágenes. La presentación original no se modifica. Las imágenes tienen un límite de tamaño independiente del texto y las notas de las diapositivas; las que superan los límites se omiten con un aviso."
           }
         }
       }
@@ -18614,20 +18648,20 @@
         }
       }
     },
-    "The presentation exceeds the 512 MiB file-size limit." : {
+    "The presentation exceeds the file-size limit of about 537 MB." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Präsentation überschreitet die Dateigrößengrenze von 512 MiB."
+            "value" : "Die Präsentation überschreitet die Dateigrößengrenze von etwa 537 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Präsentation überschreitet die Dateigrössengrenze von 512 MiB."
+            "value" : "Die Präsentation überschreitet die Dateigrössengrenze von etwa 537 MB."
           }
         }
       }
@@ -19135,20 +19169,20 @@
         }
       }
     },
-    "The text in an internal XML part exceeds the 8 MiB limit." : {
+    "The text in an internal XML part exceeds the limit of about 8 MB." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von 8 MiB."
+            "value" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von etwa 8 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von 8 MiB."
+            "value" : "Der Text eines internen XML-Bestandteils überschreitet die Grenze von etwa 8 MB."
           }
         }
       }
@@ -19199,38 +19233,38 @@
         }
       }
     },
-    "The unpacked document content exceeds the 96 MiB limit, excluding images." : {
+    "The unpacked document content exceeds the limit of about 101 MB, excluding images." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von 96 MiB."
+            "value" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von etwa 101 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von 96 MiB."
+            "value" : "Der entpackte Dokumentinhalt ohne Bilder überschreitet die Grenze von etwa 101 MB."
           }
         }
       }
     },
-    "The unpacked images exceed the separate 96 MiB image limit." : {
+    "The unpacked images exceed the separate image limit of about 101 MB." : {
       "comment" : "PowerPoint import introduction or specific safety limit.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die entpackten Bilder überschreiten die separate Bildgrenze von 96 MiB."
+            "value" : "Die entpackten Bilder überschreiten die separate Bildgrenze von etwa 101 MB."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die entpackten Bilder überschreiten die separate Bildgrenze von 96 MiB."
+            "value" : "Die entpackten Bilder überschreiten die separate Bildgrenze von etwa 101 MB."
           }
         }
       }
@@ -20549,20 +20583,20 @@
         }
       }
     },
-    "Use an unlocked .pptx file up to 512 MiB, with up to 500 slides and 4,096 internal entries." : {
+    "Use an unlocked .pptx file up to about 537 MB, with up to 500 slides and 4,096 internal entries." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu 512 MiB, 500 Folien und 4.096 internen Einträgen."
+            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu etwa 537 MB, 500 Folien und 4.096 internen Einträgen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu 512 MiB, 500 Folien und 4'096 internen Einträgen."
+            "value" : "Verwende eine nicht passwortgeschützte .pptx-Datei mit bis zu etwa 537 MB, 500 Folien und 4'096 internen Einträgen."
           }
         }
       }

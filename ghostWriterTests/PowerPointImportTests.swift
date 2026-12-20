@@ -260,7 +260,7 @@ struct PowerPointImportTests {
         #expect(try convert(data, options: options).markdown == "## Slide 1\n")
     }
 
-    @Test func fileBackedImportMatchesMemoryAndRejectsFilesOver512MiB() throws {
+	@Test func fileBackedImportMatchesMemoryAndRejectsOversizedFiles() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("PowerPointRead-\(UUID()).pptx")
         defer { try? FileManager.default.removeItem(at: url) }
         let bytes = try package([slide(shape("Text"))])
@@ -274,7 +274,7 @@ struct PowerPointImportTests {
         #expect(throws: PowerPointImportError.limitExceeded(.fileSize)) { try PowerPointImportPackage(url: url) }
     }
 
-    @Test func fileLargerThan64MiBImportsWithoutReadingExcludedMedia() throws {
+	@Test func largeFileImportsWithoutReadingExcludedMedia() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("PowerPointLarge-\(UUID()).pptx")
         defer { try? FileManager.default.removeItem(at: url) }
         try package([slide(shape("Large deck", type: "title") + picture())], extras: [
@@ -334,7 +334,7 @@ struct PowerPointImportTests {
         #expect(throws: PowerPointImportError.limitExceeded(.slides)) { try convert(data) }
         let deeplyNested = Data((String(repeating: "<a>", count: 65) + String(repeating: "</a>", count: 65)).utf8)
         #expect(throws: PowerPointImportError.limitExceeded(.xmlDepth)) { try PowerPointXMLNode.parse(deeplyNested) }
-        #expect(PowerPointImportError.limitExceeded(.fileSize).localizedDescription.contains("512 MiB"))
+		#expect(PowerPointImportError.limitExceeded(.fileSize).localizedDescription.contains("537 MB"))
         #expect(PowerPointImportError.limitExceeded(.documentContent).localizedDescription.contains("excluding images"))
     }
 }
