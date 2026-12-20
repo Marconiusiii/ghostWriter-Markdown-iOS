@@ -5,6 +5,7 @@ struct LibraryEditorDestination: View {
     let url: URL
     let prepareForClose: (URL) async -> Void
     var preparedSession: DocumentSession?
+	@Environment(\.dismiss) private var dismiss
     @Environment(DocumentStore.self) private var store
     @Environment(DocumentLibraryMetadataStore.self) private var metadata
     @State private var session: DocumentSession?
@@ -24,20 +25,11 @@ struct LibraryEditorDestination: View {
                 EditorView(document: session.document, initialText: session.text,
                            prepareForClose: prepareForClose)
             } else {
-                Group {
-                    if let failure {
-                        Text(failure).padding()
-                    } else {
-                        ProgressView("Opening document…")
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ghostScreen()
-                .navigationTitle(url.deletingPathExtension().lastPathComponent)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.visible, for: .navigationBar)
-            }
-        }
+				openingView
+			}
+		}
+		// Keep the same navigation bar visibility as the Library and editor.
+		.toolbar(.hidden, for: .navigationBar)
         .task(id: url) {
             guard session == nil else { return }
             if let preparedSession, preparedSession.document.url == url {
@@ -66,4 +58,49 @@ struct LibraryEditorDestination: View {
             catch { failure = error.localizedDescription }
         }
     }
+
+	private var openingView: some View {
+		VStack(spacing: 0) {
+			HStack(spacing: 0) {
+				Button { dismiss() } label: {
+					Label("Back", systemImage: "chevron.left")
+						.ghostActionLabel(fillsWidth: false, surface: .panelBackground)
+						.ghostHeaderCell(.leading)
+				}
+				.buttonStyle(.plain)
+				.fixedSize(horizontal: true, vertical: false)
+
+				Text(verbatim: url.deletingPathExtension().lastPathComponent)
+					.font(.headline)
+					.foregroundStyle(Color.ghostAccent)
+					.lineLimit(2)
+					.truncationMode(.middle)
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(.horizontal)
+					.accessibilityAddTraits(.isHeader)
+			}
+			.fixedSize(horizontal: false, vertical: true)
+			.background(Color.panelBackground)
+
+			ViewThatFits(in: .vertical) {
+				openingStatus.fixedSize(horizontal: false, vertical: true)
+				ScrollView { openingStatus }
+			}
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+		}
+		.ghostScreen()
+		.accessibilityAction(.escape) { dismiss() }
+	}
+
+	private var openingStatus: some View {
+		Group {
+			if let failure {
+				Text(failure)
+			} else {
+				ProgressView("Opening document…")
+			}
+		}
+		.foregroundStyle(Color.ghostText)
+		.padding()
+	}
 }

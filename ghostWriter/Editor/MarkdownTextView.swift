@@ -347,19 +347,110 @@ final class MarkdownEditorViewController: UIViewController {
 		return Self.traceButtons.allObjects.first { $0.window === window }
 	}
 
+	// Only these fixed categories can enter the trace. A document title,
+	// accessibility hint or key label must never be used as a log value.
+	private enum TraceControl: String {
+		case unknown, other, editor, editorProxy, fileActions, fileActionsProxy
+		case libraryHeading, documentsHeading, documentRow, loading, navigationBar
+		case back, editorHeading, heading, render, outline, insert
+		case keyboardKey, accessory, indent, outdent, dismissKeyboard
+	}
+
+	private enum TraceSide: String {
+		case incoming, outgoing, unknown
+	}
+
+	private func traceSide(of view: UIView?) -> TraceSide {
+		guard let view, let transition = transitionCoordinator,
+			let from = transition.viewController(forKey: .from)?.viewIfLoaded,
+			let to = transition.viewController(forKey: .to)?.viewIfLoaded else { return .unknown }
+		let outgoing = view.isDescendant(of: from)
+		let incoming = view.isDescendant(of: to)
+		guard outgoing != incoming else { return .unknown }
+		return incoming ? .incoming : .outgoing
+	}
+
+	private func traceControl(_ element: NSObject, view: UIView?, side: TraceSide) -> TraceControl {
+		if element === textView { return .editor }
+		if element === traceButton { return .fileActions }
+		let traits = element.accessibilityTraits
+		if traits.contains(.keyboardKey) { return .keyboardKey }
+		let label = element.accessibilityLabel
+		if let accessory = textView.inputAccessoryView,
+			view?.isDescendant(of: accessory) == true || (element as? UIBarButtonItem).map({ item in
+				accessory.subviews.compactMap { $0 as? UIToolbar }.contains { toolbar in
+					toolbar.items?.contains(where: { $0 === item }) == true
+				}
+			}) == true {
+			switch label {
+			case "Indent": return .indent
+			case "Outdent": return .outdent
+			case "Dismiss keyboard": return .dismissKeyboard
+			default: return .accessory
+			}
+		}
+		let button = traits.contains(.button) || element is UIButton || element is UIBarButtonItem
+		if button, label == String(localized: "Back") { return .back }
+		if element is UINavigationBar { return .navigationBar }
+		if let bar = navigationController?.navigationBar, view?.isDescendant(of: bar) == true {
+			return .navigationBar
+		}
+		switch element.accessibilityHint {
+		case "Opens in the editor", "Downloads this document and opens it when ready":
+			return .documentRow
+		default: break
+		}
+		if traits.contains(.header) {
+			if side != .unknown, side == traceSide(of: textView) { return .editorHeading }
+			if label == String(localized: "ghostWriter Markdown") { return .libraryHeading }
+			if label == String(localized: "Documents") { return .documentsHeading }
+			return .heading
+		}
+		guard let label else { return .other }
+		if label == textView.accessibilityLabel { return .editorProxy }
+		if label == traceButton?.accessibilityLabel { return .fileActionsProxy }
+		if !button, label == String(localized: "Opening document…") { return .loading }
+		if button {
+			if label == String(localized: "Render") { return .render }
+			if label == String(localized: "Outline") { return .outline }
+			if label == String(localized: "Insert…") { return .insert }
+		}
+		return .other
+	}
+
+	private func describeFocus(_ element: NSObject?) -> String {
+		guard let element else { return "unknown type=none side=unknown" }
+		// SwiftUI may expose a proxy instead of the owning UIKit view.
+		var owner: AnyObject? = element
+		for _ in 0..<8 {
+			guard let proxy = owner as? UIAccessibilityElement else { break }
+			owner = proxy.accessibilityContainer as AnyObject?
+		}
+		let view = owner as? UIView
+		let side = traceSide(of: view)
+		let control = traceControl(element, view: view, side: side)
+		let type: String
+		switch element {
+		case is UITextView: type = "textView"
+		case is UIButton: type = "button"
+		case is UIBarButtonItem: type = "barButtonItem"
+		case is UINavigationBar: type = "navigationBar"
+		case is UIToolbar: type = "toolbar"
+		case is UILabel: type = "label"
+		case is UIActivityIndicatorView: type = "activityIndicator"
+		case is UIAccessibilityElement: type = "accessibilityElement"
+		case is UIView: type = "view"
+		default: type = "other"
+		}
+		return "\(control.rawValue) type=\(type) side=\(side.rawValue)"
+	}
+
 	@objc private func traceFocus(_ note: Notification) {
 		guard textView.window != nil, isTracing else { return }
-		guard let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject else {
-			traceOpening("focus=unknown")
-			return
-		}
-		let kind: String
-		if element === textView { kind = "editor" }
-		else if element === traceButton { kind = "fileActions" }
-		else if let label = element.accessibilityLabel, label == textView.accessibilityLabel { kind = "editorProxy" }
-		else if let label = element.accessibilityLabel, label == traceButton?.accessibilityLabel { kind = "fileActionsProxy" }
-		else { kind = "other" }
-		traceOpening("focus=\(kind)")
+		let focused = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
+		let previous = note.userInfo?[UIAccessibility.unfocusedElementUserInfoKey] as? NSObject
+		let phase = hasAppeared ? "visible" : "opening"
+		traceOpening("focus=\(describeFocus(focused)) previous=\(describeFocus(previous)) phase=\(phase)")
 	}
 
 	private var isTracing: Bool {
