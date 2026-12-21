@@ -30,14 +30,14 @@ struct ghostWriterApp: App {
         _store = State(
             initialValue: DocumentStore(
                 directory: storage.localDirectory,
-                storageAvailable: storage.selectedLocation == .onDevice
+                storageAvailable: false
             )
         )
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LocalLibraryMigrationView()
                 .environment(storage)
                 .environment(store)
                 .environment(settings)

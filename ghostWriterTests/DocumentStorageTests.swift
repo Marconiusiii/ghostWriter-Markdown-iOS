@@ -9,6 +9,13 @@ import Testing
 
 @MainActor
 struct DocumentStorageTests {
+    @Test func usesDocumentsDirectlyAndReservesOnlyTheSystemInbox() {
+        let root = DocumentStorage.defaultLocalDirectory()
+        #expect(root.standardizedFileURL.path == URL.documentsDirectory.standardizedFileURL.path)
+        #expect(CoordinatedFileAccess.isInbox(root.appendingPathComponent("Inbox/Note.md"), in: root))
+        #expect(!CoordinatedFileAccess.isInbox(root.appendingPathComponent("Work/Inbox/Note.md"), in: root))
+    }
+
     @Test func usesGhostWriterMarkdownICloudContainer() {
         #expect(
             DocumentStorage.containerIdentifier

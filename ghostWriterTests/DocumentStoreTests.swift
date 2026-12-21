@@ -259,6 +259,18 @@ struct DocumentStoreTests {
     }
 
     /// Each test gets its own throwaway directory.
+    @Test func emptyLibraryCreatesDeletedFolderOnlyOnFirstDeletion() async throws {
+        let store = makeStore()
+        defer { cleanUp(store) }
+        store.refresh()
+        await store.refreshAsynchronously()
+        #expect(store.lastError == nil)
+        #expect(!FileManager.default.fileExists(atPath: store.recentlyDeletedDirectory.path))
+        let folder = try #require(store.createFolder(named: "Notes", in: store.directory))
+        #expect(store.moveToRecentlyDeleted(folder) != nil)
+        #expect(FileManager.default.fileExists(atPath: store.recentlyDeletedDirectory.path))
+    }
+
     private func makeStore() -> DocumentStore {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ghostWriterTests-\(UUID().uuidString)", isDirectory: true)

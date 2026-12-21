@@ -2,7 +2,7 @@
 //  DocumentStore.swift
 //  ghostWriter
 //
-//  Owns the ghostWriter folder inside the app's Documents directory. That
+//  Owns the active local or iCloud Documents directory. That
 //  folder is exposed to the Files app, so the filesystem is the single source
 //  of truth: the user can rename, delete, or add files outside the app and we
 //  simply re-read rather than trying to keep a parallel database in sync.
@@ -129,16 +129,7 @@ final class DocumentStore {
         self.downloadUbiquitousItem =
             startDownloadingUbiquitousItem
         self.placeUbiquitousItem = placeUbiquitousItem
-        let resolvedDirectory: URL
-        if let directory {
-            resolvedDirectory = directory
-        } else {
-            let documentsRoot = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            resolvedDirectory = documentsRoot.appendingPathComponent(
-                "ghostWriter",
-                isDirectory: true
-            )
-        }
+        let resolvedDirectory = directory ?? DocumentStorage.defaultLocalDirectory()
         self.directory = resolvedDirectory
         self.recentlyDeletedDirectory = resolvedDirectory
             .appendingPathComponent("Recently Deleted", isDirectory: true)
@@ -255,7 +246,6 @@ final class DocumentStore {
         guard storageAvailable else { return }
         do {
             try fileAccess.createDirectory(at: directory)
-            try fileAccess.createDirectory(at: recentlyDeletedDirectory)
         } catch {
             lastError = String(localized: "Could not open the ghostWriter folder. \(error.localizedDescription)")
         }
@@ -292,6 +282,11 @@ final class DocumentStore {
             lastError = String(localized: "Could not refresh the folder library. \(error.localizedDescription)")
         }
 
+        guard fileAccess.itemExists(at: recentlyDeletedDirectory) else {
+            recentlyDeletedDocuments = Self.mergedDocuments([], snapshots: iCloudSnapshotsByURL.values.filter(\.isRecentlyDeleted), libraryRoot: directory)
+            recentlyDeletedFolders = []
+            return
+        }
         do {
             let refreshedDeletedDocuments = try documents(
                 in: recentlyDeletedDirectory
@@ -436,6 +431,11 @@ final class DocumentStore {
             )
         }
 
+        guard fileAccess.itemExists(at: recentlyDeletedDirectory) else {
+            let deleted = mergedDocuments([], snapshots: snapshots.filter(\.isRecentlyDeleted), libraryRoot: directory)
+            return DocumentLibraryScan(documents: documents, folders: folders,
+                recentlyDeletedDocuments: deleted, recentlyDeletedFolders: [], errors: errors)
+        }
         let deletedDocuments: [Document]?
         do {
             deletedDocuments = try scannedDocuments(
@@ -1112,6 +1112,7 @@ final class DocumentStore {
         )
 
         do {
+            try fileAccess.createDirectory(at: recentlyDeletedDirectory)
             try moveDocumentAndAssets(from: document.url, to: destination)
             try writeDeletionRecord(
                 originalURL: document.url,
@@ -1253,6 +1254,7 @@ final class DocumentStore {
             in: recentlyDeletedDirectory
         )
         do {
+            try fileAccess.createDirectory(at: recentlyDeletedDirectory)
             try fileAccess.moveItem(at: folder.url, to: destination)
             try writeDeletionRecord(originalURL: folder.url, deletedURL: destination)
             suppressSnapshots(beneath: folder.url)
@@ -2008,7 +2010,9 @@ final class DocumentStore {
         let base = DocumentStore.sanitize(name)
         var candidate = directory.appendingPathComponent(base, isDirectory: true)
         var counter = 2
-        while fileAccess.itemExists(at: candidate) {
+        while CoordinatedFileAccess.isInbox(candidate, in: self.directory)
+                || (directory.standardizedFileURL.path == self.directory.standardizedFileURL.path && candidate.lastPathComponent.lowercased() == "recently deleted")
+                || fileAccess.itemExists(at: candidate) {
             candidate = directory.appendingPathComponent(
                 "\(base) \(counter)",
                 isDirectory: true
@@ -2112,6 +2116,7 @@ final class DocumentStore {
 
     private func isLibraryDirectory(_ url: URL) -> Bool {
         let standardized = url.standardizedFileURL
+        guard !CoordinatedFileAccess.isInbox(standardized, in: directory) else { return false }
         return standardized == directory.standardizedFileURL
             || (Self.isDescendant(standardized, of: directory)
                 && standardized != recentlyDeletedDirectory.standardizedFileURL

@@ -190,6 +190,17 @@ final class DocumentLibraryMetadataStore {
         }
     }
 
+    func upgradeLocalKeys(_ keys: LocalLibraryKeys) {
+        pinnedKeys = Set(pinnedKeys.map(keys.convert))
+        excludedCompilationKeys = Set(excludedCompilationKeys.map(keys.convert))
+        lastOpenedTimestamps = keys.convertValues(lastOpenedTimestamps)
+        documentLanguageTags = keys.convertValues(documentLanguageTags)
+        documentBaseStyles = keys.convertValues(documentBaseStyles)
+        creationModes = keys.convertValues(creationModes)
+        folderSortPreferences = keys.convertValues(folderSortPreferences)
+        manualOrders = keys.convertValues(manualOrders).mapValues { $0.map(keys.convert) }
+    }
+
     private func manualKey(for url: URL) -> String {
         if url.standardizedFileURL.path == libraryRoot?.path { return "." }
         return key(for: url)

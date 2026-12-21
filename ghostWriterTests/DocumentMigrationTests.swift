@@ -431,6 +431,42 @@ struct DocumentMigrationTests {
         #expect(try String(contentsOf: source, encoding: .utf8) == "Keep me")
     }
 
+    @Test func cleanupPreservesNewAndChangedFiles() throws {
+        let directories = try makeDirectories()
+        defer { cleanUp(directories.root) }
+        let folder = directories.source.appendingPathComponent("Notes")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let original = folder.appendingPathComponent("Draft.md")
+        let extra = folder.appendingPathComponent(".new")
+        try Data([1]).write(to: original)
+        let migration = DocumentMigration(placeUbiquitousItem: { data, destination in
+            try data.write(to: destination)
+            try Data([2]).write(to: original)
+            try Data([3]).write(to: extra)
+        })
+        let result = try migration.migrate(from: directories.source, to: directories.destination, destinationUsesICloud: true)
+        #expect(!result.cleanupFailures.isEmpty)
+        #expect(try Data(contentsOf: original) == Data([2]))
+        #expect(try Data(contentsOf: extra) == Data([3]))
+    }
+
+    @Test func rollbackPreservesOtherWritersFiles() throws {
+        let directories = try makeDirectories()
+        defer { cleanUp(directories.root) }
+        let folder = directories.source.appendingPathComponent("Notes")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data([1]).write(to: folder.appendingPathComponent("Draft.md"))
+        let extra = directories.destination.appendingPathComponent("Notes/Other.md")
+        let migration = DocumentMigration(placeUbiquitousItem: { _, _ in
+            try Data([2]).write(to: extra)
+            throw CocoaError(.fileWriteUnknown)
+        })
+        #expect(throws: (any Error).self) {
+            try migration.migrate(from: directories.source, to: directories.destination, destinationUsesICloud: true)
+        }
+        #expect(try Data(contentsOf: extra) == Data([2]))
+    }
+
     private func makeDirectories() throws -> (
         root: URL,
         source: URL,

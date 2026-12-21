@@ -2,6 +2,62 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
+    "Updating the local library…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale Bibliothek wird aktualisiert …"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale Bibliothek wird aktualisiert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizando la biblioteca local…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale bibliotheek bijwerken…"
+          }
+        }
+      }
+    },
+    "Could not update the local library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die lokale Bibliothek konnte nicht aktualisiert werden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die lokale Bibliothek konnte nicht aktualisiert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo actualizar la biblioteca local."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lokale bibliotheek kon niet worden bijgewerkt."
+          }
+        }
+      }
+    },
     "  * Nested bullet" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

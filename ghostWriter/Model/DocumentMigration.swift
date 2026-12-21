@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import CryptoKit
 
 nonisolated struct DocumentMigrationPair: Equatable, Sendable {
     let sourceURL: URL
@@ -36,7 +37,8 @@ nonisolated enum DocumentMigrationError: LocalizedError {
 nonisolated final class DocumentMigration {
     private struct MigrationOperation {
         let pair: DocumentMigrationPair
-        let createdDestination: Bool
+        let sourceDigest: SHA256.Digest
+        let destinationDigest: SHA256.Digest?
     }
 
     private let fileAccess: CoordinatedFileAccess
@@ -63,20 +65,16 @@ nonisolated final class DocumentMigration {
         reusableSourceTemplates: [String: Data] = [:]
     ) throws
         -> DocumentMigrationResult {
-        guard sourceDirectory.standardizedFileURL
-            != destinationDirectory.standardizedFileURL else {
+        let source = sourceDirectory.resolvingSymlinksInPath().pathComponents
+        let destination = destinationDirectory.resolvingSymlinksInPath().pathComponents
+        guard !source.starts(with: destination), !destination.starts(with: source) else {
             throw DocumentMigrationError.sameLocation
         }
 
+        let inventory = try fileAccess.migrationInventory(at: sourceDirectory)
         try fileAccess.createDirectory(at: destinationDirectory)
-        let sourceDirectories = try fileAccess.directoriesRecursively(
-            at: sourceDirectory,
-            includingHiddenFiles: true
-        ).sorted { $0.pathComponents.count < $1.pathComponents.count }
-        let sourceFiles = try fileAccess.regularFilesRecursively(
-            at: sourceDirectory,
-            includingHiddenFiles: true
-        ).sorted {
+        let sourceDirectories = inventory.folders
+        let sourceFiles = inventory.files.sorted {
             $0.standardizedFileURL.path
                 .localizedStandardCompare($1.standardizedFileURL.path)
                 == .orderedAscending
@@ -119,7 +117,14 @@ nonisolated final class DocumentMigration {
                         relativeFolderPath,
                         isDirectory: true
                     )
-                if !fileManager.fileExists(atPath: destinationFolder.path) {
+                guard !CoordinatedFileAccess.isInbox(destinationFolder, in: destinationDirectory) else {
+                    throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: destinationFolder.path])
+                }
+                if fileManager.fileExists(atPath: destinationFolder.path) {
+                    guard try fileManager.attributesOfItem(atPath: destinationFolder.path)[.type] as? FileAttributeType == .typeDirectory else {
+                        throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: destinationFolder.path])
+                    }
+                } else {
                     try fileAccess.createDirectory(at: destinationFolder)
                     createdDestinationDirectories.append(destinationFolder)
                 }
@@ -135,6 +140,9 @@ nonisolated final class DocumentMigration {
                 )
                 let proposedDestination = destinationDirectory
                     .appendingPathComponent(relativePath)
+                guard !CoordinatedFileAccess.isInbox(proposedDestination, in: destinationDirectory) else {
+                    throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: proposedDestination.path])
+                }
                 let sourceData = try fileAccess.data(at: sourceURL)
 				let destinationData = try rewrittenDocumentData(
                     sourceData,
@@ -155,7 +163,8 @@ nonisolated final class DocumentMigration {
                                 sourceURL: sourceURL,
                                 destinationURL: proposedDestination
                             ),
-                            createdDestination: false
+                            sourceDigest: SHA256.hash(data: sourceData),
+                            destinationDigest: nil
                         )
                     )
                     continue
@@ -178,7 +187,9 @@ nonisolated final class DocumentMigration {
                             to: destinationURL
                         )
                     } else {
-                        try fileAccess.write(destinationData, to: destinationURL)
+                        try fileAccess.write(at: destinationURL) {
+                            try destinationData.write(to: $0, options: .withoutOverwriting)
+                        }
                     }
                 }
 
@@ -195,19 +206,18 @@ nonisolated final class DocumentMigration {
                             sourceURL: sourceURL,
                             destinationURL: destinationURL
                         ),
-                        createdDestination: true
+                        sourceDigest: SHA256.hash(data: sourceData),
+                        destinationDigest: SHA256.hash(data: destinationData)
                     )
                 )
             }
         } catch {
-            for operation in operations.reversed()
-            where operation.createdDestination {
-                try? fileAccess.removeItem(
-                    at: operation.pair.destinationURL
-                )
+            for operation in operations.reversed() {
+                guard let digest = operation.destinationDigest else { continue }
+                try? fileAccess.removeUnchangedFile(at: operation.pair.destinationURL, matching: digest)
             }
             for directory in createdDestinationDirectories.reversed() {
-                try? fileAccess.removeItem(at: directory)
+                try? fileAccess.removeEmptyDirectory(at: directory)
             }
             throw error
         }
@@ -215,7 +225,12 @@ nonisolated final class DocumentMigration {
         var cleanupFailures: [URL] = []
         for operation in operations {
             do {
-                try fileAccess.removeItem(at: operation.pair.sourceURL)
+                if let digest = operation.destinationDigest {
+                    guard try SHA256.hash(data: fileAccess.data(at: operation.pair.destinationURL)) == digest else {
+                        throw DocumentMigrationError.couldNotVerify(operation.pair.destinationURL.lastPathComponent)
+                    }
+                }
+                try fileAccess.removeUnchangedFile(at: operation.pair.sourceURL, matching: operation.sourceDigest)
             } catch {
                 cleanupFailures.append(operation.pair.sourceURL)
             }
@@ -223,7 +238,7 @@ nonisolated final class DocumentMigration {
 
         for sourceFolder in sourceDirectories.reversed() {
             do {
-                try fileAccess.removeItem(at: sourceFolder)
+                try fileAccess.removeEmptyDirectory(at: sourceFolder)
             } catch {
                 cleanupFailures.append(sourceFolder)
             }
@@ -299,10 +314,6 @@ nonisolated final class DocumentMigration {
     }
 
     private func isRegularFile(at url: URL) -> Bool {
-        var isDirectory: ObjCBool = false
-        return fileManager.fileExists(
-            atPath: url.path,
-            isDirectory: &isDirectory
-        ) && !isDirectory.boolValue
+        (try? fileManager.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType) == .typeRegular
     }
 }

@@ -8,6 +8,8 @@
 //
 
 import Foundation
+import CryptoKit
+import Darwin
 
 nonisolated enum CoordinatedGuardedSaveOutcome: Equatable, Sendable {
     case saved
@@ -224,7 +226,7 @@ nonisolated final class CoordinatedFileAccess {
                 at: coordinatedURL,
                 includingPropertiesForKeys: keys,
                 options: [.skipsHiddenFiles]
-            )
+            ).filter { !Self.isInbox($0, in: url) }
         }
     }
 
@@ -233,6 +235,62 @@ nonisolated final class CoordinatedFileAccess {
         return (try? read(at: parent) { _ in
             FileManager.default.fileExists(atPath: url.path)
         }) ?? false
+    }
+
+    private static let localRoot = URL.documentsDirectory.standardizedFileURL.path
+
+    static func isInbox(_ url: URL, in root: URL) -> Bool {
+        guard root.standardizedFileURL.path == localRoot else { return false }
+        return isLocalInbox(url)
+    }
+
+    private static func isLocalInbox(_ url: URL) -> Bool {
+        let path = url.standardizedFileURL.path
+        guard path.hasPrefix(localRoot + "/") else { return false }
+        return path.dropFirst(localRoot.count + 1).prefix { $0 != "/" }.lowercased() == "inbox"
+    }
+
+    // Migration must fail on a partial listing, including a failed nested read.
+    func migrationInventory(at root: URL) throws -> (folders: [URL], files: [URL]) {
+        try read(at: root) { directory in
+            let local = root.standardizedFileURL.path == Self.localRoot
+            var pending = [directory]
+            var folders: [URL] = []
+            var files: [URL] = []
+            while let parent = pending.popLast() {
+                let children = try FileManager.default.contentsOfDirectory(
+                    at: parent, includingPropertiesForKeys: nil
+                )
+                for child in children where !local || !Self.isLocalInbox(child) {
+                    let type = try FileManager.default.attributesOfItem(atPath: child.path)[.type] as? FileAttributeType
+                    switch type {
+                    case .typeDirectory:
+                        folders.append(child)
+                        pending.append(child)
+                    case .typeRegular: files.append(child)
+                    default: throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSFilePathErrorKey: child.path])
+                    }
+                }
+            }
+            return (folders, files)
+        }
+    }
+
+    // Never recursively remove a folder. Files may have arrived since inventory.
+    func removeEmptyDirectory(at url: URL) throws {
+        try write(at: url, options: .forDeleting) { directory in
+            guard rmdir(directory.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        }
+    }
+
+    func removeUnchangedFile(at url: URL, matching digest: SHA256.Digest) throws {
+        try write(at: url, options: .forDeleting) { file in
+            guard try FileManager.default.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType == .typeRegular,
+                  try SHA256.hash(data: Data(contentsOf: file)) == digest else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            try FileManager.default.removeItem(at: file)
+        }
     }
 
     func regularFilesRecursively(
@@ -253,9 +311,14 @@ nonisolated final class CoordinatedFileAccess {
                 return []
             }
 
+            let local = url.standardizedFileURL.path == Self.localRoot
             return enumerator.compactMap { item in
-                guard let itemURL = item as? URL,
-                      let values = try? itemURL.resourceValues(
+                guard let itemURL = item as? URL else { return nil }
+                if local && Self.isLocalInbox(itemURL) {
+                    enumerator.skipDescendants()
+                    return nil
+                }
+                guard let values = try? itemURL.resourceValues(
                         forKeys: Set(keys)
                       ),
                       values.isRegularFile == true else {
@@ -280,9 +343,14 @@ nonisolated final class CoordinatedFileAccess {
                 includingPropertiesForKeys: keys,
                 options: includingHiddenFiles ? [] : [.skipsHiddenFiles]
             ) else { return [] }
+            let local = url.standardizedFileURL.path == Self.localRoot
             return enumerator.compactMap { item in
-                guard let itemURL = item as? URL,
-                      let values = try? itemURL.resourceValues(forKeys: Set(keys)),
+                guard let itemURL = item as? URL else { return nil }
+                if local && Self.isLocalInbox(itemURL) {
+                    enumerator.skipDescendants()
+                    return nil
+                }
+                guard let values = try? itemURL.resourceValues(forKeys: Set(keys)),
                       values.isDirectory == true else { return nil }
                 return itemURL
             }

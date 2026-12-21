@@ -173,15 +173,47 @@ final class DocumentStorage {
         }
     }
 
+    enum Startup {
+        case pending, running, ready, failed(String)
+    }
+
+    private(set) var startup = Startup.pending
+
+    func prepareLibrary(metadata: DocumentLibraryMetadataStore) async {
+        switch startup {
+        case .ready, .running: return
+        case .pending, .failed: startup = .running
+        }
+        let migration = LocalLibraryMigration(
+            root: localDirectory,
+            journal: URL.applicationSupportDirectory.appendingPathComponent("local-library-v1.json")
+        )
+        let cloud = selectedLocation == .iCloud
+        do {
+            let changes = try await Task.detached(priority: .userInitiated) {
+                try migration.prepare(cloudSelected: cloud)
+            }.value
+            if let changes {
+                let keys = LocalLibraryKeys(legacy: migration.legacy, renamed: changes)
+                metadata.upgradeLocalKeys(keys)
+                EditorPositionStore.shared.upgradeLocalKeys(keys)
+                try await Task.detached { try migration.finish() }.value
+            }
+            startup = .ready
+        } catch {
+            startup = .failed(error.localizedDescription)
+        }
+    }
+
     func select(_ location: DocumentStorageChoice) {
         selectedLocation = location
         defaults.set(location.rawValue, forKey: selectionKey)
     }
 
-    private static func defaultLocalDirectory() -> URL {
+    nonisolated static func defaultLocalDirectory() -> URL {
         FileManager.default.urls(
             for: .documentDirectory,
             in: .userDomainMask
-        )[0].appendingPathComponent("ghostWriter", isDirectory: true)
+        )[0]
     }
 }

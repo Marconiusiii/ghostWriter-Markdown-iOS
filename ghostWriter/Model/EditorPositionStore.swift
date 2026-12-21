@@ -24,6 +24,10 @@ final class EditorPositionStore {
         self.storageKey = storageKey
     }
 
+    func upgradeLocalKeys(_ keys: LocalLibraryKeys) {
+        defaults.set(keys.convertValues(positions), forKey: storageKey)
+    }
+
     func useLibraryRoot(_ root: URL?) {
         libraryRoot = root?.standardizedFileURL
     }
