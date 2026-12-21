@@ -77,7 +77,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "  * Genest lijstitem"
+            "value" : "  * Item in een sublijst"
           }
         }
       }
@@ -317,7 +317,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met \"Gebruik appinstelling\" geldt je keuze bij \"Bij het aanmaken van een document\" in Instellingen."
+            "value" : "Kies Gebruik de appinstelling om je keuze uit Instellingen te volgen, onder Bij het aanmaken van een document."
           }
         }
       }
@@ -1075,7 +1075,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: Het tekstbestand moet UTF-8-codering gebruiken."
+            "value" : "%@: Het tekstbestand moet in UTF-8 zijn opgeslagen."
           }
         }
       }
@@ -1782,7 +1782,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ">> Genest citaat"
+            "value" : ">> Citaat binnen een citaat"
           }
         }
       }
@@ -2147,7 +2147,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met een bundel voeg je verschillende documenten samen in één bestand. Zo kun je voor elke vergadering een apart bestand bijhouden en alle notulen van de maand als één pdf delen. Kies Exporteer bundel… in het contextmenu of bij de VoiceOver-acties van de map. In een geopende map vind je de acties bij de kop. Geef het exportbestand een naam en kies een bestandsstructuur."
+            "value" : "Met een bundel voeg je verschillende documenten samen in één bestand. Zo kun je voor elke vergadering een apart bestand bijhouden en alle notulen van de maand als één pdf delen. Kies Exporteer bundel… in het contextmenu of bij de VoiceOver-acties van de map. In een geopende map vind je de acties bij de kop. Geef het exportbestand een naam en kies een bestandsformaat."
           }
         }
       }
@@ -2171,7 +2171,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik een streepje of sterretje voor opsommingstekens en een getal met een punt voor een genummerde lijst. Druk op Return om verder te gaan of op Return bij een leeg onderdeel om de lijst te beëindigen. Spring twee spaties in voor een sublijst."
+            "value" : "Begin een opsomming met een streepje of sterretje. Begin een genummerde lijst met een getal en een punt. Druk op Return om verder te gaan met de lijst. Druk op Return bij een leeg onderdeel om de lijst te beëindigen. Spring twee spaties in voor een sublijst."
           }
         }
       }
@@ -2224,7 +2224,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met een voetnoot voeg je een bron of opmerking toe zonder de zin te onderbreken. Zet de cursor waar je de verwijzing wilt hebben, kies Voeg in > Voetnoot, voer de noot in en kies Voeg in. Bij de eerste noot verschijnt onderaan het document de kop Voetnoten. Je kunt de kop hernoemen en de noten eronder bewerken. De cursor blijft direct na de verwijzing staan zodat je verder kunt schrijven."
+            "value" : "Met een voetnoot voeg je een bron of opmerking toe zonder de zin te onderbreken. Zet de cursor waar je de verwijzing wilt hebben, kies Voeg in en daarna Voetnoot. Typ de voetnoot en kies Voeg in. Bij de eerste voetnoot verschijnt onderaan het document de kop Voetnoten. Je kunt de kop hernoemen en de definities van de voetnoten eronder bewerken. De cursor blijft direct na de verwijzing staan zodat je verder kunt schrijven."
           }
         }
       }
@@ -2386,7 +2386,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met een Word-stijlblad kun je dezelfde opmaak voor meerdere documenten gebruiken. Geef bijvoorbeeld al je lesmateriaal een groter lettertype en meer regelafstand. Kies bij het exporteren van een document of bundel in de kiezer Word-stijlblad voor Grote letters, Standaard Word-opmaak of je eigen stijlblad. Je keuze geldt ook voor de volgende Word-export."
+            "value" : "Met een Word-stijlblad kun je dezelfde opmaak voor meerdere documenten gebruiken. Geef bijvoorbeeld al je lesmateriaal een groter lettertype en ruimere regelafstand. Kies bij exporteren naar Word onder Word-stijlblad voor Grootletterdruk, Standaard Word-opmaak of je eigen stijlblad. De app onthoudt je keuze voor de volgende Word-export."
           }
         }
       }
@@ -2909,7 +2909,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geeft tijdens het typen de meldingen van Beperkt en meldt voltooide Markdown-structuren."
+            "value" : "Meldt hetzelfde als Beperkt en geeft tijdens het typen ook aan wanneer Markdown-onderdelen klaar zijn."
           }
         }
       }
@@ -2967,7 +2967,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij opstarten"
+            "value" : "Opstarten"
           }
         }
       }
@@ -3192,7 +3192,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg toe en voeg in"
+            "value" : "Voeg bestand bij en voeg in"
           }
         }
       }
@@ -3245,7 +3245,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elke bijgevoegde afbeelding mag maximaal ongeveer 10 MB en 40 megapixels groot zijn. Verklein grotere afbeeldingen voordat je ze invoegt."
+            "value" : "Per afbeelding geldt een limiet van ongeveer 10 MB en 40 megapixels. Verklein grotere afbeeldingen voordat je ze invoegt."
           }
         }
       }
@@ -3332,7 +3332,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch (taal van apparaat)"
+            "value" : "Automatisch (taal van het apparaat)"
           }
         }
       }
@@ -3907,7 +3907,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braille Ready Format maakt een braillebestand met vaste indeling en de extensie .brf. Kies Brailleleesregel of Brailleafdruk. Een standaardpagina telt 40 cellen per regel en 25 regels. Kies Aangepaste braillepagina om dit te wijzigen. Lijsten krijgen brailleopsommingstekens, tabellen worden rijen met labels, taken krijgen de status Voltooid of Niet voltooid en afbeeldingen krijgen een beschrijving met een label."
+            "value" : "Braille Ready Format maakt een braillebestand met een vaste indeling en de extensie .brf. Kies Brailleleesregel of Brailleafdruk. Een standaardpagina telt 40 cellen per regel en 25 regels per pagina. Kies Aangepaste braillepagina om dit te wijzigen. Opsommingen krijgen opsommingstekens in braille. Tabellen worden rijen met labels. Bij taken staat Voltooid of Niet voltooid. Bij afbeeldingen komt de beschrijving met een label te staan."
           }
         }
       }
@@ -3990,7 +3990,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braillevertaling voor export naar eBraille en Braille Ready Format. Versie 3.39.0, gebouwd vanuit de oorspronkelijke broncode voor iOS."
+            "value" : "Braillevertaling voor export naar eBraille en Braille Ready Format. Versie 3.39.0, voor iOS gebouwd op basis van de officiële broncode van die uitgave."
           }
         }
       }
@@ -4019,7 +4019,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beschrijf kort de voelbare afbeelding en de informatie die ze geeft. Deze beschrijving wordt gebruikt als de afbeelding niet kan worden weergegeven."
+            "value" : "Beschrijf kort wat de voelbare afbeelding voorstelt en welke informatie de afbeelding geeft. Deze beschrijving wordt gebruikt als de afbeelding niet kan worden weergegeven."
           }
         }
       }
@@ -4490,7 +4490,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies een JSON-bestand in Word-stijlbladen."
+            "value" : "Kies een JSON-bestand in de map Word Stylesheets."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un archivo JSON de la carpeta Word Stylesheets."
           }
         }
       }
@@ -4549,7 +4555,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies een SVG-, PNG- of JPG-bestand dat is voorbereid voor voelbare weergave."
+            "value" : "Kies een SVG-, PNG- of JPG-bestand dat is gemaakt om op de tast te lezen."
           }
         }
       }
@@ -4965,7 +4971,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies Voeg in en vervolgens Afbeelding uit Bestanden of Afbeelding uit fotobibliotheek om een afbeelding bij te voegen. Beschrijf de informatie in de afbeelding als alternatieve tekst of markeer de afbeelding als decoratief als ze geen informatie toevoegt."
+            "value" : "Kies Voeg in en vervolgens Afbeelding uit Bestanden of Afbeelding uit fotobibliotheek om een afbeelding bij te voegen. Beschrijf in het veld Alternatieve tekst wat de afbeelding overbrengt. Voegt de afbeelding geen informatie toe? Markeer deze dan als decoratief."
           }
         }
       }
@@ -5222,7 +5228,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies Presentatiethema en Lettertypefamilie om de presentatie vorm te geven. Je keuzes worden bewaard voor volgende exports. Het thema bepaalt de kleuren van dia-achtergronden, tekst en links. Afbeeldingen behouden hun kleuren."
+            "value" : "Kies Presentatiethema en Lettertype om de presentatie vorm te geven. De app onthoudt je keuzes voor volgende exports. Het thema bepaalt de kleuren van dia-achtergronden, tekst en links. Afbeeldingen behouden hun kleuren."
           }
         }
       }
@@ -5251,26 +5257,32 @@
         }
       }
     },
-    "Choose Settings > Files > Document Storage to select on-device or iCloud storage. Open the ghostWriter folder in Files to access your Markdown files. Use Import to copy documents from another Files provider." : {
+    "Choose Settings > Files > Document Storage to move your Library between On This Device and iCloud Drive. In Files, open On My iPhone, On My iPad, or iCloud Drive, then open ghostWriter Markdown. Choose Import in the Library to copy files from another location." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter „Einstellungen“ > „Dateien“ > „Dokumentspeicher“ wählst du zwischen diesem Gerät und iCloud. Öffne den ghostWriter-Ordner in „Dateien“, um auf deine Markdown-Dateien zuzugreifen. Mit „Importieren“ kopierst du Dokumente von einem anderen Dateien-Anbieter."
+            "value" : "Unter „Einstellungen“ > „Dateien“ > „Dokumentspeicher“ kannst du deine Bibliothek zwischen „Auf diesem Gerät“ und „iCloud Drive“ verschieben. Öffne in der App „Dateien“ unter „Auf meinem iPhone“, „Auf meinem iPad“ oder „iCloud Drive“ den Ordner „ghostWriter Markdown“. Mit „Importieren“ kopierst du Dateien von einem anderen Speicherort in die Bibliothek."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter «Einstellungen» > «Dateien» > «Dokumentspeicher» wählst du zwischen diesem Gerät und iCloud. Öffne den ghostWriter-Ordner in «Dateien», um auf deine Markdown-Dateien zuzugreifen. Mit «Importieren» kopierst du Dokumente von einem anderen Dateien-Anbieter."
+            "value" : "Unter «Einstellungen» > «Dateien» > «Dokumentspeicher» kannst du deine Bibliothek zwischen «Auf diesem Gerät» und «iCloud Drive» verschieben. Öffne in der App «Dateien» unter «Auf meinem iPhone», «Auf meinem iPad» oder «iCloud Drive» den Ordner «ghostWriter Markdown». Mit «Importieren» kopierst du Dateien von einem anderen Speicherort in die Bibliothek."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies Instellingen > Bestanden > Documentopslag om documenten op je apparaat of in iCloud te bewaren. Open de map ghostWriter in Bestanden voor je Markdown-bestanden. Kies Importeer om documenten van een andere aanbieder in Bestanden te kopiëren."
+            "value" : "Ga naar Instellingen > Bestanden > Documentopslag om je bibliotheek te verplaatsen van je apparaat naar iCloud Drive of andersom. Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes > Archivos > Almacenamiento de documentos puedes trasladar la biblioteca entre En este dispositivo y iCloud Drive. En Archivos, abre En mi iPhone, En mi iPad o iCloud Drive y luego la carpeta ghostWriter Markdown. Elige Importar en la biblioteca para copiar archivos desde otra ubicación."
           }
         }
       }
@@ -5300,7 +5312,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies Voelbare afbeelding voor een SVG-, PNG- of JPG-bestand dat is voorbereid voor voelbare weergave. Beschrijf het doel van de afbeelding."
+            "value" : "Kies Voelbare afbeelding voor een SVG-, PNG- of JPG-bestand dat is gemaakt om op de tast te lezen. Voeg een beschrijving toe zodat lezers begrijpen wat de afbeelding duidelijk maakt."
           }
         }
       }
@@ -5354,7 +5366,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies de opties voor je bestandsstructuur en vervolgens Exporteer en deel…. Tijdens de voorbereiding zie je het huidige document en het aantal voorbereide documenten, inclusief eventuele downloads uit iCloud. Daarna maakt de app het bestand aan en opent het deelmenu. Kies Annuleer om te stoppen. Als een document of gekoppeld bestand onleesbaar is, verschijnt een foutmelding."
+            "value" : "Kies de opties voor je bestandsformaat en kies daarna Exporteer en deel… Tijdens de voorbereiding zie je aan welk document de app werkt en hoeveel documenten klaar zijn. De app downloadt zo nodig bestanden uit iCloud. Daarna maakt de app het bestand aan en opent het deelmenu. Kies Annuleer om te stoppen. Als een document of gekoppeld bestand onleesbaar is, verschijnt een foutmelding."
           }
         }
       }
@@ -5402,7 +5414,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies onder Bij openen van app waar je wilt beginnen. Je kunt de bibliotheek openen, een nieuw document aanmaken of verdergaan waar je in je laatste document gebleven was. Bij het aanmaken van een document bepaalt hoe nieuwe documenten standaard hun naam krijgen."
+            "value" : "Kies bij de instelling \"Bij het openen van de app\" waar je wilt beginnen. Je kunt de bibliotheek openen, een nieuw document aanmaken of verdergaan waar je in je laatste document gebleven was. De instelling \"Bij het aanmaken van een document\" bepaalt hoe nieuwe documenten standaard hun naam krijgen."
           }
         }
       }
@@ -5760,7 +5772,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codemarkering"
+            "value" : "Markering voor codeblok"
           }
         }
       }
@@ -6055,7 +6067,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volledige transcriptie"
+            "value" : "Volledige omzetting naar braille"
           }
         }
       }
@@ -7097,31 +7109,31 @@
         }
       }
     },
-    "Could not open the ghostWriter folder. %@" : {
+    "Could not open the ghostWriter Markdown folder. %@" : {
       "comment" : "DocumentStore.swift:255",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der ghostWriter-Ordner konnte nicht geöffnet werden. %@"
+            "value" : "Der Ordner „ghostWriter Markdown“ konnte nicht geöffnet werden. %@"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der ghostWriter-Ordner konnte nicht geöffnet werden. %@"
+            "value" : "Der Ordner «ghostWriter Markdown» konnte nicht geöffnet werden. %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo abrir la carpeta ghostWriter. %@"
+            "value" : "No se pudo abrir la carpeta ghostWriter Markdown. %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De map ghostWriter openen is mislukt. %@"
+            "value" : "De map ghostWriter Markdown openen is mislukt. %@"
           }
         }
       }
@@ -7179,7 +7191,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorbereiden van %@ voor delen mislukt. %@"
+            "value" : "%@ kan niet worden klaargemaakt om te delen. %@"
           }
         }
       }
@@ -7499,7 +7511,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telt de Markdown-bron, inclusief opmaaktekens, spaties en regeleinden. Bestanden en mappen die zijn uitgesloten van bundels tellen niet mee. Het aantal zinnen wordt bepaald met automatische taalanalyse van de Markdown-bron."
+            "value" : "Telt de Markdown-brontekst, inclusief opmaaktekens, spaties en regeleinden. Bestanden en mappen die zijn uitgesloten van bundels tellen niet mee. Het aantal zinnen wordt bepaald met automatische taalanalyse van de Markdown-brontekst."
           }
         }
       }
@@ -8611,7 +8623,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Documenten en mappen die je hierheen verplaatst, kun je herstellen totdat je ze definitief verwijdert."
+            "value" : "Je kunt documenten en mappen op deze plek herstellen zolang je ze niet definitief hebt verwijderd."
           }
         }
       }
@@ -9364,7 +9376,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lettertype van editor"
+            "value" : "Lettertype van de editor"
           }
         }
       }
@@ -9421,7 +9433,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uitvoerigheid van editor"
+            "value" : "Meldingen tijdens bewerken"
           }
         }
       }
@@ -9762,7 +9774,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schakel Statusbalk in en kies Pas statusbalk aan om te bepalen welke informatie onder de editor staat. Schakel Zinnen in voor het aantal zinnen. Schakel Voorvertoningsgeluid in voor een geluid bij het openen van de voorvertoning."
+            "value" : "Schakel Statusbalk in en kies Pas statusbalk aan om te bepalen welke informatie onder de editor staat. Schakel Zinnen in voor het aantal zinnen. Met Geluid bij voorvertoning hoor je een geluid als je een voorvertoning opent."
           }
         }
       }
@@ -9820,7 +9832,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer als copyrightdatum een jaar, jaar en maand of volledige datum in."
+            "value" : "Voer als copyrightdatum alleen het jaar, het jaar en de maand, of de volledige datum in."
           }
         }
       }
@@ -10012,7 +10024,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer een jaar, jaar en maand of volledige datum in."
+            "value" : "Voer alleen het jaar, het jaar en de maand, of de volledige datum in."
           }
         }
       }
@@ -10070,7 +10082,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer de auteur in of vul Onbekend in als de auteur onbekend is."
+            "value" : "Voer de naam van de auteur in. Weet je niet wie de auteur is? Vul dan Onbekend in."
           }
         }
       }
@@ -10440,7 +10452,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporteer"
+            "value" : "Export"
           }
         }
       }
@@ -10571,7 +10583,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestandsstructuur"
+            "value" : "Bestandsformaat"
           }
         }
       }
@@ -10681,7 +10693,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uitvoerigheid van bestandenlijst"
+            "value" : "Meldingen in de bestandenlijst"
           }
         }
       }
@@ -11092,7 +11104,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lettertypefamilie"
+            "value" : "Lettertype"
           }
         }
       }
@@ -11362,7 +11374,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies voor eBraille een braillecode en voer de auteur, producent en copyrightdatum in. Geef aan of je het volledige document exporteert. Gebruik een jaar, jaar en maand of volledige datum, zoals 2026, 2026-04 of 2026-04-17."
+            "value" : "Kies voor eBraille een braillecode en voer de auteur, producent en copyrightdatum in. Geef aan of je het volledige document exporteert. Voer voor de copyrightdatum alleen het jaar, het jaar en de maand, of de volledige datum in, bijvoorbeeld 2026, 2026-04 of 2026-04-17."
           }
         }
       }
@@ -11416,7 +11428,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij afdrukken zet de optie Neem braillepaginanummers op het nummer rechtsonder en reserveert daarvoor de laatste regel. Schakel de optie uit om alle regels voor de tekst te gebruiken. Stel papierformaat, marges, bindmarges en enkel- of dubbelzijdig afdrukken in de software van je brailleprinter in."
+            "value" : "Bij een brailleafdruk zet Neem braillepaginanummers op elk paginanummer rechtsonder en houdt de laatste regel daarvoor vrij. Schakel deze optie uit om alle regels voor de inhoud te gebruiken. Stel in de software van je brailleprinter het papierformaat, de marges, de bindmarges en enkelzijdig of dubbelzijdig brailledrukwerk met verspringende punten (interpoint) in."
           }
         }
       }
@@ -11500,7 +11512,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik voor tijdelijke aanduidingen in header of footer het veld template in plaats van text en pageNumber. Een template mag maximaal 1024 tekens op één regel bevatten, met de aanduidingen {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}} en {{date}}. Let op hoofdletters. Onbekende aanduidingen en onvolledige dubbele accolades geven een fout. De inhoud van text blijft letterlijk staan."
+            "value" : "Wil je tijdelijke aanduidingen in header of footer gebruiken? Geef dan template op in plaats van text en pageNumber. Een sjabloon mag maximaal 1024 tekens op één regel bevatten. De beschikbare aanduidingen zijn {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}} en {{date}}. Hoofdletters en kleine letters maken verschil. Onbekende aanduidingen en ontbrekende dubbele accolades geven een fout. Word neemt de waarde van text letterlijk over en vervangt daarin geen aanduidingen."
           }
         }
       }
@@ -11864,7 +11876,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ghostWriter heeft geen advertenties of abonnementen. Schrijf je graag met ghostWriter? Met een van deze vrijwillige spookbezoekjes steun je toekomstige updates. Voor elk bezoekje krijg je hetzelfde hartelijke bedankje."
+            "value" : "ghostWriter heeft geen advertenties of abonnementen. Schrijf je graag met ghostWriter? Met een van deze spookbezoekjes kun je vrijwillig bijdragen aan toekomstige updates. Voor elk bezoekje krijg je hetzelfde hartelijke bedankje."
           }
         }
       }
@@ -11985,7 +11997,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ghostWriter Markdown is een toegankelijke editor voor notities, artikelen, lijsten en meer in platte tekst."
+            "value" : "ghostWriter Markdown is een toegankelijke editor voor platte tekst, bijvoorbeeld voor notities, artikelen en lijsten."
           }
         }
       }
@@ -13017,7 +13029,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HTML behoudt de documentstructuur en afbeeldingsbeschrijvingen en sluit ondersteunde bijgevoegde afbeeldingen in. Kies bij HTML-stijl voor Geen om het appstijlblad weg te laten, Standaard voor een eenvoudig thema of ghostWriter voor het appthema. De ghostWriter-stijl volgt de lichte of donkere weergave van de lezer. Standaard en ghostWriter slaan hun stijlen op in het bestand en werken offline. De leesapp bepaalt de tekstgrootte."
+            "value" : "HTML behoudt de documentstructuur, sluit ondersteunde bijgevoegde afbeeldingen in en behoudt hun beschrijvingen. Kies bij HTML-stijl Geen om het stijlblad van de app weg te laten, Standaard voor een eenvoudig thema of ghostWriter voor het thema van de app. De ghostWriter-stijl volgt de lichte of donkere weergave van de lezer. Bij Standaard en ghostWriter staan de stijlen in het geëxporteerde bestand, dus werken ze ook offline. De leesapp bepaalt de tekstgrootte."
           }
         }
       }
@@ -13191,7 +13203,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krijg je een regelnummer om iets na te kijken? Kies Bestandsacties > Ga naar regel. Voer het nummer in en kies Ga om de cursor op die regel te zetten."
+            "value" : "Krijg je een regelnummer om iets na te kijken? Open Bestandsacties en kies Ga naar regel. Voer het nummer in en kies Ga naar regel om de cursor daar te plaatsen."
           }
         }
       }
@@ -13221,7 +13233,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pak een ZIP-bestand uit voordat je het document opent. Houd de uitgepakte bestanden bij elkaar zodat gekoppelde afbeeldingen en bijlagen beschikbaar blijven. De onderwerpen per bestandsstructuur beschrijven Word-stijlen, de opbouw van presentaties, e-boeken en braille-instellingen."
+            "value" : "Pak een ZIP-bestand uit voordat je het document opent. Houd de uitgepakte bestanden bij elkaar zodat gekoppelde afbeeldingen en bijlagen beschikbaar blijven. Raadpleeg de uitleg per bestandsformaat voor Word-stijlen, de opbouw van presentaties, e-boeken en braille-instellingen."
           }
         }
       }
@@ -13245,7 +13257,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weet je nog een zin uit een document? Typ die in het zoekveld van de bibliotheek. Je zoekt zowel in bestandsnamen als in de tekst van je documenten."
+            "value" : "Weet je nog een zin uit een document? Typ die in het zoekveld van de bibliotheek. De zoekfunctie doorzoekt zowel bestandsnamen als de tekst van je documenten."
           }
         }
       }
@@ -13974,7 +13986,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies bij HTML-uitvoer voor Volledig document voor een zelfstandige webpagina of Alleen inhoud om de tekst in een bestaande pagina te plakken. Alleen inhoud laat de documentomhulling en het appstijlblad weg. Je eigen style-blokken en inlinestijlen blijven behouden. De keuze geldt voor Kopieer HTML-broncode en Exporteer en deel…. Webafbeeldingen blijven gekoppeld aan hun oorspronkelijke URL. Links naar koppen werken met en zonder inhoudsopgave."
+            "value" : "Kies bij HTML-uitvoer Volledig document voor een zelfstandige webpagina. Kies Alleen inhoud als je de HTML in een bestaande pagina wilt plakken. Alleen inhoud laat de omringende HTML-structuur en het stijlblad van de app weg. Je eigen style-blokken en inlinestijlen blijven behouden. Je keuze geldt voor Kopieer HTML-broncode en Exporteer en deel… Links naar webafbeeldingen blijven naar dezelfde URL verwijzen. Links naar koppen werken met en zonder inhoudsopgave."
           }
         }
       }
@@ -14028,7 +14040,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In de voorvertoning, HTML en EPUB brengt een verwijzing je naar de bijbehorende noot in de genummerde lijst. Verwijs je twee keer naar de eerste noot, dan heten de verwijzingen 1a en 1b. Kies de terugpijl met 1b om bij de tweede verwijzing verder te gaan. De link heet \"Terug naar 1b\". In een pdf staan de noten aan het eind van elk brondocument. Word plaatst bewerkbare voetnoten op de pagina van de eerste verwijzing. In een bundel verwijzen labels naar de noten van het eigen document."
+            "value" : "In de voorvertoning, HTML en EPUB brengt een verwijzing je naar de bijbehorende voetnoot in de genummerde lijst. Verwijs je twee keer naar de eerste voetnoot, dan heten de verwijzingen 1a en 1b. Kies de terugpijl met 1b om bij de tweede verwijzing verder te gaan. De link heet \"Terug naar 1b\". In een pdf staan de voetnoten aan het eind van elk brondocument. Word plaatst bewerkbare voetnoten op de pagina met de eerste verwijzing. In een bundel verwijzen de labels naar de voetnoten in het oorspronkelijke document."
           }
         }
       }
@@ -14052,7 +14064,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies in Instellingen > VoiceOver-instellingen de optie Uitvoerigheid van editor. Beperkt meldt wijzigingen in lijsten, inspringingen en invoegacties. Volledig meldt ook voltooide Markdown-structuren. Kies Uit om deze meldingen tijdens het bewerken uit te schakelen."
+            "value" : "Open Instellingen en kies VoiceOver-instellingen en daarna Meldingen tijdens bewerken. Beperkt meldt wijzigingen in lijsten, inspringing en invoegacties. Volledig meldt ook wanneer Markdown-onderdelen klaar zijn. Kies Uit om deze meldingen tijdens het bewerken uit te schakelen."
           }
         }
       }
@@ -14082,7 +14094,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies in de editor Bestandsacties > Deel en vervolgens een bestandsstructuur. Kies zodra het bestand klaar is een app of Bewaar in Bestanden in het deelmenu. Je kunt ook delen via de bestandsacties in de bibliotheek."
+            "value" : "Open in de editor Bestandsacties, kies Deel en kies een bestandsformaat. Kies zodra het bestand klaar is een app of Bewaar in Bestanden in het deelmenu. Je kunt ook delen via de bestandsacties in de bibliotheek."
           }
         }
       }
@@ -14619,7 +14631,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ga"
+            "value" : "Ga naar regel"
           }
         }
       }
@@ -14841,7 +14853,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grote letters"
+            "value" : "Grootletterdruk"
           }
         }
       }
@@ -16545,7 +16557,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe exports gebruiken %@."
+            "value" : "Bij volgende exports wordt %@ gebruikt."
           }
         }
       }
@@ -17257,7 +17269,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opent een e-mail met app- en systeemgegevens in de app"
+            "value" : "Opent een nieuwe e-mail in de app, met app- en systeemgegevens"
           }
         }
       }
@@ -17427,7 +17439,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De optionele definities title en subtitle gelden alleen voor een Kop 1 aan het begin, direct gevolgd door Kop 2. Lege regels zijn toegestaan. Beide definities zijn vereist. Bij een geldig paar levert Kop 1 de titel, ook als de bestandsnaam anders is. Bij tussenliggende inhoud of een ontbrekende definitie of kop blijft de standaardopmaak gelden. Voor de structuur en kopnavigatie blijven het Kop 1 en Kop 2 in Word."
+            "value" : "De optionele definities title en subtitle gelden alleen als het document begint met een Kop 1, direct gevolgd door een Kop 2. Er mogen lege regels tussen staan. Beide definities zijn vereist. Voldoet het paar aan die voorwaarden, dan wordt de eerste kop de titel, ook als de bestandsnaam anders is. Als er andere inhoud tussen de koppen staat of als een definitie of kop ontbreekt, krijgen beide koppen de standaardopmaak. In de documentstructuur en bij navigatie op koppen blijven het Kop 1 en Kop 2 in Word."
           }
         }
       }
@@ -17457,7 +17469,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De optionele objecten title en subtitle accepteren dezelfde eigenschappen als andere alineastijlen. Definieer beide om het eerste koppenpaar op te maken. Het standaardvoorbeeld en het stijlblad Grote letters laten beide weg."
+            "value" : "De optionele objecten title en subtitle accepteren dezelfde eigenschappen als andere alineastijlen. Definieer beide om het eerste koppenpaar op te maken. Het standaardvoorbeeld en het stijlblad Grootletterdruk laten beide weg."
           }
         }
       }
@@ -17621,7 +17633,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De paginamarges moeten minstens 72 punten breedte en hoogte voor de inhoud overlaten."
+            "value" : "Binnen de paginamarges moet de ruimte voor de inhoud minstens 72 punten breed en 72 punten hoog zijn."
           }
         }
       }
@@ -18479,7 +18491,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PowerPoint neemt bijgevoegde afbeeldingen uit Bestanden of de fotobibliotheek en PNG-, JPEG- of SVG-afbeeldingen via HTTPS op. Alternatieve tekst blijft behouden. SVG-afbeeldingen worden PNG-afbeeldingen met hoge resolutie en behoud van kleur en transparantie. Ontbrekende, ongeldige of te grote afbeeldingen worden bij het exporteren overgeslagen."
+            "value" : "PowerPoint neemt bijgevoegde afbeeldingen uit Bestanden of de fotobibliotheek op, net als PNG-, JPEG- of SVG-afbeeldingen die via een HTTPS-link zijn opgenomen. Alternatieve tekst blijft behouden. SVG-afbeeldingen worden PNG-afbeeldingen met hoge resolutie, met behoud van kleur en transparantie. De app slaat ontbrekende, ongeldige of te grote afbeeldingen over en exporteert de rest van de presentatie wel."
           }
         }
       }
@@ -18533,7 +18545,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PowerPoint behoudt opsommingen en genummerde lijsten, inclusief sublijsten. Taken worden lijstonderdelen die beginnen met Voltooid of Niet voltooid. Links blijven actief, ook in tabelcellen. Citaten worden alinea's met het label Citaat en codeblokken krijgen een vaste tekenbreedte zonder syntaxiskleuren."
+            "value" : "PowerPoint behoudt opsommingen en genummerde lijsten, inclusief sublijsten. Taken worden lijstonderdelen die beginnen met Voltooid of Niet voltooid. Links blijven aanklikbaar, ook in tabelcellen. Citaten worden alinea's met het label Citaat. Codeblokken krijgen een vaste tekenbreedte zonder speciale opmaak voor de syntaxis."
           }
         }
       }
@@ -18563,7 +18575,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PowerPoint-tabellen worden bewerkbare tabellen met een koprij. Kolomuitlijning, ondersteunde tekstopmaak en links blijven behouden. Tabellen gebruiken het gekozen thema en de tekst loopt door binnen de cellen. Tabellen en omringende tekst behouden de Markdown-volgorde. Afbeeldingen in cellen verschijnen apart op de dia. Tabellen in sprekersnotities blijven tekstrijen met labels."
+            "value" : "PowerPoint-tabellen worden bewerkbare tabellen met een koprij. Kolomuitlijning, ondersteunde tekstopmaak en links blijven behouden. Tabellen gebruiken het gekozen thema. Tekst loopt binnen een cel door op een nieuwe regel als dat nodig is. Tabellen en omringende tekst blijven in dezelfde volgorde staan als in Markdown. Afbeeldingen waarnaar cellen verwijzen, komen als losse afbeeldingen op de dia. Tabellen in sprekersnotities blijven tekstrijen met labels."
           }
         }
       }
@@ -18592,7 +18604,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorkeurscode voor braille"
+            "value" : "Voorkeursbraillecode"
           }
         }
       }
@@ -18868,7 +18880,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Druk twee keer op Return om een nieuwe alinea te beginnen. Zo blijft er één lege regel tussen de alinea's. Met één Return blijf je bij voorvertoning of export meestal in dezelfde alinea."
+            "value" : "Druk twee keer op Return om een nieuwe alinea te beginnen. Zo blijft er één lege regel tussen de alinea's. Druk je één keer op Return, dan loopt bij de voorvertoning of export meestal dezelfde alinea door."
           }
         }
       }
@@ -19207,7 +19219,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Citaten en lijnen"
+            "value" : "Citaten en horizontale lijnen"
           }
         }
       }
@@ -19435,7 +19447,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorvertoningsgeluid"
+            "value" : "Geluid bij voorvertoning"
           }
         }
       }
@@ -20059,7 +20071,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaar je wijzigingen in de handleiding of kies Bewaar niet om de wijzigingen te verwerpen en terug te gaan naar de bibliotheek."
+            "value" : "Bewaar je wijzigingen in de handleiding of kies Bewaar niet om ze ongedaan te maken en terug te gaan naar de bibliotheek."
           }
         }
       }
@@ -20653,7 +20665,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies in Instellingen > Exporteer > Thematisch scheidingsteken een gecentreerd symbool voor thematische scheidingen zoals --- op een eigen regel. Kies Geen om het teken weg te laten. Dezelfde keuze geldt voor platte tekst en bundels, tenzij het Word-stijlblad thematicBreak bevat."
+            "value" : "Kies in Instellingen onder Export de optie Scheidingsteken tussen onderdelen. Daarmee kies je een gecentreerd symbool voor scheidingen in Markdown, bijvoorbeeld --- op een aparte regel. Kies Geen om geen symbool te gebruiken. Dezelfde keuze geldt voor platte tekst en bundels, tenzij het gekozen Word-stijlblad een eigen instelling thematicBreak bevat."
           }
         }
       }
@@ -20683,7 +20695,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met Instellingen > Exporteer > Thematisch scheidingsteken vervang je thematische scheidingen in Markdown door de gekozen versiering bij export naar platte tekst en Word. Kies Geen om ze weg te laten. In platte tekst staan de tekens met spaties gecentreerd binnen 72 kolommen. De weergave hangt af van het lettertype en de leesapp."
+            "value" : "Kies in Instellingen onder Export de optie Scheidingsteken tussen onderdelen. Bij export naar platte tekst of Word vervangt het gekozen symbool de scheiding tussen Markdown-onderdelen. Kies Geen om het symbool weg te laten. In platte tekst centreert de app de tekens met spaties binnen 72 kolommen. Hoe ze eruitzien hangt af van het lettertype en de app waarin je leest."
           }
         }
       }
@@ -21053,7 +21065,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enkele markeringen geven cursief, dubbele vet en drievoudige beide. Gebruik u-tags voor onderstreepte tekst, twee tildes voor doorgehaalde tekst en backticks voor inlinecode."
+            "value" : "Eén markering aan elke kant maakt tekst cursief. Twee maken de tekst vet en drie maken de tekst vet én cursief. Gebruik u-tags voor onderstrepen, twee tildes aan elke kant voor doorhalen en backticks voor inlinecode."
           }
         }
       }
@@ -21643,7 +21655,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zet de linktekst of afbeeldingsbeschrijving tussen vierkante haken en het adres tussen ronde haakjes. Een afbeelding met een beschrijving is een gewone afbeelding. Lege haken geven een decoratieve afbeelding aan. Kies bij Invoegacties voor Afbeelding uit Bestanden of Afbeelding uit fotobibliotheek om een gewone afbeelding toe te voegen. Geef een SVG-, PNG- of JPG-bestand exact de titel tactile om het als voelbare afbeelding te markeren."
+            "value" : "Zet de linktekst of afbeeldingsbeschrijving tussen vierkante haken en het adres tussen ronde haakjes. Een afbeelding met een beschrijving is een gewone afbeelding. Lege haken geven een decoratieve afbeelding aan. Kies bij Invoegacties voor Afbeelding uit Bestanden of Afbeelding uit fotobibliotheek om een gewone afbeelding toe te voegen. Zet als Markdown-titel exact tactile bij een SVG-, PNG- of JPG-afbeelding om deze als voelbare afbeelding te markeren."
           }
         }
       }
@@ -22003,7 +22015,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veeg op een document naar links voor Deel en Verwijder of naar rechts voor Maak vast of Maak los. Na een mislukte download verschijnt Probeer opnieuw te downloaden."
+            "value" : "Als VoiceOver uitstaat, veeg je op een document naar links voor Deel en Verwijder of naar rechts voor Maak vast of Maak los. Na een mislukte download verschijnt Probeer opnieuw te downloaden."
           }
         }
       }
@@ -22027,7 +22039,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veeg op een map naar links voor Verplaats en Verwijder of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu."
+            "value" : "Als VoiceOver uitstaat, veeg je op een map naar links voor Verplaats en Verwijder of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu."
           }
         }
       }
@@ -22144,7 +22156,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tabel gemaakt, %lld kolommen en %lld rijen."
+            "value" : "Tabel gemaakt. Aantal kolommen: %lld. Aantal rijen: %lld."
           }
         }
       }
@@ -22173,7 +22185,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scheidingsrij"
+            "value" : "Scheidingsrij onder de kolomkoppen"
           }
         }
       }
@@ -22878,7 +22890,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De app onthoudt je braillegraad, de producent en de laatstgebruikte indeling voor Braille Ready Format. Een bundel gebruikt voor alle documenten dezelfde braillecode, ook als de brontalen verschillen. De paginanummering loopt door in het hele BRF-bestand."
+            "value" : "De app onthoudt je braillegraad, de naam van de producent en de laatstgekozen indeling voor Braille Ready Format. Voor een bundel geldt één braillecode, ook als de documenten verschillende brontalen hebben. De paginanummers lopen door in het hele BRF-bestand."
           }
         }
       }
@@ -23024,7 +23036,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De vertaling bevat tekens die ongeldig zijn in zespuntsbraille."
+            "value" : "De braillevertaler heeft tekens opgeleverd die niet geldig zijn in zespuntsbraille."
           }
         }
       }
@@ -23353,7 +23365,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het lettertype \"%@\" is niet beschikbaar op dit apparaat. Kies een andere lettertypefamilie."
+            "value" : "Het lettertype \"%@\" is niet beschikbaar op dit apparaat. Kies een ander lettertype."
           }
         }
       }
@@ -23488,7 +23500,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het object page accepteert width, height, top, right, bottom en left in punten. Eén inch is 72 punten. Breedte en hoogte moeten elk 144 tot 1584 punten zijn. Marges mogen elk 0 tot 720 punten zijn en moeten minstens 72 punten breedte en hoogte voor de inhoud overlaten. Zonder pagina-instellingen gebruikt Word US Letter van 612 bij 792 punten met marges van 72 punten. Alinea- en pagina-afmetingen worden afgerond op een twintigste punt."
+            "value" : "Het object page accepteert width, height, top, right, bottom en left in punten. Eén inch is 72 punten. De breedte en hoogte liggen elk tussen 144 en 1584 punten. Elke marge ligt tussen 0 en 720 punten. Binnen de marges moet de ruimte voor de inhoud minstens 72 punten breed en 72 punten hoog zijn. Zonder pagina-instellingen gebruikt Word US Letter van 612 bij 792 punten met marges van 72 punten. Afmetingen voor alinea's en pagina's worden afgerond op het dichtstbijzijnde twintigste deel van een punt."
           }
         }
       }
@@ -24208,7 +24220,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De voelbare afbeelding %@ is niet gevonden of onleesbaar. Voeg ze opnieuw toe vóór het exporteren."
+            "value" : "De voelbare afbeelding %@ kan niet worden gevonden of gelezen. Voeg de afbeelding opnieuw toe vóór het exporteren."
           }
         }
       }
@@ -24237,7 +24249,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De voelbare afbeelding %@ is geen geldig SVG-, PNG- of JPG-bestand. Voeg ze opnieuw toe vóór het exporteren."
+            "value" : "De voelbare afbeelding %@ is geen geldig SVG-, PNG- of JPG-bestand. Voeg de afbeelding opnieuw toe vóór het exporteren."
           }
         }
       }
@@ -24485,7 +24497,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het Word-document bevat onleesbare gegevens voor %@."
+            "value" : "Het onderdeel ‘%@’ van het Word-document is onleesbaar."
           }
         }
       }
@@ -24666,7 +24678,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thematisch scheidingsteken"
+            "value" : "Scheidingsteken tussen onderdelen"
           }
         }
       }
@@ -24696,7 +24708,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stel behavior in thematicBreak in op separator, omit of pageBreak. Vul voor separator bij text 1 tot 128 tekens op één regel in. Laat text bij de andere opties weg. Zonder thematicBreak geldt het algemene thematische scheidingsteken."
+            "value" : "Stel behavior in thematicBreak in op separator, omit of pageBreak. Vul voor separator bij text 1 tot 128 tekens op één regel in. Laat text bij de andere opties weg. Zonder thematicBreak geldt de algemene instelling Scheidingsteken tussen onderdelen."
           }
         }
       }
@@ -25048,26 +25060,32 @@
         }
       }
     },
-    "To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file." : {
+    "Open the Word export options to create the Word Stylesheets folder. In Files, open ghostWriter Markdown > Word Stylesheets and add your JSON file. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um ein eigenes Stylesheet hinzuzufügen, öffne zuerst die Word-Exportoptionen. Öffne in „Dateien“ den Ordner „Word Stylesheets“ deines aktiven ghostWriter-Speichers und lege deine JSON-Datei dort ab. Gib ihr einen Namen, den du im Wähler wiedererkennst. Du kannst auch eine vorhandene word-theme.json-Datei verwenden."
+            "value" : "Öffne die Word-Exportoptionen, um den Ordner „Word Stylesheets“ anzulegen. Öffne in der App „Dateien“ den Ordner „ghostWriter Markdown“ > „Word Stylesheets“ und füge deine JSON-Datei hinzu. Gib ihr einen Namen, den du in der Auswahl wiedererkennst. Du kannst auch eine vorhandene Datei word-theme.json verwenden."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um ein eigenes Stylesheet hinzuzufügen, öffne zuerst die Word-Exportoptionen. Öffne in «Dateien» den Ordner «Word Stylesheets» deines aktiven ghostWriter-Speichers und lege deine JSON-Datei dort ab. Gib ihr einen Namen, den du im Wähler wiedererkennst. Du kannst auch eine vorhandene word-theme.json-Datei verwenden."
+            "value" : "Öffne die Word-Exportoptionen, um den Ordner «Word Stylesheets» anzulegen. Öffne in der App «Dateien» den Ordner «ghostWriter Markdown» > «Word Stylesheets» und füge deine JSON-Datei hinzu. Gib ihr einen Namen, den du in der Auswahl wiedererkennst. Du kannst auch eine vorhandene Datei word-theme.json verwenden."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open eerst de exportopties voor Word om je eigen stijlblad toe te voegen. Open in Bestanden de map Word Stylesheets op je actieve ghostWriter-opslaglocatie en zet daar je JSON-bestand in. Geef het een herkenbare naam voor de kiezer. Je kunt ook een bestaand word-theme.json-bestand gebruiken."
+            "value" : "Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in Bestanden de map ghostWriter Markdown > Word Stylesheets en zet daar je JSON-bestand in. Geef het een herkenbare naam in de kiezer. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre las opciones de exportación a Word para crear la carpeta Word Stylesheets. En Archivos, abre ghostWriter Markdown > Word Stylesheets y añade tu archivo JSON. Dale un nombre que reconozcas en el selector. También puedes usar un archivo word-theme.json existente."
           }
         }
       }
@@ -25472,7 +25490,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schakel Veeg tussen koppen in om in de editor tussen koppen te navigeren. Als de gebaren met drie vingers beschikbaar zijn, veeg je met drie vingers naar rechts voor de volgende kop of naar links voor de vorige. Braille-invoer via het scherm gebruikt eigen gebaren."
+            "value" : "Schakel Veeg tussen koppen in om in de editor tussen koppen te navigeren. Als de gebaren met drie vingers beschikbaar zijn, veeg je met drie vingers naar rechts voor de volgende kop of naar links voor de vorige. Braille-invoer via scherm gebruikt eigen gebaren."
           }
         }
       }
@@ -25496,7 +25514,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schakel Instellingen > Exporteer > Gebruik slimme interpunctie in om rechte aanhalingstekens en apostroffen om te zetten in gekrulde tekens en drie punten in een beletselteken (…). Dit geldt voor afzonderlijke documenten en bundels in alle bestandsstructuren."
+            "value" : "Schakel in Instellingen onder Export de optie Gebruik slimme interpunctie in. De app zet rechte aanhalingstekens en apostroffen om in gekrulde tekens, en drie punten in een beletselteken (…). Dit geldt voor alle exportformaten, zowel bij losse documenten als bij bundels."
           }
         }
       }
@@ -25608,7 +25626,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tellen in document mislukt"
+            "value" : "Woordentelling mislukt voor dit document"
           }
         }
       }
@@ -25660,7 +25678,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet-afgesloten tijdelijke aanduiding in %@."
+            "value" : "Er ontbreekt een afsluitende markering voor een tijdelijke aanduiding in %@."
           }
         }
       }
@@ -25684,7 +25702,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies onder Bewerken de opties Inspringing, Automatische lijsten en Toetscombinaties. Onder Weergave kies je Thema en Lettertype van editor."
+            "value" : "Kies onder Bewerken de opties Inspringing, Automatische lijsten en Toetscombinaties. Onder Weergave kies je Thema en Lettertype van de editor."
           }
         }
       }
@@ -25708,7 +25726,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies onder Exporteer de opties Gebruik slimme interpunctie en Thematisch scheidingsteken. Kies Stel eBraille-standaardwaarden in voor metagegevens die je bij nieuwe exports wilt hergebruiken."
+            "value" : "Onder Export vind je de opties Gebruik slimme interpunctie en Scheidingsteken tussen onderdelen. Kies Stel eBraille-standaardwaarden in om dezelfde metagegevens bij volgende exports te gebruiken."
           }
         }
       }
@@ -25810,7 +25828,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet-overeenkomende accolades van een tijdelijke aanduiding in %@."
+            "value" : "De accolades rond een tijdelijke aanduiding in %@ vormen geen paar."
           }
         }
       }
@@ -26163,7 +26181,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik appinstelling"
+            "value" : "Gebruik de appinstelling"
           }
         }
       }
@@ -26209,7 +26227,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies bij Uitvoerigheid van bestandenlijst of je Aanmaakdatums, Wijzigingsdatums en Bundelstatus wilt opnemen in de bibliotheekregels. Bundelstatus toont een omcirkeld vinkje of minteken en meldt Opgenomen in bundels of Uitgesloten van bundels."
+            "value" : "Kies bij Meldingen in de bestandenlijst of de bibliotheek bij elk onderdeel de aanmaakdatum, wijzigingsdatum of bundelstatus moet vermelden. Bundelstatus toont een omcirkeld vinkje of minteken en meldt Opgenomen in bundels of Uitgesloten van bundels."
           }
         }
       }
@@ -26239,7 +26257,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik Spring in en Spring terug boven het schermtoetsenbord om het inspringniveau van de huidige of geselecteerde regels te wijzigen. Kies tabs, twee spaties of vier spaties bij Instellingen > Bewerken."
+            "value" : "Gebruik Spring in en Spring minder in boven het schermtoetsenbord om te bepalen hoe ver de huidige of geselecteerde regels inspringen. Kies in Instellingen onder Bewerken voor tabs, twee spaties of vier spaties."
           }
         }
       }
@@ -26351,7 +26369,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik hetzelfde label voor de verwijzing en de definitie. Spring voor extra regels van de noot vier spaties of één tab in."
+            "value" : "Gebruik hetzelfde label voor de verwijzing en de definitie. Laat extra regels van de voetnoot vier spaties of één tab inspringen."
           }
         }
       }
@@ -26830,7 +26848,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wachten op upload"
+            "value" : "Wacht op uploaden"
           }
         }
       }
@@ -26919,7 +26937,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij openen van app"
+            "value" : "Bij het openen van de app"
           }
         }
       }
@@ -27003,7 +27021,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schakel bij HTML- of PDF-export Inhoudsopgave in voordat je Exporteer en deel… kiest. Deze optie staat standaard uit en is ook beschikbaar voor bundels. De inhoudsopgave bevat alle niet-lege koppen in de uiteindelijke volgorde, behalve de begintitel. Als er geen vermeldingen overblijven, vervalt de inhoudsopgave. HTML plaatst na de titel een ingeklapte inhoudsopgave. Activeer de samenvatting om de geneste koplinks te tonen of te verbergen. PDF voegt links met de uiteindelijke paginanummers toe en begint de overige inhoud op een nieuwe pagina. Een volgende Kop 2 is in beide bestandsstructuren een gewone vermelding."
+            "value" : "Schakel bij HTML- of PDF-export Inhoudsopgave in voordat je Exporteer en deel… kiest. Deze optie staat standaard uit en is ook beschikbaar voor bundels. De inhoudsopgave bevat alle niet-lege koppen, ongeacht hun niveau, in de uiteindelijke volgorde. De titel aan het begin telt niet mee. Als er geen vermeldingen overblijven, vervalt de inhoudsopgave. In HTML staat na de titel een ingeklapte inhoudsopgave. Activeer de koptekst van de inhoudsopgave om de links naar de koppen te tonen of te verbergen. Een pdf bevat links met de uiteindelijke paginanummers. De rest van het document begint na de inhoudsopgave op een nieuwe pagina. Een daaropvolgende Kop 2 verschijnt in beide formaten als gewone vermelding."
           }
         }
       }
@@ -27062,7 +27080,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je met VoiceOver op macOS in een pdf van één pagina een voetnootlink of teruglink activeert, kan de leescursor op de oorspronkelijke link blijven staan of in de buurt van het doel terechtkomen. Navigatie naar de precieze noot of verwijzing is niet betrouwbaar."
+            "value" : "Gebruik je VoiceOver op macOS en open je een voetnootlink of de link terug in een pdf van één pagina? Dan kan de leescursor op de oorspronkelijke link blijven staan of in de buurt van het doel terechtkomen. Je komt dus niet altijd precies bij de voetnoot of de bijbehorende verwijzing uit."
           }
         }
       }
@@ -27086,7 +27104,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies je na het bewerken Terug, kies dan Bewaar om je wijzigingen te behouden, Bewaar niet om ze te verwerpen of Annuleer om verder te lezen en te bewerken. Je kunt tussendoor ook Bestandsacties > Bewaar nu kiezen."
+            "value" : "Kies na het bewerken Terug. Kies Bewaar om je wijzigingen te behouden, Bewaar niet om de wijzigingen weg te gooien, of Annuleer om verder te lezen en te bewerken. Je kunt tussendoor ook Bestandsacties openen en Bewaar nu kiezen."
           }
         }
       }
@@ -27163,7 +27181,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met widowControl vraagt Word om minstens twee regels van een alinea bovenaan en onderaan een pagina bij elkaar te houden. Met keepLinesTogether houdt Word een alinea zo mogelijk op één pagina. keepWithNext houdt een alinea bij de volgende alinea. Stel deze opties in bij body of een specifieke alineastijl. Word bepaalt de paginering aan de hand van de beschikbare lettertypen en pagina-instellingen bij het openen."
+            "value" : "Met widowControl zorgt Word ervoor dat bovenaan of onderaan een pagina minstens twee regels van een alinea bij elkaar blijven. Met keepLinesTogether blijft de volledige alinea zo mogelijk op één pagina. Met keepWithNext blijft een alinea bij de volgende alinea. Stel deze opties in bij body of bij een bepaalde alineastijl. Word bepaalt de paginering aan de hand van de beschikbare lettertypen en pagina-instellingen bij het openen van het document."
           }
         }
       }
@@ -27903,61 +27921,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je wijzigingen staan nog open. Kies opnieuw Bewaar of kies Terug en daarna Bewaar niet."
-          }
-        }
-      }
-    },
-    "Your documents are ordinary Markdown files in the ghostWriter folder, which you can also open in Files. Settings > Files > Document Storage chooses on-device or iCloud storage. Follow the prompts when changing locations." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Dokumente sind gewöhnliche Markdown-Dateien im ghostWriter-Ordner, den du auch in „Dateien“ öffnen kannst. Unter „Einstellungen“ > „Dateien“ > „Dokumentspeicher“ wählst du zwischen diesem Gerät und iCloud. Folge beim Wechseln des Speicherorts den angezeigten Schritten."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Dokumente sind gewöhnliche Markdown-Dateien im ghostWriter-Ordner, den du auch in «Dateien» öffnen kannst. Unter «Einstellungen» > «Dateien» > «Dokumentspeicher» wählst du zwischen diesem Gerät und iCloud. Folge beim Wechseln des Speicherorts den angezeigten Schritten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus documentos son archivos Markdown normales en la carpeta ghostWriter, que también puedes abrir en Archivos. Ajustes > Archivos > Almacenamiento de documentos permite elegir entre el dispositivo e iCloud. Sigue las indicaciones al cambiar de ubicación."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je documenten staan als gewone Markdown-bestanden in de map ghostWriter, die je ook in Bestanden kunt openen. Kies in Instellingen > Bestanden > Documentopslag voor opslag op het apparaat of in iCloud. Volg bij het wisselen van locatie de aanwijzingen."
-          }
-        }
-      }
-    },
-    "Your documents are stored in the ghostWriter folder, which you can open in the Files app." : {
-      "comment" : "SettingsView.swift:257",
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Deine Dokumente liegen im ghostWriter-Ordner, den du in der App \"Dateien\" öffnen kannst."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Deine Dokumente liegen im ghostWriter-Ordner, den du in der App \"Dateien\" öffnen kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus documentos se almacenan en la carpeta ghostWriter, que puedes abrir en la app Archivos."
+            "value" : "Je wijzigingen zijn nog niet bewaard. Kies opnieuw Bewaar, of kies Terug en daarna Bewaar niet."
           }
         }
       }
@@ -28129,7 +28093,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies Unified English Braille, Amerikaans Engels braille (EBAE) of Spaans braille in graad 1 of 2, of Duits braille in graad 0 (Basisschrift), 1 (Vollschrift) of 2 (Kurzschrift). Duits graad 0 is ongekort, graad 1 gedeeltelijk verkort en graad 2 verkort. Voor Duitse documenten wordt graad 1 voorgesteld. Voor Nederlandse documenten wordt ongekort Nederlands zespuntsbraille voorgesteld. Codeblokken behouden hun regeleinden en spaties en gebruiken ongekort braille."
+            "value" : "Kies voor Unified English Braille, Amerikaans Engels braille (EBAE) of Spaans braille graad 1 of graad 2. Kies voor Duits braille graad 0 (Basisschrift), graad 1 (Vollschrift) of graad 2 (Kurzschrift). In het Duits is graad 0 ongekort, graad 1 gedeeltelijk verkort en graad 2 verkort. Voor Duitse documenten stelt de app eerst graad 1 voor. Voor Nederlandse documenten stelt de app ongekort Nederlands zespuntsbraille voor. Codeblokken behouden hun regeleinden en spaties en gebruiken ongekort braille."
           }
         }
       }
@@ -28213,7 +28177,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nederlands braille, 6-punts (ongekort)"
+            "value" : "Ongekort Nederlands zespuntsbraille"
           }
         }
       }
@@ -28279,7 +28243,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spring terug"
+            "value" : "Spring minder in"
           }
         }
       }
@@ -28609,7 +28573,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ongeldige bestandsstructuur voor export."
+            "value" : "Ongeldig exportformaat."
           }
         }
       }
@@ -28653,7 +28617,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ uit %@ opnemen mislukt. %@"
+            "value" : "Kan %@ uit %@ niet opnemen. %@"
           }
         }
       }
@@ -28925,7 +28889,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nederlands brailledocument met semantische koppen, lijsten, links en tabellen, gemaakt vanuit Markdown."
+            "value" : "Nederlands brailledocument met semantische opmaak voor koppen, lijsten, links en tabellen, gemaakt op basis van Markdown."
           }
         }
       },

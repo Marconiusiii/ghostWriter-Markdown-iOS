@@ -8,7 +8,7 @@ Dit document is van jou. Lees het, bewerk het of maak een kopie om mee te experi
 
 ## Een nieuwe alinea beginnen
 
-Druk twee keer op Return om een nieuwe alinea te beginnen. Zo blijft er één lege regel tussen de alinea's. Met één Return blijf je bij voorvertoning of export meestal in dezelfde alinea.
+Druk twee keer op Return om een nieuwe alinea te beginnen. Zo blijft er één lege regel tussen de alinea's. Druk je één keer op Return, dan loopt bij de voorvertoning of export meestal dezelfde alinea door.
 
 ```markdown
 Dit is de eerste alinea.
@@ -22,7 +22,7 @@ De lege regel scheidt de twee alinea's. Eén lege regel is genoeg.
 
 Een Markdown-document bestaat uit gewone tekst. Tekens zoals hekjes, sterretjes en haakjes vertellen een app hoe de tekst moet worden weergegeven.
 
-Een hekje gevolgd door een spatie maakt bijvoorbeeld een kop. Een streepje gevolgd door een spatie maakt een lijstonderdeel.
+Zet bijvoorbeeld een hekje en een spatie aan het begin van een regel voor een kop. Zet daar een streepje en een spatie voor een lijstonderdeel.
 
 Je hoeft niet alles uit je hoofd te leren. Met Voeg in voeg je veelgebruikte Markdown-elementen toe. In Bestandsacties vind je het Markdown-naslagwerk met een kort overzicht van de syntaxis.
 
@@ -40,7 +40,7 @@ Gebruik twee hekjes voor een onderdeel:
 
 Voeg voor subonderdelen meer hekjes toe. Markdown ondersteunt zes kopniveaus.
 
-Kies de kopniveaus op basis van de indeling van je tekst en houd ze in de juiste volgorde.
+Kies kopniveaus vanwege de structuur, niet vanwege de grootte van de tekst. Sla geen niveau over als je onder een kop een subkop maakt.
 
 ## Lijsten maken
 
@@ -70,7 +70,7 @@ Zet aan beide kanten van de tekst één sterretje voor nadruk:
 
 *Deze tekst staat cursief in de voorvertoning.*
 
-Gebruik twee sterretjes voor extra nadruk:
+Zet aan elke kant twee sterretjes voor extra nadruk:
 
 **Deze tekst staat vet in de voorvertoning.**
 
@@ -90,9 +90,9 @@ Voor een afbeelding gebruik je dezelfde opbouw met een uitroepteken ervoor:
 
 `![Een duidelijke beschrijving van de afbeelding](https://example.com/image.jpg)`
 
-De beschrijving tussen de vierkante haken is de alternatieve tekst. Beschrijf wat belangrijk is in de afbeelding zodat ook iemand die haar niet ziet dezelfde informatie krijgt.
+De beschrijving tussen de vierkante haken is de alternatieve tekst. Beschrijf wat belangrijk is in de afbeelding, zodat ook iemand die de afbeelding niet ziet dezelfde informatie krijgt.
 
-Geef een bijgevoegd SVG-, PNG- of JPG-bestand exact de titel tactile om het als voelbare afbeelding te markeren: `![Voelbare kaart](map.svg "tactile")`
+Zet als Markdown-titel exact tactile bij een bijgevoegde SVG-, PNG- of JPG-afbeelding om deze als voelbare afbeelding te markeren: `![Voelbare kaart](map.svg "tactile")`
 
 Het adres kan verwijzen naar een bijgevoegd bestand of een afbeelding op internet. Voor de voorvertoning van een externe afbeelding kan de app verbinding maken met de server waarop de afbeelding staat.
 
@@ -142,10 +142,10 @@ Met Voeg in kun je deze structuur laten maken. Kies het aantal kolommen en rijen
 
 ## De editor gebruiken
 
-In de editor blijven de Markdown-tekens zichtbaar zodat je zelf de brontekst kunt bewerken.
+In de editor blijven de Markdown-tekens zichtbaar, zodat je zelf bepaalt wat er in de brontekst staat.
 
-- Met Voeg in voeg je koppen, links, lijsten, tabellen, citaten, code en andere onderdelen toe.
-- Overzicht toont je koppen. Kies er een om er direct naartoe te gaan.
+- Kies Voeg in voor koppen, links, lijsten, tabellen, citaten, code en andere onderdelen.
+- Overzicht toont je koppen. Kies een kop om er direct naartoe te gaan.
 - Toon voorvertoning opent de opgemaakte versie van je document.
 - In Bestandsacties kun je bewaren, delen, hernoemen en navigeren. Je vindt er ook het Markdown-naslagwerk.
 
@@ -155,7 +155,7 @@ ghostWriter bewaart je werk automatisch als je even stopt met typen en als de ap
 
 Documenten worden bewaard op dit apparaat, tenzij je in Instellingen voor iCloud Drive kiest.
 
-Met iCloud Drive blijven je documenten gewone Markdown-bestanden in de map ghostWriter Markdown. Je kunt ze ook openen en bewerken met een andere geschikte app of op een ander apparaat.
+Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Je kunt je Markdown-bestanden ook in andere geschikte apps openen en bewerken.
 
 ## Probeer het zelf
 

@@ -117,7 +117,7 @@ In Render, HTML, and EPUB, follow a reference to its entry in the numbered list 
 
 ghostWriter saves your writing after you pause typing and when the app enters the background. Choose File Actions > Save Now for an immediate save. The Help Manual prompts you to save edits when you leave.
 
-Choose Settings > Files > Document Storage to select on-device or iCloud storage. Open the ghostWriter folder in Files to access your Markdown files. Use Import to copy documents from another Files provider.
+Choose Settings > Files > Document Storage to move your Library between On This Device and iCloud Drive. In Files, open On My iPhone, On My iPad, or iCloud Drive, then open ghostWriter Markdown. Choose Import in the Library to copy files from another location.
 
 ### Finding and organizing documents
 
@@ -275,7 +275,7 @@ Choose Word Stylesheet in the exporter to apply a named JSON stylesheet.
 
 A Word stylesheet lets you reuse formatting across documents. For example, you could give a set of handouts larger type and wider line spacing. When exporting a document or compilation, choose Large Print, Standard Word output, or your own stylesheet in the Word Stylesheet picker. Your choice carries over to the next Word export.
 
-To add your own stylesheet, first open the Word export options. In Files, open the Word Stylesheets folder in your active ghostWriter storage location and place your JSON file there. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.
+Open the Word export options to create the Word Stylesheets folder. In Files, open ghostWriter Markdown > Word Stylesheets and add your JSON file. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.
 
 The exporter checks the files and explains invalid or unavailable choices. Correct the reported problem or choose Standard Word output. A selected file is read again at export time so changes apply to the next export.
 

@@ -247,7 +247,7 @@ final class DocumentStore {
         do {
             try fileAccess.createDirectory(at: directory)
         } catch {
-            lastError = String(localized: "Could not open the ghostWriter folder. \(error.localizedDescription)")
+            lastError = String(localized: "Could not open the ghostWriter Markdown folder. \(error.localizedDescription)")
         }
     }
 
@@ -1960,7 +1960,7 @@ final class DocumentStore {
 
     /// Strips characters that are illegal in a filename and collapses the rest,
     /// so a heading pasted into a filename cannot produce an unwritable path or
-    /// escape the ghostWriter folder. Validation remains the user-facing path;
+    /// escape the library folder. Validation remains the user-facing path;
     /// this is the final safety boundary for names received elsewhere.
     nonisolated static func sanitize(_ name: String) -> String {
         let cleaned = name

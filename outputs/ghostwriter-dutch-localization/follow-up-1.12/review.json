@@ -1,0 +1,139 @@
+{
+  "headers" : [
+    "Context",
+    "Engels",
+    "Nederlands",
+    "Voorstel",
+    "Status",
+    "Opmerkingen"
+  ],
+  "states" : [
+    "Te beoordelen",
+    "Goedgekeurd",
+    "Gewijzigd",
+    "Vraag"
+  ],
+  "records" : [
+    {
+      "id" : "883fed62b0c712197d36",
+      "key" : "Dismiss",
+      "sheet" : "Interface",
+      "context" : "Algemeen",
+      "english" : "Dismiss",
+      "dutch" : "Verberg",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Deze knop verbergt het toetsenbord. In de uitleg over de importmelding staat ‘Sluit’."
+    },
+    {
+      "id" : "c08bf0484399bdcead5d",
+      "key" : "Could not update the local library.",
+      "sheet" : "Interface",
+      "context" : "Bibliotheek",
+      "english" : "Could not update the local library.",
+      "dutch" : "De lokale bibliotheek kon niet worden bijgewerkt.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Dit bericht verschijnt als het bijwerken van de bibliotheek op het apparaat mislukt."
+    },
+    {
+      "id" : "95f317715828a2114a73",
+      "key" : "Updating the local library…",
+      "sheet" : "Interface",
+      "context" : "Bibliotheek",
+      "english" : "Updating the local library…",
+      "dutch" : "Lokale bibliotheek bijwerken…",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Dit is de voortgangsmelding bij het openen van de app."
+    },
+    {
+      "id" : "274de67839511b072514",
+      "key" : "Could not open the ghostWriter Markdown folder. %@",
+      "sheet" : "Interface",
+      "context" : "Bibliotheek",
+      "english" : "Could not open the ghostWriter Markdown folder. %@",
+      "dutch" : "De map ghostWriter Markdown openen is mislukt. %@",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "%@ is een foutmelding van iOS. De map heet ghostWriter Markdown."
+    },
+    {
+      "id" : "bae8705a08aa0bd5f741",
+      "key" : "Choose a JSON file in Word Stylesheets.",
+      "sheet" : "Interface",
+      "context" : "Word",
+      "english" : "Choose a JSON file in Word Stylesheets.",
+      "dutch" : "Kies een JSON-bestand in de map Word Stylesheets.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "In Bestanden heet de map ook in het Nederlands Word Stylesheets."
+    },
+    {
+      "id" : "2491fadfca517ec55ec1",
+      "key" : "The Word document contains unreadable %@.",
+      "sheet" : "Interface",
+      "context" : "Word",
+      "english" : "The Word document contains unreadable %@.",
+      "dutch" : "Het onderdeel ‘%@’ van het Word-document is onleesbaar.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Voorbeeld met ‘styles’ als invulling voor %@. Het onderdeel ‘styles’ van het Word-document is onleesbaar. Andere waarden zijn ‘document content’, ‘numbering’, ‘relationships’ en ‘notes’."
+    },
+    {
+      "id" : "1f3b5f357264a6b1cb26",
+      "key" : "Choose Settings > Files > Document Storage to move your Library between On This Device and iCloud Drive. In Files, open On My iPhone, On My iPad, or iCloud Drive, then open ghostWriter Markdown. Choose Import in the Library to copy files from another location.",
+      "sheet" : "Help",
+      "context" : "Bewaren en opslag",
+      "english" : "Choose Settings > Files > Document Storage to move your Library between On This Device and iCloud Drive. In Files, open On My iPhone, On My iPad, or iCloud Drive, then open ghostWriter Markdown. Choose Import in the Library to copy files from another location.",
+      "dutch" : "Ga naar Instellingen > Bestanden > Documentopslag om je bibliotheek te verplaatsen van je apparaat naar iCloud Drive of andersom. Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "De map heet op beide locaties ghostWriter Markdown."
+    },
+    {
+      "id" : "c79267a3a5f2b481e0b0",
+      "key" : "Open the Word export options to create the Word Stylesheets folder. In Files, open ghostWriter Markdown > Word Stylesheets and add your JSON file. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.",
+      "sheet" : "Help",
+      "context" : "Word-stijlblad",
+      "english" : "Open the Word export options to create the Word Stylesheets folder. In Files, open ghostWriter Markdown > Word Stylesheets and add your JSON file. Give it a name you’ll recognize in the picker. You can also use an existing word-theme.json file.",
+      "dutch" : "Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in Bestanden de map ghostWriter Markdown > Word Stylesheets en zet daar je JSON-bestand in. Geef het een herkenbare naam in de kiezer. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Word Stylesheets staat in de map ghostWriter Markdown."
+    },
+    {
+      "id" : "eca314cc6e5176c1321d",
+      "key" : "Swipe left on a document for Share and Delete or right for Pin or Unpin. Retry Download appears after a failed download.",
+      "sheet" : "Help",
+      "context" : "Aanraakgebaren",
+      "english" : "Swipe left on a document for Share and Delete or right for Pin or Unpin. Retry Download appears after a failed download.",
+      "dutch" : "Als VoiceOver uitstaat, veeg je op een document naar links voor Deel en Verwijder of naar rechts voor Maak vast of Maak los. Na een mislukte download verschijnt Probeer opnieuw te downloaden.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Deze veeggebaren zijn beschikbaar als VoiceOver uitstaat."
+    },
+    {
+      "id" : "4426871304e5b55d4209",
+      "key" : "Swipe left on a folder for Move and Delete or right for Rename. Touch and hold an item for its full actions menu.",
+      "sheet" : "Help",
+      "context" : "Aanraakgebaren",
+      "english" : "Swipe left on a folder for Move and Delete or right for Rename. Touch and hold an item for its full actions menu.",
+      "dutch" : "Als VoiceOver uitstaat, veeg je op een map naar links voor Verplaats en Verwijder of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu.",
+      "kind" : "catalog",
+      "status" : "Te beoordelen",
+      "notes" : "Voor mappen geldt dezelfde voorwaarde als voor documenten."
+    },
+    {
+      "id" : "5154529732cb32de8364",
+      "key" : "69",
+      "sheet" : "Welkom",
+      "context" : "Je documenten en iCloud",
+      "english" : "In Files, open the ghostWriter Markdown folder under On My iPhone, On My iPad, or iCloud Drive. You can open and edit your Markdown files in other compatible apps.",
+      "dutch" : "Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Je kunt je Markdown-bestanden ook in andere geschikte apps openen en bewerken.",
+      "kind" : "welcome",
+      "status" : "Te beoordelen",
+      "notes" : "Dezelfde mapnaam als in de handleiding."
+    }
+  ]
+}

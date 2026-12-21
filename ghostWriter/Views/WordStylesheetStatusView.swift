@@ -10,7 +10,7 @@ struct WordStylesheetStatusView: View {
     private struct Request: Equatable { let root: URL?; let refresh: Int }
 
     var body: some View {
-        LabeledContent("Location", value: "\(storage.selectedLocation.label) / ghostWriter / Word Stylesheets")
+        LabeledContent("Location", value: "\(storage.selectedLocation.label) / ghostWriter Markdown / \(WordStylesheetLoader.folderName)")
         .task(id: Request(root: storage.activeDirectory, refresh: refresh)) {
             status = .loading
             guard let root = storage.activeDirectory else {

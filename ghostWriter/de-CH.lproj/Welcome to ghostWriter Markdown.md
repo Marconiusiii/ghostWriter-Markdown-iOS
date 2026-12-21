@@ -155,7 +155,7 @@ ghostWriter speichert automatisch nach einer Schreibpause und beim Wechsel in de
 
 Dokumente werden auf diesem Gerät gespeichert, es sei denn, du wählst in den Einstellungen iCloud Drive.
 
-Wenn iCloud Drive aktiviert ist, bleiben die Dateien gewöhnliche Markdown-Dokumente im Ordner «ghostWriter Markdown». Du kannst sie mit einer anderen kompatiblen App oder auf einem anderen Gerät öffnen und bearbeiten.
+Öffne in der App «Dateien» unter «Auf meinem iPhone», «Auf meinem iPad» oder «iCloud Drive» den Ordner «ghostWriter Markdown». Du kannst deine Markdown-Dateien auch in anderen kompatiblen Apps öffnen und bearbeiten.
 
 ## Selbst ausprobieren
 

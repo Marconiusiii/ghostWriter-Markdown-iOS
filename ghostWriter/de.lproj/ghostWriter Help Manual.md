@@ -117,7 +117,7 @@ In der gerenderten Ansicht, in HTML und in EPUB führt ein Verweis zum Eintrag i
 
 ghostWriter speichert deinen Text nach einer Schreibpause und beim Wechsel in den Hintergrund. Mit „Dateiaktionen“ > „Jetzt speichern“ speicherst du sofort. Das Hilfehandbuch fragt beim Verlassen nach, ob du Änderungen speichern möchtest.
 
-Unter „Einstellungen“ > „Dateien“ > „Dokumentspeicher“ wählst du zwischen diesem Gerät und iCloud. Öffne den ghostWriter-Ordner in „Dateien“, um auf deine Markdown-Dateien zuzugreifen. Mit „Importieren“ kopierst du Dokumente von einem anderen Dateien-Anbieter.
+Unter „Einstellungen“ > „Dateien“ > „Dokumentspeicher“ kannst du deine Bibliothek zwischen „Auf diesem Gerät“ und „iCloud Drive“ verschieben. Öffne in der App „Dateien“ unter „Auf meinem iPhone“, „Auf meinem iPad“ oder „iCloud Drive“ den Ordner „ghostWriter Markdown“. Mit „Importieren“ kopierst du Dateien von einem anderen Speicherort in die Bibliothek.
 
 ### Dokumente finden und organisieren
 
@@ -275,7 +275,7 @@ Wähle beim Export „Word-Stylesheet“, um ein benanntes JSON-Stylesheet anzuw
 
 Mit einem Word-Stylesheet verwendest du Formatierungen für mehrere Dokumente wieder. Zum Beispiel kannst du Handzettel mit größerer Schrift und größerem Zeilenabstand gestalten. Wähle beim Export eines Dokuments oder einer Zusammenstellung im Word-Stylesheet-Wähler „Großdruck“, „Standardausgabe für Word“ oder dein eigenes Stylesheet. Die Auswahl gilt auch für den nächsten Word-Export.
 
-Um ein eigenes Stylesheet hinzuzufügen, öffne zuerst die Word-Exportoptionen. Öffne in „Dateien“ den Ordner „Word Stylesheets“ deines aktiven ghostWriter-Speichers und lege deine JSON-Datei dort ab. Gib ihr einen Namen, den du im Wähler wiedererkennst. Du kannst auch eine vorhandene word-theme.json-Datei verwenden.
+Öffne die Word-Exportoptionen, um den Ordner „Word Stylesheets“ anzulegen. Öffne in der App „Dateien“ den Ordner „ghostWriter Markdown“ > „Word Stylesheets“ und füge deine JSON-Datei hinzu. Gib ihr einen Namen, den du in der Auswahl wiedererkennst. Du kannst auch eine vorhandene Datei word-theme.json verwenden.
 
 Der Export prüft die Dateien und erklärt ungültige oder nicht verfügbare Optionen. Behebe das gemeldete Problem oder wähle die Standardausgabe für Word. Eine ausgewählte Datei wird beim Export erneut gelesen, damit Änderungen beim nächsten Export wirksam werden.
 

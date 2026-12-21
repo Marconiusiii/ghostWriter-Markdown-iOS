@@ -292,7 +292,7 @@ struct HelpCategory: Identifiable {
                     title: "Saving and storage",
                     paragraphs: [
                         "ghostWriter saves your writing after you pause typing and when the app enters the background. Choose File Actions > Save Now for an immediate save. The Help Manual prompts you to save edits when you leave.",
-                        "Choose Settings > Files > Document Storage to select on-device or iCloud storage. Open the ghostWriter folder in Files to access your Markdown files. Use Import to copy documents from another Files provider."
+                        "Choose Settings > Files > Document Storage to move your Library between On This Device and iCloud Drive. In Files, open On My iPhone, On My iPad, or iCloud Drive, then open ghostWriter Markdown. Choose Import in the Library to copy files from another location."
                     ]
                 ),
                 HelpTopic(
