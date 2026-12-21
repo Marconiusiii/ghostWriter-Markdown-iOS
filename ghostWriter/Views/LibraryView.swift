@@ -1374,7 +1374,7 @@ private struct LibraryDirectoryView: View {
                 await store.refreshAsynchronously()
 				let id = Document.identity(for: url)
 				guard let document = store.documents.first(where: { $0.id == id }) ?? Document(fileURL: url) else {
-                    throw WordThemeError.invalid("The ghostWriter Help Manual could not be opened.")
+                    throw WordThemeError.invalid(String(localized: "The ghostWriter Help Manual could not be opened."))
                 }
                 searchText = ""
                 searchFocused = false

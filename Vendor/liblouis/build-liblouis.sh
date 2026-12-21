@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Rebuilds liblouis.xcframework and refreshes the bundled English, Spanish, and German
+# Rebuilds liblouis.xcframework and refreshes the bundled English, Spanish, German, and Dutch
 # braille tables.
 #
 # Only the LGPL library (liblouis/) and its gnulib support are built. The
@@ -67,7 +67,7 @@ xcodebuild -create-xcframework \
 
 # Tables must come from the same release as the library: the table language
 # changes between versions, and older tables fail to compile.
-echo "Copying English, Spanish, and German braille tables..."
+echo "Copying English, Spanish, German, and Dutch braille tables..."
 mkdir -p "$HERE/tables"
 python3 "$HERE/copy-tables.py" "$SRC/tables" "$HERE/tables"
 

@@ -16,6 +16,11 @@ struct AcknowledgementsView: View {
                 }
                 .ghostRows()
 
+                Section("Dutch translation") {
+                    Text("Thank you to Jaap Wortel for helping with the Dutch translation.")
+                }
+                .ghostRows()
+
                 Section("ZIPFoundation") {
                     Link(
                         "Project website",

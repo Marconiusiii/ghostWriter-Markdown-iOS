@@ -100,7 +100,7 @@ nonisolated enum CompilationDocument {
                 }
                 let safeRoot = root.standardizedFileURL.resolvingSymlinksInPath().path + "/"
                 guard url.path.hasPrefix(safeRoot) else {
-                    throw WordThemeError.invalid("The linked file \(value) in \(source.title) is outside its source folder.")
+                    throw WordThemeError.invalid(String(localized: "The linked file \(value) in \(source.title) is outside its source folder."))
                 }
                 if let existing = assets[url.path] {
                     if !isImage, !output.compilationLinkedAssets.contains(existing) { output.compilationLinkedAssets.append(existing) }
@@ -113,7 +113,7 @@ nonisolated enum CompilationDocument {
                 let target = assetDirectory.appendingPathComponent(relative)
                 try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 do { try FileManager.default.copyItem(at: url, to: target) }
-                catch { throw WordThemeError.invalid("Could not include \(value) from \(source.title). \(error.localizedDescription)") }
+                catch { throw WordThemeError.invalid(String(localized: "Could not include \(value) from \(source.title). \(error.localizedDescription)")) }
                 assets[url.path] = relative
                 if !isImage { output.compilationLinkedAssets.append(relative) }
                 return relative

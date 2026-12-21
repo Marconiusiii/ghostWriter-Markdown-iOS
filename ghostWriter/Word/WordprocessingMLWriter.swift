@@ -23,6 +23,7 @@ nonisolated enum WordprocessingMLWriter {
 
     private struct WritingContext {
         var sourceDirectory: URL?
+        var documentLanguage: String
         var language: String?
         var theme: WordExportTheme?
         var openingRunStyle: WordThemeStyle?
@@ -54,7 +55,7 @@ nonisolated enum WordprocessingMLWriter {
 
         mutating func noteLink(anchor: String, name: String, runs: String) -> String {
             let id = hyperlinkID(for: "#" + anchor)
-            return "<w:hyperlink r:id=\"\(id)\" w:tooltip=\"\(name)\">\(runs)</w:hyperlink>"
+            return "<w:hyperlink r:id=\"\(id)\" w:tooltip=\"\(WordprocessingMLWriter.xmlAttribute(name))\">\(runs)</w:hyperlink>"
         }
 
         mutating func addImage(_ image: WordImage) -> ImagePart? {
@@ -89,7 +90,7 @@ nonisolated enum WordprocessingMLWriter {
         let numberingIDs = Dictionary(
             uniqueKeysWithValues: numberingKeys.enumerated().map { ($0.element, $0.offset + 1) }
         )
-        var context = WritingContext(sourceDirectory: sourceDirectory, theme: theme)
+        var context = WritingContext(sourceDirectory: sourceDirectory, documentLanguage: documentLanguage, theme: theme)
         func countReferences(_ blocks: [WordBlock]) {
             for block in blocks {
                 switch block {
@@ -141,9 +142,11 @@ nonisolated enum WordprocessingMLWriter {
                 let tag = paragraphs.hasPrefix("<w:p><w:pPr>") ? "</w:pPr>" : "<w:p>"
                 if let end = paragraphs.range(of: tag)?.upperBound { paragraphs.insert(contentsOf: marker, at: end) }
             } else { paragraphs = "<w:p>" + marker + "</w:p>" + paragraphs }
+            let returnPrefix = DocumentLanguage.baseLanguage(of: documentLanguage) == "nl"
+                ? DutchExportText.value("Return to ") : "Return to "
             let returns = (context.noteReferences[label] ?? []).enumerated().map { index, name in
                 let run = "<w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:t xml:space=\"preserve\"> ↩\(name)</w:t></w:r>"
-                return context.noteLink(anchor: "GWNoteRef\(number)_\(index + 1)", name: "Return to \(name)", runs: run)
+                return context.noteLink(anchor: "GWNoteRef\(number)_\(index + 1)", name: returnPrefix + name, runs: run)
             }.joined()
             if paragraphs.hasSuffix("</w:p>") {
                 paragraphs.insert(contentsOf: returns, at: paragraphs.index(paragraphs.endIndex, offsetBy: -6))
@@ -331,7 +334,9 @@ nonisolated enum WordprocessingMLWriter {
             let suffix = first ? String(name.dropFirst(String(number).count)) : name
             let reference = first ? "<w:r>\(style)<w:footnoteReference w:id=\"\(number)\"/></w:r>" : ""
             let text = suffix.isEmpty ? "" : "<w:r>\(style)<w:t>\(suffix)</w:t></w:r>"
-            let link = context.noteLink(anchor: "GWNoteBody\(number)", name: "Footnote \(name)", runs: reference + text)
+            let prefix = DocumentLanguage.baseLanguage(of: context.language ?? context.documentLanguage) == "nl"
+                ? DutchExportText.value("Footnote ") : "Footnote "
+            let link = context.noteLink(anchor: "GWNoteBody\(number)", name: prefix + name, runs: reference + text)
             return context.bookmarked(link, name: "GWNoteRef\(number)_\(index)")
 
         }

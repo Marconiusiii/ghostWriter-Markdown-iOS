@@ -118,7 +118,7 @@ struct ICloudMigrationView: View {
                 if case .unavailable(let message) = storage.iCloudAvailability {
                     errorMessage = message
                 } else {
-                    errorMessage = "The selected storage location is unavailable."
+                    errorMessage = String(localized: "The selected storage location is unavailable.")
                 }
                 return
             }

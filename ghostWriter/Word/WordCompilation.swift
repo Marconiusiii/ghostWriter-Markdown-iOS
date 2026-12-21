@@ -104,7 +104,7 @@ nonisolated enum WordCompilation {
     }
 
     static func write(title: String, sources: [WordCompilationSource], options: WordExportOptions) throws -> Data {
-        guard !sources.isEmpty else { throw WordThemeError.invalid("Select at least one document.") }
+        guard !sources.isEmpty else { throw WordThemeError.invalid(String(localized: "Select at least one document.")) }
         return try WordprocessingMLWriter.write(
             title: title, document: document(sources: sources, options: options),
             documentLanguage: sources[0].language, theme: options.theme

@@ -387,6 +387,6 @@ For embossed pages, Include braille page numbers places each number at the botto
 
 Braille Ready Format writes a link label followed by its address in parentheses. A link whose label is already the address appears once. Internal document links include the link text without the fragment address. eBraille and EPUB retain active links.
 
-Choose Unified English Braille, US English braille (EBAE), or Spanish braille in grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Code blocks keep their line breaks and spacing and use uncontracted braille.
+Choose Unified English Braille, US English braille (EBAE), or Spanish braille in grade 1 or grade 2, or German grade 0 (Basisschrift), grade 1 (Vollschrift), or grade 2 (Kurzschrift). German grade 0 is uncontracted, grade 1 is partially contracted, and grade 2 is contracted. German documents initially suggest grade 1. Dutch documents suggest uncontracted six-dot Dutch braille. Code blocks keep their line breaks and spacing and use uncontracted braille.
 
 The app remembers your braille grade, producer name, and last Braille Ready Format layout. A compilation uses one selected braille code for the entire output, including documents whose source languages differ. Page numbering continues across the combined BRF output.

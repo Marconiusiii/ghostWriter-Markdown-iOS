@@ -6,7 +6,7 @@ import sys
 
 source, destination = (Path(arg).resolve() for arg in sys.argv[1:])
 roots = ['en-ueb-g1.ctb', 'en-ueb-g2.ctb', 'en-us-g1.ctb', 'en-us-g2.ctb', 'es-g1.ctb', 'es-g2.ctb',
-         'de-g0.utb', 'de-g1.ctb', 'de-g2.ctb', 'text_nabcc.dis']
+         'de-g0.utb', 'de-g1.ctb', 'de-g2.ctb', 'nl-NL-g0.utb', 'text_nabcc.dis']
 visited = set()
 
 def copy(name):

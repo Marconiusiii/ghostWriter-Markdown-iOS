@@ -532,7 +532,7 @@ struct SettingsView: View {
         }
     }
 
-    private func externalLink(title: String, url: String) -> some View {
+    private func externalLink(title: LocalizedStringKey, url: String) -> some View {
         Link(title, destination: URL(string: url)!)
             .tint(Color.ghostLink)
             .accessibilityAddTraits(.isLink)
@@ -592,7 +592,7 @@ private struct StatusBarSettingsView: View {
     }
 
     private var sampleStatus: String {
-        let text = "# Sample heading\nA short status bar example."
+        let text = String(localized: "# Sample heading\nA short status bar example.")
         let status = DocumentStatus.calculate(
             text: text,
             selection: TextSelection(location: 2, length: 6)

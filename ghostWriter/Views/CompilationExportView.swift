@@ -166,14 +166,14 @@ struct CompilationExportView: View {
                     if !current.availability.isAvailable {
                         exportStatus = "Downloading \(document.displayName)…"
                         guard await store.requestDownload(for: current) else {
-                            throw WordThemeError.invalid("Could not download \(current.displayName). Try again when it is available in the Library.")
+                            throw WordThemeError.invalid(String(localized: "Could not download \(current.displayName). Try again when it is available in the Library."))
                         }
                     }
                     let available = store.documents.first { $0.url == document.url } ?? current
                     exportStatus = "Reading \(document.displayName)…"
                     let markdown: String
                     do { markdown = try await store.textAsynchronously(for: available, reportFailure: false) }
-                    catch { throw WordThemeError.invalid("Could not read \(document.displayName). \(error.localizedDescription)") }
+                    catch { throw WordThemeError.invalid(String(localized: "Could not read \(document.displayName). \(error.localizedDescription)")) }
                     sources.append(WordCompilationSource(title: document.displayName, markdown: markdown, sourceDirectory: document.url.deletingLastPathComponent(), language: DocumentLanguage.resolvedTag(metadata.documentLanguage(for: document.url)), sourceURL: document.url))
                     preparedDocumentCount += 1
                 }

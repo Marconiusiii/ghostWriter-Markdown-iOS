@@ -1941,17 +1941,17 @@ final class DocumentStore {
     static func validateDocumentName(_ name: String) -> DocumentNameValidation {
         let base = documentBaseName(from: name)
         guard !base.isEmpty else {
-            return .invalid("Enter a document name.")
+            return .invalid(String(localized: "Enter a document name."))
         }
         guard base.rangeOfCharacter(from: invalidNameCharacters) == nil else {
-            return .invalid("Remove characters that cannot be used in a document name.")
+            return .invalid(String(localized: "Remove characters that cannot be used in a document name."))
         }
         guard !base.hasPrefix("."), !base.hasSuffix(".") else {
-            return .invalid("A document name cannot begin or end with a period.")
+            return .invalid(String(localized: "A document name cannot begin or end with a period."))
         }
         guard base.count <= maximumNameCharacters,
               base.utf8.count <= maximumNameBytes else {
-            return .invalid("The document name is too long.")
+            return .invalid(String(localized: "The document name is too long."))
         }
         return .valid(base)
     }

@@ -51,7 +51,7 @@ struct DocumentCountView: View {
             if !current.availability.isAvailable {
                 status = "Downloading document…"
                 guard await store.requestDownload(for: current) else {
-                    throw WordThemeError.invalid("This document could not be downloaded. Try again when it is available.")
+                    throw WordThemeError.invalid(String(localized: "This document could not be downloaded. Try again when it is available."))
                 }
                 current = store.documents.first { $0.url == document.url } ?? current
             }

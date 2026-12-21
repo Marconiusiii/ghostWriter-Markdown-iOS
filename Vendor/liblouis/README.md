@@ -2,7 +2,7 @@
 
 Braille translation for ghostWriter's eBraille and BRF exports. The app ships
 grade 1 and grade 2 Unified English Braille, US English (EBAE), and Spanish braille tables, plus
-German Basisschrift (grade 0), Vollschrift (grade 1), and Kurzschrift (grade 2).
+German Basisschrift (grade 0), Vollschrift (grade 1), and Kurzschrift (grade 2), and Dutch six-dot uncontracted braille (nl-NL-g0.utb).
 
 ## Version
 
@@ -14,7 +14,7 @@ The rebuild script verifies the release tarball against its pinned SHA-256 befor
 ## What is here
 
 - `liblouis.xcframework` — static library, arm64 device and arm64 simulator
-- `tables/` — the English, Spanish, and German tables and their shared dependencies
+- `tables/` — the English, Spanish, German, and Dutch tables and their shared dependencies
 - `LICENSE-LGPL-2.1.txt` — the licence the library and tables are under
 - `build-liblouis.sh` — regenerates everything above
 

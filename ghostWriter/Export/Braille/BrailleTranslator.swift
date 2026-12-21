@@ -29,6 +29,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     case germanGrade0 = "de-g0.utb"
     case germanGrade1 = "de-g1.ctb"
     case germanGrade2 = "de-g2.ctb"
+    case dutchUncontracted = "nl-NL-g0.utb"
 
     var id: String { rawValue }
 
@@ -57,6 +58,8 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
         case .germanGrade0: return "German grade0"
         case .germanGrade1: return "German grade1"
         case .germanGrade2: return "German grade2"
+        // The Dutch liblouis table calls uncontracted g0. eBraille calls it grade1.
+        case .dutchUncontracted: return "Dutch grade1"
         }
     }
 
@@ -67,6 +70,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     /// not in.
     var languageTag: String {
         switch self {
+        case .dutchUncontracted: return "nl"
         case .grade1, .grade2, .usGrade1, .usGrade2: return "en"
         case .spanishGrade1, .spanishGrade2: return "es"
         case .germanGrade0, .germanGrade1, .germanGrade2: return "de"
@@ -76,6 +80,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     /// Wording for the export sheet's grade picker.
     var displayName: String {
         switch self {
+        case .dutchUncontracted: return String(localized: "Dutch braille, 6-dot (uncontracted)")
         case .grade1: return String(localized: "Unified English Braille, grade 1 (uncontracted)")
         case .grade2: return String(localized: "Unified English Braille, grade 2 (contracted)")
         case .usGrade1: return String(localized: "US English braille, grade 1 (uncontracted)")
@@ -91,6 +96,7 @@ nonisolated enum BrailleGrade: String, CaseIterable, Identifiable, Sendable {
     static func suggested(for documentLanguage: String, englishDefault: BrailleGrade) -> BrailleGrade {
         switch DocumentLanguage.baseLanguage(of: documentLanguage) {
         case "es": return .spanishGrade1
+        case "nl": return .dutchUncontracted
         case "de": return .germanGrade1
         default: return englishDefault.languageTag == "en" ? englishDefault : .grade2
         }

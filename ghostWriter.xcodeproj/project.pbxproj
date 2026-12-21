@@ -237,6 +237,7 @@
 				"de-CH",
 				en,
 				es,
+				nl,
 				Base,
 			);
 			mainGroup = 82AAC96E30181C6100A4551F;
@@ -483,7 +484,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH";
+				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH nl";
 			};
 			name = Debug;
 		};
@@ -527,7 +528,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH";
+				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH nl";
 			};
 			name = Release;
 		};

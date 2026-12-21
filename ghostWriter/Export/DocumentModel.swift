@@ -18,6 +18,15 @@
 
 import Foundation
 
+/// Dutch export labels follow the document or braille language, even in an English interface.
+nonisolated enum DutchExportText {
+    private static let bundle = Bundle.main.url(forResource: "nl", withExtension: "lproj").flatMap(Bundle.init(url:))
+
+    static func value(_ key: String) -> String {
+        bundle?.localizedString(forKey: key, value: nil, table: nil) ?? key
+    }
+}
+
 /// A parsed markdown document: a flat sequence of top-level blocks, each of
 /// which may nest further.
 nonisolated struct ExportDocument: Equatable, Sendable {
@@ -122,6 +131,9 @@ nonisolated struct ExportListItem: Equatable, Sendable {
         }
 
         func spokenPrefix(for language: String) -> String {
+            if DocumentLanguage.baseLanguage(of: language) == "nl" {
+                return DutchExportText.value(self == .completed ? "Completed:" : "Not completed:")
+            }
             if DocumentLanguage.baseLanguage(of: language) == "de" {
                 return self == .completed ? "Erledigt:" : "Nicht erledigt:"
             }

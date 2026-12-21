@@ -284,11 +284,11 @@ nonisolated enum WordprocessingMLReader {
                     ?? anchor.map { "#\($0)" }
                 if let destination, destination.hasPrefix("#"), let tooltip = node.attribute("tooltip") {
                     let anchor = destination.dropFirst()
-                    if let match = anchor.wholeMatch(of: /GWNoteBody([0-9]+)/), tooltip.hasPrefix("Footnote ") {
+                    if let match = anchor.wholeMatch(of: /GWNoteBody([0-9]+)/), tooltip.hasPrefix("Footnote ") || tooltip.hasPrefix(DutchExportText.value("Footnote ")) {
                         result.append(WordRun(text: "[^\(match.1)]"))
                         continue
                     }
-                    if anchor.wholeMatch(of: /GWNoteRef[0-9]+_[0-9]+/) != nil, tooltip.hasPrefix("Return to ") {
+                    if anchor.wholeMatch(of: /GWNoteRef[0-9]+_[0-9]+/) != nil, tooltip.hasPrefix("Return to ") || tooltip.hasPrefix(DutchExportText.value("Return to ")) {
                         continue
                     }
                 }

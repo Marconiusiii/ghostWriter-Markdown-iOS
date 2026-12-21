@@ -2,7 +2,7 @@ import Foundation
 
 nonisolated enum CompilationFileWriter {
     static func write(title: String, sources: [WordCompilationSource], settings: CompilationExportSettings, packagesLinkedAssets: Bool = true) async throws -> URL {
-        guard !sources.isEmpty else { throw WordThemeError.invalid("Select at least one document.") }
+        guard !sources.isEmpty else { throw WordThemeError.invalid(String(localized: "Select at least one document.")) }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("ghostWriter-Compilation-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         do {
@@ -24,7 +24,7 @@ nonisolated enum CompilationFileWriter {
 				let document = try CompilationDocument.prepare(sources: sources, preservesHeadings: preserve, assetDirectory: root, imageFolder: imageFolder, includesImages: ![.plainText, .brf].contains(settings.format), usesSmartPunctuation: settings.usesSmartPunctuation, preservingHTML: [.html, .epub, .markdown].contains(settings.format))
                 linkedAssets = document.compilationLinkedAssets
                 switch settings.format {
-                case .word: throw WordThemeError.invalid("Invalid export format.")
+                case .word: throw WordThemeError.invalid(String(localized: "Invalid export format."))
                 case .plainText:
                     data = Data(PlainTextWriter.write(title: title, markdown: "", preparedDocument: document, thematicSeparator: settings.thematicSeparator).utf8)
                 case .markdown:

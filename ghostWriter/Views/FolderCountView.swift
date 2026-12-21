@@ -74,7 +74,7 @@ struct FolderCountView: View {
                 if !current.availability.isAvailable {
                     status = "Downloading \(document.displayName)…"
                     guard await store.requestDownload(for: current) else {
-                        throw WordThemeError.invalid("Not available to download.")
+                        throw WordThemeError.invalid(String(localized: "Not available to download."))
                     }
                 }
                 try Task.checkCancellation()

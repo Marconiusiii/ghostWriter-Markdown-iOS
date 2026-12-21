@@ -38,11 +38,11 @@ struct LibraryEditorDestination: View {
             }
             do {
                 guard var document = store.documents.first(where: { $0.url == url }) ?? Document(fileURL: url) else {
-                    throw WordThemeError.invalid("This document is no longer available in the Library.")
+                    throw WordThemeError.invalid(String(localized: "This document is no longer available in the Library."))
                 }
                 if !document.availability.isAvailable {
                     guard await store.requestDownload(for: document) else {
-                        throw WordThemeError.invalid("This document could not be downloaded. Return to the Library and try again.")
+                        throw WordThemeError.invalid(String(localized: "This document could not be downloaded. Return to the Library and try again."))
                     }
                     document = store.documents.first(where: { $0.url == url }) ?? document
                 }

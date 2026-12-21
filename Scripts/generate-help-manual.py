@@ -50,11 +50,11 @@ for path in ['Documentation/Help.md', 'ghostWriter/Resources/ghostWriter Help Ma
     (root / path).write_text(output['manual'])
 (root / 'Documentation/Word export.md').write_text(output['word'])
 
-# Both German variants use the same source and catalog entries as native Help.
+# Localized manuals use the same source and catalog entries as native Help.
 import re
 sync_resources(root)
 catalog = json.loads((root / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
-for language in ('de', 'de-CH'):
+for language in ('de', 'de-CH', 'nl'):
     localized = []
     # Keep fenced examples together even when they contain blank lines.
     blocks = re.findall(r'^```[^\n]*\n.*?^```$|^[^\n].*?(?=\n\n|\Z)', output['manual'].strip(), re.M | re.S)

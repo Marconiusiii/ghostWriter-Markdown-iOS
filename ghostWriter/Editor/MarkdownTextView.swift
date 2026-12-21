@@ -88,7 +88,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         // what you have landed in. This is a label on a native control, not a
         // replacement for its behaviour — the value, traits, and all typing
         // feedback remain the text view's own.
-        textView.accessibilityLabel = "Markdown Editor"
+        textView.accessibilityLabel = String(localized: "Markdown Editor")
 
         session.attach(textView)
         textView.inputAccessoryView = makeAccessoryToolbar(coordinator: context.coordinator)
@@ -135,7 +135,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
             target: coordinator,
             action: #selector(EditorCoordinator.handleOutdent)
         )
-        outdent.accessibilityLabel = "Outdent"
+        outdent.accessibilityLabel = String(localized: "Outdent")
 
         let indent = UIBarButtonItem(
             image: UIImage(systemName: "increase.indent"),
@@ -143,7 +143,7 @@ struct MarkdownTextView: UIViewControllerRepresentable {
             target: coordinator,
             action: #selector(EditorCoordinator.handleIndent)
         )
-        indent.accessibilityLabel = "Indent"
+        indent.accessibilityLabel = String(localized: "Indent")
 
         let flexible = UIBarButtonItem(
             barButtonSystemItem: .flexibleSpace,
@@ -152,12 +152,12 @@ struct MarkdownTextView: UIViewControllerRepresentable {
         )
 
         let dismiss = UIBarButtonItem(
-            title: "Dismiss",
+            title: String(localized: "Dismiss"),
             style: .plain,
             target: coordinator,
             action: #selector(EditorCoordinator.handleDismissKeyboard)
         )
-        dismiss.accessibilityLabel = "Dismiss keyboard"
+        dismiss.accessibilityLabel = String(localized: "Dismiss keyboard")
 
         if #available(iOS 26, *) {
             for item in [outdent, indent, dismiss] {
@@ -544,7 +544,7 @@ final class MarkdownEditorTextView: UITextView {
         if appKeyboardShortcutsEnabled {
             commands.append(
                 UIKeyCommand(
-                    title: "Dismiss Keyboard",
+                    title: String(localized: "Dismiss Keyboard"),
                     action: #selector(dismissKeyboardCommand),
                     input: UIKeyCommand.inputEscape,
                     modifierFlags: []
