@@ -88,7 +88,20 @@ nonisolated enum WordConversionError: LocalizedError, Equatable, Sendable {
         case .unsupportedEncryptedDocument:
             return String(localized: "Password-protected Word documents cannot be imported.")
         case .invalidXML(let part):
-            return String(localized: "The Word document contains unreadable \(part).")
+            switch part {
+            case "document content":
+                return String(localized: "Could not read the text of the Word document.")
+            case "styles":
+                return String(localized: "Could not read the styles in the Word document.")
+            case "numbering":
+                return String(localized: "Could not read the list numbering in the Word document.")
+            case "relationships":
+                return String(localized: "Could not read the references to links and images in the Word document.")
+            case "notes":
+                return String(localized: "Could not read the footnotes or endnotes in the Word document.")
+            default:
+                return WordConversionError.missingDocument.errorDescription
+            }
         case .couldNotCreateDocument:
             return String(localized: "The Word document could not be created.")
         }

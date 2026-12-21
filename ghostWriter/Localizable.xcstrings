@@ -24473,31 +24473,142 @@
         }
       }
     },
-    "The Word document contains unreadable %@." : {
-      "comment" : "WordDocumentModel.swift:92",
+    "Could not read the text of the Word document." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Word-Dokument enthält unlesbare Inhalte: %@."
+            "value" : "Der Text des Word-Dokuments konnte nicht gelesen werden."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Word-Dokument enthält unlesbare Inhalte: %@."
+            "value" : "Der Text des Word-Dokuments konnte nicht gelesen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El documento de Word contiene %@ ilegible."
+            "value" : "No se pudo leer el texto del documento de Word."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het onderdeel ‘%@’ van het Word-document is onleesbaar."
+            "value" : "De tekst van het Word-document kon niet worden gelezen."
+          }
+        }
+      }
+    },
+    "Could not read the styles in the Word document." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Formatvorlagen im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Formatvorlagen im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer los estilos del documento de Word."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De stijlen in het Word-document konden niet worden gelezen."
+          }
+        }
+      }
+    },
+    "Could not read the list numbering in the Word document." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Listennummerierung im Word-Dokument konnte nicht gelesen werden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Listennummerierung im Word-Dokument konnte nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer la numeración de las listas del documento de Word."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lijstnummering in het Word-document kon niet worden gelezen."
+          }
+        }
+      }
+    },
+    "Could not read the references to links and images in the Word document." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verweise auf Links und Bilder im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verweise auf Links und Bilder im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer las referencias a enlaces e imágenes del documento de Word."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verwijzingen naar links en afbeeldingen in het Word-document konden niet worden gelezen."
+          }
+        }
+      }
+    },
+    "Could not read the footnotes or endnotes in the Word document." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fußnoten oder Endnoten im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fussnoten oder Endnoten im Word-Dokument konnten nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer las notas al pie o al final del documento de Word."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voetnoten of eindnoten in het Word-document konden niet worden gelezen."
           }
         }
       }
