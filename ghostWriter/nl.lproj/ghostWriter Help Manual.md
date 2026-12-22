@@ -117,7 +117,7 @@ In de voorvertoning, HTML en EPUB brengt een verwijzing je naar de bijbehorende 
 
 ghostWriter bewaart je werk als je even stopt met typen en als de app naar de achtergrond gaat. Kies Bestandsacties > Bewaar nu om direct te bewaren. Bij het sluiten van de handleiding krijg je de vraag of je je wijzigingen wilt bewaren.
 
-Ga naar Instellingen > Bestanden > Documentopslag om je bibliotheek te verplaatsen van je apparaat naar iCloud Drive of andersom. Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren.
+Open in ghostWriter Markdown Instellingen en kies Bestanden en daarna Documentopslag. Hier kun je je bibliotheek verplaatsen tussen je apparaat en iCloud Drive. Open in de app Bestanden de map ghostWriter Markdown onder "Op mijn iPhone", "Op mijn iPad" of "iCloud Drive". Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren.
 
 ### Documenten zoeken en ordenen
 
@@ -145,9 +145,9 @@ Kies Annuleer om te stoppen met tellen. Onder Deeltotaal staan de bestanden die 
 
 ### Aanraakgebaren
 
-Als VoiceOver uitstaat, veeg je op een document naar links voor Deel en Verwijder of naar rechts voor Maak vast of Maak los. Na een mislukte download verschijnt Probeer opnieuw te downloaden.
+Zonder VoiceOver veeg je op een document naar links voor Deel en Verwijder. Veeg naar rechts voor Maak vast of Maak los. Gebruik met VoiceOver de acties van het document. Na een mislukte download verschijnt Probeer opnieuw te downloaden.
 
-Als VoiceOver uitstaat, veeg je op een map naar links voor Verplaats en Verwijder of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu.
+Zonder VoiceOver veeg je op een map naar links voor Verplaats en Verwijder, of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu. Gebruik met VoiceOver de acties van de map.
 
 ## Toegankelijkheid en instellingen
 
@@ -275,7 +275,7 @@ Kies Word-stijlblad bij het exporteren om een JSON-stijlblad op naam toe te pass
 
 Met een Word-stijlblad kun je dezelfde opmaak voor meerdere documenten gebruiken. Geef bijvoorbeeld al je lesmateriaal een groter lettertype en ruimere regelafstand. Kies bij exporteren naar Word onder Word-stijlblad voor Grootletterdruk, Standaard Word-opmaak of je eigen stijlblad. De app onthoudt je keuze voor de volgende Word-export.
 
-Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in Bestanden de map ghostWriter Markdown > Word Stylesheets en zet daar je JSON-bestand in. Geef het een herkenbare naam in de kiezer. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken.
+Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in de app Bestanden de map ghostWriter Markdown, open daarin Word Stylesheets en zet daar je JSON-bestand. Geef het bestand een naam die je herkent als je het later kiest. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken.
 
 Bij het exporteren controleert de app de bestanden en licht ongeldige of ontbrekende keuzes toe. Verhelp het gemelde probleem of kies Standaard Word-opmaak. De app leest het gekozen bestand bij elke export opnieuw zodat wijzigingen meteen gelden.
 

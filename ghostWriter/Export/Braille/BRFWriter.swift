@@ -201,6 +201,9 @@ nonisolated enum BRFWriter {
                             translator: translator
                         )
                     )
+                } else if grade == .dutchUncontracted {
+                    // Dutch six-dot standard §2.15: dots 36.
+                    markerBraille = "-"
                 } else {
                     // BANA's primary bullet is dots 456, 256, represented as
                     // `_4` in Braille ASCII. A translated print hyphen is not a

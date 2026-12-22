@@ -5276,7 +5276,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ga naar Instellingen > Bestanden > Documentopslag om je bibliotheek te verplaatsen van je apparaat naar iCloud Drive of andersom. Open in Bestanden de map ghostWriter Markdown onder Op mijn iPhone, Op mijn iPad of iCloud Drive. Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren."
+            "value" : "Open in ghostWriter Markdown Instellingen en kies Bestanden en daarna Documentopslag. Hier kun je je bibliotheek verplaatsen tussen je apparaat en iCloud Drive. Open in de app Bestanden de map ghostWriter Markdown onder \"Op mijn iPhone\", \"Op mijn iPad\" of \"iCloud Drive\". Kies Importeer in de bibliotheek om bestanden van een andere locatie te kopiëren."
           }
         },
         "es" : {
@@ -7133,7 +7133,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De map ghostWriter Markdown openen is mislukt. %@"
+            "value" : "De map ghostWriter Markdown kon niet worden geopend. %@"
           }
         }
       }
@@ -22015,7 +22015,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als VoiceOver uitstaat, veeg je op een document naar links voor Deel en Verwijder of naar rechts voor Maak vast of Maak los. Na een mislukte download verschijnt Probeer opnieuw te downloaden."
+            "value" : "Zonder VoiceOver veeg je op een document naar links voor Deel en Verwijder. Veeg naar rechts voor Maak vast of Maak los. Gebruik met VoiceOver de acties van het document. Na een mislukte download verschijnt Probeer opnieuw te downloaden."
           }
         }
       }
@@ -22039,7 +22039,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als VoiceOver uitstaat, veeg je op een map naar links voor Verplaats en Verwijder of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu."
+            "value" : "Zonder VoiceOver veeg je op een map naar links voor Verplaats en Verwijder, of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu. Gebruik met VoiceOver de acties van de map."
           }
         }
       }
@@ -25190,7 +25190,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in Bestanden de map ghostWriter Markdown > Word Stylesheets en zet daar je JSON-bestand in. Geef het een herkenbare naam in de kiezer. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken."
+            "value" : "Open de exportopties voor Word om de map Word Stylesheets aan te maken. Open in de app Bestanden de map ghostWriter Markdown, open daarin Word Stylesheets en zet daar je JSON-bestand. Geef het bestand een naam die je herkent als je het later kiest. Je kunt ook een bestaand bestand met de naam word-theme.json gebruiken."
           }
         },
         "es" : {

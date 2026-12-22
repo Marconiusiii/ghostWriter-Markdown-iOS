@@ -740,6 +740,9 @@ nonisolated enum EBrailleWriter {
                 // since braille numerals need their own indicator.
                 if list.isOrdered {
                     output += escape(translations("\(list.start + offset)."))
+                } else if language == "nl" {
+                    // Dutch six-dot standard §2.15: dots 36.
+                    output += "\u{2824}"
                 } else {
                     // Unicode cells for BANA's primary bullet: dots 456, 256.
                     output += "\u{2838}\u{2832}"
