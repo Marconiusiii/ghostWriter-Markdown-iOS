@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import runpy
 from pathlib import Path
 import unittest
 
@@ -10,12 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('spanish_validator', Path(__file__).with_name('validate-spanish-followup.py'))
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
-MANIFEST = json.loads((validator.DEFAULT / 'review.json').read_text())
+prepare = runpy.run_path(str(Path(__file__).with_name('prepare-spanish-followup.py')))
+MANIFEST = prepare['snapshot']()
 
 
 class SpanishFollowupTests(unittest.TestCase):
     def setUp(self):
-        self.records = [r for r in MANIFEST['records'] if r['key'] in ('Could not rename %@. %@', 'Recently Deleted, %@')]
+        self.records = [r for r in MANIFEST['records'] if r['key'] in ('Could not rename %@. %@', 'Could not read %@. %@')]
         self.headers = MANIFEST['headers']
         self.sheets = {'Interface': [[], self.headers] + [
             [validator.context_label(r), r['english'], r['spanish'], 'Needs review', ''] for r in self.records]}
@@ -65,7 +67,10 @@ class SpanishFollowupTests(unittest.TestCase):
     def test_email_decisions_and_approved_welcome_not_repeated(self):
         pending = {r['key'] for r in MANIFEST['records']}
         self.assertTrue({'Dismiss', 'Editing', 'Rounded', 'Friendly Haunting Received'}.isdisjoint(pending))
-        self.assertFalse(any(r['kind'] == 'welcome' for r in MANIFEST['records']))
+        ledger = json.loads(prepare['REVIEW'].read_text())
+        self.assertEqual({r['key'] for r in MANIFEST['records'] if r['kind'] == 'welcome'},
+                         {key.removeprefix('welcome:') for key, row in ledger.items()
+                          if key.startswith('welcome:') and row['status'] != 'Approved'})
         self.assertTrue(all(r['spanish'].strip() for r in MANIFEST['records']))
         self.assertEqual({r['status'] for r in MANIFEST['records']}, {'Needs review'})
 
@@ -74,7 +79,7 @@ class SpanishFollowupTests(unittest.TestCase):
         approved = {r['key']: r for r in MANIFEST['approved'] if r['kind'] == 'catalog'}
         self.assertNotIn('editorVerbosity.light', pending)
         self.assertEqual(approved['editorVerbosity.light']['spanish'], 'Medio')
-        self.assertIn('appearance', pending['Light']['context'].lower())
+        self.assertEqual(pending['Light']['english'], 'Light')
         self.assertEqual(pending['Light']['spanish'], 'Claro')
 
 

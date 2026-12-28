@@ -2,6 +2,30 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
+nonisolated struct WordNoteLabels: Sendable {
+    let reference: String
+    let back: String
+
+    static let english = WordNoteLabels(reference: "Footnote ", back: "Return to ")
+    static let dutch = WordNoteLabels(reference: DutchExportText.value("Footnote "),
+                                      back: DutchExportText.value("Return to "))
+    static let spanish: WordNoteLabels = {
+        guard let url = Bundle.main.url(forResource: "es", withExtension: "lproj"),
+              let bundle = Bundle(url: url) else { return english }
+        return WordNoteLabels(reference: bundle.localizedString(forKey: "Footnote ", value: nil, table: nil),
+                              back: bundle.localizedString(forKey: "Return to ", value: nil, table: nil))
+    }()
+    static let supported = [english, dutch, spanish]
+
+    static func labels(for language: String) -> WordNoteLabels {
+        switch DocumentLanguage.baseLanguage(of: language) {
+        case "es": spanish
+        case "nl": dutch
+        default: english
+        }
+    }
+}
+
 nonisolated enum WordprocessingMLWriter {
     private struct NumberingKey: Hashable {
         var identifier: String
@@ -34,7 +58,7 @@ nonisolated enum WordprocessingMLWriter {
         var noteNumbers: [String: Int] = [:]
         var noteOrder: [String] = []
         var noteTotals: [String: Int] = [:]
-        var noteReferences: [String: [String]] = [:]
+        var noteReferences: [String: [(name: String, back: String)]] = [:]
         var nextNoteBookmark = 1000000000
 
         mutating func bookmarked(_ xml: String, name: String) -> String {
@@ -142,11 +166,10 @@ nonisolated enum WordprocessingMLWriter {
                 let tag = paragraphs.hasPrefix("<w:p><w:pPr>") ? "</w:pPr>" : "<w:p>"
                 if let end = paragraphs.range(of: tag)?.upperBound { paragraphs.insert(contentsOf: marker, at: end) }
             } else { paragraphs = "<w:p>" + marker + "</w:p>" + paragraphs }
-            let returnPrefix = DocumentLanguage.baseLanguage(of: documentLanguage) == "nl"
-                ? DutchExportText.value("Return to ") : "Return to "
-            let returns = (context.noteReferences[label] ?? []).enumerated().map { index, name in
+            let returns = (context.noteReferences[label] ?? []).enumerated().map { index, reference in
+                let name = reference.name
                 let run = "<w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:t xml:space=\"preserve\"> ↩\(name)</w:t></w:r>"
-                return context.noteLink(anchor: "GWNoteRef\(number)_\(index + 1)", name: returnPrefix + name, runs: run)
+                return context.noteLink(anchor: "GWNoteRef\(number)_\(index + 1)", name: reference.back + name, runs: run)
             }.joined()
             if paragraphs.hasSuffix("</w:p>") {
                 paragraphs.insert(contentsOf: returns, at: paragraphs.index(paragraphs.endIndex, offsetBy: -6))
@@ -330,13 +353,12 @@ nonisolated enum WordprocessingMLWriter {
             let mark = FootnoteMark(kind: .reference, label: label, number: number, occurrence: index,
                                     totalReferences: context.noteTotals[label, default: 1])
             let name = mark.referenceName
-            context.noteReferences[label, default: []].append(name)
+            let labels = WordNoteLabels.labels(for: context.language ?? context.documentLanguage)
+            context.noteReferences[label, default: []].append((name, labels.back))
             let suffix = first ? String(name.dropFirst(String(number).count)) : name
             let reference = first ? "<w:r>\(style)<w:footnoteReference w:id=\"\(number)\"/></w:r>" : ""
             let text = suffix.isEmpty ? "" : "<w:r>\(style)<w:t>\(suffix)</w:t></w:r>"
-            let prefix = DocumentLanguage.baseLanguage(of: context.language ?? context.documentLanguage) == "nl"
-                ? DutchExportText.value("Footnote ") : "Footnote "
-            let link = context.noteLink(anchor: "GWNoteBody\(number)", name: prefix + name, runs: reference + text)
+            let link = context.noteLink(anchor: "GWNoteBody\(number)", name: labels.reference + name, runs: reference + text)
             return context.bookmarked(link, name: "GWNoteRef\(number)_\(index)")
 
         }

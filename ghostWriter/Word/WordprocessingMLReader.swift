@@ -198,9 +198,17 @@ nonisolated enum WordprocessingMLReader {
         inheritedCode: Bool
     ) -> [WordRun] {
         var result: [WordRun] = []
-        for node in nodes {
+        for (index, node) in nodes.enumerated() {
             switch node.name {
             case "r":
+                // Markdown supplies its own space after the definition marker.
+                if index >= 2, nodes[index - 2].name == "bookmarkStart",
+                   nodes[index - 2].attribute("name")?.hasPrefix("GWNoteBody") == true,
+                   nodes[index - 1].child("footnoteRef") != nil,
+                   node.children.count == 1, node.child("t")?.text == " ",
+                   index + 1 < nodes.count, nodes[index + 1].name == "bookmarkEnd" {
+                    continue
+                }
                 let properties = node.child("rPr")
                 let runStyleID = properties?.child("rStyle")?.attribute("val")
                 let runStyle = runStyleID?.lowercased() ?? ""
@@ -284,11 +292,13 @@ nonisolated enum WordprocessingMLReader {
                     ?? anchor.map { "#\($0)" }
                 if let destination, destination.hasPrefix("#"), let tooltip = node.attribute("tooltip") {
                     let anchor = destination.dropFirst()
-                    if let match = anchor.wholeMatch(of: /GWNoteBody([0-9]+)/), tooltip.hasPrefix("Footnote ") || tooltip.hasPrefix(DutchExportText.value("Footnote ")) {
+                    if let match = anchor.wholeMatch(of: /GWNoteBody([0-9]+)/),
+                       WordNoteLabels.supported.contains(where: { tooltip.hasPrefix($0.reference) }) {
                         result.append(WordRun(text: "[^\(match.1)]"))
                         continue
                     }
-                    if anchor.wholeMatch(of: /GWNoteRef[0-9]+_[0-9]+/) != nil, tooltip.hasPrefix("Return to ") || tooltip.hasPrefix(DutchExportText.value("Return to ")) {
+                    if anchor.wholeMatch(of: /GWNoteRef[0-9]+_[0-9]+/) != nil,
+                       WordNoteLabels.supported.contains(where: { tooltip.hasPrefix($0.back) }) {
                         continue
                     }
                 }

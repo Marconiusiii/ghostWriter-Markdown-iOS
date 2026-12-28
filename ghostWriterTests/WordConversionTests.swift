@@ -213,8 +213,11 @@ struct WordConversionTests {
         #expect(runs.last?.image?.alternativeText == "Diagram")
     }
 
-    @Test func repeatedNotesLinkToOneNativeNoteWithDistinctReturnTargets() throws {
-        let data = try MarkdownToWordConverter.convert(title: "Filename", markdown: "# Meeting\n\nEast[^n] and west[^n].\n\n[^n]: Access.")
+    @Test(arguments: [("en", "Footnote", "Return to"), ("nl", "Voetnoot", "Terug naar"),
+                      ("es-ES", "Nota al pie", "Volver a"), ("es-MX", "Nota al pie", "Volver a")])
+    func repeatedNotesLinkToOneNativeNoteWithDistinctReturnTargets(language: String, reference: String, backLabel: String) throws {
+        let data = try MarkdownToWordConverter.convert(title: "Filename", markdown: "# Meeting\n\nEast[^n] and west[^n].\n\n[^n]: Access.",
+                                                      documentLanguage: language)
         let parts = try WordPackage.entries(from: data, paths: [
             "word/document.xml", "word/footnotes.xml", "word/_rels/document.xml.rels", "word/_rels/footnotes.xml.rels"
         ])
@@ -236,11 +239,31 @@ struct WordConversionTests {
         #expect(!body.contains("Filename"))
         #expect(body.components(separatedBy: "<w:footnoteReference ").count == 2)
         for (index, name) in ["1a", "1b"].enumerated() {
-            #expect(forward["Footnote \(name)"] == "#GWNoteBody1")
+            #expect(forward["\(reference) \(name)"] == "#GWNoteBody1")
             #expect(body.contains("w:name=\"GWNoteRef1_\(index + 1)\""))
-            #expect(back["Return to \(name)"] == "#GWNoteRef1_\(index + 1)")
+            #expect(back["\(backLabel) \(name)"] == "#GWNoteRef1_\(index + 1)")
         }
         #expect(notes.contains("w:name=\"GWNoteBody1\""))
+        let imported = try WordToMarkdownConverter.convert(data: data)
+        #expect(imported.contains("East[^1] and west[^1]."))
+        #expect(imported.hasSuffix("[^1]: Access."))
+    }
+
+    @Test func compiledFootnoteLinksUseEachSourceLanguage() throws {
+        let data = try WordCompilation.write(title: "Travel", sources: [
+            .init(title: "Rail", markdown: "Train[^a]\n\n[^a]: Platform four.", sourceDirectory: nil, language: "en"),
+            .init(title: "Tren", markdown: "Madrid[^a]\n\n[^a]: Andén dos.", sourceDirectory: nil, language: "es")
+        ], options: WordExportOptions())
+        let parts = try WordPackage.entries(from: data, paths: ["word/document.xml", "word/footnotes.xml"])
+        func tooltips(_ path: String) throws -> [String] {
+            let root = try WordXMLTreeParser.parse(try #require(parts[path]), partName: path)
+            return root.descendants(named: "hyperlink").compactMap { $0.attribute("tooltip") }
+        }
+        #expect(try tooltips("word/document.xml") == ["Footnote 1", "Nota al pie 2"])
+        #expect(try tooltips("word/footnotes.xml") == ["Return to 1", "Volver a 2"])
+        let imported = try WordToMarkdownConverter.convert(data: data)
+        #expect(imported.contains("Madrid[^2]"))
+        #expect(imported.hasSuffix("[^2]: Andén dos."))
     }
 
     @Test func exportedTitleLanguageAndNumberingAreSemantic() throws {
