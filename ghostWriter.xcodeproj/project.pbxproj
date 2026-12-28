@@ -454,10 +454,6 @@
 				CURRENT_PROJECT_VERSION = 31;
 				DEVELOPMENT_TEAM = 4FL3XZDQ9P;
 				ENABLE_PREVIEWS = YES;
-				EXCLUDED_SOURCE_FILE_NAMES = (
-					"$(inherited)",
-					"*/es.lproj/*",
-				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/ghostWriter-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "ghostWriter Markdown";
@@ -484,7 +480,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH nl";
+				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH es nl";
 			};
 			name = Debug;
 		};
@@ -498,10 +494,6 @@
 				CURRENT_PROJECT_VERSION = 31;
 				DEVELOPMENT_TEAM = 4FL3XZDQ9P;
 				ENABLE_PREVIEWS = YES;
-				EXCLUDED_SOURCE_FILE_NAMES = (
-					"$(inherited)",
-					"*/es.lproj/*",
-				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/ghostWriter-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "ghostWriter Markdown";
@@ -528,7 +520,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH nl";
+				XCSTRINGS_LANGUAGES_TO_COMPILE = "en de de-CH es nl";
 			};
 			name = Release;
 		};

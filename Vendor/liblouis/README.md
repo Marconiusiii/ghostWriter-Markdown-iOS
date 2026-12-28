@@ -6,10 +6,23 @@ German Basisschrift (grade 0), Vollschrift (grade 1), and Kurzschrift (grade 2),
 
 ## Version
 
-liblouis 3.39.0, released 1 September 2026, from the upstream release tarball at
-https://github.com/liblouis/liblouis
+Liblouis [3.40.0](https://github.com/liblouis/liblouis/releases/tag/v3.40.0), released 1 December 2026.
 
 The rebuild script verifies the release tarball against its pinned SHA-256 before extraction.
+
+## Check for updates
+
+Run `python3 Scripts/check-liblouis.py` from the repository root to compare the
+iOS version of Liblouis with the latest stable release on GitHub. The script
+exits with code 0 when the version is current, 1 when an update is available,
+or 2 when the check fails. An available update includes a link to the release.
+
+Review the upstream release and update VERSION and SHA256 together in
+`build-liblouis.sh`. Run `bash Vendor/liblouis/build-liblouis.sh` to rebuild
+both slices, the Swift module header and the bundled tables. To use an already
+downloaded release, set LIBLOUIS_ARCHIVE to its path. The same checksum applies.
+Update the acknowledgements and translations, inspect the table changes and
+test all supported braille codes in both BRF and eBraille before release.
 
 ## What is here
 

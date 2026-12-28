@@ -79,6 +79,12 @@
             "state" : "translated",
             "value" : "  * Item in een sublijst"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "  * Viñeta anidada"
+          }
         }
       }
     },
@@ -102,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "__vet__"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "__negrita__"
           }
         }
       }
@@ -127,6 +139,12 @@
             "state" : "translated",
             "value" : "_cursief_"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "_cursiva_"
+          }
         }
       }
     },
@@ -150,6 +168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "- [ ] Openstaande taak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- [ ] Tarea sin completar"
           }
         }
       }
@@ -175,6 +199,12 @@
             "state" : "translated",
             "value" : "- [x] Voltooide taak"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- [x] Tarea completada"
+          }
         }
       }
     },
@@ -195,6 +225,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "---"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "---"
@@ -223,6 +259,12 @@
             "state" : "translated",
             "value" : "![](decorative-divider.png)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "![](decorative-divider.png)"
+          }
         }
       }
     },
@@ -246,6 +288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "![Alternatieve tekst](https://example.com/image.jpg)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "![Texto alternativo](https://example.com/image.jpg)"
           }
         }
       }
@@ -271,6 +319,12 @@
             "state" : "translated",
             "value" : "![Voelbare kaart](map.svg \"tactile\")"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "![Mapa táctil](map.svg \"tactile\")"
+          }
         }
       }
     },
@@ -294,6 +348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Met \"Vraag om een naam\" voer je telkens een naam in als je in deze map een document aanmaakt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Pedir un nombre\" te permite introducir un nombre cada vez que creas un documento en esta carpeta."
           }
         }
       }
@@ -319,6 +379,12 @@
             "state" : "translated",
             "value" : "Kies Gebruik de appinstelling om je keuze uit Instellingen te volgen, onder Bij het aanmaken van een document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Usar el ajuste de la app\" sigue la opción elegida en \"Al iniciar un documento nuevo\" en Ajustes."
+          }
         }
       }
     },
@@ -343,6 +409,12 @@
             "state" : "translated",
             "value" : "Met \"Gebruik de datum van vandaag\" krijgt elk nieuw document in deze map de huidige datum als naam."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Usar la fecha de hoy\" asigna la fecha actual como nombre de cada documento nuevo de esta carpeta."
+          }
         }
       }
     },
@@ -363,6 +435,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[home]: https://marconius.com"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "[home]: https://marconius.com"
@@ -391,6 +469,12 @@
             "state" : "translated",
             "value" : "[Marconius](https://marconius.com)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Marconius](https://marconius.com)"
+          }
         }
       }
     },
@@ -411,6 +495,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[Marconius][home]"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "[Marconius][home]"
@@ -439,6 +529,12 @@
             "state" : "translated",
             "value" : "* Eerste punt"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Primera viñeta"
+          }
         }
       }
     },
@@ -462,6 +558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "* Tweede punt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Segunda viñeta"
           }
         }
       }
@@ -487,6 +589,12 @@
             "state" : "translated",
             "value" : "***vet en cursief***"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "***negrita y cursiva***"
+          }
         }
       }
     },
@@ -510,6 +618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**vet**"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**negrita**"
           }
         }
       }
@@ -535,6 +649,12 @@
             "state" : "translated",
             "value" : "*cursief*"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "*cursiva*"
+          }
         }
       }
     },
@@ -558,6 +678,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "# Kop 1"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# Encabezado 1"
           }
         }
       }
@@ -583,6 +709,12 @@
             "state" : "translated",
             "value" : "## Kop 2"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "## Encabezado 2"
+          }
         }
       }
     },
@@ -606,6 +738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "### Kop 3"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "### Encabezado 3"
           }
         }
       }
@@ -656,7 +794,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ y todo su contenido se moverá a Eliminados."
+            "value" : "%@ y todo su contenido se moverán a Eliminados."
           }
         },
         "nl" : {
@@ -772,6 +910,12 @@
             "state" : "translated",
             "value" : "%@ is nog niet gedownload. Probeer het opnieuw zodra het bestand beschikbaar is in Bestanden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no se ha descargado. Vuelve a intentarlo cuando esté disponible en Archivos."
+          }
         }
       }
     },
@@ -822,6 +966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ moet een object zijn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ debe ser un objeto."
           }
         }
       }
@@ -933,6 +1083,12 @@
             "state" : "translated",
             "value" : "%@, map, %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, carpeta, %@"
+          }
         }
       }
     },
@@ -1039,7 +1195,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@: Elige un archivo de menos de 134 MB."
           }
         },
@@ -1099,6 +1255,12 @@
             "state" : "translated",
             "value" : "%@.%@ moet tussen %lf en %lf liggen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.%@ debe estar entre %lf y %lf."
+          }
         }
       }
     },
@@ -1120,6 +1282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@.alignment moet left, center of right zijn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.alignment debe ser left, center o right."
           }
         }
       }
@@ -1143,6 +1311,12 @@
             "state" : "translated",
             "value" : "%@.alignment moet left, center, right of justify zijn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.alignment debe ser left, center, right o justify."
+          }
         }
       }
     },
@@ -1164,6 +1338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@.color moet zes hexadecimale cijfers bevatten zonder #."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.color debe contener seis dígitos hexadecimales, sin #."
           }
         }
       }
@@ -1187,6 +1367,12 @@
             "state" : "translated",
             "value" : "%@.font moet een lettertypenaam van 1 tot 128 tekens zonder stuurtekens zijn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.font debe ser un nombre de fuente de 1 a 128 caracteres, sin caracteres de control."
+          }
         }
       }
     },
@@ -1209,6 +1395,12 @@
             "state" : "translated",
             "value" : "%@.template mag maximaal 1024 tekens op één regel bevatten."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.template debe tener como máximo 1024 caracteres en una sola línea."
+          }
         }
       }
     },
@@ -1230,6 +1422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@.text mag maximaal 1024 tekens op één regel bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@.text debe tener como máximo 1024 caracteres en una sola línea."
           }
         }
       }
@@ -1356,7 +1554,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%lld imágenes importadas no están marcadas como decorativas y no tienen texto alternativo. Añade descripciones entre los corchetes vacíos o déjalos vacíos si las imágenes son decorativas."
           }
         },
@@ -1388,6 +1586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld interne diakoppelingen zijn als platte tekst geïmporteerd."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld enlaces internos entre diapositivas se importaron como texto sin formato."
           }
         }
       }
@@ -1441,6 +1645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld PowerPoint-tabellen met samengevoegde cellen zijn geïmporteerd als tekstrijen met labels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tablas de PowerPoint con celdas combinadas se importaron como filas de texto con etiquetas."
           }
         }
       }
@@ -1534,6 +1744,12 @@
             "state" : "translated",
             "value" : "%lld PowerPoint-afbeeldingen konden niet worden opgenomen. Beschikbare beschrijvingen zijn behouden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron incluir %lld imágenes de PowerPoint. Se conservaron las descripciones disponibles."
+          }
         }
       }
     },
@@ -1557,6 +1773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld PowerPoint-objecten konden niet worden omgezet. Beschikbare beschrijvingen zijn behouden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se convirtieron %lld objetos de PowerPoint. Se conservaron las descripciones disponibles."
           }
         }
       }
@@ -1611,6 +1833,12 @@
             "state" : "translated",
             "value" : "```"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "```"
+          }
         }
       }
     },
@@ -1631,6 +1859,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "```swift"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "```swift"
@@ -1659,6 +1893,12 @@
             "state" : "translated",
             "value" : "`inlinecode`"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`código en línea`"
+          }
         }
       }
     },
@@ -1679,7 +1919,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "© %1$@ Marco Salsiccia, Versión %2$@ (%3$@)"
           }
         },
@@ -1712,6 +1952,12 @@
             "state" : "translated",
             "value" : "<style>\nh2 { color: navy; }\n</style>\n\n<h2>Mijn kop</h2>\n<p style=\"font-style: italic;\">Een opgemaakte alinea.</p>"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<style>\nh2 { color: navy; }\n</style>\n\n<h2>Mi encabezado</h2>\n<p style=\"font-style: italic;\">Un párrafo con estilo.</p>"
+          }
         }
       }
     },
@@ -1735,6 +1981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "<u>onderstreept</u>"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<u>subrayado</u>"
           }
         }
       }
@@ -1760,6 +2012,12 @@
             "state" : "translated",
             "value" : "> Dit is een citaat"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "> Esto es una cita"
+          }
         }
       }
     },
@@ -1784,6 +2042,12 @@
             "state" : "translated",
             "value" : ">> Citaat binnen een citaat"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ">> Cita anidada"
+          }
         }
       }
     },
@@ -1804,6 +2068,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "| --- | --- |"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "| --- | --- |"
@@ -1832,6 +2102,12 @@
             "state" : "translated",
             "value" : "| Vet | **tekst** |"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "| Negrita | **texto** |"
+          }
         }
       }
     },
@@ -1855,6 +2131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "| Functie | Syntaxis |"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "| Función | Sintaxis |"
           }
         }
       }
@@ -1880,6 +2162,12 @@
             "state" : "translated",
             "value" : "| Cursief | *tekst* |"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "| Cursiva | *texto* |"
+          }
         }
       }
     },
@@ -1903,6 +2191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~~doorgehaald~~"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~~tachado~~"
           }
         }
       }
@@ -1981,7 +2275,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "1 imagen importada no está marcada como decorativa y no tiene texto alternativo. Añade una descripción entre los corchetes vacíos o déjalos vacíos si la imagen es decorativa."
           }
         },
@@ -2043,6 +2337,12 @@
             "state" : "translated",
             "value" : "1. Eerste onderdeel"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Primer elemento"
+          }
         }
       }
     },
@@ -2095,6 +2395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Tweede onderdeel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Segundo elemento"
           }
         }
       }
@@ -2149,6 +2455,12 @@
             "state" : "translated",
             "value" : "Met een bundel voeg je verschillende documenten samen in één bestand. Zo kun je voor elke vergadering een apart bestand bijhouden en alle notulen van de maand als één pdf delen. Kies Exporteer bundel… in het contextmenu of bij de VoiceOver-acties van de map. In een geopende map vind je de acties bij de kop. Geef het exportbestand een naam en kies een bestandsformaat."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una compilación reúne varios documentos en un solo archivo. Por ejemplo, puedes guardar un archivo por reunión y compartir las notas del mes como un único PDF. Elige Exportar compilación… en el menú contextual de la carpeta o en sus acciones de VoiceOver. Dentro de una carpeta abierta, puedes usar las acciones de su encabezado. Introduce un nombre para el archivo exportado y elige un formato."
+          }
         }
       }
     },
@@ -2172,6 +2484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Begin een opsomming met een streepje of sterretje. Begin een genummerde lijst met een getal en een punt. Druk op Return om verder te gaan met de lijst. Druk op Return bij een leeg onderdeel om de lijst te beëindigen. Spring twee spaties in voor een sublijst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa un guion o un asterisco para las viñetas y un número seguido de un punto para las listas numeradas. Pulsa Retorno para continuar la lista. Pulsa Retorno en un elemento vacío para terminarla. Añade dos espacios de sangría para anidar elementos."
           }
         }
       }
@@ -2226,6 +2544,12 @@
             "state" : "translated",
             "value" : "Met een voetnoot voeg je een bron of opmerking toe zonder de zin te onderbreken. Zet de cursor waar je de verwijzing wilt hebben, kies Voeg in en daarna Voetnoot. Typ de voetnoot en kies Voeg in. Bij de eerste voetnoot verschijnt onderaan het document de kop Voetnoten. Je kunt de kop hernoemen en de definities van de voetnoten eronder bewerken. De cursor blijft direct na de verwijzing staan zodat je verder kunt schrijven."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nota al pie te permite añadir una fuente o un comentario sin dificultar la lectura de la frase. Coloca el cursor donde quieras la referencia, elige Insertar > Nota al pie, escribe la nota y elige Insertar. La primera nota añade un encabezado Notas al pie al final del documento. Puedes cambiar ese encabezado y editar las definiciones que aparecen debajo. El cursor permanece justo después de la referencia para que puedas seguir escribiendo."
+          }
         }
       }
     },
@@ -2249,6 +2573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een zin met een noot.[^source]\n\n[^source]: Publicatiegegevens."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frase con una nota.[^source]\n\n[^source]: Datos de la publicación."
           }
         }
       }
@@ -2303,6 +2633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De titel van een titeldia wordt Kop 1. Andere diatitels worden Kop 2. Dia's zonder titel krijgen hun oorspronkelijke dianummer. Sprekersnotities volgen na drie sterretjes op een aparte regel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título de la presentación se convierte en un encabezado de nivel 1. Los títulos de las demás diapositivas se convierten en encabezados de nivel 2. Las diapositivas sin título utilizan su número original. Las notas del orador aparecen después de tres asteriscos en una línea independiente."
           }
         }
       }
@@ -2387,6 +2723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Met een Word-stijlblad kun je dezelfde opmaak voor meerdere documenten gebruiken. Geef bijvoorbeeld al je lesmateriaal een groter lettertype en ruimere regelafstand. Kies bij exporteren naar Word onder Word-stijlblad voor Grootletterdruk, Standaard Word-opmaak of je eigen stijlblad. De app onthoudt je keuze voor de volgende Word-export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una hoja de estilo de Word te permite reutilizar el formato en distintos documentos. Por ejemplo, puedes dar un tamaño de letra mayor y un interlineado más amplio a unos materiales de lectura. Al exportar un documento o una compilación, elige Letra grande, Formato estándar de Word o tu propia hoja de estilo en el selector Hoja de estilo de Word. Tu elección se mantiene para la siguiente exportación a Word."
           }
         }
       }
@@ -2560,6 +2902,12 @@
             "state" : "translated",
             "value" : "Schrijf CSS in een style-blok of gebruik het attribuut style op een HTML-element:"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para añadir CSS, escribe un bloque style o usa el atributo style en un elemento HTML:"
+          }
         }
       }
     },
@@ -2614,6 +2962,12 @@
             "state" : "translated",
             "value" : "Meer opties"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones adicionales"
+          }
         }
       }
     },
@@ -2635,6 +2989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aanvullende publicatiegegevens"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadatos adicionales de la publicación"
           }
         }
       }
@@ -2717,6 +3077,12 @@
             "state" : "translated",
             "value" : "`![Een verlaten landhuis om middernacht][image-1]`"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`![Una mansión abandonada a medianoche][image-1]`"
+          }
         }
       }
     },
@@ -2736,6 +3102,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`[image-1]: Chapter-1-images/mansion.jpg`"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "`[image-1]: Chapter-1-images/mansion.jpg`"
@@ -2764,6 +3136,12 @@
             "state" : "translated",
             "value" : "Een afbeelding is groter dan ongeveer 10 MB."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una imagen supera el límite de unos 10 MB."
+          }
         }
       }
     },
@@ -2787,6 +3165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een afbeelding bevat meer dan 40 miljoen pixels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una imagen supera el límite de 40 millones de píxeles."
           }
         }
       }
@@ -2812,6 +3196,12 @@
             "state" : "translated",
             "value" : "Een intern documentonderdeel is groter dan ongeveer 8 MB."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte interna del documento supera el límite de unos 8 MB."
+          }
         }
       }
     },
@@ -2835,6 +3225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een intern XML-onderdeel bevat meer dan 64 niveaus van geneste elementen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte XML interna supera el límite de 64 elementos anidados."
           }
         }
       }
@@ -2860,6 +3256,12 @@
             "state" : "translated",
             "value" : "Een intern XML-onderdeel bevat meer dan 150.000 elementen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte XML interna supera el límite de 150.000 elementos."
+          }
         }
       }
     },
@@ -2881,6 +3283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er is een onbekende fout opgetreden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha producido un error desconocido."
           }
         }
       }
@@ -3108,7 +3516,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pedir un nombre"
           }
         },
@@ -3218,6 +3626,12 @@
             "state" : "translated",
             "value" : "Bijgevoegde afbeeldingen worden met hun beschrijving naast het Markdown-bestand bewaard. Na het importeren zie je welke afbeeldingen nog een beschrijving nodig hebben."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes adjuntas se guardan junto al archivo Markdown con sus descripciones. Si una imagen necesita una descripción, el resultado de la importación la identifica para que puedas añadirla."
+          }
         }
       }
     },
@@ -3238,7 +3652,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Las imágenes adjuntas pueden ocupar hasta unos 10 MB y tener hasta 40 megapíxeles cada una. Reduce las imágenes más grandes antes de insertarlas."
           }
         },
@@ -3445,6 +3859,12 @@
             "state" : "translated",
             "value" : "Basisstijl"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo base"
+          }
         }
       }
     },
@@ -3466,6 +3886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basisstijl…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo base…"
           }
         }
       }
@@ -3550,6 +3976,12 @@
             "state" : "translated",
             "value" : "Blokcitaat"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cita en bloque"
+          }
         }
       }
     },
@@ -3603,6 +4035,12 @@
             "state" : "translated",
             "value" : "Blokcitaten beginnen met een groterdanteken. Voor een horizontale lijn typ je drie of meer streepjes op een aparte regel."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las citas en bloque empiezan con un signo mayor que. Una línea horizontal se crea con tres o más guiones en una línea independiente."
+          }
         }
       }
     },
@@ -3626,6 +4064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blokken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloques"
           }
         }
       }
@@ -3710,6 +4154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negrita"
           }
         }
       }
@@ -3850,6 +4300,12 @@
             "state" : "translated",
             "value" : "Brailleopties"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de braille"
+          }
         }
       }
     },
@@ -3900,8 +4356,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Formato Braille Ready crea braille con una distribución fija y un nombre de archivo terminado en .brf. Elige Línea braille o Imprimir en papel. Página común utiliza 40 celdas por 25 líneas. Selecciona Página braille personalizada para elegir otra cantidad de celdas y líneas. Las listas utilizan viñetas braille, las tablas se convierten en filas con etiquetas, las tareas indican Completada o No completada y las imágenes se convierten en descripciones con etiquetas."
+            "state" : "translated",
+            "value" : "Formato Braille Ready crea braille con una distribución fija y un nombre de archivo terminado en .brf. Elige Línea braille o Imprimir en papel. Página estándar utiliza 40 celdas por 25 líneas. Selecciona Página braille personalizada para elegir otra cantidad de celdas y líneas. Las listas utilizan viñetas braille, las tablas se convierten en filas con etiquetas, las tareas indican Completada o No completada y las imágenes se convierten en descripciones con etiquetas."
           }
         },
         "nl" : {
@@ -3966,31 +4422,31 @@
         }
       }
     },
-    "Braille translation for eBraille and Braille Ready Format export. Version 3.39.0, built from the upstream release source for iOS." : {
+    "Braille translation for eBraille and Braille Ready Format export. Version 3.40.0, built from the upstream release source for iOS." : {
       "comment" : "AcknowledgementsView.swift:19",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braille-Übersetzung für den Export als eBraille und Braille Ready Format. Version 3.39.0, für iOS aus dem offiziellen Quellcode erstellt."
+            "value" : "Braille-Übersetzung für den Export als eBraille und Braille Ready Format. Version 3.40.0, für iOS aus dem offiziellen Quellcode erstellt."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braille-Übersetzung für den Export als eBraille und Braille Ready Format. Version 3.39.0, für iOS aus dem offiziellen Quellcode erstellt."
+            "value" : "Braille-Übersetzung für den Export als eBraille und Braille Ready Format. Version 3.40.0, für iOS aus dem offiziellen Quellcode erstellt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traducción braille para exportaciones eBraille y Braille Ready Format. Versión 3.39.0, compilada para iOS a partir del código fuente de la versión original."
+            "value" : "Traducción al braille para exportar a eBraille y al formato Braille Ready. Versión 3.40.0, compilada para iOS a partir del código fuente original."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braillevertaling voor export naar eBraille en Braille Ready Format. Versie 3.39.0, voor iOS gebouwd op basis van de officiële broncode van die uitgave."
+            "value" : "Braillevertaling voor export naar eBraille en Braille Ready Format. Versie 3.40.0, voor iOS gebouwd op basis van de officiële broncode van die uitgave."
           }
         }
       }
@@ -4074,6 +4530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opsomming"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista con viñetas"
           }
         }
       }
@@ -4243,6 +4705,12 @@
             "state" : "translated",
             "value" : "teken"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carácter"
+          }
         }
       }
     },
@@ -4296,6 +4764,12 @@
             "state" : "translated",
             "value" : "tekens"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caracteres"
+          }
         }
       }
     },
@@ -4345,6 +4819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer %@: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba %@: %@"
           }
         }
       }
@@ -4397,6 +4877,12 @@
             "state" : "translated",
             "value" : "Controleer de veldwaarden en de versie van het stijlblad."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba los valores de los campos y la versión de la hoja de estilo."
+          }
         }
       }
     },
@@ -4448,6 +4934,12 @@
             "state" : "translated",
             "value" : "Stijlbladen worden gecontroleerd…"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando hojas de estilo…"
+          }
         }
       }
     },
@@ -4469,6 +4961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Word-stijlblad wordt gecontroleerd…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando la hoja de estilo de Word…"
           }
         }
       }
@@ -4496,7 +4994,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige un archivo JSON de la carpeta Word Stylesheets."
+            "value" : "Elige un archivo JSON en la carpeta Word Stylesheets."
           }
         }
       }
@@ -4639,6 +5137,12 @@
             "state" : "translated",
             "value" : "Kies Annuleer om te stoppen met tellen. Onder Deeltotaal staan de bestanden die de app niet kon lezen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Cancelar para detener el recuento. Total parcial enumera los archivos que la app no ha podido leer."
+          }
         }
       }
     },
@@ -4690,8 +5194,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Elige Copiar código HTML para copiar la salida HTML seleccionada como texto sin formato, incluidas sus etiquetas, con el estilo y las opciones de índice seleccionados. Pégalo en un editor de código o en un campo de código HTML. Elige Exportar y compartir… para guardar o compartir el archivo HTML. La copia incluye las imágenes incrustadas, pero no los archivos adjuntos enlazados por separado; utiliza los archivos exportados cuando necesites esos adjuntos."
+            "state" : "translated",
+            "value" : "Elige Copiar código HTML para copiar la salida HTML seleccionada como texto sin formato, incluidas sus etiquetas, con el estilo y las opciones de la tabla de contenido que hayas elegido. Pégalo en un editor de código o en un campo de código HTML. Elige Exportar y compartir… para guardar o compartir el archivo HTML. La copia incluye las imágenes incrustadas, pero no los archivos adjuntos enlazados por separado; utiliza los archivos exportados cuando necesites esos adjuntos."
           }
         },
         "nl" : {
@@ -4871,6 +5375,12 @@
             "state" : "translated",
             "value" : "Kies Importeer in de bibliotheek en selecteer een .docx-bestand. Koppen, lijsten, tabellen, citaten, code, links en voetnoten worden omgezet naar Markdown. Vet, cursief, doorhalen en onderstrepen blijven behouden. Voor onderstrepen wordt de tag <u> gebruikt."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Importar en la Biblioteca y selecciona un archivo .docx. Los encabezados, las listas, las tablas, las citas, el código, los enlaces y las notas al pie se convierten a Markdown. Se conservan la negrita, la cursiva, el tachado y el subrayado. El subrayado utiliza la etiqueta <u>."
+          }
         }
       }
     },
@@ -4919,6 +5429,12 @@
             "state" : "translated",
             "value" : "Afbeeldingen uit Word en PowerPoint gebruiken Markdown-verwijzingen. De beschrijving en verwijzing staan in de tekst en de bijbehorende bestandslocatie staat onderaan het document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes importadas de Word y PowerPoint usan enlaces de referencia de Markdown. La descripción y la referencia de cada imagen aparecen en el texto. La ubicación del archivo correspondiente se indica al final del documento."
+          }
         }
       }
     },
@@ -4943,6 +5459,12 @@
             "state" : "translated",
             "value" : "Bijgevoegde afbeeldingen worden bewaard in een map naast je Markdown-document. De mapnaam bestaat uit de documentnaam gevolgd door -images. Verplaats of kopieer in Bestanden ook de afbeeldingenmap om de koppelingen te behouden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes se guardan junto al documento Markdown, en una carpeta con el nombre del documento seguido de -images. Si mueves o copias el documento desde la app Archivos, incluye la carpeta de imágenes para conservar los enlaces."
+          }
         }
       }
     },
@@ -4965,7 +5487,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige Insertar y, después, Imagen de Archivos o Imagen de la fototeca para adjuntar una imagen. Introduce un texto alternativo que describa lo que comunica la imagen, o márcala como decorativa si no aporta información."
+            "value" : "Elige Insertar y, después, Imagen desde Archivos o Imagen desde la fototeca para adjuntar una imagen. Introduce un texto alternativo que describa lo que comunica la imagen, o márcala como decorativa si no aporta información."
           }
         },
         "nl" : {
@@ -5117,6 +5639,12 @@
             "state" : "translated",
             "value" : "Kies Nieuwe map om op de huidige locatie een map aan te maken. Je kunt meteen bepalen hoe nieuwe documenten in die map hun naam krijgen. Voer de mapnaam in en kies een optie onder \"Nieuwe documenten\"."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Nueva carpeta para crear una carpeta en la ubicación actual. Al crearla, puedes elegir cómo se nombrarán los documentos que crees en ella. Introduce el nombre de la carpeta y elige una opción en \"Documentos nuevos\"."
+          }
         }
       }
     },
@@ -5140,6 +5668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Nieuw in de bibliotheek om in de huidige map een document aan te maken. Kies de naam van een bestaand document om het weer te openen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Nuevo en la Biblioteca para crear un documento en la carpeta actual. Para volver a algo que hayas escrito, selecciona su nombre en la Biblioteca."
           }
         }
       }
@@ -5253,6 +5787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Toon voorvertoning om het opgemaakte document te lezen. Je kunt door koppen navigeren, een tabel lezen of een voetnoot volgen en terugkeren naar de bijbehorende zin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Renderizar para leer el documento con formato. Puedes navegar por sus encabezados, leer una tabla o seguir una nota al pie y volver a la frase de la que procede."
           }
         }
       }
@@ -5392,6 +5932,12 @@
             "state" : "translated",
             "value" : "Kies welke onderdelen je wilt importeren."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué incluir y excluir de la importación."
+          }
         }
       }
     },
@@ -5415,6 +5961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies bij de instelling \"Bij het openen van de app\" waar je wilt beginnen. Je kunt de bibliotheek openen, een nieuw document aanmaken of verdergaan waar je in je laatste document gebleven was. De instelling \"Bij het aanmaken van een document\" bepaalt hoe nieuwe documenten standaard hun naam krijgen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige dónde empezar en Al abrir la app. Puedes empezar en la Biblioteca, crear un documento nuevo o retomar el último documento donde lo dejaste. Al iniciar un documento nuevo establece la opción predeterminada para nombrarlo."
           }
         }
       }
@@ -5440,6 +5992,12 @@
             "state" : "translated",
             "value" : "Kies Woordentelling bij de bestandsacties om woorden, zinnen en tekens te tellen. Markdown-tekens, spaties en regeleinden tellen mee als tekens. Je kunt elk bestand afzonderlijk tellen, ook als het is uitgesloten van bundels."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Número de palabras en las acciones de un archivo para contar sus palabras, frases y caracteres. Los caracteres incluyen los signos de Markdown, los espacios y los saltos de línea. Puedes contar cualquier archivo individual, incluso uno excluido de las compilaciones."
+          }
         }
       }
     },
@@ -5463,6 +6021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Word-stijlblad bij het exporteren om een JSON-stijlblad op naam toe te passen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Hoja de estilo de Word en el exportador para aplicar una hoja de estilo JSON con nombre."
           }
         }
       }
@@ -5572,7 +6136,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Cerrar vista previa"
           }
         },
@@ -5692,6 +6256,12 @@
             "state" : "translated",
             "value" : "Codeblok"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque de código"
+          }
         }
       }
     },
@@ -5744,6 +6314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Codeblokken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloques de código"
           }
         }
       }
@@ -5856,6 +6432,12 @@
             "state" : "translated",
             "value" : "Kolom %lld"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columna %lld"
+          }
         }
       }
     },
@@ -5906,7 +6488,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Página común, 40 celdas por 25 líneas"
+            "value" : "Página estándar de 40 celdas por 25 líneas"
           }
         },
         "nl" : {
@@ -5935,6 +6517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundel exporteren mislukt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo exportar la compilación"
           }
         }
       }
@@ -6047,6 +6635,12 @@
             "state" : "translated",
             "value" : "In een volledig HTML-document staan je eigen style-blokken in de head, na het gekozen appstijlblad. Kies Geen om alleen je eigen CSS te gebruiken. EPUB behoudt ondersteunde HTML en eigen CSS. De weergave hangt af van de leesapp. In bundels gelden je stijlen voor het hele document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al exportar un documento HTML completo, tus bloques de estilo se colocan en el elemento head, después de la hoja de estilo elegida. Con Ninguno se conserva tu CSS y se omite la hoja de estilo de la app. EPUB también conserva el HTML compatible y tu CSS. El resultado depende de la app de lectura. En una compilación, tus estilos se aplican al documento completo."
+          }
         }
       }
     },
@@ -6068,6 +6662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volledige omzetting naar braille"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcripción completa"
           }
         }
       }
@@ -6091,6 +6691,12 @@
             "state" : "translated",
             "value" : "Voltooid:"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completada:"
+          }
         }
       }
     },
@@ -6112,7 +6718,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Solo contenido"
           }
         },
@@ -6286,7 +6892,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Error al copiar"
           }
         },
@@ -6316,7 +6922,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Copiar código HTML"
           }
         },
@@ -6545,7 +7151,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo copiar el HTML. Vuelve a elegir Copiar código HTML. %@"
           }
         },
@@ -7360,7 +7966,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "No se pudo cambiar el nombre de %@. %@"
           }
         },
@@ -7879,6 +8485,12 @@
             "state" : "translated",
             "value" : "Datums"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechas"
+          }
         }
       }
     },
@@ -7931,6 +8543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Decoratieve afbeeldingen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes decorativas"
           }
         }
       }
@@ -8099,7 +8717,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Eliminar mueve un elemento a Eliminados. Restaurar lo devuelve a su carpeta anterior si esta sigue existiendo o, de lo contrario, a Documentos. Al eliminar y restaurar una carpeta, su contenido permanece junto. La eliminación permanente no se puede deshacer."
           }
         },
@@ -8480,6 +9098,12 @@
             "state" : "translated",
             "value" : "Documentnaam"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del documento"
+          }
         }
       }
     },
@@ -8849,6 +9473,12 @@
             "state" : "translated",
             "value" : "Tik dubbel om uit te sluiten"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces para excluir"
+          }
         }
       }
     },
@@ -8870,6 +9500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik dubbel om op te nemen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos veces para incluir"
           }
         }
       }
@@ -9009,6 +9645,12 @@
             "state" : "translated",
             "value" : "Elk document begint op een nieuwe dia. Met Kop 2 begin je binnen dat document een volgende dia, volgens de standaardregels voor PowerPoint-export."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada documento comienza en una diapositiva nueva. Los encabezados de nivel 2 inician diapositivas adicionales dentro del documento, siguiendo las reglas habituales de exportación a PowerPoint."
+          }
         }
       }
     },
@@ -9030,7 +9672,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Cada documento usa como título su primer encabezado de nivel 1 en el cuerpo principal. El texto introductorio permanece antes de ese encabezado. Si el documento no tiene un encabezado de nivel 1 en el cuerpo principal, se usa el nombre del archivo como título. Las etiquetas de las notas al pie pertenecen al documento en el que las escribiste, por lo que dos archivos pueden usar [^source] para notas distintas."
           }
         },
@@ -9464,6 +10106,12 @@
             "state" : "translated",
             "value" : "Beperkt"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medio"
+          }
         }
       }
     },
@@ -9544,7 +10192,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salida en braille impreso"
+            "value" : "Páginas para impresión braille"
           }
         },
         "nl" : {
@@ -9604,6 +10252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadruk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énfasis"
           }
         }
       }
@@ -9775,6 +10429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schakel Statusbalk in en kies Pas statusbalk aan om te bepalen welke informatie onder de editor staat. Schakel Zinnen in voor het aantal zinnen. Met Geluid bij voorvertoning hoor je een geluid als je een voorvertoning opent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Barra de estado y elige Personalizar barra de estado para seleccionar la información que aparece debajo del editor. Activa Frases para mostrar su recuento. Activa Sonido de renderizado para reproducir un sonido al renderizar."
           }
         }
       }
@@ -10018,7 +10678,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce un año, un año y un mes o una fecha completa."
+            "value" : "Introduce solo el año, el año y el mes o la fecha completa."
           }
         },
         "nl" : {
@@ -10134,7 +10794,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la persona u organización que produce esta edición braille."
+            "value" : "Indica el nombre de la persona u organización que produce esta edición en braille."
           }
         },
         "nl" : {
@@ -10309,6 +10969,12 @@
             "state" : "translated",
             "value" : "Elk stijlblad moet het veld version met het getal 1 bevatten. De optionele velden op het hoogste niveau zijn body, headings, quote, code, list, table, page, title, subtitle, thematicBreak, header, footer, differentFirstPage, paragraphAfterHeading, metadata en tableOfContents. Neem de veldnamen en hoofdletters exact over. Het object headings accepteert de sleutels 1 tot en met 6 tussen aanhalingstekens. Ze bepalen de opmaak van de Word-kopniveaus na eventuele wijzigingen in de bundel."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las hojas de estilo deben contener version con el número 1. Los campos opcionales de nivel superior son body, headings, quote, code, list, table, page, title, subtitle, thematicBreak, header, footer, differentFirstPage, paragraphAfterHeading, metadata y tableOfContents. Usa los nombres exactos de los campos y respeta las mayúsculas y minúsculas. El objeto headings acepta claves del 1 al 6, escritas entre comillas, para dar estilo a los niveles de encabezado resultantes de Word después de los cambios de nivel de las compilaciones."
+          }
         }
       }
     },
@@ -10386,7 +11052,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ampliar"
           }
         },
@@ -10505,6 +11171,12 @@
             "state" : "translated",
             "value" : "Exporteer bundel"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar compilación"
+          }
         }
       }
     },
@@ -10584,6 +11256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bestandsformaat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de exportación"
           }
         }
       }
@@ -10775,6 +11453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bestanden en mappen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos y carpetas"
           }
         }
       }
@@ -10968,6 +11652,12 @@
             "state" : "translated",
             "value" : "Mapnaam"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la carpeta"
+          }
         }
       }
     },
@@ -10989,6 +11679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mapnaam"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la carpeta"
           }
         }
       }
@@ -11158,6 +11854,12 @@
             "state" : "translated",
             "value" : "Voetnoot"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie"
+          }
         }
       }
     },
@@ -11179,6 +11881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voetnoot "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie "
           }
         }
       }
@@ -11202,6 +11910,12 @@
             "state" : "translated",
             "value" : "Voetnoot %lld: "
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie %lld: "
+          }
         }
       }
     },
@@ -11223,6 +11937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voetnoot ingevoegd."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie insertada."
           }
         }
       }
@@ -11246,6 +11966,12 @@
             "state" : "translated",
             "value" : "Voetnoottekst"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto de la nota al pie"
+          }
         }
       }
     },
@@ -11267,6 +11993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voetnoot…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie…"
           }
         }
       }
@@ -11291,6 +12023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voetnoten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas al pie"
           }
         }
       }
@@ -11346,6 +12084,12 @@
             "state" : "translated",
             "value" : "Typ voor een kop een hekje en een spatie vóór de tekst, zoals # Vergadernotities. Gebruik daarbinnen bijvoorbeeld ## Besluiten en ## Volgende stappen. Met elk extra hekje ga je één niveau dieper, tot en met Kop 6."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para crear un encabezado, escribe una almohadilla y un espacio antes del texto, como en # Notas de la reunión. Dentro de esa sección, puedes usar ## Decisiones y ## Próximos pasos. Cada almohadilla adicional aumenta el nivel, hasta Encabezado 6."
+          }
         }
       }
     },
@@ -11367,7 +12111,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Para eBraille, selecciona un código braille e introduce el autor, el productor, la fecha de copyright y si la exportación contiene el documento completo. Introduce la fecha como un año, un año y un mes o una fecha completa, por ejemplo, 2026, 2026-04 o 2026-04-17."
           }
         },
@@ -11514,6 +12258,12 @@
             "state" : "translated",
             "value" : "Wil je tijdelijke aanduidingen in header of footer gebruiken? Geef dan template op in plaats van text en pageNumber. Een sjabloon mag maximaal 1024 tekens op één regel bevatten. De beschikbare aanduidingen zijn {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}} en {{date}}. Hoofdletters en kleine letters maken verschil. Onbekende aanduidingen en ontbrekende dubbele accolades geven een fout. Word neemt de waarde van text letterlijk over en vervangt daarin geen aanduidingen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para usar marcadores de posición, usa el campo template en header o footer en lugar de text y pageNumber. Una plantilla acepta hasta 1024 caracteres en una sola línea, con los marcadores {{title}}, {{subtitle}}, {{author}}, {{heading1}}, {{heading2}}, {{pageNumber}} y {{date}}. Los nombres distinguen mayúsculas y minúsculas. Los marcadores desconocidos y las llaves sin pareja producen errores. El texto existente sigue siendo literal y nunca expande marcadores."
+          }
         }
       }
     },
@@ -11622,7 +12372,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducciones al alemán y al alemán de Suiza"
           }
         },
@@ -11650,7 +12400,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Braille alemán, grado 0 (Basisschrift)"
           }
         },
@@ -11678,7 +12428,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Braille alemán, grado 1 (Vollschrift)"
           }
         },
@@ -11706,7 +12456,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Braille alemán, grado 2 (Kurzschrift)"
           }
         },
@@ -11791,6 +12541,12 @@
             "state" : "translated",
             "value" : "ghostWriter\nMarkdown"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ghostWriter\nMarkdown"
+          }
         }
       }
     },
@@ -11869,7 +12625,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "ghostWriter no tiene anuncios ni suscripciones. Si te ayuda a escribir, puedes apoyar futuras actualizaciones con estas compras opcionales, llamadas «apariciones amistosas». No desbloquean ninguna función. Todas las opciones reciben el mismo agradecimiento."
           }
         },
@@ -12053,6 +12809,12 @@
             "state" : "translated",
             "value" : "ghostWriter bewaart je werk als je even stopt met typen en als de app naar de achtergrond gaat. Kies Bestandsacties > Bewaar nu om direct te bewaren. Bij het sluiten van de handleiding krijg je de vraag of je je wijzigingen wilt bewaren."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ghostWriter guarda lo que escribes después de una pausa y cuando la app pasa a segundo plano. Elige Acciones de archivo > Guardar ahora para guardar de inmediato. El Manual de ayuda te pregunta si quieres guardar los cambios al salir."
+          }
         }
       }
     },
@@ -12195,6 +12957,12 @@
             "state" : "translated",
             "value" : "Kop- en voetteksten"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encabezados y pies de página"
+          }
         }
       }
     },
@@ -12216,6 +12984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kop %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encabezado %lld"
           }
         }
       }
@@ -12444,6 +13218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Koppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encabezados"
           }
         }
       }
@@ -12678,6 +13458,12 @@
             "state" : "translated",
             "value" : "Verborgen dia's"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diapositivas ocultas"
+          }
         }
       }
     },
@@ -12789,6 +13575,12 @@
             "state" : "translated",
             "value" : "Horizontale lijn"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea horizontal"
+          }
         }
       }
     },
@@ -12871,6 +13663,12 @@
             "state" : "translated",
             "value" : "HTML en CSS in je document"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML y CSS en tu documento"
+          }
         }
       }
     },
@@ -12892,7 +13690,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "HTML copiado al portapapeles."
           }
         },
@@ -12923,6 +13721,12 @@
             "state" : "translated",
             "value" : "HTML-export"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportación HTML"
+          }
         }
       }
     },
@@ -12944,7 +13748,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Salida HTML"
           }
         },
@@ -13031,6 +13835,12 @@
             "state" : "translated",
             "value" : "HTML behoudt de documentstructuur, sluit ondersteunde bijgevoegde afbeeldingen in en behoudt hun beschrijvingen. Kies bij HTML-stijl Geen om het stijlblad van de app weg te laten, Standaard voor een eenvoudig thema of ghostWriter voor het thema van de app. De ghostWriter-stijl volgt de lichte of donkere weergave van de lezer. Bij Standaard en ghostWriter staan de stijlen in het geëxporteerde bestand, dus werken ze ook offline. De leesapp bepaalt de tekstgrootte."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato HTML conserva la estructura del documento y las descripciones de las imágenes e incrusta las imágenes adjuntas compatibles. En Estilo HTML, elige Ninguno para omitir la hoja de estilo de la app, Estándar para usar un tema sencillo o ghostWriter para aplicar el tema de la app. El estilo ghostWriter se adapta al modo claro u oscuro de quien lee. Estándar y ghostWriter incluyen los estilos en el archivo exportado y funcionan sin conexión. El tamaño del texto depende de la app con la que se abra el archivo."
+          }
         }
       }
     },
@@ -13081,7 +13891,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estilo HTML"
           }
         },
@@ -13205,6 +14015,12 @@
             "state" : "translated",
             "value" : "Krijg je een regelnummer om iets na te kijken? Open Bestandsacties en kies Ga naar regel. Voer het nummer in en kies Ga naar regel om de cursor daar te plaatsen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si alguien te indica un número de línea para revisar, abre Acciones de archivo > Ir a la línea. Introduce el número y elige Ir para colocar el cursor en esa línea."
+          }
         }
       }
     },
@@ -13258,6 +14074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weet je nog een zin uit een document? Typ die in het zoekveld van de bibliotheek. De zoekfunctie doorzoekt zowel bestandsnamen als de tekst van je documenten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si recuerdas una frase de un documento, introdúcela en la búsqueda de la Biblioteca. La búsqueda comprueba tanto los nombres de archivo como el texto de los documentos."
           }
         }
       }
@@ -13512,6 +14334,12 @@
             "state" : "translated",
             "value" : "Afbeeldingen"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes"
+          }
         }
       }
     },
@@ -13625,6 +14453,12 @@
             "state" : "translated",
             "value" : "Importeer als Markdown"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar como Markdown"
+          }
         }
       }
     },
@@ -13706,6 +14540,12 @@
             "state" : "translated",
             "value" : "Importeer Markdown- of tekstbestanden in UTF-8, Word-documenten als .docx of PowerPoint-presentaties als .pptx."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa archivos Markdown o de texto sin formato guardados como UTF-8, documentos de Word guardados como .docx o presentaciones de PowerPoint guardadas como .pptx."
+          }
         }
       }
     },
@@ -13726,7 +14566,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Los archivos importados de Markdown, texto y Word pueden ocupar hasta unos 134 MB. Para documentos más grandes, divide el contenido en archivos más pequeños antes de importarlos."
           }
         },
@@ -13880,6 +14720,12 @@
             "state" : "translated",
             "value" : "In een bundel kunnen de titel en ondertitel aan het begin alleen uit het eerste brondocument komen. Schakel Behoud kopstructuur per document in. Gebruik hiervoor koppen uit de brontekst."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En las compilaciones, solo el primer documento de origen puede proporcionar el par inicial de título y subtítulo. Debe estar activada la opción Conservar la estructura de encabezados de cada documento. Utiliza los encabezados del texto de origen para ese par."
+          }
         }
       }
     },
@@ -13903,6 +14749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Basisstijl in Bestandsacties. Standaard biedt een neutraal stijlblad, ghostWriter gebruikt het documentthema van de app en Geen begint met de standaardinstellingen van de browser. Je eigen CSS volgt na het gekozen stijlblad volgens de gebruikelijke CSS-voorrangsregels. Bewaar je keuze en kies Toon voorvertoning om het resultaat te bekijken. Je keuze is ook de beginstijl voor HTML-export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Acciones de archivo, elige Estilo base. Estándar aplica una hoja de estilo neutra, ghostWriter usa el tema de la app y Ninguno usa los estilos predeterminados del navegador. Tu CSS se aplica después de la hoja de estilo elegida y sigue las reglas de prioridad de CSS. Guarda tu elección y pulsa Renderizar para ver el resultado. Este será también el estilo inicial al exportar a HTML."
           }
         }
       }
@@ -13988,6 +14840,12 @@
             "state" : "translated",
             "value" : "Kies bij HTML-uitvoer Volledig document voor een zelfstandige webpagina. Kies Alleen inhoud als je de HTML in een bestaande pagina wilt plakken. Alleen inhoud laat de omringende HTML-structuur en het stijlblad van de app weg. Je eigen style-blokken en inlinestijlen blijven behouden. Je keuze geldt voor Kopieer HTML-broncode en Exporteer en deel… Links naar webafbeeldingen blijven naar dezelfde URL verwijzen. Links naar koppen werken met en zonder inhoudsopgave."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Salida HTML, elige Documento completo para crear una página web independiente o Solo contenido para pegarlo en una página existente. Solo contenido omite la estructura externa del documento y la hoja de estilo de la app, pero conserva tus bloques de estilo y los estilos en línea. Esta opción se aplica tanto a Copiar código HTML como a Exportar y compartir… Los enlaces a imágenes de internet conservan sus URL originales. Los enlaces a los encabezados funcionan con o sin tabla de contenido."
+          }
         }
       }
     },
@@ -14042,6 +14900,12 @@
             "state" : "translated",
             "value" : "In de voorvertoning, HTML en EPUB brengt een verwijzing je naar de bijbehorende voetnoot in de genummerde lijst. Verwijs je twee keer naar de eerste voetnoot, dan heten de verwijzingen 1a en 1b. Kies de terugpijl met 1b om bij de tweede verwijzing verder te gaan. De link heet \"Terug naar 1b\". In een pdf staan de voetnoten aan het eind van elk brondocument. Word plaatst bewerkbare voetnoten op de pagina met de eerste verwijzing. In een bundel verwijzen de labels naar de voetnoten in het oorspronkelijke document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Renderizar, HTML y EPUB, sigue una referencia para ir a su entrada en la lista numerada de notas. Si la primera nota se cita dos veces, sus referencias son 1a y 1b. Para volver a la segunda referencia, elige la flecha de retorno etiquetada como 1b. El nombre de su enlace es \"Volver a 1b\". PDF reúne las notas al final de cada documento de origen. Word coloca las notas al pie editables en la página que contiene la primera referencia. Al combinar documentos, las etiquetas de cada documento se refieren a sus propias notas."
+          }
         }
       }
     },
@@ -14065,6 +14929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Instellingen en kies VoiceOver-instellingen en daarna Meldingen tijdens bewerken. Beperkt meldt wijzigingen in lijsten, inspringing en invoegacties. Volledig meldt ook wanneer Markdown-onderdelen klaar zijn. Kies Uit om deze meldingen tijdens het bewerken uit te schakelen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes > Ajustes de VoiceOver, elige Verbosidad del editor. Medio anuncia cambios en las listas, la sangría y las acciones de Insertar. Completa también anuncia las estructuras de Markdown terminadas. Elige Desactivada para silenciar estos anuncios de edición."
           }
         }
       }
@@ -14179,6 +15049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neem op"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir"
           }
         }
       }
@@ -14317,6 +15193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inlinecode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código en línea"
           }
         }
       }
@@ -14545,6 +15427,12 @@
             "state" : "translated",
             "value" : "Cursief"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursiva"
+          }
         }
       }
     },
@@ -14715,6 +15603,12 @@
             "state" : "translated",
             "value" : "Houd het JSON-bestand op maximaal 64 KiB. Neem alleen de instellingen op die je wilt wijzigen. Bij onbekende velden, niet-ondersteunde versies, onjuiste waardetypen of waarden buiten het bereik stopt de Word-export met een foutmelding. Corrigeer de genoemde instelling in word-theme.json en exporteer opnieuw of kies Standaard Word-opmaak. Gebruik dubbele aanhalingstekens rond veldnamen en tekstwaarden. JSON staat geen opmerkingen of afsluitende komma's toe."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo JSON debe ocupar 64 KiB o menos. Incluye solo los ajustes que quieras cambiar. Los campos desconocidos, las versiones no admitidas, los tipos de valor incorrectos y los valores fuera de rango impiden exportar a Word y producen un error. Corrige el ajuste indicado en word-theme.json y vuelve a exportar, o elige Formato estándar de Word. JSON requiere comillas dobles alrededor de los nombres de campo y los valores de texto; no admite comentarios ni comas finales."
+          }
         }
       }
     },
@@ -14855,6 +15749,12 @@
             "state" : "translated",
             "value" : "Grootletterdruk"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra grande"
+          }
         }
       }
     },
@@ -14963,6 +15863,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "let note = \"ghostWriter\""
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "let note = \"ghostWriter\""
@@ -15109,7 +16015,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Medio"
+            "value" : "Claro"
           }
         },
         "nl" : {
@@ -15141,6 +16047,12 @@
             "state" : "translated",
             "value" : "regel"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "línea"
+          }
         }
       }
     },
@@ -15162,6 +16074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regel %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea %lld"
           }
         }
       }
@@ -15303,6 +16221,12 @@
             "state" : "translated",
             "value" : "regels"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "líneas"
+          }
         }
       }
     },
@@ -15383,6 +16307,12 @@
             "state" : "translated",
             "value" : "Linktekst"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto del enlace"
+          }
         }
       }
     },
@@ -15433,7 +16363,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Las imágenes vinculadas en archivos de Word deben estar en la misma carpeta que el archivo de Word o en una de sus subcarpetas. Colócalas allí antes de importar el archivo o incrústalas en el documento de Word."
           }
         },
@@ -15466,6 +16396,12 @@
             "state" : "translated",
             "value" : "Links"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces"
+          }
         }
       }
     },
@@ -15490,6 +16426,12 @@
             "state" : "translated",
             "value" : "Links en afbeeldingen"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces e imágenes"
+          }
         }
       }
     },
@@ -15513,6 +16455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lijsten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas"
           }
         }
       }
@@ -15568,6 +16516,12 @@
             "state" : "translated",
             "value" : "Lijsten behouden hun niveaus. Tabellen met samengevoegde cellen worden rijen met labels. Beschikbare afbeeldingsbeschrijvingen blijven behouden. Controleer de volgorde van objecten op dia's met meerdere kolommen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las listas conservan sus niveles de anidación. Las tablas con celdas combinadas se convierten en filas con etiquetas. Las imágenes conservan las descripciones disponibles. Revisa el orden de los objetos en las diapositivas con varias columnas."
+          }
         }
       }
     },
@@ -15620,6 +16574,12 @@
             "state" : "translated",
             "value" : "Lokale afbeeldingen en gekoppelde bestanden komen samen met het Markdown-document in een ZIP-bestand. Pak dit uit voordat je het Markdown-bestand opent."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes locales y los archivos enlazados se incluyen en un ZIP junto con el documento Markdown. Extrae el ZIP antes de abrir el archivo Markdown."
+          }
         }
       }
     },
@@ -15641,6 +16601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación"
           }
         }
       }
@@ -15810,6 +16776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Met Markdown maak je een document op terwijl je in platte tekst schrijft. Typ een kop of lijst met een paar leestekens en kies Toon voorvertoning om het opgemaakte resultaat te lezen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown te permite dar formato a un documento mientras escribes en texto sin formato. Puedes crear un encabezado o una lista con unos pocos signos de puntuación y después elegir Renderizar para leer el resultado con formato."
           }
         }
       }
@@ -15982,6 +16954,12 @@
             "state" : "translated",
             "value" : "Stem de pagina-afmetingen af op je brailleleesregel of brailleprinter. Stel papier en marges in de printersoftware in."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapta las dimensiones de la página a tu línea braille o a la configuración de impresión braille. Configura el papel y los márgenes en el software de impresión braille."
+          }
         }
       }
     },
@@ -16035,6 +17013,12 @@
             "state" : "translated",
             "value" : "metadata accepteert de optionele tekstvelden title, subtitle en author met elk maximaal 1024 tekens op één regel. De aanduiding voor de titel gebruikt metadata.title of anders de exporttitel. Ondertitel en auteur gebruiken de bijbehorende metagegevens en blijven leeg als die ontbreken. De metagegevens staan los van de alineastijlen title en subtitle en leveren exportgegevens zonder een titelpagina in te voegen of de Markdown te wijzigen. Bij ontbrekende waarden blijft de omringende interpunctie in de sjabloon staan. De datumaanduiding geeft de exportdatum in UTC als YYYY-MM-DD."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "metadata acepta cadenas opcionales title, subtitle y author, cada una de hasta 1024 caracteres en una sola línea. El marcador title utiliza metadata.title o, si se omite, el título de exportación. Subtitle y author utilizan los valores de metadatos correspondientes o texto vacío si se omiten. Los metadatos proporcionan información de exportación sin insertar una portada ni cambiar el Markdown. Son independientes de los estilos de párrafo title y subtitle. Cuando falta un valor, se conserva la puntuación que rodea al marcador en la plantilla. El marcador date es la fecha de exportación en UTC, escrita como YYYY-MM-DD."
+          }
         }
       }
     },
@@ -16056,6 +17040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "metadata.%@ mag maximaal 1024 tekens op één regel bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "metadata.%@ debe tener como máximo 1024 caracteres en una sola línea."
           }
         }
       }
@@ -16479,6 +17469,12 @@
             "state" : "translated",
             "value" : "Instellingen voor nieuwe documenten"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de documentos nuevos"
+          }
         }
       }
     },
@@ -16500,6 +17496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe documenten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos nuevos"
           }
         }
       }
@@ -16728,6 +17730,12 @@
             "state" : "translated",
             "value" : "Geen dia's voldoen aan de gekozen importopties."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna diapositiva coincide con las opciones de importación seleccionadas."
+          }
         }
       }
     },
@@ -16749,6 +17757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen statusgegevens geselecteerd"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha seleccionado información de estado"
           }
         }
       }
@@ -16772,6 +17786,12 @@
             "state" : "translated",
             "value" : "Geen"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
         }
       }
     },
@@ -16794,6 +17814,12 @@
             "state" : "translated",
             "value" : "Niets geselecteerd"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin seleccionar"
+          }
         }
       }
     },
@@ -16815,6 +17841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet voltooid:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No completada:"
           }
         }
       }
@@ -16839,6 +17871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genummerde lijst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista numerada"
           }
         }
       }
@@ -16978,6 +18016,12 @@
             "state" : "translated",
             "value" : "Laat %@.%@ weg in plaats van de waarde null te gebruiken."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omite %@.%@ en lugar de asignarle null."
+          }
         }
       }
     },
@@ -16999,6 +18043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laat thematicBreak.text weg tenzij behavior de waarde separator heeft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omite thematicBreak.text a menos que behavior sea separator."
           }
         }
       }
@@ -17053,6 +18103,12 @@
             "state" : "translated",
             "value" : "Eén tot zes hekjes gevolgd door een spatie."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uno a seis signos de almohadilla seguidos de un espacio."
+          }
         }
       }
     },
@@ -17106,6 +18162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Bestandsacties om te bewaren, te delen, tekst te zoeken en te vervangen of Markdown-syntaxis op te zoeken. Het toetsenbord verdwijnt als je Bestandsacties opent. Kies Annuleer om het venster te sluiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Acciones de archivo para guardar, compartir, buscar y reemplazar texto o consultar la sintaxis de Markdown. Al abrir Acciones de archivo, se oculta el teclado. Elige Cancelar para cerrar el panel."
           }
         }
       }
@@ -17213,6 +18275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open de VoiceOver-acties van een bestand, map of de kop van een geopende map voor de beschikbare commando's."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre las acciones de VoiceOver en un archivo, una carpeta o el encabezado de una carpeta abierta para acceder a sus comandos."
           }
         }
       }
@@ -17441,6 +18509,12 @@
             "state" : "translated",
             "value" : "De optionele definities title en subtitle gelden alleen als het document begint met een Kop 1, direct gevolgd door een Kop 2. Er mogen lege regels tussen staan. Beide definities zijn vereist. Voldoet het paar aan die voorwaarden, dan wordt de eerste kop de titel, ook als de bestandsnaam anders is. Als er andere inhoud tussen de koppen staat of als een definitie of kop ontbreekt, krijgen beide koppen de standaardopmaak. In de documentstructuur en bij navigatie op koppen blijven het Kop 1 en Kop 2 in Word."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las definiciones opcionales title y subtitle solo dan formato a un Encabezado 1 inicial seguido inmediatamente por un Encabezado 2, permitiendo líneas vacías entre ambos. Deben estar presentes las dos definiciones. Cuando se cumplen estas condiciones, el Encabezado 1 proporciona el título aunque el nombre del archivo sea distinto. Si hay contenido intermedio, falta una definición o falta un encabezado, ambos encabezados conservan el formato estándar. Siguen siendo Encabezado 1 y Encabezado 2 de Word para la estructura y la navegación por encabezados."
+          }
         }
       }
     },
@@ -17583,6 +18657,12 @@
             "state" : "translated",
             "value" : "Overzicht toont je koppen in documentvolgorde met hun niveau. Wil je bijvoorbeeld in je vergadernotities een besluit toevoegen? Kies Overzicht en vervolgens de kop Besluiten. De cursor gaat erheen zodat je verder kunt schrijven."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquema muestra los encabezados que has escrito, en el orden del documento y con sus niveles. Si estás tomando notas de una reunión y quieres añadir una decisión, elige Esquema y después el encabezado Decisiones. El cursor se desplaza allí para que puedas seguir escribiendo."
+          }
         }
       }
     },
@@ -17635,6 +18715,12 @@
             "state" : "translated",
             "value" : "Binnen de paginamarges moet de ruimte voor de inhoud minstens 72 punten breed en 72 punten hoog zijn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los márgenes de página deben dejar al menos 72 puntos de ancho y de alto para el contenido."
+          }
         }
       }
     },
@@ -17685,6 +18771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "page.%@ moet tussen %lf en %lf punten liggen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "page.%@ debe estar entre %lf y %lf puntos."
           }
         }
       }
@@ -17739,6 +18831,12 @@
             "state" : "translated",
             "value" : "Alineastijlen accepteren firstLineIndent van 0 tot 720 punten en true of false voor pageBreakBefore, pageBreakAfter, keepWithNext, widowControl en keepLinesTogether. Laat een eigenschap weg om de waarde over te nemen. Met pageBreakAfter komt er na de alinea een pagina-einde. Het object table accepteert geen pageBreakBefore of pageBreakAfter. Binnen tabelcellen worden geen pagina-einden ingevoegd. Met keepWithNext blijft een kop bij de volgende alinea."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estilos de párrafo aceptan firstLineIndent en puntos de 0 a 720, además de true o false para pageBreakBefore, pageBreakAfter, keepWithNext, widowControl y keepLinesTogether. Omite una propiedad para heredar su valor. Page break after inserta un salto de página después del párrafo. El objeto table no acepta pageBreakBefore ni pageBreakAfter; no se insertan saltos de página dentro de las celdas de tabla. Los estilos de encabezado pueden usar keepWithNext para mantenerse junto al párrafo siguiente."
+          }
         }
       }
     },
@@ -17763,6 +18861,12 @@
             "state" : "translated",
             "value" : "paragraphAfterHeading bevat headingLevels, een niet-lege reeks verschillende getallen van 1 tot en met 6, en firstLineIndent, een getal van 0 tot 720 punten. Stel bijvoorbeeld headingLevels in op [1, 2] en firstLineIndent op 0 om de eerste alinea na Kop 1 of Kop 2 niet te laten inspringen. body.firstLineIndent bepaalt de normale inspringing. Lege alinea's tellen niet mee. Een nieuwe kop vervangt de vorige. Een lijst, tabel, citaat, codeblok, afbeelding of thematische scheiding beëindigt de regel. De regel geldt voor gewone alinea's binnen hetzelfde brondocument. De kopniveaus zijn de Word-niveaus na aanpassingen in de bundel."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paragraphAfterHeading contiene headingLevels, una matriz no vacía de números distintos del 1 al 6, y firstLineIndent, un número de 0 a 720 puntos. Por ejemplo, establece headingLevels en [1, 2] y firstLineIndent en 0 para quitar la sangría del primer párrafo de texto después de Encabezado 1 o Encabezado 2, mientras body.firstLineIndent proporciona la sangría normal. Las líneas vacías se ignoran. Un nuevo encabezado sustituye al anterior; una lista, tabla, cita, bloque de código, separador temático o imagen pone fin a la regla. La regla se aplica a los párrafos de texto del mismo documento de origen. Los niveles de encabezado son los niveles finales de Word después de los cambios de nivel de la compilación."
+          }
         }
       }
     },
@@ -17785,6 +18889,12 @@
             "state" : "translated",
             "value" : "paragraphAfterHeading.firstLineIndent moet tussen 0 en 720 punten liggen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paragraphAfterHeading.firstLineIndent debe estar entre 0 y 720 puntos."
+          }
         }
       }
     },
@@ -17806,6 +18916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "paragraphAfterHeading.headingLevels moet verschillende kopniveaus van 1 tot en met 6 bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paragraphAfterHeading.headingLevels debe contener niveles de encabezado distintos, entre 1 y 6."
           }
         }
       }
@@ -17830,6 +18946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alinea's"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Párrafos"
           }
         }
       }
@@ -17882,6 +19004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt geen PowerPoint-presentaties met wachtwoordbeveiliging importeren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden importar presentaciones de PowerPoint protegidas con contraseña."
           }
         }
       }
@@ -17962,6 +19090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF-export"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportación PDF"
           }
         }
       }
@@ -18075,6 +19209,12 @@
             "state" : "translated",
             "value" : "Met Maak vast blijven documenten bovenaan de groep documenten staan. Bij handmatige sortering kun je vastgemaakte documenten binnen hun eigen groep rangschikken."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar mantiene los documentos al principio del grupo de documentos. En el orden Manual, los documentos fijados se pueden reordenar dentro de su propio grupo."
+          }
         }
       }
     },
@@ -18157,6 +19297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet verticale strepen tussen cellen en een scheidingsrij met streepjes onder de koppen. Dubbele punten in de scheidingsrij bepalen de uitlijning. Schermlezers lezen dit als echte tabellen, dus kies duidelijke koppen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa barras verticales entre las celdas y una fila separadora de guiones debajo de los encabezados. Los dos puntos de la fila separadora establecen la alineación. Los lectores de pantalla reconocen estas estructuras como tablas, por lo que los encabezados son importantes."
           }
         }
       }
@@ -18293,6 +19439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PowerPoint ondersteunt maximaal vier afbeeldingen per dia. Bevat een dia te veel tekst of afbeeldingen of een te brede of hoge tabel? Verdeel de inhoud met een extra kop van niveau 2."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PowerPoint permite hasta cuatro imágenes incluidas por diapositiva. Si una diapositiva contiene demasiado texto, demasiadas imágenes o una tabla demasiado ancha o alta, divide el contenido con otro encabezado de nivel 2."
           }
         }
       }
@@ -18463,6 +19615,12 @@
             "state" : "translated",
             "value" : "PowerPoint-import"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importación de PowerPoint"
+          }
         }
       }
     },
@@ -18546,6 +19704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PowerPoint behoudt opsommingen en genummerde lijsten, inclusief sublijsten. Taken worden lijstonderdelen die beginnen met Voltooid of Niet voltooid. Links blijven aanklikbaar, ook in tabelcellen. Citaten worden alinea's met het label Citaat. Codeblokken krijgen een vaste tekenbreedte zonder speciale opmaak voor de syntaxis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PowerPoint conserva las listas con viñetas y numeradas, incluidos sus niveles anidados. Las listas de tareas se convierten en elementos que empiezan por Completada o No completada. Los enlaces siguen siendo activables, incluidos los de las celdas de tabla. Las citas se convierten en párrafos precedidos de Cita, y los bloques de código se convierten en texto monoespaciado sin resaltado de sintaxis."
           }
         }
       }
@@ -18717,6 +19881,12 @@
             "state" : "translated",
             "value" : "Presentatieopties"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de presentación"
+          }
         }
       }
     },
@@ -18797,6 +19967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Behoud kopstructuur per document"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar la estructura de encabezados de cada documento"
           }
         }
       }
@@ -18882,6 +20058,12 @@
             "state" : "translated",
             "value" : "Druk twee keer op Return om een nieuwe alinea te beginnen. Zo blijft er één lege regel tussen de alinea's. Druk je één keer op Return, dan loopt bij de voorvertoning of export meestal dezelfde alinea door."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa Intro dos veces para iniciar un párrafo nuevo y dejar una línea vacía entre párrafos. Al pulsar Intro una sola vez, el texto suele continuar en el mismo párrafo al renderizar o exportar Markdown."
+          }
         }
       }
     },
@@ -18905,6 +20087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Druk twee keer op Return om een nieuwe alinea te beginnen. Aan de lege regel herkent Markdown waar de ene alinea eindigt en de volgende begint."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa Retorno dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente."
           }
         }
       }
@@ -19168,6 +20356,12 @@
             "state" : "translated",
             "value" : "Zet aan weerszijden van een woord twee sterretjes voor vet of één voor cursief. Begin een opsomming met een streepje en een spatie of een genummerde lijst met 1. en een spatie."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon dos asteriscos a cada lado de una palabra para escribirla en negrita, o uno a cada lado para escribirla en cursiva. Para empezar una lista, escribe un guion y un espacio para las viñetas, o 1. y un espacio para los elementos numerados."
+          }
         }
       }
     },
@@ -19220,6 +20414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Citaten en horizontale lijnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citas y líneas horizontales"
           }
         }
       }
@@ -19701,6 +20901,12 @@
             "state" : "translated",
             "value" : "Terug naar "
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a "
+          }
         }
       }
     },
@@ -19722,7 +20928,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Volver a la vista dividida"
           }
         },
@@ -19784,6 +20990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer het resultaat vóór publicatie. De omzetting gebruikt de omringende tekst om leestekens te herkennen en kan bijzondere citaten, apostroffen aan het begin van woorden, afkortingen of maataanduidingen verkeerd interpreteren. Controleer bij meertalige tekst de aanhalingstekens en spatiëring."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el resultado antes de publicarlo. La conversión usa el texto circundante para interpretar la puntuación y puede confundir citas poco habituales, apóstrofos iniciales, abreviaturas o símbolos de medida. Revisa el estilo de las comillas y el espaciado en los textos multilingües."
           }
         }
       }
@@ -20127,6 +21339,12 @@
             "state" : "translated",
             "value" : "Scripts, gebeurtenisafhandelaars, ingesloten pagina's en formulierelementen worden in de voorvertoning niet ondersteund. Gebruik gewone HTML voor de documentstructuur en CSS voor de opmaak."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vista renderizada no admite scripts, controladores de eventos, páginas incrustadas ni controles de formulario. Usa elementos HTML para estructurar el documento y CSS para darle formato."
+          }
         }
       }
     },
@@ -20210,6 +21428,12 @@
             "state" : "translated",
             "value" : "Kies of je diatekst, tabellen, afbeeldingen, sprekersnotities, opmaak en links wilt opnemen. Je kunt ook verborgen dia's, decoratieve afbeeldingen, dianummers, datums en kop- en voetteksten opnemen. Voor sprekersnotities met diatitels schakel je Sprekersnotities in en Diatekst, Tabellen en Afbeeldingen uit."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona texto de diapositivas, tablas, imágenes, notas del orador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del orador con los títulos de las diapositivas, selecciona Notas del orador y desactiva Texto de las diapositivas, Tablas e Imágenes."
+          }
         }
       }
     },
@@ -20262,6 +21486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geselecteerd teken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carácter seleccionado"
           }
         }
       }
@@ -20316,6 +21546,12 @@
             "state" : "translated",
             "value" : "geselecteerde tekens"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caracteres seleccionados"
+          }
         }
       }
     },
@@ -20339,6 +21575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geselecteerd woord"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabra seleccionada"
           }
         }
       }
@@ -20392,6 +21634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geselecteerde woorden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabras seleccionadas"
           }
         }
       }
@@ -20475,6 +21723,12 @@
             "state" : "translated",
             "value" : "zin"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "frase"
+          }
         }
       }
     },
@@ -20498,6 +21752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "zinnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "frases"
           }
         }
       }
@@ -20579,6 +21839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stel differentFirstPage in op true om de kop- en voettekst op de eerste pagina leeg te laten. Kop- en voetteksten en paginanummers gelden voor het hele geëxporteerde document, ook bij bundels. De kop- en voetteksten staan 18 punten van de paginarand. Laat hiervoor voldoende ruimte in de marges. Gebruik de aanduidingen voor koppen om hoofdstuktitels te herhalen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establece differentFirstPage en true para dejar vacíos el encabezado y el pie de la primera página. Los encabezados, pies y la numeración de páginas se aplican a todo el documento exportado, incluidas las compilaciones. Las distancias del encabezado y del pie son de 18 puntos desde el borde de la página; deja suficiente margen para su texto. Usa marcadores de encabezado para repetir los títulos de capítulo en los encabezados o pies de página."
           }
         }
       }
@@ -20956,6 +22222,12 @@
             "state" : "translated",
             "value" : "Getoond: %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra %@"
+          }
         }
       }
     },
@@ -21067,6 +22339,12 @@
             "state" : "translated",
             "value" : "Eén markering aan elke kant maakt tekst cursief. Twee maken de tekst vet en drie maken de tekst vet én cursief. Gebruik u-tags voor onderstrepen, twee tildes aan elke kant voor doorhalen en backticks voor inlinecode."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los marcadores simples producen cursiva, los dobles producen negrita y los triples combinan ambas. El texto subrayado utiliza etiquetas u. Dos virgulillas indican texto tachado, y los acentos graves delimitan el código en línea."
+          }
         }
       }
     },
@@ -21088,6 +22366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dia %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diapositiva %lld"
           }
         }
       }
@@ -21113,6 +22397,12 @@
             "state" : "translated",
             "value" : "Dianummers"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números de diapositiva"
+          }
         }
       }
     },
@@ -21136,6 +22426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diatekst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto de las diapositivas"
           }
         }
       }
@@ -21569,7 +22865,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Traducción al español"
           }
         },
@@ -21602,6 +22898,12 @@
             "state" : "translated",
             "value" : "Sprekersnotities"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas del orador"
+          }
         }
       }
     },
@@ -21625,6 +22927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bij %lld dia's konden de sprekersnotities niet worden gelezen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer las notas del orador de %lld diapositivas."
           }
         }
       }
@@ -21677,7 +22985,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Estándar"
           }
         },
@@ -21707,6 +23015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standaard Word-opmaak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato estándar de Word"
           }
         }
       }
@@ -21782,6 +23096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Begin elk document op een nieuwe pagina"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar cada documento en una página nueva"
           }
         }
       }
@@ -21860,6 +23180,12 @@
             "state" : "translated",
             "value" : "Doorgehaald"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tachado"
+          }
         }
       }
     },
@@ -21913,6 +23239,12 @@
             "state" : "translated",
             "value" : "Style-blokken verschijnen niet als tekst of koppen in het document. Een Markdown-kop van niveau 1 of een HTML-h1 levert de zichtbare titel. Ontbreken beide, dan wordt de documentnaam gebruikt. Overzicht bevat ook zelfgeschreven HTML-koppen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los bloques de estilo no aparecen como texto ni como encabezados. El primer encabezado de nivel 1 de Markdown o h1 de HTML da título al documento. Si no hay ninguno, se usa el nombre del documento. Esquema incluye también los encabezados HTML que escribas."
+          }
         }
       }
     },
@@ -21934,6 +23266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stijlblad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoja de estilo"
           }
         }
       }
@@ -22017,6 +23355,12 @@
             "state" : "translated",
             "value" : "Zonder VoiceOver veeg je op een document naar links voor Deel en Verwijder. Veeg naar rechts voor Maak vast of Maak los. Gebruik met VoiceOver de acties van het document. Na een mislukte download verschijnt Probeer opnieuw te downloaden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin VoiceOver, desliza un documento hacia la izquierda para Compartir y Eliminar o hacia la derecha para Fijar o Desfijar. Con VoiceOver, usa las acciones del documento. Si falla una descarga, aparece Reintentar descarga."
+          }
         }
       }
     },
@@ -22040,6 +23384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zonder VoiceOver veeg je op een map naar links voor Verplaats en Verwijder, of naar rechts voor Hernoem. Houd een onderdeel ingedrukt voor het volledige actiemenu. Gebruik met VoiceOver de acties van de map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin VoiceOver, desliza una carpeta hacia la izquierda para Mover y Eliminar o hacia la derecha para Renombrar. Mantén pulsado un elemento para abrir el menú de acciones. Con VoiceOver, usa las acciones de la carpeta."
           }
         }
       }
@@ -22209,6 +23559,12 @@
             "state" : "translated",
             "value" : "Inhoudsopgave"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabla de contenido"
+          }
         }
       }
     },
@@ -22289,7 +23645,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "tableOfContents activa una tabla de contenido en Word cuando está presente; omítelo para no incluirla. Sus campos opcionales son title (de 1 a 128 caracteres en una sola línea; por defecto, Table of Contents, traducido al idioma de la app), minimumLevel (por defecto, 1), maximumLevel (por defecto, 3), pageNumbers (por defecto, true) y pageBreakAfter (por defecto, true). Los niveles de encabezado deben estar entre 1 y 6, y minimumLevel no puede ser mayor que maximumLevel. La tabla de contenido aparece después del título inicial y de cualquier subtítulo reconocido, sin incluir ninguno de los dos entre sus entradas. Un encabezado normal de nivel 2 sigue siendo una entrada si los estilos title y subtitle no están ambos definidos. Las compilaciones utilizan sus niveles de encabezado finales de exportación."
           }
         },
@@ -22338,6 +23694,12 @@
             "state" : "translated",
             "value" : "De niveaus van tableOfContents moeten tussen 1 en 6 liggen. minimumLevel mag niet groter zijn dan maximumLevel."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los niveles de tableOfContents deben estar entre 1 y 6, y minimumLevel no puede ser mayor que maximumLevel."
+          }
         }
       }
     },
@@ -22359,6 +23721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tableOfContents.title moet 1 tot 128 tekens op één regel bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tableOfContents.title debe contener de 1 a 128 caracteres en una sola línea."
           }
         }
       }
@@ -22586,6 +23954,12 @@
             "state" : "translated",
             "value" : "Taken beginnen met Voltooid of Niet voltooid. Markdown-voetnoten worden bewerkbare Word-voetnoten. Herhaalde verwijzingen leiden naar dezelfde noot."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los elementos de las listas de tareas empiezan por Completada o No completada. Las notas al pie de Markdown se convierten en notas al pie editables de Word. Las referencias repetidas apuntan a la misma nota."
+          }
         }
       }
     },
@@ -22609,6 +23983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takenlijst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista de tareas"
           }
         }
       }
@@ -22662,6 +24042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekstopmaak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato del texto"
           }
         }
       }
@@ -22742,7 +24128,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Gracias a Jonas Pauchard por su ayuda con las traducciones al alemán y al alemán de Suiza."
           }
         },
@@ -22795,7 +24181,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Gracias a Jose María Ortiz y Mónica Montes por su ayuda con la traducción al español."
           }
         },
@@ -23060,6 +24446,12 @@
             "state" : "translated",
             "value" : "De meegeleverde ghostWriter-handleiding is niet gevonden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado el Manual de ayuda de ghostWriter incluido en la app."
+          }
         }
       }
     },
@@ -23261,6 +24653,12 @@
             "state" : "translated",
             "value" : "Het bestand is niet meer beschikbaar. Kies een ander stijlblad of Standaard Word-opmaak."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo ya no está disponible. Elige otra hoja de estilo o Formato estándar de Word."
+          }
         }
       }
     },
@@ -23306,6 +24704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen de titel van het eerste document is Kop 1. Alle andere koppen gaan één niveau omlaag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título del primer documento es el único encabezado de nivel 1. Todos los demás encabezados bajan un nivel."
           }
         }
       }
@@ -23388,6 +24792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De ghostWriter-handleiding kon niet worden geïnstalleerd."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido instalar el Manual de ayuda de ghostWriter."
           }
         }
       }
@@ -23526,6 +24936,12 @@
             "state" : "translated",
             "value" : "De aanduiding pageNumber maakt een PAGE-veld in Word. heading1 en heading2 maken STYLEREF-velden op basis van de geëxporteerde stijlen Kop 1 en Kop 2. In de afdrukweergave zoekt Word eerst de eerste passende kop op de pagina, daarna op eerdere pagina's en vervolgens op latere pagina's. Als het kopniveau ontbreekt, blijft het veld leeg. Word berekent de velden bij de pagina-indeling. Andere leesapps of voorvertoningen kunnen eerder opgeslagen waarden tonen. Werk de velden in Word bij vóór het afdrukken of delen. Titels en ondertitels behouden bij aangepaste opmaak hun kopstructuur en tellen daarom mee bij deze velden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El marcador pageNumber crea un campo PAGE de Word. heading1 y heading2 crean campos STYLEREF de Word que utilizan los estilos Encabezado 1 y Encabezado 2 exportados. En la vista de diseño de impresión de Word, buscan el primer encabezado coincidente de la página, después en las páginas anteriores y, por último, en las siguientes. Un nivel de encabezado ausente del documento produce texto vacío. Word evalúa estos campos al distribuir el documento en páginas; otros lectores o vistas previas pueden mostrar valores guardados en caché. Actualiza los campos en Word antes de la impresión o distribución final. El formato opcional de título y subtítulo conserva la estructura de encabezados y, por tanto, también participa en estos campos."
+          }
         }
       }
     },
@@ -23602,6 +25018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De PowerPoint-presentatie bevat onleesbare of onveilige inhoud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La presentación de PowerPoint contiene contenido ilegible o no seguro."
           }
         }
       }
@@ -23680,6 +25102,12 @@
             "state" : "translated",
             "value" : "De presentatie overschrijdt de bestandsgrootte van ongeveer 537 MB."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La presentación supera el límite de unos 537 MB por archivo."
+          }
         }
       }
     },
@@ -23703,6 +25131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De presentatie bevat meer dan 128 unieke afbeeldingen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La presentación supera el límite de importación de 128 imágenes únicas."
           }
         }
       }
@@ -23728,6 +25162,12 @@
             "state" : "translated",
             "value" : "De presentatie bevat meer dan 4.096 interne bestanden en mappen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La presentación supera el límite de 4.096 archivos y carpetas internos."
+          }
         }
       }
     },
@@ -23751,6 +25191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De presentatie bevat meer dan 500 dia's, inclusief verborgen dia's."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La presentación supera el límite de 500 diapositivas, incluidas las ocultas."
           }
         }
       }
@@ -23828,6 +25274,12 @@
             "state" : "translated",
             "value" : "De gekozen braillecode geldt voor de hele bundel."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código braille seleccionado se aplica a toda la compilación."
+          }
         }
       }
     },
@@ -23849,6 +25301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het geselecteerde bestand kon niet worden bijgevoegd."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido adjuntar el archivo seleccionado."
           }
         }
       }
@@ -23873,6 +25331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het geselecteerde bestand is geen geldige PowerPoint-presentatie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo seleccionado no es una presentación de PowerPoint válida."
           }
         }
       }
@@ -24089,6 +25553,12 @@
             "state" : "translated",
             "value" : "Het stijlblad is niet meer beschikbaar."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hoja de estilo ya no está disponible."
+          }
         }
       }
     },
@@ -24169,6 +25639,12 @@
             "state" : "translated",
             "value" : "De paginering van de inhoudsopgave is mislukt. Schakel Inhoudsopgave uit en exporteer opnieuw."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido calcular la paginación de la tabla de contenido. Desactiva Tabla de contenido y vuelve a exportar."
+          }
         }
       }
     },
@@ -24192,6 +25668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De inhoudsopgave bevat links. Werk in Word na het openen of bewerken van het document de hele inhoudsopgave bij om de paginanummers te berekenen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tabla de contenido incluye enlaces. En Word, actualiza toda la tabla después de abrir o editar el documento para calcular sus números de página."
           }
         }
       }
@@ -24333,6 +25815,12 @@
             "state" : "translated",
             "value" : "De tekst in een intern XML-onderdeel is groter dan ongeveer 8 MB."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto de una parte XML interna supera el límite de unos 8 MB."
+          }
         }
       }
     },
@@ -24415,6 +25903,12 @@
             "state" : "translated",
             "value" : "De uitgepakte documentinhoud is zonder afbeeldingen groter dan ongeveer 101 MB."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El contenido descomprimido del documento, sin contar las imágenes, supera el límite de unos 101 MB."
+          }
         }
       }
     },
@@ -24438,6 +25932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De uitgepakte afbeeldingen overschrijden de aparte limiet van ongeveer 101 MB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes descomprimidas superan el límite de unos 101 MB reservado para ellas."
           }
         }
       }
@@ -24719,6 +26219,12 @@
             "state" : "translated",
             "value" : "Het Word-stijlblad heeft een ongeldige indeling. Controleer aanhalingstekens, komma's en haakjes."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato de la hoja de estilo de Word no es válido. Comprueba las comillas, las comas y los corchetes."
+          }
         }
       }
     },
@@ -24741,6 +26247,12 @@
             "state" : "translated",
             "value" : "Het Word-stijlblad mag maximaal 64 KiB groot zijn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hoja de estilo de Word debe ocupar 64 KiB o menos."
+          }
         }
       }
     },
@@ -24762,6 +26274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het Word-stijlblad moet een object bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hoja de estilo de Word debe contener un objeto."
           }
         }
       }
@@ -24843,6 +26361,12 @@
             "state" : "translated",
             "value" : "thematicBreak.behavior moet separator, omit of pageBreak zijn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thematicBreak.behavior debe ser separator, omit o pageBreak."
+          }
         }
       }
     },
@@ -24864,6 +26388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "thematicBreak.text moet 1 tot 128 tekens op één regel bevatten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thematicBreak.text debe contener de 1 a 128 caracteres en una sola línea."
           }
         }
       }
@@ -24976,6 +26506,12 @@
             "state" : "translated",
             "value" : "Dit is de eerste alinea.\n\nDit is de tweede alinea."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este es el primer párrafo.\n\nEste es el segundo párrafo."
+          }
         }
       }
     },
@@ -25027,6 +26563,12 @@
             "state" : "translated",
             "value" : "Drie sterretjes"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres asteriscos"
+          }
         }
       }
     },
@@ -25051,6 +26593,12 @@
             "state" : "translated",
             "value" : "Drie backticks vóór en na de code, eventueel met een taalnaam na de eerste drie backticks."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres acentos graves antes y después del código, con un nombre de lenguaje opcional en la línea de apertura."
+          }
         }
       }
     },
@@ -25072,6 +26620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drie sterretjes met spaties"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres asteriscos separados por espacios"
           }
         }
       }
@@ -25095,6 +26649,12 @@
             "state" : "translated",
             "value" : "Drie opsommingstekens met spaties"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres viñetas separadas por espacios"
+          }
         }
       }
     },
@@ -25117,6 +26677,12 @@
             "state" : "translated",
             "value" : "Drie streepjes met spaties"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres guiones separados por espacios"
+          }
         }
       }
     },
@@ -25138,6 +26704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drie punten met spaties"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres puntos separados por espacios"
           }
         }
       }
@@ -25222,6 +26794,12 @@
             "state" : "translated",
             "value" : "Als je één bestand importeert, opent ghostWriter het in de editor. Sluit een eventuele importmelding om te beginnen met bewerken. Importeer je meerdere bestanden, kies dan in de bibliotheek welk bestand je wilt openen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si importas un solo archivo, ghostWriter lo abre en el editor. Si aparece un mensaje de importación, ciérralo para empezar a editar. Si importas varios archivos, elige en la Biblioteca el que quieras abrir."
+          }
         }
       }
     },
@@ -25246,6 +26824,12 @@
             "state" : "translated",
             "value" : "Open de map waarin je een bestaand bestand wilt bewaren en kies Importeer. Je kunt Markdown-, tekst-, Word- of PowerPoint-bestanden kiezen. Word- en PowerPoint-bestanden worden Markdown-documenten. Bij een bestaande naam krijgt de geïmporteerde kopie een volgnummer."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para incorporar un archivo existente, abre la carpeta donde quieras guardarlo y elige Importar. Puedes seleccionar archivos Markdown, texto sin formato, Word o PowerPoint. Los archivos de Word y PowerPoint se convierten a Markdown. Si ya existe un archivo con el mismo nombre, se añade un número al nombre de la copia importada."
+          }
         }
       }
     },
@@ -25269,6 +26853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Totaal aantal woorden bij de mapacties om de lengte van meerdere documenten samen te controleren. De telling omvat Markdown-bestanden in submappen en volgt je bewaarde bundelkeuzes. Je ziet het aantal woorden, zinnen, tekens en getelde documenten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para comprobar la longitud de varios documentos a la vez, elige Número total de palabras en las acciones de su carpeta. El total incluye los archivos Markdown de las subcarpetas y respeta las opciones de compilación guardadas. El resultado muestra palabras, frases, caracteres y el número de documentos contados."
           }
         }
       }
@@ -25323,6 +26913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Exporteer bundel… bij de map om meerdere documenten samen te voegen in één bestand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para combinar varios documentos en un único archivo de salida, elige Exportar compilación… en su carpeta."
           }
         }
       }
@@ -25408,6 +27004,12 @@
             "state" : "translated",
             "value" : "Kies bij Voeg in de optie Tabel en voer het aantal kolommen en rijen in. Tel de koprij als eerste rij mee. Voor een agenda met een koprij en drie afspraken voer je dus vier rijen in."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para organizar información en una tabla, elige Tabla en Insertar e introduce el número de columnas y filas. Cuenta la fila de encabezados como la primera fila. Para un horario con un encabezado y tres citas, introduce cuatro filas."
+          }
         }
       }
     },
@@ -25461,6 +27063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies Importeer en selecteer het .pptx-bestand om bewerkbare notities van een presentatie te maken. Kies de gewenste inhoud en daarna Importeer als Markdown. Je kunt meerdere presentaties tegelijk selecteren. Elke presentatie wordt een apart document in de huidige map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para convertir una presentación en notas que puedas editar, elige Importar y selecciona el archivo .pptx. Elige el contenido que quieras y después Importar como Markdown. Puedes seleccionar varias presentaciones a la vez. Cada una se convierte en un documento separado en la carpeta actual."
           }
         }
       }
@@ -25603,6 +27211,12 @@
             "state" : "translated",
             "value" : "Schakel Veeg tussen koppen in om in de editor tussen koppen te navigeren. Als de gebaren met drie vingers beschikbaar zijn, veeg je met drie vingers naar rechts voor de volgende kop of naar links voor de vorige. Braille-invoer via scherm gebruikt eigen gebaren."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Navegación por encabezados con deslizamiento para moverte entre los encabezados del editor. Si tienes disponibles los gestos de tres dedos, desliza tres dedos hacia la derecha para ir al siguiente encabezado o hacia la izquierda para ir al anterior. La entrada braille en pantalla utiliza sus propios gestos."
+          }
         }
       }
     },
@@ -25626,6 +27240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schakel in Instellingen onder Export de optie Gebruik slimme interpunctie in. De app zet rechte aanhalingstekens en apostroffen om in gekrulde tekens, en drie punten in een beletselteken (…). Dit geldt voor alle exportformaten, zowel bij losse documenten als bij bundels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Ajustes > Exportar > Usar puntuación inteligente para convertir las comillas y los apóstrofos rectos en tipográficos, y tres puntos en un signo de puntos suspensivos (…). Se aplica a las exportaciones individuales y a las compilaciones en todos los formatos."
           }
         }
       }
@@ -25791,6 +27411,12 @@
             "state" : "translated",
             "value" : "Er ontbreekt een afsluitende markering voor een tijdelijke aanduiding in %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay un marcador de posición sin cerrar en %@."
+          }
         }
       }
     },
@@ -25815,6 +27441,12 @@
             "state" : "translated",
             "value" : "Kies onder Bewerken de opties Inspringing, Automatische lijsten en Toetscombinaties. Onder Weergave kies je Thema en Lettertype van de editor."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Edición, elige Indentación, Listas automáticas y Atajos de teclado. En Apariencia, elige Tema y Fuente del editor."
+          }
         }
       }
     },
@@ -25838,6 +27470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onder Export vind je de opties Gebruik slimme interpunctie en Scheidingsteken tussen onderdelen. Kies Stel eBraille-standaardwaarden in om dezelfde metagegevens bij volgende exports te gebruiken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Exportar, elige Usar puntuación inteligente y Separador temático. Elige Establecer valores predeterminados de eBraille para reutilizar los metadatos en nuevas exportaciones."
           }
         }
       }
@@ -25919,6 +27557,12 @@
             "state" : "translated",
             "value" : "Onbekende instelling: %@.%@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuste desconocido: %@.%@."
+          }
         }
       }
     },
@@ -25940,6 +27584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De accolades rond een tijdelijke aanduiding in %@ vormen geen paar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay llaves de marcador de posición sin pareja en %@."
           }
         }
       }
@@ -25991,6 +27641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet-ondersteunde tijdelijke aanduiding {{%@}} in %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcador de posición no admitido: {{%@}} en %@."
           }
         }
       }
@@ -26248,6 +27904,12 @@
             "state" : "translated",
             "value" : "Gebruik <details> met een <summary> voor een uitklapbaar onderdeel. De samenvatting geeft het onderdeel een naam. De overige inhoud verschijnt als je het onderdeel in de voorvertoning uitklapt."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa <details> con <summary> para crear una sección desplegable. El texto de <summary> da nombre a la sección. Al desplegarla en Renderizar, aparece el resto del contenido."
+          }
         }
       }
     },
@@ -26272,6 +27934,12 @@
             "state" : "translated",
             "value" : "Gebruik een ontgrendeld .pptx-bestand van maximaal ongeveer 537 MB met maximaal 500 dia's en 4.096 interne onderdelen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa un archivo .pptx sin bloquear de hasta unos 537 MB, con un máximo de 500 diapositivas y 4096 entradas internas."
+          }
         }
       }
     },
@@ -26294,6 +27962,12 @@
             "state" : "translated",
             "value" : "Gebruik de appinstelling"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el ajuste de la app"
+          }
         }
       }
     },
@@ -26315,6 +27989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik óf %@.template óf %@.text en pageNumber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %@.template o bien %@.text y pageNumber, pero no ambos."
           }
         }
       }
@@ -26339,6 +28019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies bij Meldingen in de bestandenlijst of de bibliotheek bij elk onderdeel de aanmaakdatum, wijzigingsdatum of bundelstatus moet vermelden. Bundelstatus toont een omcirkeld vinkje of minteken en meldt Opgenomen in bundels of Uitgesloten van bundels."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Verbosidad de la lista de archivos para elegir Fechas de creación, Fechas de modificación y Estado de compilación en las filas de la Biblioteca. Estado de compilación muestra una marca de verificación o un signo menos dentro de un círculo y anuncia Incluido en las compilaciones o Excluido de las compilaciones."
           }
         }
       }
@@ -26482,6 +28168,12 @@
             "state" : "translated",
             "value" : "Gebruik hetzelfde label voor de verwijzing en de definitie. Laat extra regels van de voetnoot vier spaties of één tab inspringen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la misma etiqueta en la referencia y en su definición. Añade cuatro espacios o una tabulación al principio de las líneas adicionales de la nota."
+          }
         }
       }
     },
@@ -26505,6 +28197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies met de schakelaars in Bestanden en mappen wat je wilt opnemen. Vouw een map uit om afzonderlijke onderdelen te kiezen. Schakel een map uit om de hele inhoud voor deze export weg te laten. Schakel je de map weer in, dan worden je afzonderlijke keuzes hersteld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa los interruptores de Archivos y carpetas para seleccionar qué incluir. Expande una carpeta para elegir archivos individuales. Desactiva una carpeta para excluir todo su contenido de esta exportación. Si vuelves a activarla, se restauran las selecciones individuales."
           }
         }
       }
@@ -26557,6 +28255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik de datum van vandaag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la fecha de hoy"
           }
         }
       }
@@ -26699,6 +28403,12 @@
             "state" : "translated",
             "value" : "Gebruik YYYY, YYYY-MM of YYYY-MM-DD voor de copyrightdatum."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa YYYY, YYYY-MM o YYYY-MM-DD para la fecha de copyright."
+          }
         }
       }
     },
@@ -26749,6 +28459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standaard Word-stijlen worden gebruikt. Geen stijlblad gevonden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se utilizan los estilos estándar de Word. No se encontró ninguna hoja de estilo."
           }
         }
       }
@@ -26843,6 +28559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "version moet 1 zijn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "version debe ser 1."
           }
         }
       }
@@ -27134,6 +28856,12 @@
             "state" : "translated",
             "value" : "Schakel bij HTML- of PDF-export Inhoudsopgave in voordat je Exporteer en deel… kiest. Deze optie staat standaard uit en is ook beschikbaar voor bundels. De inhoudsopgave bevat alle niet-lege koppen, ongeacht hun niveau, in de uiteindelijke volgorde. De titel aan het begin telt niet mee. Als er geen vermeldingen overblijven, vervalt de inhoudsopgave. In HTML staat na de titel een ingeklapte inhoudsopgave. Activeer de koptekst van de inhoudsopgave om de links naar de koppen te tonen of te verbergen. Een pdf bevat links met de uiteindelijke paginanummers. De rest van het document begint na de inhoudsopgave op een nieuwe pagina. Een daaropvolgende Kop 2 verschijnt in beide formaten als gewone vermelding."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al exportar a HTML o PDF, activa Tabla de contenido antes de elegir Exportar y compartir…. El interruptor está desactivado por defecto y también está disponible para las compilaciones. La tabla utiliza todos los niveles de encabezado no vacíos en su orden final de exportación, omite el título inicial y no se incluye si no quedan entradas. HTML coloca una sección desplegable Tabla de contenido después del título inicial, cerrada por defecto. Activa su resumen para mostrar u ocultar los enlaces de encabezados anidados. PDF añade entradas enlazadas con los números de página finales y comienza el contenido restante en una página nueva después de la tabla. En estos formatos, un Encabezado 2 que siga al título es una entrada normal de la tabla de contenido."
+          }
         }
       }
     },
@@ -27184,7 +28912,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Al usar VoiceOver en macOS con un PDF de una sola página, al activar el enlace de una nota al pie o su enlace de retorno, el cursor de lectura puede quedarse en el enlace de origen o situarse cerca del destino. El cursor no siempre llega a la nota o a la referencia exacta."
           }
         },
@@ -27216,6 +28944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies na het bewerken Terug. Kies Bewaar om je wijzigingen te behouden, Bewaar niet om de wijzigingen weg te gooien, of Annuleer om verder te lezen en te bewerken. Je kunt tussendoor ook Bestandsacties openen en Bewaar nu kiezen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al elegir Atrás después de editar, selecciona Guardar para conservar los cambios, No guardar para descartarlos o Cancelar para seguir leyendo y editando. También puedes guardar mientras trabajas mediante Acciones de archivo > Guardar ahora."
           }
         }
       }
@@ -27294,6 +29028,12 @@
             "state" : "translated",
             "value" : "Met widowControl zorgt Word ervoor dat bovenaan of onderaan een pagina minstens twee regels van een alinea bij elkaar blijven. Met keepLinesTogether blijft de volledige alinea zo mogelijk op één pagina. Met keepWithNext blijft een alinea bij de volgende alinea. Stel deze opties in bij body of bij een bepaalde alineastijl. Word bepaalt de paginering aan de hand van de beschikbare lettertypen en pagina-instellingen bij het openen van het document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "widowControl pide a Word que mantenga al menos dos líneas de párrafo juntas en la parte superior e inferior de una página. keepLinesTogether pide a Word que mantenga un párrafo en una sola página cuando quepa. Son distintas de keepWithNext, que mantiene un párrafo junto al siguiente. Establécelas en body o en un estilo de párrafo concreto. Word determina la paginación según las fuentes y los ajustes de página disponibles al abrir el documento."
+          }
         }
       }
     },
@@ -27347,6 +29087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "woord"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabra"
           }
         }
       }
@@ -27431,6 +29177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Word en PowerPoint"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word y PowerPoint"
           }
         }
       }
@@ -27594,6 +29346,12 @@
             "state" : "translated",
             "value" : "Word-stijlblad"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoja de estilo de Word"
+          }
         }
       }
     },
@@ -27708,6 +29466,12 @@
             "state" : "translated",
             "value" : "Bij export naar Word, PDF, PowerPoint, platte tekst en braille bepaalt de documentstructuur de indeling. Ondersteunde koppen, alinea's, nadruk, links, lijsten, tabellen en afbeeldingsbeschrijvingen blijven behouden. Uitklapbare onderdelen worden gewone secties met de samenvatting als kop en alle inhoud eronder, ook als ze in de voorvertoning zijn ingeklapt. Geneste onderdelen worden subsecties tot en met kopniveau zes. CSS-kleuren, plaatsing en andere visuele regels vervallen."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las exportaciones a Word, PDF, PowerPoint, texto sin formato y braille se basan en la estructura del documento y prescinden del diseño CSS. Conservan los encabezados, párrafos, énfasis, enlaces, listas, tablas y descripciones de imágenes compatibles. Las secciones desplegables se convierten en secciones normales. El resumen pasa a ser un encabezado y se incluye todo el contenido, aunque la sección esté plegada en Renderizar. Las secciones anidadas se convierten en subsecciones hasta el nivel 6. Estos formatos omiten los colores, la posición y otras reglas visuales de CSS."
+          }
         }
       }
     },
@@ -27731,6 +29495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "woorden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "palabras"
           }
         }
       }
@@ -27832,6 +29602,12 @@
             "state" : "translated",
             "value" : "Schrijf HTML naast Markdown en kies Toon voorvertoning om het resultaat te bekijken. Je kunt koppen, alinea's, nadruk, links, afbeeldingen, lijsten, tabellen, subscript, superscript en uitklapbare onderdelen gebruiken. Zet HTML-voorbeelden tussen backticks of in een afgebakend codeblok om de code zelf weer te geven."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combina HTML y Markdown en el mismo documento y elige Renderizar para ver el resultado. Puedes usar encabezados, párrafos, énfasis, enlaces, imágenes, listas, tablas, subíndices, superíndices y secciones desplegables. Para mostrar el código de un ejemplo HTML, enciérralo entre acentos graves o en un bloque de código delimitado."
+          }
         }
       }
     },
@@ -27886,6 +29662,12 @@
             "state" : "translated",
             "value" : "Je kunt ook opmaak kiezen bij Voeg in. Open Bestandsacties > Markdown-naslagwerk voor voorbeelden die je in je document kunt kopiëren."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También puedes elegir el formato desde Insertar. Para consultar ejemplos que puedes copiar en el documento, abre Acciones de archivo > Referencia de Markdown."
+          }
         }
       }
     },
@@ -27909,6 +29691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt zelf een voetnoot typen. Zet bijvoorbeeld [^map] achter een routeaanwijzing. Typ op een aparte regel [^map]: Route gecontroleerd aan de hand van de stadswandelkaart. Het label koppelt de aanwijzing aan de bron. Spring bij een langere noot elke vervolgregel vier spaties of één tab in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También puedes escribir una nota al pie directamente. Por ejemplo, añade [^map] después de una indicación de una ruta a pie. En una línea aparte, escribe [^map]: Ruta comprobada con el mapa de senderos de la ciudad. La etiqueta conecta la indicación con su fuente. Para una nota más larga, añade cuatro espacios o una tabulación al principio de cada línea de continuación."
           }
         }
       }
@@ -27934,6 +29722,12 @@
             "state" : "translated",
             "value" : "Dit kun je altijd wijzigen. Open de mapacties en kies \"Instellingen voor nieuwe documenten\"."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar esta opción en cualquier momento. Abre las acciones de la carpeta y elige \"Ajustes de documentos nuevos\"."
+          }
         }
       }
     },
@@ -27957,6 +29751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt verder werken met de structuur uit Markdown. Navigeer in Word via koppen tussen secties, bewerk lijstonderdelen of voeg rijen toe aan een tabel. In de eerste rij staan je kolomkoppen. Links en tekstopmaak blijven behouden. Citaten en codeblokken hebben eigen alineastijlen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes seguir trabajando con la estructura que has creado en Markdown. Usa la navegación por encabezados de Word para moverte entre secciones, editar elementos de listas o añadir filas a una tabla. La primera fila contiene los encabezados de columna. Se conservan los enlaces y el formato del texto, y las citas y el código tienen sus propios estilos de párrafo."
           }
         }
       }
@@ -27982,6 +29782,12 @@
             "state" : "translated",
             "value" : "Je kunt deze handleiding lezen in de bibliotheek of openen met de knop ghostWriter-handleiding in Help. Je kunt je bibliotheekexemplaar bewerken. Probeer hier bijvoorbeeld een Markdown-voorbeeld uit of voeg zelf een notitie toe."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes leer este manual en la Biblioteca o abrirlo con el botón Manual de ayuda de ghostWriter de Ayuda. Tu copia de la Biblioteca se puede editar, así que puedes probar aquí mismo un ejemplo de Markdown o añadir una nota."
+          }
         }
       }
     },
@@ -28005,6 +29811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik Voeg in tijdens het schrijven of selecteer bestaande woorden om ze op te maken. Wil je bijvoorbeeld de woorden \"agenda van de vergadering\" aan een website koppelen? Selecteer de woorden en kies Voeg in > Link. De selectie wordt ingevuld als linktekst. Voer het webadres in als doel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes usar Insertar mientras escribes o seleccionar palabras ya escritas y darles formato. Por ejemplo, para enlazar las palabras \"orden del día\" a un sitio web, selecciónalas y elige Insertar > Enlace. Aparecerán como texto del enlace. Introduce la dirección web como destino."
           }
         }
       }
@@ -28057,6 +29869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je geïmporteerde kopie bevat de voetnootverwijzingen in de tekst en de definities onderaan. Bijgehouden wijzigingen worden weergegeven alsof ze zijn geaccepteerd."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia importada conserva las referencias a notas al pie en el texto y reúne sus definiciones al final. El control de cambios se interpreta como si se hubieran aceptado las modificaciones."
           }
         }
       }
@@ -28197,7 +30015,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Elige braille inglés unificado, braille estadounidense (EBAE) o braille español de grado 1 o 2, o braille alemán de grado 0 (Basisschrift), grado 1 (Vollschrift) o grado 2 (Kurzschrift). El grado 0 del braille alemán no tiene contracciones, el grado 1 tiene contracciones parciales y el grado 2 es contraído. Para los documentos en alemán, se sugiere inicialmente el grado 1. Los bloques de código conservan los saltos de línea y el espaciado, y utilizan braille sin contracciones. Para los documentos en neerlandés se sugiere el braille neerlandés de seis puntos sin contracciones."
           }
         },
@@ -28312,6 +30130,12 @@
             "state" : "translated",
             "value" : "Markdown-editor"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor de Markdown"
+          }
         }
       }
     },
@@ -28333,6 +30157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spring in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar sangría"
           }
         }
       }
@@ -28356,6 +30186,12 @@
             "state" : "translated",
             "value" : "Spring minder in"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reducir sangría"
+          }
         }
       }
     },
@@ -28377,6 +30213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verberg toetsenbord"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar teclado"
           }
         }
       }
@@ -28400,6 +30242,12 @@
             "state" : "translated",
             "value" : "Voer een documentnaam in."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un nombre para el documento."
+          }
         }
       }
     },
@@ -28421,6 +30269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder de tekens die niet zijn toegestaan in een documentnaam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita los caracteres que no se admiten en el nombre del documento."
           }
         }
       }
@@ -28444,6 +30298,12 @@
             "state" : "translated",
             "value" : "Een documentnaam mag niet beginnen of eindigen met een punt."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del documento no puede empezar ni terminar con un punto."
+          }
         }
       }
     },
@@ -28465,6 +30325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De documentnaam is te lang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre del documento es demasiado largo."
           }
         }
       }
@@ -28488,6 +30354,12 @@
             "state" : "translated",
             "value" : "Niet beschikbaar om te downloaden."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible para descargar."
+          }
         }
       }
     },
@@ -28509,6 +30381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De ghostWriter-handleiding kon niet worden geopend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir el Manual de ayuda de ghostWriter."
           }
         }
       }
@@ -28532,6 +30410,12 @@
             "state" : "translated",
             "value" : "De gekozen opslaglocatie is niet beschikbaar."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación de almacenamiento seleccionada no está disponible."
+          }
         }
       }
     },
@@ -28553,6 +30437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ downloaden mislukt. Probeer het opnieuw zodra het bestand in de bibliotheek beschikbaar is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar %@. Vuelve a intentarlo cuando esté disponible en la Biblioteca."
           }
         }
       }
@@ -28576,6 +30466,12 @@
             "state" : "translated",
             "value" : "%@ lezen mislukt. %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido leer %@. %@"
+          }
         }
       }
     },
@@ -28597,6 +30493,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het document kon niet worden gedownload. Probeer het opnieuw zodra het beschikbaar is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar el documento. Vuelve a intentarlo cuando esté disponible."
           }
         }
       }
@@ -28620,6 +30522,12 @@
             "state" : "translated",
             "value" : "Dit document is niet meer beschikbaar in de bibliotheek."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este documento ya no está disponible en la Biblioteca."
+          }
         }
       }
     },
@@ -28641,6 +30549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het document kon niet worden gedownload. Ga terug naar de bibliotheek en probeer het opnieuw."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar el documento. Vuelve a la Biblioteca e inténtalo de nuevo."
           }
         }
       }
@@ -28664,6 +30578,12 @@
             "state" : "translated",
             "value" : "Selecteer minstens één document."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona al menos un documento."
+          }
         }
       }
     },
@@ -28685,6 +30605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ongeldig exportformaat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato de exportación no es válido."
           }
         }
       }
@@ -28708,6 +30634,12 @@
             "state" : "translated",
             "value" : "Het gekoppelde bestand %@ in %@ staat buiten de bronmap."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo enlazado %@ de %@ está fuera de su carpeta de origen."
+          }
         }
       }
     },
@@ -28729,6 +30661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan %@ uit %@ niet opnemen. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido incluir %@ de %@. %@"
           }
         }
       }
@@ -28752,6 +30690,12 @@
             "state" : "translated",
             "value" : "Privacybeleid"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
         }
       }
     },
@@ -28773,6 +30717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ghostWriter op internet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ghostWriter en la web"
           }
         }
       }
@@ -28796,6 +30746,12 @@
             "state" : "translated",
             "value" : "# Voorbeeldkop\nEen kort voorbeeld voor de statusbalk."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# Encabezado de ejemplo\nUn ejemplo breve para la barra de estado."
+          }
         }
       }
     },
@@ -28817,6 +30773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kleine boe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeño susto"
           }
         }
       }
@@ -28840,6 +30802,12 @@
             "state" : "translated",
             "value" : "Grote boe"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gran susto"
+          }
         }
       }
     },
@@ -28861,6 +30829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spookachtig gejammer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lamento fantasmal"
           }
         }
       }
@@ -28884,6 +30858,12 @@
             "state" : "translated",
             "value" : "IJzingwekkende gil"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grito espeluznante"
+          }
         }
       }
     },
@@ -28905,6 +30885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laat ghostWriter schrijven en spoken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda a ghostWriter a escribir y asustar."
           }
         }
       },
@@ -28930,6 +30916,12 @@
             "state" : "translated",
             "value" : "Rij %lld"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila %lld"
+          }
         }
       },
       "extractionState" : "manual",
@@ -28953,6 +30945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voelbare afbeelding: "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico táctil: "
           }
         }
       },
@@ -28978,6 +30976,12 @@
             "state" : "translated",
             "value" : "Afbeelding: "
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen: "
+          }
         }
       },
       "extractionState" : "manual",
@@ -29001,6 +31005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nederlands brailledocument met semantische opmaak voor koppen, lijsten, links en tabellen, gemaakt op basis van Markdown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documento en braille neerlandés generado a partir de Markdown con encabezados, listas, enlaces y tablas con marcado semántico."
           }
         }
       },

@@ -27,6 +27,11 @@
           "description" : "Laat ghostWriter schrijven en spoken.",
           "displayName" : "Kleine boe",
           "locale" : "nl_NL"
+        },
+        {
+          "description" : "Ayuda a ghostWriter a escribir y asustar.",
+          "displayName" : "Pequeño susto",
+          "locale" : "es_ES"
         }
       ],
       "productID" : "com.marconius.ghostwriter.support.littleBoo",
@@ -47,6 +52,11 @@
           "description" : "Laat ghostWriter schrijven en spoken.",
           "displayName" : "Grote boe",
           "locale" : "nl_NL"
+        },
+        {
+          "description" : "Ayuda a ghostWriter a escribir y asustar.",
+          "displayName" : "Gran susto",
+          "locale" : "es_ES"
         }
       ],
       "productID" : "com.marconius.ghostwriter.support.bigBoo",
@@ -67,6 +77,11 @@
           "description" : "Laat ghostWriter schrijven en spoken.",
           "displayName" : "Spookachtig gejammer",
           "locale" : "nl_NL"
+        },
+        {
+          "description" : "Ayuda a ghostWriter a escribir y asustar.",
+          "displayName" : "Lamento fantasmal",
+          "locale" : "es_ES"
         }
       ],
       "productID" : "com.marconius.ghostwriter.support.spookyWail",
@@ -87,6 +102,11 @@
           "description" : "Laat ghostWriter schrijven en spoken.",
           "displayName" : "IJzingwekkende gil",
           "locale" : "nl_NL"
+        },
+        {
+          "description" : "Ayuda a ghostWriter a escribir y asustar.",
+          "displayName" : "Grito espeluznante",
+          "locale" : "es_ES"
         }
       ],
       "productID" : "com.marconius.ghostwriter.support.startlingScream",

@@ -54,7 +54,7 @@ for path in ['Documentation/Help.md', 'ghostWriter/Resources/ghostWriter Help Ma
 import re
 sync_resources(root)
 catalog = json.loads((root / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
-for language in ('de', 'de-CH', 'nl'):
+for language in ('de', 'de-CH', 'nl', 'es'):
     localized = []
     # Keep fenced examples together even when they contain blank lines.
     blocks = re.findall(r'^```[^\n]*\n.*?^```$|^[^\n].*?(?=\n\n|\Z)', output['manual'].strip(), re.M | re.S)

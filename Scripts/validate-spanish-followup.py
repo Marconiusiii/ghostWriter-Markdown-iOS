@@ -6,10 +6,12 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import runpy
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / 'outputs/ghostwriter-spanish-followup-simple-2026-11-28'
+CURRENT = ROOT / 'outputs/ghostwriter-spanish-followup-1.13'
 spec = importlib.util.spec_from_file_location('german_review', Path(__file__).with_name('german-localization-review.py'))
 review = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(review)
@@ -46,7 +48,8 @@ def validate_rows(records, sheets, headers):
                 raise ValueError(f'Empty Spanish: {record["item"]}')
             if review.placeholder_arguments(record['key']) != review.placeholder_arguments(spanish):
                 raise ValueError(f'Placeholder mismatch: {record["item"]}')
-            for pattern in (r'https?://[^\s)]+', r'\[\^[^\]]+\]', r'\{\{[^}]+\}\}', r'</?u>'):
+            # Bare schemes in Help may be followed by a sentence-ending period.
+            for pattern in (r'https?://(?:[^\s)]*[^\s).,;:!?])?', r'\[\^[^\]]+\]', r'\{\{[^}]+\}\}', r'</?u>'):
                 if Counter(re.findall(pattern, english)) != Counter(re.findall(pattern, spanish)):
                     raise ValueError(f'Protected syntax changed: {record["item"]}')
             if '"tactile"' in english and '"tactile"' not in spanish:
@@ -66,6 +69,36 @@ def validate_rows(records, sheets, headers):
     return counts
 
 
+def check_app():
+    prepare = runpy.run_path(str(Path(__file__).with_name('prepare-spanish-followup.py')))
+    manifest = prepare['snapshot']()
+    ledger = json.loads(prepare['REVIEW'].read_text())
+    catalog = json.loads((ROOT / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
+    records = manifest['records'] + manifest['approved']
+    keys = [row['key'] for row in records + manifest['literal'] if row['kind'] == 'catalog']
+    if Counter(keys + manifest['retired']) != Counter(key for key in catalog if key):
+        raise ValueError('Missing or duplicate catalog entries.')
+    for key in keys:
+        unit = catalog[key].get('localizations', {}).get('es', {}).get('stringUnit', {})
+        if unit.get('state') != 'translated' or not unit.get('value'):
+            raise ValueError(f'Missing Spanish translation: {key}')
+    sheets = {}
+    for index, row in enumerate(records):
+        key = row['kind'] + ':' + row['key']
+        saved = ledger.pop(key, {})
+        if any(saved.get(field) != row[field] for field in ('english', 'spanish')):
+            raise ValueError(f'Reconcile review history for {key}')
+        row.setdefault('sheet', 'Approved')
+        row.setdefault('context', '')
+        row.setdefault('item', f'Approved {index}')
+        sheet = sheets.setdefault(row['sheet'], [[], manifest['headers']])
+        sheet.append([context_label(row), row['english'], row['spanish'], row.get('status', 'Approved'), ''])
+    if ledger:
+        raise ValueError(f'Retired review record: {next(iter(ledger))}')
+    counts = validate_rows(records, sheets, manifest['headers'])
+    print(f'Validated {len(records)} Spanish entries. Review status: {dict(counts)}.')
+
+
 def validate(workbook_path, manifest_path):
     manifest = json.loads(manifest_path.read_text())
     book = openpyxl.load_workbook(workbook_path, read_only=True, data_only=False)
@@ -82,7 +115,15 @@ def validate(workbook_path, manifest_path):
         book.close()
     counts = validate_rows(manifest['records'], sheets, manifest['headers'])
     catalog = json.loads((ROOT / 'ghostWriter/Localizable.xcstrings').read_text())['strings']
+    welcome = [(ROOT / 'ghostWriter' / directory / 'Welcome to ghostWriter Markdown.md').read_text().splitlines()
+               for directory in ('Resources', 'es.lproj')]
     for record in manifest['records']:
+        if record['kind'] == 'welcome':
+            index = int(record['key'])
+            if (not 0 <= index < min(map(len, welcome)) or welcome[0][index] != record['english']
+                    or welcome[1][index] != record['current_spanish']):
+                raise ValueError(f'Welcome changed since handoff: {record["item"]}')
+            continue
         if record['kind'] == 'catalog':
             live = catalog.get(record['key'])
             if live is None:
@@ -97,10 +138,14 @@ def validate(workbook_path, manifest_path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('workbook', type=Path, nargs='?', default=DEFAULT / 'ghostWriter-Spanish-followup.xlsx')
-    parser.add_argument('--manifest', type=Path, default=DEFAULT / 'review.json')
+    parser.add_argument('--check-app', action='store_true', help='Check current Spanish app resources without a workbook.')
+    parser.add_argument('workbook', type=Path, nargs='?', default=CURRENT / 'ghostWriter-Spanish-followup.xlsx')
+    parser.add_argument('--manifest', type=Path, default=CURRENT / 'review.json')
     args = parser.parse_args()
     try:
-        validate(args.workbook, args.manifest)
+        if args.check_app:
+            check_app()
+        else:
+            validate(args.workbook, args.manifest)
     except (ValueError, KeyError) as error:
         parser.exit(1, str(error) + '\n')

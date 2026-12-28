@@ -6,12 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-RETURNED = ROOT / 'outputs/ghostwriter-spanish-localization/ghostWriter-Spanish-review-1.xlsx'
-LATER = ROOT / 'outputs/01a09650-5057-7ed1-bbbb-44ed78b13463/spanish-2026-09-20/ghostWriter-Spanish-review.xlsx'
-DEFAULT_OUTPUT = ROOT / 'outputs/ghostwriter-spanish-followup-simple-2026-11-28'
+REVIEW = ROOT / 'Documentation/Spanish translation review.json'
+DEFAULT_OUTPUT = ROOT / 'outputs/ghostwriter-spanish-followup-1.13'
 HEADERS = ['Item and context', 'English', 'Spanish', 'Status', 'Feedback']
 
 
@@ -23,34 +21,15 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 
-def workbook_rows(path):
-    book = openpyxl.load_workbook(path, read_only=True, data_only=False)
-    result, welcome = {}, []
-    for sheet in book:
-        rows = list(sheet.values)[2:]
-        if sheet.title in ('Interface', 'Accessibility', 'Help and onboarding', 'Exports'):
-            for row in rows:
-                if not row[0]:
-                    continue
-                identifier, area, usage, english, draft, correction, status, notes, *_ = row
-                result[english] = dict(id=identifier, context=usage or '', area=area or '',
-                    spanish=correction or draft or '', status=status, notes=notes or '')
-        elif sheet.title == 'Welcome document':
-            welcome = [dict(id=r[0], kind=r[1], english=r[2] or '', spanish=r[4] or r[3] or '',
-                            status=r[5], notes=r[6] or '') for r in rows if r[0]]
-    book.close()
-    return result, welcome
-
-
 def help_blocks():
     """Return translatable manual blocks with their heading path, excluding code."""
-    blocks = (ROOT / 'ghostWriter/Resources/ghostWriter Help Manual.md').read_text().strip().split('\n\n')
+    text = (ROOT / 'ghostWriter/Resources/ghostWriter Help Manual.md').read_text().strip()
+    blocks = re.findall(r"^\x60{3}[^\n]*\n.*?^\x60{3}$|^[^\n].*?(?=\n\n|\Z)", text, re.M | re.S)
     result, headings = {}, []
-    in_code = False
     for index, block in enumerate(blocks):
-        if block.startswith('```') or in_code:
-            if block.count('```') % 2:
-                in_code = not in_code
+        if block.startswith("\x60\x60\x60html\n"):
+            block = block[8:-4]
+        elif block.startswith("\x60\x60\x60"):
             continue
         match = re.match(r'^(#+) (.*)$', block, re.S)
         if match:
@@ -137,90 +116,54 @@ def interface_context(key, historical, comment):
     return ''
 
 
-def prepare(output):
-    old, old_welcome = workbook_rows(RETURNED)
-    later, later_welcome = workbook_rows(LATER)
-    decisions = read_json(ROOT / 'Documentation/Spanish translation follow-up.json')
-    for english, decision in decisions['translations'].items():
-        old[english] = dict(spanish=decision['value'], status='Approved' if decision['reviewed'] else 'Needs review',
-                            notes='', context='', area='')
-    # Reuse exact approved Welcome prose and headings in other resources too.
-    # Markdown heading markers are presentation, not new translation work.
-    for row in old_welcome:
-        if row['status'] in ('Approved', 'Changed') and row['english'].strip():
-            english = re.sub(r'^#{1,6} ', '', row['english'])
-            spanish = re.sub(r'^#{1,6} ', '', row['spanish'])
-            old.setdefault(english, dict(spanish=spanish, status='Approved', notes='', context='Welcome document', area=''))
+def snapshot():
+    review = read_json(REVIEW)
     catalog = read_json(ROOT / 'ghostWriter/Localizable.xcstrings')['strings']
     help_entries = help_blocks()
-    swift = '\n'.join(p.read_text() for p in (ROOT / 'ghostWriter').rglob('*.swift'))
-    # Literal source usage rescues active entries which Xcode marked stale.
-    def active(key, entry):
-        return entry.get('extractionState') != 'stale' or key in help_entries or json.dumps(key, ensure_ascii=False) in swift
+    sources = {p.stem: p.read_text() for p in (ROOT / 'ghostWriter').rglob('*.swift')}
     literal_keys = {'---', '```', '```swift', '| --- | --- |', '[home]: https://marconius.com',
                     '[Marconius](https://marconius.com)', '[Marconius][home]', '![](decorative-divider.png)',
-                    'let note = "ghostWriter"', 'eBraille', 'PowerPoint'}
-    overrides_path = output / 'drafts.json'
-    overrides = read_json(overrides_path) if overrides_path.exists() else {}
+                    'let note = "ghostWriter"', 'eBraille', 'PowerPoint', '%@: %@',
+                    '`[image-1]: Chapter-1-images/mansion.jpg`'}
     pending, approved, literal, retired = [], [], [], []
+
+    def record(kind, key, english, spanish, sheet, context, order):
+        previous = review.get(kind + ':' + key, {})
+        matches = previous.get('english') == english and previous.get('spanish') == spanish and spanish
+        row = dict(kind=kind, key=key, english=english, spanish=spanish,
+                   provenance=previous['source'] if matches else 'Current app text')
+        if matches and previous['status'] == 'Approved':
+            approved.append(row)
+        else:
+            pending.append(dict(row, current_spanish=spanish, context=context, sheet=sheet, order=order))
+
     for key, entry in catalog.items():
         if not key:
             continue
-        if not active(key, entry):
+        loc = entry.get('localizations', {})
+        english = loc.get('en', {}).get('stringUnit', {}).get('value', key)
+        current = loc.get('es', {}).get('stringUnit', {}).get('value', '')
+        if key in literal_keys:
+            literal.append(dict(kind='catalog', key=key, value=current or english, reason='Literal syntax or name'))
+            continue
+        topic = help_entries.get(key)
+        files = [name for name, source in sources.items() if json.dumps(key, ensure_ascii=False) in source]
+        # Manual Help entries can survive a rewrite. Keep interpolated and StoreKit strings.
+        state = entry.get('extractionState')
+        if not topic and not files and (state == 'stale' or (
+                state == 'manual' and '%' not in key and key != 'Help keep ghostWriter writing and haunting.')):
             retired.append(key)
             continue
-        english = entry.get('localizations', {}).get('en', {}).get('stringUnit', {}).get('value', key)
-        unit = entry.get('localizations', {}).get('es', {}).get('stringUnit', {})
-        current = unit.get('value', '')
-        # Catalog keys can differ from their displayed English (positional
-        # placeholders, or a context-specific key). Match the actual handoff key.
-        reviewed = old.get(key, {})
-        historical = later.get(key, {})
-        if key == 'editorVerbosity.light':
-            # The returned workbook explicitly approved Medio for verbosity.
-            reviewed = old['Light']
-        elif key == 'Light':
-            # That approval never covered the separate light appearance theme.
-            reviewed = {}
-        if key in literal_keys:
-            literal.append(dict(key=key, value=current or english, reason='Literal Markdown syntax, URL, or proper name'))
-            continue
-        if reviewed.get('status') in ('Approved', 'Changed') and (not current or current == reviewed['spanish']):
-            approved.append(dict(kind='catalog', key=key, english=english, spanish=reviewed['spanish'],
-                                 provenance='returned workbook or confirmed email'))
-            continue
-        draft = current or historical.get('spanish') or reviewed.get('spanish') or ''
-        context = help_entries[key]['context'] if key in help_entries else interface_context(key, historical or reviewed, entry.get('comment', ''))
-        record = dict(kind='catalog', key=key, english=english, spanish=draft,
-                      current_spanish=current, context=context,
-                      sheet='Help' if key in help_entries else 'Interface',
-                      order=help_entries.get(key, {}).get('order', 0),
-                      provenance='current catalog' if current else 'earlier workbook draft' if draft else 'new draft required')
-        record.update(overrides.get(key, {}))
-        pending.append(record)
-    old_by_text = {r['english']: r for r in old_welcome if r['english']}
-    later_by_text = {r['english']: r for r in later_welcome if r['english']}
+        context = topic['context'] if topic else interface_context(key, {'area': ' '.join(files)}, entry.get('comment', ''))
+        record('catalog', key, english, current, 'Help' if topic else 'Interface', context, topic['order'] if topic else 0)
+
     welcome_source = (ROOT / 'ghostWriter/Resources/Welcome to ghostWriter Markdown.md').read_text().splitlines()
     welcome_spanish = (ROOT / 'ghostWriter/es.lproj/Welcome to ghostWriter Markdown.md').read_text().splitlines()
-    # The installed Spanish document may still correspond to an earlier source.
-    # Use text identity in reviewed workbooks, never line number alone, as approval.
+    if len(welcome_source) != len(welcome_spanish):
+        raise ValueError('Reconcile the English and Spanish Welcome lines before preparing a review.')
     for index, english in enumerate(welcome_source):
-        if not english.strip():
-            continue
-        previous = old_by_text.get(english, {})
-        if previous.get('status') in ('Approved', 'Changed'):
-            approved.append(dict(kind='welcome', key=str(index), english=english, spanish=previous['spanish'],
-                                 provenance='returned workbook'))
-            continue
-        if english.startswith('```') or english in ('---', 'let appName = "ghostWriter Markdown"', 'print(appName)') or re.fullmatch(r'\|(?:\s*---\s*\|)+', english):
-            literal.append(dict(kind='welcome', key=str(index), value=english, reason='Literal Markdown or code'))
-            continue
-        draft = later_by_text.get(english, {}).get('spanish', '')
-        row = dict(kind='welcome', key=str(index), english=english, spanish=draft, current_spanish='',
-                   context='Welcome document', sheet='Welcome', order=index,
-                   provenance='earlier workbook draft' if draft else 'new draft required')
-        row.update(overrides.get('welcome:' + str(index), {}))
-        pending.append(row)
+        if english.strip():
+            record('welcome', str(index), english, welcome_spanish[index], 'Welcome', 'Welcome document', index)
     pending.sort(key=lambda r: (['Interface', 'Help', 'Welcome'].index(r['sheet']), r['order'], r['english'].casefold()))
     for sheet in ('Interface', 'Help', 'Welcome'):
         for number, row in enumerate((r for r in pending if r['sheet'] == sheet), 1):
@@ -230,12 +173,19 @@ def prepare(output):
         'catalog': hashlib.sha256((ROOT / 'ghostWriter/Localizable.xcstrings').read_bytes()).hexdigest(),
         'welcome': hashlib.sha256((ROOT / 'ghostWriter/Resources/Welcome to ghostWriter Markdown.md').read_bytes()).hexdigest(),
         'help': hashlib.sha256((ROOT / 'ghostWriter/Resources/ghostWriter Help Manual.md').read_bytes()).hexdigest(),
-        'returned_workbook': hashlib.sha256(RETURNED.read_bytes()).hexdigest()},
+        'review': hashlib.sha256(REVIEW.read_bytes()).hexdigest()},
         records=pending, approved=approved, literal=literal, retired=retired)
+    return manifest
+
+
+def prepare(output):
+    manifest = snapshot()
+    pending = manifest['records']
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / 'review.json', manifest)
-    print(json.dumps(dict(pending=Counter(r['sheet'] for r in pending), approved=len(approved), literal=len(literal),
-                          retired=len(retired), missing_drafts=sum(not r['spanish'] for r in pending)), ensure_ascii=False))
+    print(json.dumps(dict(pending=Counter(r['sheet'] for r in pending), approved=len(manifest['approved']),
+                          literal=len(manifest['literal']), retired=len(manifest['retired']),
+                          missing_drafts=sum(not r['spanish'] for r in pending)), ensure_ascii=False))
 
 
 if __name__ == '__main__':

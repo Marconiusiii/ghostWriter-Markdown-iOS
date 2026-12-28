@@ -12,6 +12,7 @@
 //  otherwise reach a reader's display as gibberish.
 //
 
+import Foundation
 import Testing
 @testable import ghostWriter
 
@@ -147,6 +148,18 @@ struct BrailleTranslationTests {
         #expect(!braille.isEmpty)
         #expect(braille.contains("\u{2816}"))
         #expect(braille.contains("\u{2822}"))
+    }
+
+    @Test func spanishUnderscoreUsesDotSix() async throws {
+        for grade in [BrailleGrade.spanishGrade1, .spanishGrade2] {
+            let result = try await translator.translate("a_b", grade: grade)
+            #expect(result == "⠁⠠⠃")
+        }
+    }
+
+    @Test func spanishTrainContraction() async throws {
+        let result = try await translator.translate("El tren de Madrid", grade: .spanishGrade2)
+        #expect(result.replacingOccurrences(of: " ", with: "\u{2800}") == "⠨⠑⠀⠴⠢⠀⠙⠀⠨⠍⠁⠲⠊⠙")
     }
 
     @Test func spanishGrade2ContractsSpanishText() async throws {
