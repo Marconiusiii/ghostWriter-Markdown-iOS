@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import re
 import runpy
 from pathlib import Path
 import unittest
@@ -13,11 +14,14 @@ validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
 prepare = runpy.run_path(str(Path(__file__).with_name('prepare-spanish-followup.py')))
 MANIFEST = prepare['snapshot']()
+CATALOG = {r['key']: r for r in MANIFEST['records'] + MANIFEST['approved'] if r['kind'] == 'catalog'}
 
 
 class SpanishFollowupTests(unittest.TestCase):
     def setUp(self):
-        self.records = [r for r in MANIFEST['records'] if r['key'] in ('Could not rename %@. %@', 'Could not read %@. %@')]
+        # Exercise workbook edits even after the translators approve these examples.
+        self.records = [dict(CATALOG[key], sheet='Interface', item=f'Interface {index}', context='File errors')
+                        for index, key in enumerate(('Could not rename %@. %@', 'Could not read %@. %@'), 1)]
         self.headers = MANIFEST['headers']
         self.sheets = {'Interface': [[], self.headers] + [
             [validator.context_label(r), r['english'], r['spanish'], 'Needs review', ''] for r in self.records]}
@@ -79,8 +83,36 @@ class SpanishFollowupTests(unittest.TestCase):
         approved = {r['key']: r for r in MANIFEST['approved'] if r['kind'] == 'catalog'}
         self.assertNotIn('editorVerbosity.light', pending)
         self.assertEqual(approved['editorVerbosity.light']['spanish'], 'Medio')
-        self.assertEqual(pending['Light']['english'], 'Light')
-        self.assertEqual(pending['Light']['spanish'], 'Claro')
+        self.assertNotIn('Light', pending)
+        self.assertEqual(approved['Light']['spanish'], 'Claro')
+
+    def test_followup_keeps_required_spacing(self):
+        for key in ('  * Nested bullet', 'Footnote ', 'Footnote %lld: ', 'Quote: ', 'Return to '):
+            row = CATALOG[key]
+            self.assertEqual(row['provenance'], 'Spanish follow-up workbook')
+            self.assertEqual(re.findall(r'^ +| +$', row['spanish']), re.findall(r'^ +| +$', key))
+
+    def test_keyboard_and_speaker_note_terms(self):
+        self.assertEqual(CATALOG['Speaker notes']['spanish'], 'Notas del presentador')
+        for row in CATALOG.values():
+            if 'speaker notes' in row['english'].lower():
+                self.assertIn('notas del presentador', row['spanish'].lower())
+                self.assertNotIn('notas del orador', row['spanish'].lower())
+            if re.search(r'\bpress(?:ing|ed)? Return\b', row['english'], re.I):
+                self.assertIn('Intro', row['spanish'])
+                self.assertNotIn('Retorno', row['spanish'])
+        self.assertEqual(CATALOG['Return to ']['spanish'], 'Volver a ')
+        manual = (ROOT / 'ghostWriter/es.lproj/ghostWriter Help Manual.md').read_text()
+        self.assertIn('Pulsa Intro dos veces', manual)
+        self.assertNotIn('Retorno', manual)
+        self.assertNotIn('notas del orador', manual.lower())
+
+    def test_word_alignment_errors_preserve_json_values(self):
+        for choices in ('left, center, or right', 'left, center, right, or justify'):
+            text = CATALOG[f'%@.alignment must be {choices}.']['spanish']
+            self.assertIn('%@.alignment', text)
+            pattern = r'\b(?:left|center|right|justify)\b'
+            self.assertEqual(re.findall(pattern, text), re.findall(pattern, choices))
 
 
 if __name__ == '__main__':

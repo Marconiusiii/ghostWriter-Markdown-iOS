@@ -10,7 +10,7 @@ Al elegir Atrás después de editar, selecciona Guardar para conservar los cambi
 
 Markdown te permite dar formato a un documento mientras escribes en texto sin formato. Puedes crear un encabezado o una lista con unos pocos signos de puntuación y después elegir Renderizar para leer el resultado con formato.
 
-Pulsa Retorno dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente.
+Pulsa Intro dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente.
 
 Para crear un encabezado, escribe una almohadilla y un espacio antes del texto, como en # Notas de la reunión. Dentro de esa sección, puedes usar ## Decisiones y ## Próximos pasos. Cada almohadilla adicional aumenta el nivel, hasta Encabezado 6.
 
@@ -52,7 +52,7 @@ Si alguien te indica un número de línea para revisar, abre Acciones de archivo
 
 ### Listas y sangría
 
-Cuando Listas automáticas está activado, pulsar Retorno después de una viñeta, un elemento numerado o una tarea continúa la lista. Pulsa Retorno en un elemento de lista vacío para terminar la lista.
+Cuando Listas automáticas está activado, pulsar Intro después de una viñeta, un elemento numerado o una tarea continúa la lista. Pulsa Intro en un elemento de lista vacío para terminar la lista.
 
 Usa Aumentar sangría y Reducir sangría encima del teclado en pantalla para cambiar el nivel de anidación de la línea actual o de las líneas seleccionadas. Elige tabulaciones, dos espacios o cuatro espacios en Ajustes > Edición.
 
@@ -203,7 +203,7 @@ Para guardar una preferencia de inclusión para futuras exportaciones, utiliza E
 
 Cada documento usa como título su primer encabezado de nivel 1 en el cuerpo principal. El texto introductorio permanece antes de ese encabezado. Si el documento no tiene un encabezado de nivel 1 en el cuerpo principal, se usa el nombre del archivo como título. Las etiquetas de las notas al pie pertenecen al documento en el que las escribiste, por lo que dos archivos pueden usar [^source] para notas distintas.
 
-Word y PDF ofrecen Iniciar cada documento en una página nueva. Desactívalo para que los documentos continúen uno tras otro. En Word, un párrafo vacío separa los documentos, como si pulsaras Retorno dos veces entre ellos.
+Word y PDF ofrecen Iniciar cada documento en una página nueva. Desactívalo para que los documentos continúen uno tras otro. En Word, un párrafo vacío separa los documentos, como si pulsaras Intro dos veces entre ellos.
 
 Conservar la estructura de encabezados de cada documento mantiene los niveles de encabezado de cada documento. Desactívalo para mantener solo el título del primer documento en el nivel 1 y bajar los demás encabezados un nivel. Los encabezados de nivel 6 permanecen en el nivel 6, por lo que los encabezados originales de los niveles 5 y 6 pueden quedar en el mismo nivel. Esta opción está disponible para Word, PDF, HTML, Markdown, EPUB y eBraille.
 
@@ -349,9 +349,9 @@ Ejemplo de hoja de estilo predeterminada:
 
 Para convertir una presentación en notas que puedas editar, elige Importar y selecciona el archivo .pptx. Elige el contenido que quieras y después Importar como Markdown. Puedes seleccionar varias presentaciones a la vez. Cada una se convierte en un documento separado en la carpeta actual.
 
-Selecciona texto de diapositivas, tablas, imágenes, notas del orador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del orador con los títulos de las diapositivas, selecciona Notas del orador y desactiva Texto de las diapositivas, Tablas e Imágenes.
+Selecciona texto de diapositivas, tablas, imágenes, notas del presentador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del presentador con los títulos de las diapositivas, selecciona Notas del presentador y desactiva Texto de las diapositivas, Tablas e Imágenes.
 
-El título de la presentación se convierte en un encabezado de nivel 1. Los títulos de las demás diapositivas se convierten en encabezados de nivel 2. Las diapositivas sin título utilizan su número original. Las notas del orador aparecen después de tres asteriscos en una línea independiente.
+El título de la presentación se convierte en un encabezado de nivel 1. Los títulos de las demás diapositivas se convierten en encabezados de nivel 2. Las diapositivas sin título utilizan su número original. Las notas del presentador aparecen después de tres asteriscos en una línea independiente.
 
 Las listas conservan sus niveles de anidación. Las tablas con celdas combinadas se convierten en filas con etiquetas. Las imágenes conservan las descripciones disponibles. Revisa el orden de los objetos en las diapositivas con varias columnas.
 
@@ -359,11 +359,11 @@ Usa un archivo .pptx sin bloquear de hasta unos 537 MB, con un máximo de 500 di
 
 ### Exportación a PowerPoint
 
-PowerPoint crea una presentación .pptx panorámica. Un encabezado de nivel 1 antes de la primera diapositiva da título a la presentación. El contenido anterior al primer encabezado de nivel 2 aparece en la diapositiva de título. Cada encabezado de nivel 2 inicia y titula una diapositiva nueva. Los encabezados de niveles inferiores y los párrafos se convierten en texto de la diapositiva. Escribe tres asteriscos solos en una línea para iniciar las notas del orador, que continúan hasta el siguiente encabezado de nivel 2.
+PowerPoint crea una presentación .pptx panorámica. Un encabezado de nivel 1 antes de la primera diapositiva da título a la presentación. El contenido anterior al primer encabezado de nivel 2 aparece en la diapositiva de título. Cada encabezado de nivel 2 inicia y titula una diapositiva nueva. Los encabezados de niveles inferiores y los párrafos se convierten en texto de la diapositiva. Escribe tres asteriscos solos en una línea para iniciar las notas del presentador, que continúan hasta el siguiente encabezado de nivel 2.
 
 PowerPoint conserva las listas con viñetas y numeradas, incluidos sus niveles anidados. Las listas de tareas se convierten en elementos que empiezan por Completada o No completada. Los enlaces siguen siendo activables, incluidos los de las celdas de tabla. Las citas se convierten en párrafos precedidos de Cita, y los bloques de código se convierten en texto monoespaciado sin resaltado de sintaxis.
 
-Las tablas de PowerPoint se convierten en tablas editables con una fila de encabezado. Se conservan la alineación de las columnas, el formato de texto compatible y los enlaces. Las tablas utilizan el tema seleccionado y el texto se ajusta dentro de las celdas. Las tablas y el texto que las rodea mantienen el orden de Markdown. Las imágenes referenciadas dentro de las celdas aparecen como imágenes independientes en la diapositiva. Las tablas de las notas del orador permanecen como filas de texto con etiquetas.
+Las tablas de PowerPoint se convierten en tablas editables con una fila de encabezado. Se conservan la alineación de las columnas, el formato de texto compatible y los enlaces. Las tablas utilizan el tema seleccionado y el texto se ajusta dentro de las celdas. Las tablas y el texto que las rodea mantienen el orden de Markdown. Las imágenes referenciadas dentro de las celdas aparecen como imágenes independientes en la diapositiva. Las tablas de las notas del presentador permanecen como filas de texto con etiquetas.
 
 PowerPoint incluye las imágenes adjuntas desde Archivos o la fototeca y las imágenes PNG, JPEG o SVG enlazadas mediante direcciones HTTPS. Las imágenes conservan su texto alternativo. Las imágenes SVG se convierten en imágenes PNG de alta resolución y conservan sus colores y transparencia. Las imágenes no disponibles, no válidas o demasiado grandes se omiten, mientras que el resto de la presentación se exporta.
 

@@ -1287,7 +1287,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@.alignment debe ser left, center o right."
+            "value" : "El valor de %@.alignment debe ser left (izquierda), center (centrado) o right (derecha)."
           }
         }
       }
@@ -1315,7 +1315,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@.alignment debe ser left, center, right o justify."
+            "value" : "El valor de %@.alignment debe ser left (izquierda), center (centrado), right (derecha) o justify (justificado)."
           }
         }
       }
@@ -2489,7 +2489,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa un guion o un asterisco para las viñetas y un número seguido de un punto para las listas numeradas. Pulsa Retorno para continuar la lista. Pulsa Retorno en un elemento vacío para terminarla. Añade dos espacios de sangría para anidar elementos."
+            "value" : "Usa un guion o un asterisco para las viñetas y un número seguido de un punto para las listas numeradas. Pulsa Intro para continuar la lista. Pulsa Intro en un elemento vacío para terminarla. Añade dos espacios de sangría para anidar elementos."
           }
         }
       }
@@ -2638,7 +2638,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El título de la presentación se convierte en un encabezado de nivel 1. Los títulos de las demás diapositivas se convierten en encabezados de nivel 2. Las diapositivas sin título utilizan su número original. Las notas del orador aparecen después de tres asteriscos en una línea independiente."
+            "value" : "El título de la presentación se convierte en un encabezado de nivel 1. Los títulos de las demás diapositivas se convierten en encabezados de nivel 2. Las diapositivas sin título utilizan su número original. Las notas del presentador aparecen después de tres asteriscos en una línea independiente."
           }
         }
       }
@@ -19498,7 +19498,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PowerPoint crea una presentación .pptx panorámica. Un encabezado de nivel 1 antes de la primera diapositiva da título a la presentación. El contenido anterior al primer encabezado de nivel 2 aparece en la diapositiva de título. Cada encabezado de nivel 2 inicia y titula una diapositiva nueva. Los encabezados de niveles inferiores y los párrafos se convierten en texto de la diapositiva. Escribe tres asteriscos solos en una línea para iniciar las notas del orador, que continúan hasta el siguiente encabezado de nivel 2."
+            "value" : "PowerPoint crea una presentación .pptx panorámica. Un encabezado de nivel 1 antes de la primera diapositiva da título a la presentación. El contenido anterior al primer encabezado de nivel 2 aparece en la diapositiva de título. Cada encabezado de nivel 2 inicia y titula una diapositiva nueva. Los encabezados de niveles inferiores y los párrafos se convierten en texto de la diapositiva. Escribe tres asteriscos solos en una línea para iniciar las notas del presentador, que continúan hasta el siguiente encabezado de nivel 2."
           }
         },
         "nl" : {
@@ -19733,7 +19733,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las tablas de PowerPoint se convierten en tablas editables con una fila de encabezado. Se conservan la alineación de las columnas, el formato de texto compatible y los enlaces. Las tablas utilizan el tema seleccionado y el texto se ajusta dentro de las celdas. Las tablas y el texto que las rodea mantienen el orden de Markdown. Las imágenes referenciadas dentro de las celdas aparecen como imágenes independientes en la diapositiva. Las tablas de las notas del orador permanecen como filas de texto con etiquetas."
+            "value" : "Las tablas de PowerPoint se convierten en tablas editables con una fila de encabezado. Se conservan la alineación de las columnas, el formato de texto compatible y los enlaces. Las tablas utilizan el tema seleccionado y el texto se ajusta dentro de las celdas. Las tablas y el texto que las rodea mantienen el orden de Markdown. Las imágenes referenciadas dentro de las celdas aparecen como imágenes independientes en la diapositiva. Las tablas de las notas del presentador permanecen como filas de texto con etiquetas."
           }
         },
         "nl" : {
@@ -20092,7 +20092,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulsa Retorno dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente."
+            "value" : "Pulsa Intro dos veces para empezar un párrafo nuevo. La línea vacía indica a Markdown dónde termina un párrafo y empieza el siguiente."
           }
         }
       }
@@ -21432,7 +21432,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecciona texto de diapositivas, tablas, imágenes, notas del orador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del orador con los títulos de las diapositivas, selecciona Notas del orador y desactiva Texto de las diapositivas, Tablas e Imágenes."
+            "value" : "Selecciona texto de diapositivas, tablas, imágenes, notas del presentador, formato y enlaces según necesites. Otras opciones incluyen diapositivas ocultas, imágenes decorativas, números de diapositiva, fechas, encabezados y pies de página. Para obtener notas del presentador con los títulos de las diapositivas, selecciona Notas del presentador y desactiva Texto de las diapositivas, Tablas e Imágenes."
           }
         }
       }
@@ -22902,7 +22902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notas del orador"
+            "value" : "Notas del presentador"
           }
         }
       }
@@ -22932,7 +22932,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron leer las notas del orador de %lld diapositivas."
+            "value" : "No se pudieron leer las notas del presentador de %lld diapositivas."
           }
         }
       }
@@ -28824,7 +28824,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando Listas automáticas está activado, pulsar Retorno después de una viñeta, un elemento numerado o una tarea continúa la lista. Pulsa Retorno en un elemento de lista vacío para terminar la lista."
+            "value" : "Cuando Listas automáticas está activado, pulsar Intro después de una viñeta, un elemento numerado o una tarea continúa la lista. Pulsa Intro en un elemento de lista vacío para terminar la lista."
           }
         },
         "nl" : {
@@ -29116,7 +29116,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Word y PDF ofrecen Iniciar cada documento en una página nueva. Desactívalo para que los documentos continúen uno tras otro. En Word, un párrafo vacío separa los documentos, como si pulsaras Retorno dos veces entre ellos."
+            "value" : "Word y PDF ofrecen Iniciar cada documento en una página nueva. Desactívalo para que los documentos continúen uno tras otro. En Word, un párrafo vacío separa los documentos, como si pulsaras Intro dos veces entre ellos."
           }
         },
         "nl" : {
