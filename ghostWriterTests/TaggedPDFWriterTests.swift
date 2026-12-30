@@ -544,6 +544,99 @@ struct TaggedPDFWriterTests {
         #expect(text.contains("/LBody"))
     }
 
+	@Test func squareImageFollowedBySplitBulletsAndNumberedList() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		let assets = root.appendingPathComponent("Book-images")
+		try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let size = CGSize(width: 800, height: 800)
+		let format = UIGraphicsImageRendererFormat()
+		format.scale = 1
+		let png = UIGraphicsImageRenderer(size: size, format: format).pngData { renderer in
+			UIColor.blue.setFill()
+			renderer.fill(CGRect(origin: .zero, size: size))
+		}
+		try png.write(to: assets.appendingPathComponent("square.png"))
+		try DocumentAssetNaming.record(["square.png"]).write(to: assets.appendingPathComponent(DocumentAssetNaming.marker))
+		let markdown = """
+		# Trip plan
+
+		The map below shows the route from the train station to the trailhead and the lake.
+		Map
+		![Blue square][map]
+
+		## Supplies
+
+		- Jacket
+		- Compass
+		- Water
+		- Torch
+
+		## Stops
+
+		1. Station
+		2. Bridge
+		3. Cabin
+		4. Lake
+
+		[map]: Book-images/square.png
+		"""
+		let data = try makePDF(markdown: markdown, sourceDirectory: root)
+		let pdf = try #require(PDFDocument(data: data))
+		try #require(pdf.pageCount == 2)
+		let first = try #require(pdf.page(at: 0)?.string)
+		let second = try #require(pdf.page(at: 1)?.string)
+		#expect(first.contains("Jacket"))
+		#expect(second.contains("Torch"))
+		for name in ["Jacket", "Compass", "Water", "Torch", "Station", "Bridge", "Cabin", "Lake"] {
+			#expect((first + second).components(separatedBy: name).count == 2)
+		}
+
+		// Walk the live structure, not every dictionary left in the PDF file.
+		let provider = try #require(CGDataProvider(data: data as CFData))
+		let document = try #require(CGPDFDocument(provider))
+		var rootRef: CGPDFDictionaryRef?
+		try #require(CGPDFDictionaryGetDictionary(try #require(document.catalog), "StructTreeRoot", &rootRef))
+		func name(_ element: CGPDFDictionaryRef, _ key: String) -> String? {
+			var value: UnsafePointer<CChar>?
+			guard CGPDFDictionaryGetName(element, key, &value), let value else { return nil }
+			return String(cString: value)
+		}
+		func children(_ element: CGPDFDictionaryRef) -> [CGPDFDictionaryRef] {
+			var single: CGPDFDictionaryRef?
+			if CGPDFDictionaryGetDictionary(element, "K", &single), let single { return [single] }
+			var array: CGPDFArrayRef?
+			guard CGPDFDictionaryGetArray(element, "K", &array), let array else { return [] }
+			return (0..<CGPDFArrayGetCount(array)).compactMap { index in
+				var child: CGPDFDictionaryRef?
+				return CGPDFArrayGetDictionary(array, index, &child) ? child : nil
+			}
+		}
+		var lists: [String] = []
+		var visited = Set<CGPDFDictionaryRef>()
+		func visit(_ node: CGPDFDictionaryRef) throws {
+			guard visited.insert(node).inserted else {
+				Issue.record("A structure element appeared twice in the reading order.")
+				return
+			}
+			let items = children(node)
+			if name(node, "S") == "L" {
+				var attributes: CGPDFDictionaryRef?
+				try #require(CGPDFDictionaryGetDictionary(node, "A", &attributes))
+				let style = try #require(attributes)
+				lists.append(try #require(name(style, "ListNumbering")))
+				#expect(items.count == 4)
+				for item in items {
+					#expect(name(item, "S") == "LI")
+					#expect(children(item).compactMap { name($0, "S") } == ["Lbl", "LBody"])
+				}
+			}
+			for child in items { try visit(child) }
+		}
+		try visit(try #require(rootRef))
+		#expect(lists == ["Disc", "Decimal"])
+	}
+
 	@Test func listItemsBeginWithLabelsAcrossPageBreaks() throws {
 		let markdown = (1...100).map { "- Item \($0)" }.joined(separator: "\n")
 		let text = rawText(try makePDF(markdown: markdown))
