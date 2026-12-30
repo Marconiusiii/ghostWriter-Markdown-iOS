@@ -148,8 +148,8 @@ nonisolated enum EBrailleWriter {
             var manifestItems = ""
             for (index, path) in document.compilationLinkedAssets.enumerated() {
                 try Task.checkCancellation()
-                entries["" + path] = try Data(contentsOf: sourceDirectory.appendingPathComponent(path))
-                manifestItems += "<item id=\"linked-\(index)\" href=\"\(path)\" media-type=\"application/octet-stream\"/>"
+				entries[path] = try Data(contentsOf: sourceDirectory.appendingPathComponent(path))
+				manifestItems += "<item id=\"linked-\(index)\" href=\"\(EPUBWriter.escape(path))\" media-type=\"\(EPUBWriter.attachmentType(path))\"/>"
             }
             if let opf = entries["package.opf"] {
                 entries["package.opf"] = Data(String(decoding: opf, as: UTF8.self).replacingOccurrences(of: "</manifest>", with: manifestItems + "</manifest>").utf8)
@@ -630,7 +630,8 @@ nonisolated enum EBrailleWriter {
             translations: translations,
             imageResources: imageResources,
             language: documentLanguageForBrailleTag(language),
-            localTargets: EPUBWriter.compilationLinkTargets(document)
+			// eBraille 1.0 section 3.6 permits packaged supplements outside the reading order only.
+			localTargets: EPUBWriter.compilationLinkTargets(document).subtracting(document.compilationLinkedAssets)
         )
         var body = ""
 

@@ -13,6 +13,7 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
 
 nonisolated enum EPUBWriter {
 
@@ -94,17 +95,21 @@ nonisolated enum EPUBWriter {
             entries["OEBPS/\(image.href)"] = image.data
         }
 
-        if let sourceDirectory, !document.compilationLinkedAssets.isEmpty {
-            var manifestItems = ""
-            for (index, path) in document.compilationLinkedAssets.enumerated() {
-                try Task.checkCancellation()
-                entries["OEBPS/" + path] = try Data(contentsOf: sourceDirectory.appendingPathComponent(path))
-                manifestItems += "<item id=\"linked-\(index)\" href=\"\(path)\" media-type=\"application/octet-stream\"/>"
-            }
-            if let opf = entries["OEBPS/content.opf"] {
-                entries["OEBPS/content.opf"] = Data(String(decoding: opf, as: UTF8.self).replacingOccurrences(of: "</manifest>", with: manifestItems + "</manifest>").utf8)
-            }
-        }
+		if let sourceDirectory, !document.compilationLinkedAssets.isEmpty, let opf = entries["OEBPS/content.opf"] {
+			var manifest = ""
+			var spine = ""
+			for (index, path) in document.compilationLinkedAssets.enumerated() {
+				try Task.checkCancellation()
+				entries["OEBPS/" + path] = try Data(contentsOf: sourceDirectory.appendingPathComponent(path))
+				let id = "linked-\(index)"
+				manifest += "<item id=\"\(id)\" href=\"\(escape(path))\" media-type=\"\(attachmentType(path))\" fallback=\"content\"/>"
+				spine += "<itemref idref=\"\(id)\" linear=\"no\"/>"
+			}
+			let package = String(decoding: opf, as: UTF8.self)
+				.replacingOccurrences(of: "</manifest>", with: manifest + "</manifest>")
+				.replacingOccurrences(of: "</spine>", with: spine + "</spine>")
+			entries["OEBPS/content.opf"] = Data(package.utf8)
+		}
         return try EPUBPackage.create(entries: entries)
     }
 
@@ -554,6 +559,10 @@ nonisolated enum EPUBWriter {
         let images: [EmbeddedImage]
         let hrefBySource: [String: String]
     }
+
+	static func attachmentType(_ path: String) -> String {
+		UTType(filenameExtension: (path as NSString).pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+	}
 
     static func compilationLinkTargets(_ document: ExportDocument) -> Set<String> {
         guard !document.compilationSections.isEmpty else { return [] }

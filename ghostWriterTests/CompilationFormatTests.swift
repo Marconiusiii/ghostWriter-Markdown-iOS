@@ -130,7 +130,14 @@ struct CompilationFormatTests {
 		#expect(try part(deck, "ppt/notesSlides/notesSlide2.xml").contains("Speaker notes."))
     }
 
-    @Test func linkedAttachmentsAndCrossDocumentLinksSurviveEPUBPackaging() throws {
+	@Test func wordRunLanguageFollowsFormatting() throws {
+		let source = WordCompilationSource(title: "Chapter", markdown: "# Chapter\n\n**Bold**", language: "es-MX")
+		let data = try WordCompilation.write(title: "Book", sources: [source], options: WordExportOptions())
+		let xml = try part(data, "word/document.xml")
+		#expect(xml.contains("<w:b/><w:lang w:val=\"es-MX\"/>"))
+	}
+
+	@Test func linkedAttachmentsAndCrossDocumentLinksSurviveEPUBPackaging() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -146,7 +153,18 @@ struct CompilationFormatTests {
         #expect(html.contains("href=\"#heading-3\""))
         let asset = try #require(document.compilationLinkedAssets.first)
         #expect(try part(data, "OEBPS/" + asset) == "Attachment")
-        #expect(try part(data, "OEBPS/content.opf").contains(asset))
+		let package = try part(data, "OEBPS/content.opf")
+		#expect(html.contains("href=\"\(asset)\""))
+		#expect(package.contains("href=\"\(asset)\" media-type=\"text/plain\" fallback=\"content\""))
+		#expect(package.contains("<itemref idref=\"linked-0\" linear=\"no\"/>"))
+
+		let metadata = EBrailleMetadata(creator: "Author", transcriber: "Producer", copyrightYear: "2026")
+		let book = try await EBrailleWriter.write(title: "Book", markdown: "", metadata: metadata, translator: Translator(), sourceDirectory: output, preparedDocument: document)
+		let content = try part(book, "content.xhtml")
+		#expect(content.contains("href=\"#heading-3\""))
+		#expect(!content.contains("href=\"\(asset)\""))
+		#expect(try part(book, asset) == "Attachment")
+		#expect(try part(book, "package.opf").contains("href=\"\(asset)\" media-type=\"text/plain\"/>"))
     }
 
     #if canImport(UIKit)

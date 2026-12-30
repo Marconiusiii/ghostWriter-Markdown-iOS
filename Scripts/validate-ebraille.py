@@ -32,14 +32,12 @@ BRAILLE = re.compile("^[\u2800-\u28ff\t\n\r \u00a0\u00ad]*$")
 # Whitespace that is legal but better expressed as U+2800 in braille text.
 SOFT_WHITESPACE = re.compile("[ \u00a0]")
 
-# Core image media types. PDF is permitted for tactile graphics but is a
-# foreign resource: the spec requires a core-media-type fallback for it.
+# Supplementary PDFs may be packaged but cannot be used as inline images.
 CORE_IMAGE_TYPES = {
     "image/jpeg": "JPG",
     "image/png": "PNG",
     "image/svg+xml": "SVG",
 }
-FOREIGN_IMAGE_TYPES = {"application/pdf": "PDF"}
 
 REQUIRED_META = [
     "a11y:brailleSystem",
@@ -535,105 +533,103 @@ def check_forbidden(archive, opf, manifest):
 
 
 def check_graphics(archive, opf, manifest):
-    """Validate images and the tactile graphics declaration.
+	"""Validate images and the tactile graphics declaration.
 
-    ghostWriter identifies tactile images with the tactile-graphic class in
-    XHTML. This lets the validator compare the declaration with the resources
-    actually presented as tactile, without misclassifying ordinary images.
-    """
-    with archive.open(opf) as handle:
-        root = ET.parse(handle).getroot()
+	ghostWriter identifies tactile images with the tactile-graphic class in
+	XHTML. This lets the validator compare the declaration with the resources
+	actually presented as tactile, without misclassifying ordinary images.
+	"""
+	with archive.open(opf) as handle:
+		root = ET.parse(handle).getroot()
 
-    image_formats = {}
-    manifest_items = {}
-    foreign = []
-    for item in root.findall(f".//{OPF}item"):
-        media = item.get("media-type", "")
-        href = item.get("href", "")
-        manifest_items[href] = item
-        if media in CORE_IMAGE_TYPES:
-            image_formats[href] = CORE_IMAGE_TYPES[media]
-        elif media in FOREIGN_IMAGE_TYPES:
-            counts[FOREIGN_IMAGE_TYPES[media]] = counts.get(FOREIGN_IMAGE_TYPES[media], 0) + 1
-            if item.get("fallback") is None:
-                foreign.append(href)
-        elif media.startswith("image/"):
-            fail(f"{href}: {media} is not a core eBraille image type")
+	image_formats = {}
+	manifest_items = {}
+	pdf_paths = set()
+	for item in root.findall(f".//{OPF}item"):
+		media = item.get("media-type", "")
+		href = item.get("href", "")
+		manifest_items[href] = item
+		if media in CORE_IMAGE_TYPES:
+			image_formats[href] = CORE_IMAGE_TYPES[media]
+		elif media == "application/pdf":
+			pdf_paths.add(href)
+		elif media.startswith("image/"):
+			fail(f"{href}: {media} is not a core eBraille image type")
 
-    declared = None
-    for meta in root.findall(f".//{OPF}meta"):
-        if meta.get("property") == "a11y:tactileGraphics":
-            declared = (meta.text or "").strip()
+	declared = None
+	for meta in root.findall(f".//{OPF}meta"):
+		if meta.get("property") == "a11y:tactileGraphics":
+			declared = (meta.text or "").strip()
 
-    for href in foreign:
-        fail(f"{href} is a foreign resource (PDF) with no fallback declared")
+	tactile_sources = []
+	referenced_images = []
+	names = set(archive.namelist())
+	for href in sorted(manifest):
+		if not href.endswith((".xhtml", ".html")) or href not in names:
+			continue
+		with archive.open(href) as handle:
+			xhtml = handle.read().decode("utf-8")
+		for tag in re.findall(r"<img\b[^>]*/?>", xhtml):
+			src = re.search(r'src="([^"]*)"', tag)
+			if src:
+				path = unquote(src.group(1))
+				if path in pdf_paths:
+					fail(f"{href}: supplementary PDF {path!r} cannot be an inline image")
+				referenced_images.append(path)
+			classes = re.search(r'class="([^"]*)"', tag)
+			class_names = (classes.group(1).split() if classes else [])
+			if "tactile-graphic" not in class_names:
+				continue
+			if not src:
+				fail(f"{href}: tactile graphic has no src")
+				continue
+			tactile_sources.append(unquote(src.group(1)))
 
-    tactile_sources = []
-    referenced_images = []
-    names = set(archive.namelist())
-    for href in sorted(manifest):
-        if not href.endswith((".xhtml", ".html")) or href not in names:
-            continue
-        with archive.open(href) as handle:
-            xhtml = handle.read().decode("utf-8")
-        for tag in re.findall(r"<img\b[^>]*/?>", xhtml):
-            src = re.search(r'src="([^"]*)"', tag)
-            if src:
-                referenced_images.append(unquote(src.group(1)))
-            classes = re.search(r'class="([^"]*)"', tag)
-            class_names = (classes.group(1).split() if classes else [])
-            if "tactile-graphic" not in class_names:
-                continue
-            if not src:
-                fail(f"{href}: tactile graphic has no src")
-                continue
-            tactile_sources.append(unquote(src.group(1)))
+	tactile_formats = [image_formats.get(source) for source in tactile_sources]
+	for source, image_format in zip(tactile_sources, tactile_formats):
+		if image_format is None:
+			fail(f"tactile graphic {source!r} is not a supported manifested image")
 
-    tactile_formats = [image_formats.get(source) for source in tactile_sources]
-    for source, image_format in zip(tactile_sources, tactile_formats):
-        if image_format is None:
-            fail(f"tactile graphic {source!r} is not a supported manifested image")
+	if any(image_formats.get(source) == "SVG" for source in referenced_images):
+		for href in sorted(manifest):
+			if not href.endswith((".xhtml", ".html")) or href not in names:
+				continue
+			with archive.open(href) as handle:
+				xhtml = handle.read().decode("utf-8")
+			references_svg = any(
+				source in xhtml
+				for source in referenced_images
+				if image_formats.get(source) == "SVG"
+			)
+			properties = (manifest_items.get(href).get("properties", "")
+						  if manifest_items.get(href) is not None else "")
+			if references_svg and "svg" not in properties.split():
+				fail(f"{href}: manifest item must declare the svg property")
 
-    if any(image_formats.get(source) == "SVG" for source in referenced_images):
-        for href in sorted(manifest):
-            if not href.endswith((".xhtml", ".html")) or href not in names:
-                continue
-            with archive.open(href) as handle:
-                xhtml = handle.read().decode("utf-8")
-            references_svg = any(
-                source in xhtml
-                for source in referenced_images
-                if image_formats.get(source) == "SVG"
-            )
-            properties = (manifest_items.get(href).get("properties", "")
-                          if manifest_items.get(href) is not None else "")
-            if references_svg and "svg" not in properties.split():
-                fail(f"{href}: manifest item must declare the svg property")
+	if declared is None:
+		fail("a11y:tactileGraphics is missing")
+		return
 
-    if declared is None:
-        fail("a11y:tactileGraphics is missing")
-        return
+	if declared == "none":
+		if tactile_sources:
+			fail("a11y:tactileGraphics declares none but tactile graphics are present")
+		else:
+			ok("a11y:tactileGraphics declares that no tactile graphics are present")
+		return
 
-    if declared == "none":
-        if tactile_sources:
-            fail("a11y:tactileGraphics declares none but tactile graphics are present")
-        else:
-            ok("a11y:tactileGraphics declares that no tactile graphics are present")
-        return
+	if not tactile_sources:
+		fail(f"a11y:tactileGraphics says {declared!r} but no tactile graphics are marked in the content")
+		return
 
-    if not tactile_sources:
-        fail(f"a11y:tactileGraphics says {declared!r} but no tactile graphics are marked in the content")
-        return
-
-    listed = [part.strip() for part in declared.split(",") if part.strip()]
-    actual = {value for value in tactile_formats if value is not None}
-    if set(listed) != actual:
-        fail(
-            f"a11y:tactileGraphics lists {declared!r}, but tactile content "
-            f"uses {', '.join(sorted(actual)) or 'no supported format'}"
-        )
-    else:
-        ok(f"a11y:tactileGraphics matches tactile content formats: {declared}")
+	listed = [part.strip() for part in declared.split(",") if part.strip()]
+	actual = {value for value in tactile_formats if value is not None}
+	if set(listed) != actual:
+		fail(
+			f"a11y:tactileGraphics lists {declared!r}, but tactile content "
+			f"uses {', '.join(sorted(actual)) or 'no supported format'}"
+		)
+	else:
+		ok(f"a11y:tactileGraphics matches tactile content formats: {declared}")
 
 
 def check_image_alt(archive, manifest, table, show, cell_type):
@@ -698,50 +694,45 @@ def check_image_alt(archive, manifest, table, show, cell_type):
 
 
 def check_roundtrip(archive, manifest, table):
-    """Catch word boundaries dropped at an inline-markup edge.
+	"""Look for adjoining words by back-translating neighboring inline runs."""
+	names = set(archive.namelist())
+	for href in sorted(manifest):
+		if not href.endswith((".xhtml", ".html")) or href not in names:
+			continue
+		with archive.open(href) as handle:
+			xhtml = handle.read().decode("utf-8")
 
-    Guessing from the English does not work: "isbold" looks like an ordinary
-    word, while legitimate names such as ghostWriter and iCloud carry an
-    internal capital and look like two words fused. So this compares the file
-    against the source instead. Each side of an inline boundary is translated
-    on its own and the results concatenated; if the file's braille is shorter
-    than that, a separating space was swallowed on the way in.
-    """
-    names = set(archive.namelist())
-    for href in sorted(manifest):
-        if not href.endswith((".xhtml", ".html")) or href not in names:
-            continue
-        with archive.open(href) as handle:
-            xhtml = handle.read().decode("utf-8")
+		for tag, markup in re.findall(r"<(p|h[1-6]|li|td|th)>(.*?)</\1>", xhtml, re.S):
+			# A footnote callout intentionally touches its word and punctuation.
+			# Its brackets can back-translate to letters in isolation.
+			markup = re.sub(r'<a\b[^>]*\bid="footnote-\d+-ref-\d+"[^>]*>[^<]*</a>', "\u2800", markup)
 
-        for tag, markup in re.findall(r"<(p|h[1-6]|li|td|th)>(.*?)</\1>", xhtml, re.S):
-            # Split into the runs the markup separates, keeping their order.
-            runs = [r for r in re.split(r"<[^>]+>", markup)]
-            if len(runs) < 2:
-                continue
-            if not any(r.strip() for r in runs[1:]):
-                continue
+			runs = [r for r in re.split(r"<[^>]+>", markup)]
+			if len(runs) < 2:
+				continue
+			if not any(r.strip() for r in runs[1:]):
+				continue
 
-            for before, after in zip(runs, runs[1:]):
-                if not before.strip() or not after.strip():
-                    continue
-                # A boundary is intact if the two runs stay separated: either
-                # the file already carries a braille space between them, or
-                # the words genuinely abut in the source.
-                if before.endswith("\u2800") or after.startswith("\u2800"):
-                    continue
+			for before, after in zip(runs, runs[1:]):
+				if not before.strip() or not after.strip():
+					continue
+				# A boundary is intact if the two runs stay separated: either
+				# the file already carries a braille space between them, or
+				# the words genuinely abut in the source.
+				if before.endswith("\u2800") or after.startswith("\u2800"):
+					continue
 
-                english_before = back_translate(before, table) or ""
-                english_after = back_translate(after, table) or ""
-                if not english_before or not english_after:
-                    continue
-                # Two word characters meeting with no space between them is
-                # the signature of a lost boundary.
-                if english_before[-1].isalnum() and english_after[0].isalnum():
-                    fail(
-                        f"{href}: no space between {english_before!r} and "
-                        f"{english_after!r} across an inline boundary"
-                    )
+				english_before = back_translate(before, table) or ""
+				english_after = back_translate(after, table) or ""
+				if not english_before or not english_after:
+					continue
+				# Two word characters meeting with no space between them is
+				# the signature of a lost boundary.
+				if english_before[-1].isalnum() and english_after[0].isalnum():
+					fail(
+						f"{href}: no space between {english_before!r} and "
+						f"{english_after!r} across an inline boundary"
+					)
 
 
 def main():
