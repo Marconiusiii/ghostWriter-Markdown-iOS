@@ -116,6 +116,18 @@ struct CompilationFormatTests {
         let relationships = try part(data, "ppt/slides/_rels/slide2.xml.rels")
         #expect(relationships.contains("Target=\"slide2.xml\""))
         #expect(slide.contains("ppaction://hlinksldjump"))
+		let presentation = try part(data, "ppt/presentation.xml")
+		#expect(!presentation.contains("<p:notesMasterIdLst>"))
+
+		var withNotes = sources
+		withNotes[1].markdown += "\n\n---\n\nSpeaker notes."
+		let annotated = try CompilationDocument.prepare(sources: withNotes, preservesHeadings: true, assetDirectory: root)
+		let deck = try PowerPointWriter.write(title: "Book", markdown: "", preparedDocument: annotated)
+		let xml = try part(deck, "ppt/presentation.xml")
+		let notesMaster = try #require(xml.range(of: "<p:notesMasterIdLst>"))
+		let slides = try #require(xml.range(of: "<p:sldIdLst>"))
+		#expect(notesMaster.lowerBound < slides.lowerBound)
+		#expect(try part(deck, "ppt/notesSlides/notesSlide2.xml").contains("Speaker notes."))
     }
 
     @Test func linkedAttachmentsAndCrossDocumentLinksSurviveEPUBPackaging() throws {
