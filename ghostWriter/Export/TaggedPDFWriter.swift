@@ -140,6 +140,11 @@ nonisolated enum TaggedPDFWriter {
             newPage(&state)
         }
         tagged(.document, state: &state) { state in
+			if document.blocks.isEmpty && document.compilationSections.isEmpty {
+				// Quartz otherwise attaches an empty marked-content sequence to Document.
+				tagged(.paragraph, state: &state) { _ in }
+				return
+			}
             if document.compilationSections.isEmpty {
                 draw(Array(document.blocks.prefix(opening)), state: &state)
                 contents(&state)
@@ -419,7 +424,7 @@ nonisolated enum TaggedPDFWriter {
             style.color = PDFPalette.secondary
             drawParagraph(
                 [.text("[Image not available: \(alt)]")],
-                tag: .caption,
+				tag: .paragraph,
                 state: &state,
                 style: style
             )
@@ -744,14 +749,7 @@ nonisolated enum TaggedPDFWriter {
                 let marker = list.isOrdered ? "\(number)." : "•"
                 number += 1
 
-                tagged(.listItem, state: &state) { state in
-                    drawListItem(
-                        item,
-                        marker: marker,
-                        markerWidth: markerWidth,
-                        state: &state
-                    )
-                }
+				drawListItem(item, marker: marker, markerWidth: markerWidth, state: &state)
             }
         }
 
@@ -786,36 +784,39 @@ nonisolated enum TaggedPDFWriter {
         let firstLineHeight = lines.first?.height ?? metrics.body * 1.4
         ensureSpace(firstLineHeight, state: &state)
 
-        // The marker is tagged as a label, which keeps it out of the item's
-        // text but still in the reading order — a reader that announces list
-        // position uses it, and one that does not simply skips it.
-        let markerBaseline = state.cursor - (lines.first?.ascent ?? metrics.body)
-        tagged(.label, state: &state) { state in
-            let markerString = NSAttributedString(
-                string: marker,
-                attributes: [
-                    .font: UIFont.systemFont(ofSize: metrics.body),
-                    .foregroundColor: PDFPalette.text
-                ]
-            )
-            let markerLine = CTLineCreateWithAttributedString(markerString)
-            state.context.textPosition = CGPoint(
-                x: margin + state.leftInset,
-                y: markerBaseline
-            )
-            CTLineDraw(markerLine, state.context)
-        }
+		// Start the item after any page break so its first child is the label.
+		tagged(.listItem, state: &state) { state in
+			// The marker is tagged as a label, which keeps it out of the item's
+			// text but still in the reading order — a reader that announces list
+			// position uses it, and one that does not simply skips it.
+			let markerBaseline = state.cursor - (lines.first?.ascent ?? metrics.body)
+			tagged(.label, state: &state) { state in
+				let markerString = NSAttributedString(
+					string: marker,
+					attributes: [
+						.font: UIFont.systemFont(ofSize: metrics.body),
+						.foregroundColor: PDFPalette.text
+					]
+				)
+				let markerLine = CTLineCreateWithAttributedString(markerString)
+				state.context.textPosition = CGPoint(
+					x: margin + state.leftInset,
+					y: markerBaseline
+				)
+				CTLineDraw(markerLine, state.context)
+			}
 
-        let outerInset = state.leftInset
-        state.leftInset = textInset
+			let outerInset = state.leftInset
+			state.leftInset = textInset
 
-        tagged(.listBody, state: &state) { state in
-            drawLines(lines, attributed: attributed, state: &state)
-            state.cursor -= metrics.lineSpacing
-            draw(item.children, state: &state)
-        }
+			tagged(.listBody, state: &state) { state in
+				drawLines(lines, attributed: attributed, state: &state)
+				state.cursor -= metrics.lineSpacing
+				draw(item.children, state: &state)
+			}
 
-        state.leftInset = outerInset
+			state.leftInset = outerInset
+		}
     }
 
     // MARK: - Block quotes
@@ -883,7 +884,7 @@ nonisolated enum TaggedPDFWriter {
             labelStyle.color = PDFPalette.secondary
             drawParagraph(
                 [.text("Code, \(language):")],
-                tag: .caption,
+				tag: .paragraph,
                 state: &state,
                 style: labelStyle,
                 spacingAfter: metrics.lineSpacing

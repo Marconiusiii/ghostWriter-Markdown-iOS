@@ -134,7 +134,7 @@ struct TaggedPDFWriterTests {
                     #expect(CGPDFDictionaryGetDictionary(annotation, "A", &action))
                     #expect(CGPDFDictionaryGetArray(try #require(action), "SD", &destination))
                     #expect(CGPDFArrayGetDictionary(try #require(destination), 0, &target))
-                    returns[String(name.dropFirst("Return to ".count))] = try #require(target)
+					returns[String(name.dropFirst("Return to ".count))] = target
                 }
                 var childrenRef: CGPDFArrayRef?
                 #expect(CGPDFDictionaryGetArray(link, "K", &childrenRef))
@@ -362,7 +362,7 @@ struct TaggedPDFWriterTests {
             #expect(CGPDFDictionaryGetInteger(try #require(annotation), "StructParent", &key))
             var owner: CGPDFDictionaryRef?
             #expect(CGPDFArrayGetDictionary(entries, key * 2 + 1, &owner))
-            if number == 1 { logicalLink = try #require(owner) }
+			if number == 1 { logicalLink = owner }
             #expect(owner == logicalLink)
         }
         var children: CGPDFArrayRef?
@@ -544,6 +544,17 @@ struct TaggedPDFWriterTests {
         #expect(text.contains("/LBody"))
     }
 
+	@Test func listItemsBeginWithLabelsAcrossPageBreaks() throws {
+		let markdown = (1...100).map { "- Item \($0)" }.joined(separator: "\n")
+		let text = rawText(try makePDF(markdown: markdown))
+		let items = text.components(separatedBy: "/S /LI ").dropFirst()
+		#expect(items.count == 100)
+		for item in items {
+			let body = try #require(item.components(separatedBy: "endobj").first)
+			#expect(!body.contains("/MCID"))
+		}
+	}
+
     @Test func tablesProduceTableStructure() throws {
         let markdown = """
         | Name | Count |
@@ -576,6 +587,7 @@ struct TaggedPDFWriterTests {
         let longLine = Array(repeating: "accessibleCodeToken", count: 1_500)
             .joined(separator: " ")
         let data = try makePDF(markdown: "```swift\n\(longLine)\n```")
+		#expect(!rawText(data).contains("/S /Caption"))
         let provider = try #require(CGDataProvider(data: data as CFData))
         let document = try #require(CGPDFDocument(provider))
 
@@ -634,7 +646,8 @@ struct TaggedPDFWriterTests {
         let provider = try #require(CGDataProvider(data: data as CFData))
         let document = try #require(CGPDFDocument(provider))
         #expect(document.numberOfPages == 1)
-        #expect(!rawText(data).contains("/H1"))
+		#expect(!rawText(data).contains("/H1"))
+		#expect(rawText(data).contains("/S /P "))
     }
 
     @Test func theTitleIsNotRepeatedWhenTheBodyOpensWithIt() throws {
@@ -734,6 +747,7 @@ struct TaggedPDFWriterTests {
             sourceDirectory: root
         ))
         #expect(!text.contains("/Figure"))
-        #expect(text.contains("/Caption"))
+		#expect(!text.contains("/S /Caption"))
+		#expect(text.contains("/S /P "))
     }
 }

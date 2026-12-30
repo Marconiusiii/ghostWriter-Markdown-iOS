@@ -7,6 +7,7 @@ import Foundation
 import Testing
 @testable import ghostWriter
 
+@MainActor
 struct WelcomeExperienceTests {
 
     @Test func firstLaunchPresentationPersistsOnlyAfterCompletion() {

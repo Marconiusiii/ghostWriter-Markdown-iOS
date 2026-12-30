@@ -437,7 +437,7 @@ struct BRFWriterTests {
         #expect(try BRFWriter.asciiBraille(words) == "^WS")
     }
 
-    @Test func welcomeDocumentUsesOnlyStandardBRFAndExpectedContractions() async throws {
+	@MainActor @Test func welcomeDocumentUsesOnlyStandardBRFAndExpectedContractions() async throws {
         let markdown = try WelcomeDocument.bundledMarkdown()
         let data = try await BRFWriter.write(
             markdown: markdown,
