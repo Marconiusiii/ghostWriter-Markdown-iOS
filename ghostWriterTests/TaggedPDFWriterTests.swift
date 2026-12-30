@@ -544,7 +544,7 @@ struct TaggedPDFWriterTests {
         #expect(text.contains("/LBody"))
     }
 
-	@Test func squareImageFollowedBySplitBulletsAndNumberedList() throws {
+	@Test func squareImageKeepsShortListWithHeading() throws {
 		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 		let assets = root.appendingPathComponent("Book-images")
 		try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
@@ -586,7 +586,9 @@ struct TaggedPDFWriterTests {
 		try #require(pdf.pageCount == 2)
 		let first = try #require(pdf.page(at: 0)?.string)
 		let second = try #require(pdf.page(at: 1)?.string)
-		#expect(first.contains("Jacket"))
+		#expect(!first.contains("Supplies"))
+		#expect(second.contains("Supplies"))
+		#expect(second.contains("Jacket"))
 		#expect(second.contains("Torch"))
 		for name in ["Jacket", "Compass", "Water", "Torch", "Station", "Bridge", "Cabin", "Lake"] {
 			#expect((first + second).components(separatedBy: name).count == 2)
@@ -628,13 +630,40 @@ struct TaggedPDFWriterTests {
 				#expect(items.count == 4)
 				for item in items {
 					#expect(name(item, "S") == "LI")
-					#expect(children(item).compactMap { name($0, "S") } == ["Lbl", "LBody"])
+					let parts = children(item)
+					#expect(parts.compactMap { name($0, "S") } == ["Lbl", "LBody"])
+					let body = try #require(parts.last)
+					var mcid: CGPDFInteger = 0
+					var actual: CGPDFStringRef?
+					#expect(CGPDFDictionaryGetInteger(body, "K", &mcid))
+					#expect(CGPDFDictionaryGetString(body, "ActualText", &actual))
 				}
 			}
 			for child in items { try visit(child) }
 		}
 		try visit(try #require(rootRef))
 		#expect(lists == ["Disc", "Decimal"])
+	}
+
+	@Test func longListKeepsWrappedItemsAndNestedChildrenTogether() throws {
+		let markdown = (1...45).map { index in
+			"- Start\(index) " + String(repeating: "trail notes ", count: 16) + "End\(index)\n\t- Stop\(index)"
+		}.joined(separator: "\n")
+		let data = try makePDF(markdown: markdown)
+		let pdf = try #require(PDFDocument(data: data))
+		#expect(pdf.pageCount > 1)
+		let pages = (0..<pdf.pageCount).map { pdf.page(at: $0)?.string ?? "" }
+		for index in 1...45 {
+			let page = try #require(pages.first { $0.contains("Start\(index) ") })
+			#expect(page.contains("End\(index)"))
+			#expect(page.contains("Stop\(index)"))
+		}
+	}
+
+	@Test func listTextRetainsLinksAndUnicode() throws {
+		let data = try makePDF(markdown: "- Árbol\n- [Visit](https://example.org) and **read**")
+		#expect(rawText(data).contains("/ActualText <FEFF00C100720062006F006C>"))
+		#expect(try Self.checkLinkAssociations(data) == 1)
 	}
 
 	@Test func listItemsBeginWithLabelsAcrossPageBreaks() throws {
